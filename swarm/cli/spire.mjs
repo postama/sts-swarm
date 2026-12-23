@@ -39,6 +39,19 @@ import {
 import { DEFAULT_STALL_WINDOW_MS, waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 import {
+  MAX_EVENT_LIST_LIMIT,
+  MAX_WATCH_LIST_LIMIT,
+  MAX_WATCH_POLL_INTERVAL_MS,
+  MAX_WATCH_TIMEOUT_MS,
+  MIN_WATCH_POLL_INTERVAL_MS,
+  MIN_WATCH_TIMEOUT_MS,
+  VALID_DECISION_ACTIONS,
+  VALID_EVENT_KINDS,
+  VALID_EVENT_STATUSES,
+  VALID_WATCH_MODES,
+  VALID_WATCH_STATUSES,
+} from "./watch_store.mjs";
+import {
   DEFAULT_BEHAVIOR_TIMEOUT_MS,
   MAX_BEHAVIOR_ROUND_SPAN,
   MAX_BEHAVIOR_TABLE_LIMIT,
@@ -83,6 +96,12 @@ const USAGE = [
   "  spire research show <ID> [--evidence-id EID] [--archive-dir PATH] [--json]",
   "  spire research capture <ID> <compare|behavior|replay|analyze> ... [--label TEXT] [--expected-engine-version HEX] [--expected-room ROOM] [--expected-admin HEX] [--state-dir PATH] [--archive-dir PATH] [--json]",
   "  spire research reproduce <ID> [--evidence-id EID] [--archive-dir PATH] [--json]",
+  "  spire watches create <SERIES> <ROUND> [--watch-id ID] [--poll-interval-ms MS] [--timeout-ms MS] [--stall-ms MS] [--mode interactive|unattended] [--unattended-opt-in] [--budget-file PATH] [--label TEXT] [--state-dir PATH] [--json]",
+  "  spire watches list [--status STATUS] [--series-id SERIES] [--limit N] [--state-dir PATH] [--json]",
+  "  spire watches show <WATCH_ID> [--state-dir PATH] [--json]",
+  "  spire watches cancel <WATCH_ID> [--reason TEXT] [--state-dir PATH] [--json]",
+  "  spire events list [--watch-id ID] [--status STATUS] [--kind KIND] [--actionable-only] [--pending-only] [--limit N] [--state-dir PATH] [--json]",
+  "  spire events decide <EVENT_ID> --action recommend|acknowledge|dismiss|launch [--watch-id ID] [--summary TEXT] [--input PATH] [--config PATH] [--consumer-id ID] [--state-dir PATH] [--json]",
 ].join("\n");
 
 function parseStrictInt(raw, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
@@ -1148,6 +1167,154 @@ async function handleResearchReproduce(options, restPositionals) {
   };
 }
 
+async function handleWatchesCreate(options, restPositionals) {
+  if (restPositionals.length !== 2) {
+    throw new SpireError("BAD_ARGS", `Expected SERIES ROUND for 'watches create'.\n${USAGE}`);
+  }
+  const [rawSeries, rawRound] = restPositionals;
+  const seriesId = rawSeries.trim();
+  if (!seriesId) throw new SpireError("BAD_ARGS", "SERIES must be a non-empty string.");
+  const round = parseStrictInt(rawRound, "ROUND", { min: 1 });
+  const params = { seriesId, round };
+  if (options["watch-id"] !== undefined) params.watchId = options["watch-id"].trim();
+  if (options["poll-interval-ms"] !== undefined) {
+    params.pollIntervalMs = parseStrictInt(options["poll-interval-ms"], "--poll-interval-ms", {
+      min: MIN_WATCH_POLL_INTERVAL_MS,
+      max: MAX_WATCH_POLL_INTERVAL_MS,
+    });
+  }
+  if (options["timeout-ms"] !== undefined) {
+    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", {
+      min: MIN_WATCH_TIMEOUT_MS,
+      max: MAX_WATCH_TIMEOUT_MS,
+    });
+  }
+  if (options["stall-ms"] !== undefined) {
+    params.stallMs = parseStrictInt(options["stall-ms"], "--stall-ms", {
+      min: 0,
+      max: MAX_WATCH_TIMEOUT_MS,
+    });
+  }
+  if (options.mode !== undefined) {
+    const mode = options.mode.trim();
+    if (!VALID_WATCH_MODES.includes(mode)) {
+      throw new SpireError("BAD_ARGS", `--mode must be one of: ${VALID_WATCH_MODES.join(", ")}.`);
+    }
+    params.mode = mode;
+  }
+  if (options["unattended-opt-in"]) {
+    params.unattendedOptIn = true;
+  }
+  if (options["budget-file"] !== undefined) {
+    params.followUpBudget = await readJsonInputFile(options["budget-file"]);
+  }
+  if (options.label !== undefined) params.label = options.label.trim();
+
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "watches.create", { params });
+}
+
+async function handleWatchesList(options, restPositionals) {
+  if (restPositionals.length > 0) {
+    throw new SpireError("BAD_ARGS", `Unexpected positional arguments for 'watches list'.\n${USAGE}`);
+  }
+  const params = {};
+  if (options.status !== undefined) {
+    const status = options.status.trim();
+    if (!VALID_WATCH_STATUSES.includes(status)) {
+      throw new SpireError("BAD_ARGS", `--status must be one of: ${VALID_WATCH_STATUSES.join(", ")}.`);
+    }
+    params.status = status;
+  }
+  if (options["series-id"] !== undefined) params.seriesId = options["series-id"].trim();
+  if (options.limit !== undefined) {
+    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_WATCH_LIST_LIMIT });
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "watches.list", { params });
+}
+
+async function handleWatchesShow(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected WATCH_ID for 'watches show'.\n${USAGE}`);
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "watches.show", {
+    params: { watchId: restPositionals[0].trim() },
+  });
+}
+
+async function handleWatchesCancel(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected WATCH_ID for 'watches cancel'.\n${USAGE}`);
+  }
+  const params = { watchId: restPositionals[0].trim() };
+  if (options.reason !== undefined) params.reason = options.reason.trim();
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "watches.cancel", { params });
+}
+
+async function handleEventsList(options, restPositionals) {
+  if (restPositionals.length > 0) {
+    throw new SpireError("BAD_ARGS", `Unexpected positional arguments for 'events list'.\n${USAGE}`);
+  }
+  const params = {};
+  if (options["watch-id"] !== undefined) params.watchId = options["watch-id"].trim();
+  if (options.status !== undefined) {
+    const status = options.status.trim();
+    if (!VALID_EVENT_STATUSES.includes(status)) {
+      throw new SpireError("BAD_ARGS", `--status must be one of: ${VALID_EVENT_STATUSES.join(", ")}.`);
+    }
+    params.status = status;
+  }
+  if (options.kind !== undefined) {
+    const kind = options.kind.trim();
+    if (!VALID_EVENT_KINDS.includes(kind)) {
+      throw new SpireError("BAD_ARGS", `--kind must be one of: ${VALID_EVENT_KINDS.join(", ")}.`);
+    }
+    params.kind = kind;
+  }
+  if (options["actionable-only"]) params.actionableOnly = true;
+  if (options["pending-only"]) params.pendingOnly = true;
+  if (options.limit !== undefined) {
+    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_EVENT_LIST_LIMIT });
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "events.list", { params });
+}
+
+async function handleEventsDecide(options, restPositionals) {
+  if (restPositionals.length !== 1) {
+    throw new SpireError("BAD_ARGS", `Expected EVENT_ID for 'events decide'.\n${USAGE}`);
+  }
+  const eventId = restPositionals[0].trim();
+  const action = options.action ? options.action.trim() : "";
+  if (!VALID_DECISION_ACTIONS.includes(action)) {
+    throw new SpireError("BAD_ARGS", `--action must be one of: ${VALID_DECISION_ACTIONS.join(", ")}.`);
+  }
+  const params = { eventId, action };
+  if (options["watch-id"] !== undefined) params.watchId = options["watch-id"].trim();
+  if (options.summary !== undefined) params.summary = options.summary.trim();
+  if (options["consumer-id"] !== undefined) params.consumerId = options["consumer-id"].trim();
+  if (options.input !== undefined) {
+    params.recommendation = await readJsonInputFile(options.input);
+  }
+  if (options.config !== undefined) {
+    params.launchConfig = await loadLaunchConfigFile(options.config);
+  }
+  const stateDir = resolveStateDir(options["state-dir"]);
+  const paths = statePaths(stateDir);
+  return await sendIpcRequest(paths.socketPath, "events.decide", {
+    params,
+    timeoutMs: action === "launch" ? 45_000 : undefined,
+  });
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   let parsed;
   try {
@@ -1198,6 +1365,19 @@ export async function runCli(argv = process.argv.slice(2)) {
         "expected-engine-version": { type: "string" },
         "expected-room": { type: "string" },
         "expected-admin": { type: "string" },
+        "watch-id": { type: "string" },
+        "poll-interval-ms": { type: "string" },
+        mode: { type: "string" },
+        "unattended-opt-in": { type: "boolean", default: false },
+        "budget-file": { type: "string" },
+        "series-id": { type: "string" },
+        reason: { type: "string" },
+        kind: { type: "string" },
+        "actionable-only": { type: "boolean", default: false },
+        "pending-only": { type: "boolean", default: false },
+        action: { type: "string" },
+        summary: { type: "string" },
+        "consumer-id": { type: "string" },
         json: { type: "boolean", default: false },
       },
     });
@@ -1339,6 +1519,24 @@ export async function runCli(argv = process.argv.slice(2)) {
     } else if (group === "research" && command === "reproduce") {
       commandKey = "research.reproduce";
       result = await handleResearchReproduce(values, rest);
+    } else if (group === "watches" && command === "create") {
+      commandKey = "watches.create";
+      result = await handleWatchesCreate(values, rest);
+    } else if (group === "watches" && command === "list") {
+      commandKey = "watches.list";
+      result = await handleWatchesList(values, rest);
+    } else if (group === "watches" && command === "show") {
+      commandKey = "watches.show";
+      result = await handleWatchesShow(values, rest);
+    } else if (group === "watches" && command === "cancel") {
+      commandKey = "watches.cancel";
+      result = await handleWatchesCancel(values, rest);
+    } else if (group === "events" && command === "list") {
+      commandKey = "events.list";
+      result = await handleEventsList(values, rest);
+    } else if (group === "events" && command === "decide") {
+      commandKey = "events.decide";
+      result = await handleEventsDecide(values, rest);
     } else {
       throw new SpireError("BAD_ARGS", USAGE);
     }

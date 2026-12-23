@@ -39,6 +39,11 @@ import {
   buildReportResponse,
   buildStoppedStatus,
 } from "./status.mjs";
+import {
+  checkFollowUpLaunchBudget,
+  validateFollowUpBudget,
+  WatchStore,
+} from "./watch_store.mjs";
 
 const PAUSE_REMOTE_WORKER_CAVEAT =
   "Remote compute workers may still be finishing previously leased work or may observe the pause only once connected.";
@@ -239,6 +244,10 @@ export async function runDaemon(runtimeConfigPath) {
     engineVersion: config.engineVersion,
   };
   let controllerStore = null;
+  let watchStore = null;
+  let watchTimer = null;
+  let watchPollInFlight = false;
+  const decisionInFlight = new Map();
   let launchQueue = Promise.resolve();
   const inFlightLaunches = new Map();
   let lastReplicaExperiments = [];
@@ -881,6 +890,15 @@ export async function runDaemon(runtimeConfigPath) {
       replicaFresh: true,
     });
     if (!budget.allowed) {
+      if (watchStore) {
+        await watchStore.recordBudgetRejection({
+          requestId,
+          operation: "launch",
+          seriesId: existing?.seriesId ?? null,
+          violation: budget.violation,
+          caveats: budget.caveats,
+        }).catch(() => {});
+      }
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(),
         code: "BUDGET_EXCEEDED",
@@ -1287,6 +1305,15 @@ export async function runDaemon(runtimeConfigPath) {
       replicaFresh: true,
     });
     if (!budget.allowed) {
+      if (watchStore) {
+        await watchStore.recordBudgetRejection({
+          requestId,
+          operation: "extend",
+          seriesId,
+          violation: budget.violation,
+          caveats: budget.caveats,
+        }).catch(() => {});
+      }
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(liveStatus),
         code: "BUDGET_EXCEEDED",
@@ -1769,10 +1796,326 @@ export async function runDaemon(runtimeConfigPath) {
     );
   }
 
+  async function pollActiveWatchesOnce() {
+    if (!watchStore || watchPollInFlight || shutdownController.signal.aborted || daemonState === "stopping" || daemonState === "stopped") {
+      return;
+    }
+    watchPollInFlight = true;
+    try {
+      const activeWatches = watchStore.listActiveWatches();
+      for (const watch of activeWatches) {
+        if (shutdownController.signal.aborted || daemonState === "stopping" || daemonState === "stopped") break;
+        const now = Date.now();
+        if (watch.lastPolledAt != null && (now - watch.lastPolledAt) < watch.pollIntervalMs && now < watch.deadlineAt) {
+          continue;
+        }
+        if (daemonState !== "running" || !chrome?.isAlive() || !activeTab) {
+          await watchStore.recordWatchObservation(watch.watchId, null, {
+            now,
+            disconnectError: new Error(`Daemon is ${daemonState}; browser unavailable.`),
+          }).catch(() => {});
+          continue;
+        }
+        let response = null;
+        let disconnectError = null;
+        try {
+          response = await runObserverQuery(
+            "queryRoundProgress",
+            { seriesId: watch.seriesId, round: watch.round },
+            { timeoutMs: 10_000 },
+          );
+        } catch (error) {
+          disconnectError = error;
+        }
+        await watchStore.recordWatchObservation(watch.watchId, response, {
+          now: Date.now(),
+          disconnectError,
+        }).catch(() => {});
+      }
+    } finally {
+      watchPollInFlight = false;
+    }
+  }
+
+  function startWatchLoop() {
+    if (watchTimer || shutdownController.signal.aborted) return;
+    watchTimer = setInterval(() => {
+      void pollActiveWatchesOnce();
+    }, 250);
+    watchTimer.unref?.();
+    void pollActiveWatchesOnce();
+  }
+
+  function stopWatchLoop() {
+    if (watchTimer) {
+      clearInterval(watchTimer);
+      watchTimer = null;
+    }
+  }
+
+  async function handleWatchesCreate(params) {
+    if (!watchStore) {
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: "WATCH_STORE_UNAVAILABLE",
+        message: "Watch store is not initialized.",
+      });
+    }
+    let normalizedBudget = null;
+    if (params.mode === "unattended") {
+      if (!isController || !controllerStore) {
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: "OBSERVER_MODE",
+          message: "Unattended watches require a controller daemon with mode: 'controller'.",
+        });
+      }
+      normalizedBudget = validateFollowUpBudget(params.followUpBudget, config.limits);
+    }
+    const watch = await watchStore.createWatch({
+      ...params,
+      ...(normalizedBudget ? { followUpBudget: normalizedBudget } : {}),
+    });
+    void pollActiveWatchesOnce();
+    return buildReportResponse({
+      statusPayload: currentStatusPayload(),
+      payload: { watch },
+    });
+  }
+
+  function handleWatchesList(params) {
+    return buildReportResponse({
+      statusPayload: currentStatusPayload(),
+      payload: watchStore.listWatches(params ?? {}),
+    });
+  }
+
+  function handleWatchesShow(params) {
+    const watch = watchStore.getWatch(params.watchId);
+    if (!watch) {
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: "WATCH_NOT_FOUND",
+        message: `Watch '${params.watchId}' was not found.`,
+        details: { watchId: params.watchId },
+      });
+    }
+    const { events } = watchStore.listEvents({ watchId: watch.watchId, limit: 100 });
+    return buildReportResponse({
+      statusPayload: currentStatusPayload(),
+      payload: { watch, events },
+    });
+  }
+
+  async function handleWatchesCancel(params) {
+    const result = await watchStore.cancelWatch(params.watchId, {
+      ...(params.reason ? { reason: params.reason } : {}),
+    });
+    return buildReportResponse({
+      statusPayload: currentStatusPayload(),
+      payload: result,
+    });
+  }
+
+  function handleEventsList(params) {
+    return buildReportResponse({
+      statusPayload: currentStatusPayload(),
+      payload: watchStore.listEvents(params ?? {}),
+    });
+  }
+
+  function handleEventsDecide(params) {
+    const prev = decisionInFlight.get(params.eventId) ?? Promise.resolve();
+    const run = prev.catch(() => {}).then(() => executeSerializedEventDecision(params));
+    decisionInFlight.set(params.eventId, run);
+    run.finally(() => {
+      if (decisionInFlight.get(params.eventId) === run) {
+        decisionInFlight.delete(params.eventId);
+      }
+    });
+    return run;
+  }
+
+  async function executeSerializedEventDecision(params) {
+    const event = watchStore.getEvent(params.eventId);
+    if (!event) {
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: "EVENT_NOT_FOUND",
+        message: `Event '${params.eventId}' was not found.`,
+        details: { eventId: params.eventId },
+      });
+    }
+
+    if (params.action === "launch") {
+      if (!isController || !controllerStore) {
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: "OBSERVER_MODE",
+          message: "Observer mode is read-only and cannot execute follow-up launches.",
+          details: { eventId: params.eventId },
+        });
+      }
+      if (event.kind !== "round_completed" || !event.watchId) {
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: "UNATTENDED_NOT_ALLOWED",
+          message: `Event '${params.eventId}' (kind '${event.kind}') cannot trigger an unattended follow-up launch.`,
+          details: { eventId: params.eventId, kind: event.kind },
+        });
+      }
+      const watch = watchStore.getWatch(event.watchId);
+      if (!watch || watch.mode !== "unattended" || watch.unattendedOptIn !== true) {
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: "UNATTENDED_OPT_IN_REQUIRED",
+          message: `Watch '${event.watchId}' is not opted in for unattended follow-up launches.`,
+          details: { eventId: params.eventId, watchId: event.watchId, mode: watch?.mode ?? null },
+        });
+      }
+      const budgetCheck = checkFollowUpLaunchBudget(params.launchConfig, watch.followUpBudget);
+      if (!budgetCheck.allowed) {
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: budgetCheck.code,
+          message: budgetCheck.message,
+          details: { eventId: params.eventId, watchId: event.watchId, ...(budgetCheck.details ?? {}) },
+        });
+      }
+    }
+
+    const rec = await watchStore.recordDecision(params);
+    if (params.action !== "launch") {
+      return buildReportResponse({
+        statusPayload: currentStatusPayload(),
+        payload: {
+          event: rec.event,
+          decision: rec.decision,
+          idempotentReplay: rec.idempotentReplay,
+        },
+      });
+    }
+
+    if (rec.decision.executionState === "executed") {
+      return buildReportResponse({
+        statusPayload: currentStatusPayload(),
+        payload: {
+          event: rec.event,
+          decision: rec.decision,
+          launch: rec.decision.launchResult,
+          idempotentReplay: true,
+        },
+      });
+    }
+
+    if (rec.decision.executionState === "rejected") {
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: rec.decision.lastError?.code ?? "LAUNCH_REJECTED",
+        message: rec.decision.lastError?.message ?? "Follow-up launch decision was previously rejected.",
+        details: {
+          event: rec.event,
+          decision: rec.decision,
+          idempotentReplay: true,
+        },
+      });
+    }
+
+    const launchRequestId = rec.decision.launchRequestId;
+    const uncertainCodes = new Set([
+      "LAUNCH_PENDING",
+      "BROWSER_UNAVAILABLE",
+      "SHUTDOWN_IN_PROGRESS",
+      "CONTROLLER_NOT_READY",
+      "REPLICA_UNAVAILABLE",
+      "INTERRUPTED_RESPONSE",
+    ]);
+
+    let launchRes;
+    try {
+      launchRes = await handleLaunch({
+        config: rec.decision.launchConfig,
+        requestId: launchRequestId,
+      });
+    } catch (error) {
+      const errCode = error instanceof SpireError ? error.code : "UNCERTAIN_EXECUTION";
+      const errMsg = error?.message ?? "Follow-up launch execution ended in an uncertain state.";
+      const updated = await watchStore.updateDecisionExecution(params.eventId, {
+        executionState: "uncertain",
+        lastError: { code: errCode, message: errMsg },
+      });
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: "DECISION_EXECUTION_UNCERTAIN",
+        message: `Follow-up launch for event '${params.eventId}' ended in an uncertain state (${errCode}). Review and retry with the same decision/event rather than issuing a new launch.`,
+        details: {
+          event: updated.event,
+          decision: updated.decision,
+          launchRequestId,
+          cause: { code: errCode, message: errMsg },
+        },
+      });
+    }
+
+    if (launchRes?.ok) {
+      const updated = await watchStore.updateDecisionExecution(params.eventId, {
+        executionState: "executed",
+        launchResult: launchRes.launch ?? null,
+        lastError: null,
+      });
+      return buildReportResponse({
+        statusPayload: currentStatusPayload(),
+        payload: {
+          event: updated.event,
+          decision: updated.decision,
+          launch: launchRes.launch,
+          idempotentReplay: Boolean(rec.idempotentReplay || launchRes.launch?.idempotentReplay),
+        },
+      });
+    }
+
+    const errCode = launchRes?.error?.code ?? "LAUNCH_FAILED";
+    const errMsg = launchRes?.error?.message ?? "Follow-up launch failed.";
+    if (uncertainCodes.has(errCode)) {
+      const updated = await watchStore.updateDecisionExecution(params.eventId, {
+        executionState: "uncertain",
+        lastError: { code: errCode, message: errMsg },
+      });
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: "DECISION_EXECUTION_UNCERTAIN",
+        message: `Follow-up launch for event '${params.eventId}' is uncertain (${errCode}). Review and retry with the same decision/event rather than issuing a new launch.`,
+        details: {
+          event: updated.event,
+          decision: updated.decision,
+          launchRequestId,
+          cause: launchRes?.error ?? { code: errCode, message: errMsg },
+        },
+      });
+    }
+
+    const updated = await watchStore.updateDecisionExecution(params.eventId, {
+      executionState: "rejected",
+      lastError: { code: errCode, message: errMsg },
+    });
+    return buildReportErrorResponse({
+      statusPayload: currentStatusPayload(),
+      code: errCode,
+      message: errMsg,
+      details: {
+        event: updated.event,
+        decision: updated.decision,
+        launchRequestId,
+        cause: launchRes?.error ?? null,
+      },
+    });
+  }
+
   async function shutdown({ exitCode = 0, skipExit = false } = {}) {
     if (shutdownPromise) return shutdownPromise;
     shutdownPromise = (async () => {
       daemonState = "stopping";
+      stopWatchLoop();
       shutdownController.abort();
       await closeActiveTab().catch(() => {});
       if (chrome) {
@@ -1816,6 +2159,7 @@ export async function runDaemon(runtimeConfigPath) {
     if (isController) {
       controllerStore = await ControllerStore.open(paths.controllerStatePath, scope);
     }
+    watchStore = await WatchStore.open(paths.watchStatePath, scope);
 
     ipcServer = await createIpcServer(paths.socketPath, async ({ action, params }) => {
       if (action === "ping") {
@@ -1878,6 +2222,24 @@ export async function runDaemon(runtimeConfigPath) {
         const evalTimeout = (params?.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 15_000;
         return await runObserverQuery("queryRoundsAnalyze", params, { timeoutMs: evalTimeout });
       }
+      if (action === "watches.create") {
+        return await handleWatchesCreate(params);
+      }
+      if (action === "watches.list") {
+        return handleWatchesList(params);
+      }
+      if (action === "watches.show") {
+        return handleWatchesShow(params);
+      }
+      if (action === "watches.cancel") {
+        return await handleWatchesCancel(params);
+      }
+      if (action === "events.list") {
+        return handleEventsList(params);
+      }
+      if (action === "events.decide") {
+        return await handleEventsDecide(params);
+      }
       if (action === "reconnect") {
         if (daemonState === "stopping" || daemonState === "stopped") {
           throw new SpireError("SHUTDOWN_IN_PROGRESS", "Daemon is stopping.");
@@ -1897,6 +2259,7 @@ export async function runDaemon(runtimeConfigPath) {
         });
         await lifecyclePromise;
         await refreshObserverStatus();
+        startWatchLoop();
         return currentStatusPayload();
       }
       if (action === "stop") {
@@ -1907,6 +2270,7 @@ export async function runDaemon(runtimeConfigPath) {
         });
         // Close browser & release profile BEFORE returning response, then close socket & exit.
         daemonState = "stopping";
+        stopWatchLoop();
         shutdownController.abort();
         await closeActiveTab().catch(() => {});
         if (chrome) {
@@ -1937,6 +2301,7 @@ export async function runDaemon(runtimeConfigPath) {
     lifecyclePromise = null;
     if (!shutdownController.signal.aborted) {
       daemonState = "running";
+      startWatchLoop();
     }
   } catch (error) {
     lifecyclePromise = null;

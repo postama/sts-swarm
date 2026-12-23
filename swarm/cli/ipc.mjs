@@ -31,6 +31,23 @@ import {
   VALID_REPLAY_PHASES,
 } from "../ui/src/replay_report.js";
 
+import {
+  MAX_EVENT_LIST_LIMIT,
+  MAX_WATCH_LIST_LIMIT,
+  MAX_WATCH_POLL_INTERVAL_MS,
+  MAX_WATCH_TIMEOUT_MS,
+  MIN_WATCH_POLL_INTERVAL_MS,
+  MIN_WATCH_TIMEOUT_MS,
+  VALID_DECISION_ACTIONS,
+  VALID_EVENT_KINDS,
+  VALID_EVENT_STATUSES,
+  VALID_WATCH_MODES,
+  VALID_WATCH_STATUSES,
+  validateEventId,
+  validateFollowUpBudget,
+  validateWatchId,
+} from "./watch_store.mjs";
+
 export const ALLOWED_IPC_ACTIONS = new Set([
   "ping",
   "status",
@@ -49,6 +66,12 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "rounds.progress",
   "rounds.replay",
   "rounds.analyze",
+  "watches.create",
+  "watches.list",
+  "watches.show",
+  "watches.cancel",
+  "events.list",
+  "events.decide",
 ]);
 
 const MAX_SERIES_ID_LENGTH = 128;
@@ -75,7 +98,7 @@ function validateIntRange(value, name, min, max) {
   return value;
 }
 
-function validateIpcParams(action, rawParams) {
+export function validateIpcParams(action, rawParams) {
   if (["ping", "status", "reconnect", "stop"].includes(action)) {
     if (rawParams !== undefined) {
       throw new SpireError("BAD_REQUEST", `Action '${action}' does not accept parameters.`);
@@ -348,6 +371,217 @@ function validateIpcParams(action, rawParams) {
     }
     if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
       params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_ANALYZE_TIMEOUT_MS);
+    }
+    return params;
+  }
+
+  if (action === "watches.create") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "watches.create requires a params object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      [
+        "watchId",
+        "seriesId",
+        "round",
+        "pollIntervalMs",
+        "timeoutMs",
+        "stallMs",
+        "mode",
+        "unattendedOptIn",
+        "followUpBudget",
+        "label",
+      ],
+      "watches.create params",
+    );
+    const params = {
+      seriesId: validateSeriesId(rawParams.seriesId),
+      round: validateIntRange(rawParams.round, "round", 1, Number.MAX_SAFE_INTEGER),
+    };
+    if (rawParams.watchId !== undefined && rawParams.watchId !== null) {
+      params.watchId = validateWatchId(rawParams.watchId);
+    }
+    if (rawParams.pollIntervalMs !== undefined && rawParams.pollIntervalMs !== null) {
+      params.pollIntervalMs = validateIntRange(
+        rawParams.pollIntervalMs,
+        "pollIntervalMs",
+        MIN_WATCH_POLL_INTERVAL_MS,
+        MAX_WATCH_POLL_INTERVAL_MS,
+      );
+    }
+    if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
+      params.timeoutMs = validateIntRange(
+        rawParams.timeoutMs,
+        "timeoutMs",
+        MIN_WATCH_TIMEOUT_MS,
+        MAX_WATCH_TIMEOUT_MS,
+      );
+    }
+    if (rawParams.stallMs !== undefined && rawParams.stallMs !== null) {
+      params.stallMs = validateIntRange(rawParams.stallMs, "stallMs", 0, MAX_WATCH_TIMEOUT_MS);
+    }
+    if (rawParams.mode !== undefined && rawParams.mode !== null) {
+      if (typeof rawParams.mode !== "string" || !VALID_WATCH_MODES.includes(rawParams.mode.trim())) {
+        throw new SpireError("BAD_REQUEST", `mode must be one of: ${VALID_WATCH_MODES.join(", ")}.`);
+      }
+      params.mode = rawParams.mode.trim();
+    }
+    if (rawParams.unattendedOptIn !== undefined && rawParams.unattendedOptIn !== null) {
+      if (typeof rawParams.unattendedOptIn !== "boolean") {
+        throw new SpireError("BAD_REQUEST", "unattendedOptIn must be a boolean.");
+      }
+      params.unattendedOptIn = rawParams.unattendedOptIn;
+    }
+    if (rawParams.followUpBudget !== undefined && rawParams.followUpBudget !== null) {
+      params.followUpBudget = validateFollowUpBudget(rawParams.followUpBudget);
+    }
+    if (rawParams.label !== undefined && rawParams.label !== null) {
+      if (typeof rawParams.label !== "string" || rawParams.label.trim().length > 256) {
+        throw new SpireError("BAD_REQUEST", "label must be a string of at most 256 characters.");
+      }
+      params.label = rawParams.label.trim();
+    }
+    if (params.mode === "unattended") {
+      if (params.unattendedOptIn !== true) {
+        throw new SpireError(
+          "UNATTENDED_OPT_IN_REQUIRED",
+          "Unattended watch mode requires explicit unattendedOptIn: true.",
+        );
+      }
+      if (!params.followUpBudget) {
+        throw new SpireError(
+          "BAD_REQUEST",
+          "Unattended watch mode requires an explicit bounded followUpBudget.",
+        );
+      }
+    }
+    return params;
+  }
+
+  if (action === "watches.list") {
+    if (rawParams === undefined) return {};
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "watches.list params must be a JSON object.");
+    }
+    assertAllowedKeys(rawParams, ["status", "seriesId", "limit"], "watches.list params");
+    const params = {};
+    if (rawParams.status !== undefined && rawParams.status !== null) {
+      if (typeof rawParams.status !== "string" || !VALID_WATCH_STATUSES.includes(rawParams.status.trim())) {
+        throw new SpireError("BAD_REQUEST", `status must be one of: ${VALID_WATCH_STATUSES.join(", ")}.`);
+      }
+      params.status = rawParams.status.trim();
+    }
+    if (rawParams.seriesId !== undefined && rawParams.seriesId !== null) {
+      params.seriesId = validateSeriesId(rawParams.seriesId);
+    }
+    if (rawParams.limit !== undefined && rawParams.limit !== null) {
+      params.limit = validateIntRange(rawParams.limit, "limit", 1, MAX_WATCH_LIST_LIMIT);
+    }
+    return params;
+  }
+
+  if (action === "watches.show" || action === "watches.cancel") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", `${action} requires a params object.`);
+    }
+    const allowed = action === "watches.cancel" ? ["watchId", "reason"] : ["watchId"];
+    assertAllowedKeys(rawParams, allowed, `${action} params`);
+    const params = { watchId: validateWatchId(rawParams.watchId) };
+    if (action === "watches.cancel" && rawParams.reason !== undefined && rawParams.reason !== null) {
+      if (typeof rawParams.reason !== "string" || rawParams.reason.trim().length > 512) {
+        throw new SpireError("BAD_REQUEST", "reason must be a string of at most 512 characters.");
+      }
+      params.reason = rawParams.reason.trim();
+    }
+    return params;
+  }
+
+  if (action === "events.list") {
+    if (rawParams === undefined) return {};
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "events.list params must be a JSON object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      ["watchId", "status", "kind", "actionableOnly", "pendingOnly", "limit"],
+      "events.list params",
+    );
+    const params = {};
+    if (rawParams.watchId !== undefined && rawParams.watchId !== null) {
+      params.watchId = validateWatchId(rawParams.watchId);
+    }
+    if (rawParams.status !== undefined && rawParams.status !== null) {
+      if (typeof rawParams.status !== "string" || !VALID_EVENT_STATUSES.includes(rawParams.status.trim())) {
+        throw new SpireError("BAD_REQUEST", `status must be one of: ${VALID_EVENT_STATUSES.join(", ")}.`);
+      }
+      params.status = rawParams.status.trim();
+    }
+    if (rawParams.kind !== undefined && rawParams.kind !== null) {
+      if (typeof rawParams.kind !== "string" || !VALID_EVENT_KINDS.includes(rawParams.kind.trim())) {
+        throw new SpireError("BAD_REQUEST", `kind must be one of: ${VALID_EVENT_KINDS.join(", ")}.`);
+      }
+      params.kind = rawParams.kind.trim();
+    }
+    if (rawParams.actionableOnly !== undefined && rawParams.actionableOnly !== null) {
+      if (typeof rawParams.actionableOnly !== "boolean") {
+        throw new SpireError("BAD_REQUEST", "actionableOnly must be a boolean.");
+      }
+      params.actionableOnly = rawParams.actionableOnly;
+    }
+    if (rawParams.pendingOnly !== undefined && rawParams.pendingOnly !== null) {
+      if (typeof rawParams.pendingOnly !== "boolean") {
+        throw new SpireError("BAD_REQUEST", "pendingOnly must be a boolean.");
+      }
+      params.pendingOnly = rawParams.pendingOnly;
+    }
+    if (rawParams.limit !== undefined && rawParams.limit !== null) {
+      params.limit = validateIntRange(rawParams.limit, "limit", 1, MAX_EVENT_LIST_LIMIT);
+    }
+    return params;
+  }
+
+  if (action === "events.decide") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "events.decide requires a params object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      ["eventId", "watchId", "action", "summary", "recommendation", "launchConfig", "consumerId"],
+      "events.decide params",
+    );
+    const eventId = validateEventId(rawParams.eventId);
+    if (typeof rawParams.action !== "string" || !VALID_DECISION_ACTIONS.includes(rawParams.action.trim())) {
+      throw new SpireError("BAD_REQUEST", `action must be one of: ${VALID_DECISION_ACTIONS.join(", ")}.`);
+    }
+    const actionName = rawParams.action.trim();
+    const params = { eventId, action: actionName };
+    if (rawParams.watchId !== undefined && rawParams.watchId !== null) {
+      params.watchId = validateWatchId(rawParams.watchId);
+    }
+    if (rawParams.summary !== undefined && rawParams.summary !== null) {
+      if (typeof rawParams.summary !== "string" || rawParams.summary.trim().length > 2048) {
+        throw new SpireError("BAD_REQUEST", "summary must be a string of at most 2048 characters.");
+      }
+      params.summary = rawParams.summary.trim();
+    }
+    if (rawParams.recommendation !== undefined && rawParams.recommendation !== null) {
+      if (typeof rawParams.recommendation !== "object" || Array.isArray(rawParams.recommendation)) {
+        throw new SpireError("BAD_REQUEST", "recommendation must be a JSON object.");
+      }
+      params.recommendation = rawParams.recommendation;
+    }
+    if (rawParams.consumerId !== undefined && rawParams.consumerId !== null) {
+      if (typeof rawParams.consumerId !== "string" || !rawParams.consumerId.trim() || rawParams.consumerId.trim().length > 128) {
+        throw new SpireError("BAD_REQUEST", "consumerId must be a non-empty string (at most 128 characters).");
+      }
+      params.consumerId = rawParams.consumerId.trim();
+    }
+    if (rawParams.launchConfig !== undefined && rawParams.launchConfig !== null) {
+      params.launchConfig = validateLaunchConfigObject(rawParams.launchConfig);
+    }
+    if (actionName === "launch" && !params.launchConfig) {
+      throw new SpireError("BAD_REQUEST", "events.decide with action 'launch' requires launchConfig.");
     }
     return params;
   }

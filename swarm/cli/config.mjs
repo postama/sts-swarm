@@ -111,6 +111,7 @@ export function statePaths(stateDir) {
     startupErrorPath: join(runtimeDir, "startup-error.json"),
     runtimeConfigPath: join(runtimeDir, "config.json"),
     controllerStatePath: join(canonicalStateDir, "controller-state.json"),
+    watchStatePath: join(canonicalStateDir, "watches-state.json"),
     defaultProfileDir: join(canonicalStateDir, "profile"),
   };
 }
