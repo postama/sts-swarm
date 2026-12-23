@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { arch, cpus, platform, totalmem } from "node:os";
 import { parseArgs } from "node:util";
@@ -19,6 +20,9 @@ const { values } = parseArgs({
     runs: { type: "string", default: "16" },
     "replay-rounds": { type: "string", default: "3" },
     width: { type: "string", default: "16" },
+    "fit-width": { type: "string" },
+    "rollout-checkpoint": { type: "string" },
+    "workload-output": { type: "string" },
     heads: { type: "string", default: "2" },
     layers: { type: "string", default: "1" },
     simulations: { type: "string", default: "1" },
@@ -41,6 +45,7 @@ const { values } = parseArgs({
 const runsPerRound = Number(values.runs);
 const replayRounds = Number(values["replay-rounds"]);
 const width = Number(values.width);
+const fitWidth = Number(values["fit-width"] ?? width);
 const heads = Number(values.heads);
 const layers = Number(values.layers);
 const simulations = Number(values.simulations);
@@ -56,8 +61,11 @@ assert(shardCounts.every((count) => Number.isInteger(count) && count >= 1 && cou
   "--shards takes comma-separated worker counts between 1 and 16");
 assert(!shardCounts.length || values.browser, "--shards requires --browser");
 assert(Number.isSafeInteger(batchSize) && batchSize >= 1, "--batch-size must be a positive integer");
+assert(Number.isSafeInteger(fitWidth) && fitWidth > 0 && fitWidth % heads === 0,
+  "Fit width must be a positive integer divisible by the number of heads");
 assert(Number.isSafeInteger(evalRuns) && evalRuns >= 0, "--eval-runs must be a nonnegative integer");
 assert(!evalRuns || values.browser, "--eval-runs requires --browser");
+assert(!evalRuns || fitWidth === width, "Cross-width fitting is for timing only");
 assert(Number.isSafeInteger(evalStartSeed) && evalStartSeed >= 0 && Number.isSafeInteger(evalStartSeed + evalRuns),
   "--eval-start-seed and the last evaluation seed must fit in a nonnegative safe integer");
 assert(!evalRuns || evalStartSeed >= baseSeed + runsPerRound * replayRounds || evalStartSeed + evalRuns <= baseSeed,
@@ -106,10 +114,15 @@ async function generateWorkload() {
   warmup_catalog();
 
   const architecture = { width, heads, layers };
-  const schema = campaignSchemaFor(architecture);
-  const modelBytes = freshCampaignModel(initSeed, schema);
-  const modelRevision = await sha256(modelBytes);
-  const modelU8 = new Uint8Array(modelBytes);
+  const rolloutSchema = campaignSchemaFor(architecture);
+  const modelU8 = values["rollout-checkpoint"]
+    ? new Uint8Array(await readFile(values["rollout-checkpoint"]))
+    : new Uint8Array(freshCampaignModel(initSeed, rolloutSchema));
+  const rolloutRevision = await sha256(modelU8);
+  const schema = fitWidth === width ? rolloutSchema : campaignSchemaFor({ ...architecture, width: fitWidth });
+  const modelBytes = fitWidth === width ? modelU8 : new Uint8Array(freshCampaignModel(initSeed, schema));
+  const modelRevision = fitWidth === width ? rolloutRevision : await sha256(modelBytes);
+  const experienceHash = createHash("sha256");
 
   const seriesId = `bench-${baseSeed}`;
   const chunks = [];
@@ -151,9 +164,9 @@ async function generateWorkload() {
       learning_rate: 0.003,
       tactical_replay_rounds: replayRounds,
       strategic_replay_rounds: 1,
-      model_revision: modelRevision,
+      model_revision: rolloutRevision,
     };
-    if (round === replayRounds) currentManifest = manifest;
+    if (round === replayRounds) currentManifest = { ...manifest, width: fitWidth };
 
     for (let index = 0; index < runsPerRound; index++) {
       const seed = startSeed + index;
@@ -165,6 +178,7 @@ async function generateWorkload() {
       );
       const gzBase64 = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
       const bytes = encodeCampaignExperience(manifest, index, gzBase64);
+      experienceHash.update(bytes);
       compressedBytes += bytes.byteLength;
       const result = { chunk_index: index, summary };
       chunks.push({ bytes, manifest, result });
@@ -201,6 +215,8 @@ async function generateWorkload() {
     schema,
     modelBytes,
     modelRevision,
+    rolloutRevision,
+    experienceSha256: experienceHash.digest("hex"),
     manifest: currentManifest,
     chunks,
     workload: {
@@ -304,11 +320,15 @@ async function runNodeTrainingPass(workloadData, trainCampaign) {
   // modifying production train_worker.mjs.
   const origStratMeanLoss = StrategicTrainer.prototype.meanLoss;
   const origTactMeanLoss = TacticalTrainer.prototype.meanLoss;
+  const origForward = TacticalTrainer.prototype.forward;
   const origTactStep = TacticalTrainer.prototype.step;
+  const timings = {
+    strategic: { targetForwardMs: 0, forwardBackwardMs: 0, diagnosticMs: 0, adamMs: 0 },
+    tactical: { forwardBackwardMs: 0, diagnosticMs: 0, adamMs: 0 },
+  };
   let experienceRecorded = false;
   let stratInitialDone = false;
   let tactInitialDone = false;
-  let stepMs = 0;
   let stepCount = 0;
 
   const ensureExperienceRecorded = () => {
@@ -320,7 +340,9 @@ async function runNodeTrainingPass(workloadData, trainCampaign) {
 
   StrategicTrainer.prototype.meanLoss = function (...args) {
     ensureExperienceRecorded();
+    const start = performance.now();
     const res = origStratMeanLoss.apply(this, args);
+    timings.strategic.diagnosticMs += performance.now() - start;
     if (!stratInitialDone) {
       stratInitialDone = true;
       recordStage(stages, "strategic_initial_loss", t0);
@@ -329,21 +351,35 @@ async function runNodeTrainingPass(workloadData, trainCampaign) {
   };
   TacticalTrainer.prototype.meanLoss = function (...args) {
     ensureExperienceRecorded();
+    const start = performance.now();
     const res = origTactMeanLoss.apply(this, args);
+    timings.tactical.diagnosticMs += performance.now() - start;
     if (!tactInitialDone) {
       tactInitialDone = true;
       recordStage(stages, "tactical_initial_loss", t0);
     }
     return res;
   };
+  TacticalTrainer.prototype.forward = function (inputs, labels, gradients) {
+    if (labels && !gradients) return origForward.call(this, inputs, labels, gradients);
+    const start = performance.now();
+    const result = origForward.call(this, inputs, labels, gradients);
+    const brain = this instanceof StrategicTrainer ? timings.strategic : timings.tactical;
+    if (gradients) brain.forwardBackwardMs += performance.now() - start;
+    else if (brain === timings.strategic) brain.targetForwardMs += performance.now() - start;
+    return result;
+  };
   TacticalTrainer.prototype.step = function (...args) {
     const s0 = performance.now();
-    try {
-      return origTactStep.apply(this, args);
-    } finally {
-      stepMs += performance.now() - s0;
+    const result = origTactStep.apply(this, args);
+    const elapsed = performance.now() - s0;
+    if (this instanceof StrategicTrainer) {
+      timings.strategic.adamMs += elapsed;
+    } else {
+      timings.tactical.adamMs += elapsed;
       stepCount++;
     }
+    return result;
   };
 
   let peakArrayBuffersPreGc = 0;
@@ -384,8 +420,9 @@ async function runNodeTrainingPass(workloadData, trainCampaign) {
 
     return {
       totalTrainMs,
-      optimizerStepMs: Number(stepMs.toFixed(2)),
+      optimizerStepMs: Number(timings.tactical.adamMs.toFixed(2)),
       optimizerStepCount: stepCount,
+      timings,
       tacticalExamplesPerSec: tacticalEpochMs > 0
         ? Number(((result.examples * result.epochs.length) / (tacticalEpochMs / 1000)).toFixed(2))
         : 0,
@@ -418,12 +455,25 @@ async function runNodeTrainingPass(workloadData, trainCampaign) {
   } finally {
     StrategicTrainer.prototype.meanLoss = origStratMeanLoss;
     TacticalTrainer.prototype.meanLoss = origTactMeanLoss;
+    TacticalTrainer.prototype.forward = origForward;
     TacticalTrainer.prototype.step = origTactStep;
     delete globalThis.self.postMessage;
   }
 }
 
-async function runBrowserTrainingPass(workloadData) {
+function workloadPayload({ modelBytes, manifest, chunks }) {
+  return JSON.stringify({
+    modelBase64: Buffer.from(modelBytes).toString("base64"),
+    manifest,
+    chunks: chunks.map(({ bytes, manifest, result }) => ({
+      bytesBase64: Buffer.from(bytes).toString("base64"),
+      manifest,
+      result,
+    })),
+  });
+}
+
+async function runBrowserTrainingPass(workloadData, payload) {
   const files = await loadSwarmAssets(values["skip-build"]);
   if (shardCounts.length || batchSize !== 16) {
     for (const name of ["tactical_shards.mjs", "tactical_shard_worker.mjs", "tactical_shard_bench_worker.mjs"]) {
@@ -509,15 +559,6 @@ async function runBrowserTrainingPass(workloadData) {
   </script>`;
   files.set("/__training_bench.html", { type: "text/html", raw: Buffer.from(benchHtml) });
 
-  const payload = JSON.stringify({
-    modelBase64: Buffer.from(workloadData.modelBytes).toString("base64"),
-    manifest: workloadData.manifest,
-    chunks: workloadData.chunks.map(({ bytes, manifest, result }) => ({
-      bytesBase64: Buffer.from(bytes).toString("base64"),
-      manifest,
-      result,
-    })),
-  });
   files.set("/__training_payload.json", { type: "application/json", raw: Buffer.from(payload) });
 
   const { server, origin } = await serve(files);
@@ -643,6 +684,8 @@ function evaluateCheckpoints(serial, sharded, manifest) {
 }
 
 const workloadData = await generateWorkload();
+const payload = values.browser || values["workload-output"] ? workloadPayload(workloadData) : null;
+if (values["workload-output"]) await writeFile(values["workload-output"], payload);
 const breakdown = values.breakdown ? await measureInputBreakdown(workloadData.chunks, workloadData.schema) : null;
 
 const runs = [];
@@ -658,7 +701,7 @@ try {
   globalThis.self = prevSelf;
 }
 
-const browserResult = values.browser ? await runBrowserTrainingPass(workloadData) : null;
+const browserResult = values.browser ? await runBrowserTrainingPass(workloadData, payload) : null;
 
 const summary = {
   timestamp: new Date().toISOString(),
@@ -672,8 +715,10 @@ const summary = {
     nodeVersion: process.version,
     exposeGc: typeof globalThis.gc === "function",
   },
-  config: { runsPerRound, replayRounds, width, heads, layers, simulations, character, baseSeed, initSeed, repetitions, batchSize },
+  config: { runsPerRound, replayRounds, width, fitWidth, heads, layers, simulations, character, baseSeed, initSeed, repetitions, batchSize },
   inputModelSha256: workloadData.modelRevision,
+  rolloutModelSha256: workloadData.rolloutRevision,
+  experienceSha256: workloadData.experienceSha256,
   workload: workloadData.workload,
   breakdown,
   runs,

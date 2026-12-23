@@ -23,3 +23,23 @@ test("repeated training benchmarks start from the same model and experience", as
   }));
   assert.deepEqual(reports[1], reports[0]);
 });
+
+test("changing fit width keeps the rollout checkpoint and recorded frames fixed", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "spire-training-width-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const run = promisify(execFile);
+  const measure = async (width) => {
+    const output = join(dir, `width-${width}.json`);
+    await run(process.execPath, [
+      "training_memory_bench.mjs", "--runs", "1", "--replay-rounds", "1",
+      "--fit-width", String(width), "--output", output,
+    ], { cwd: import.meta.dirname });
+    return JSON.parse(await readFile(output, "utf8"));
+  };
+  const original = await measure(16);
+  const wider = await measure(32);
+  assert.equal(wider.rolloutModelSha256, original.rolloutModelSha256);
+  assert.equal(wider.experienceSha256, original.experienceSha256);
+  assert.equal(wider.runs[0].report.examples, original.runs[0].report.examples);
+  assert.notEqual(wider.inputModelSha256, original.inputModelSha256);
+});
