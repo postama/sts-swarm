@@ -19,6 +19,7 @@ import { validateRequestId } from "./controller_store.mjs";
 import { probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
 import { loadLaunchConfigFile } from "./launch_config.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
+import { runMcpStdioServer } from "./mcp_server.mjs";
 import {
   captureAnalyzeEvidence,
   captureBehaviorEvidence,
@@ -102,6 +103,7 @@ const USAGE = [
   "  spire watches cancel <WATCH_ID> [--reason TEXT] [--state-dir PATH] [--json]",
   "  spire events list [--watch-id ID] [--status STATUS] [--kind KIND] [--actionable-only] [--pending-only] [--limit N] [--state-dir PATH] [--json]",
   "  spire events decide <EVENT_ID> --action recommend|acknowledge|dismiss|launch [--watch-id ID] [--summary TEXT] [--input PATH] [--config PATH] [--consumer-id ID] [--state-dir PATH] [--json]",
+  "  spire mcp serve [--state-dir PATH] [--archive-dir PATH] [--enable-controller]",
 ].join("\n");
 
 function parseStrictInt(raw, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
@@ -1378,6 +1380,7 @@ export async function runCli(argv = process.argv.slice(2)) {
         action: { type: "string" },
         summary: { type: "string" },
         "consumer-id": { type: "string" },
+        "enable-controller": { type: "boolean", default: false },
         json: { type: "boolean", default: false },
       },
     });
@@ -1537,6 +1540,16 @@ export async function runCli(argv = process.argv.slice(2)) {
     } else if (group === "events" && command === "decide") {
       commandKey = "events.decide";
       result = await handleEventsDecide(values, rest);
+    } else if (group === "mcp" && command === "serve") {
+      if (rest.length > 0) {
+        throw new SpireError("BAD_ARGS", `Unexpected positional arguments for 'mcp serve'.\n${USAGE}`);
+      }
+      await runMcpStdioServer({
+        stateDir: values["state-dir"] ?? null,
+        archiveDir: values["archive-dir"] ?? null,
+        enableController: Boolean(values["enable-controller"]),
+      });
+      return 0;
     } else {
       throw new SpireError("BAD_ARGS", USAGE);
     }
