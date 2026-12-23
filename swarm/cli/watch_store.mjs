@@ -11,6 +11,7 @@ export const DEFAULT_WATCH_TIMEOUT_MS = 300_000;
 export const MIN_WATCH_TIMEOUT_MS = 1_000;
 export const MAX_WATCH_TIMEOUT_MS = 86_400_000;
 export const DEFAULT_WATCH_STALL_MS = 30_000;
+export const MAX_WATCH_POLL_TIMEOUT_MS = 10_000;
 export const MAX_WATCH_LIST_LIMIT = 100;
 export const MAX_EVENT_LIST_LIMIT = 100;
 export const MAX_ACTIVE_WATCHES = 32;
@@ -276,12 +277,29 @@ export class WatchStore {
     const events = parsed.events && typeof parsed.events === "object" && !Array.isArray(parsed.events)
       ? parsed.events
       : {};
-    return new WatchStore(filePath, {
+    const store = new WatchStore(filePath, {
       version: WATCH_STORE_VERSION,
       scope: normalizedScope,
       watches,
       events,
     });
+    store.resetConnectedStallClocks({ markInterveningDisconnect: true });
+    return store;
+  }
+
+  resetConnectedStallClocks({ markInterveningDisconnect = false } = {}) {
+    for (const watch of Object.values(this.#state.watches)) {
+      if (!watch || typeof watch !== "object" || watch.status !== "active") continue;
+      const hadPriorActivity = watch.lastPolledAt !== null ||
+        watch.lastObservation !== null ||
+        watch.connectedObservations > 0 ||
+        watch.lastConnectedProgressAt !== null;
+      watch.connectedObservations = 0;
+      watch.lastConnectedProgressAt = null;
+      if (markInterveningDisconnect && hadPriorActivity) {
+        watch.interveningDisconnect = true;
+      }
+    }
   }
 
   get scope() {
@@ -476,10 +494,57 @@ export class WatchStore {
     return { created: true, event };
   }
 
+  #expireWatch(watch, now) {
+    watch.status = "timed_out";
+    watch.completedAt = now;
+    watch.updatedAt = now;
+    const eventId = `evt:${watch.watchId}:watch_timeout`;
+    const reason = (watch.interveningDisconnect && watch.lastDisconnectReason && watch.connectedObservations === 0)
+      ? `Watch '${watch.watchId}' reached deadline while disconnected (${watch.lastDisconnectReason}).`
+      : `Watch '${watch.watchId}' timed out after ${watch.timeoutMs}ms waiting for series '${watch.seriesId}' round ${watch.round}. Last state: ${watch.lastObservation?.progress?.reason ?? "pending"}`;
+    const { event } = this.#ensureEvent({
+      eventId,
+      watchId: watch.watchId,
+      kind: "watch_timeout",
+      actionable: true,
+      seriesId: watch.seriesId,
+      round: watch.round,
+      reason,
+      observation: watch.lastObservation,
+      now,
+    });
+    return event;
+  }
+
+  async expireWatchIfDue(watchId, { now = Date.now() } = {}) {
+    const watch = this.#state.watches[watchId];
+    if (!watch || watch.status !== "active" || now < watch.deadlineAt) {
+      return { watch: watch ? structuredClone(watch) : null, event: null, transitioned: false };
+    }
+    const prevWatch = structuredClone(watch);
+    const prevEvents = structuredClone(this.#state.events);
+    const emittedEvent = this.#expireWatch(watch, now);
+    try {
+      await this.persist();
+    } catch (error) {
+      this.#state.watches[watchId] = prevWatch;
+      this.#state.events = prevEvents;
+      throw error;
+    }
+    return {
+      watch: structuredClone(watch),
+      event: emittedEvent ? structuredClone(emittedEvent) : null,
+      transitioned: true,
+    };
+  }
+
   async recordWatchObservation(watchId, response, { now = Date.now(), disconnectError = null } = {}) {
     const watch = this.#state.watches[watchId];
     if (!watch || watch.status !== "active") {
       return { watch: watch ? structuredClone(watch) : null, event: null, transitioned: false };
+    }
+    if (now >= watch.deadlineAt) {
+      return await this.expireWatchIfDue(watchId, { now });
     }
 
     const prevWatch = structuredClone(watch);
@@ -501,25 +566,6 @@ export class WatchStore {
       watch.lastDisconnectReason = disconnectError?.message
         ?? response?.error?.message
         ?? `Swarm connection is ${response?.connection?.state ?? "disconnected"}.`;
-
-      if (now >= watch.deadlineAt) {
-        watch.status = "timed_out";
-        watch.completedAt = now;
-        transitioned = true;
-        const eventId = `evt:${watchId}:watch_timeout`;
-        const { event } = this.#ensureEvent({
-          eventId,
-          watchId,
-          kind: "watch_timeout",
-          actionable: true,
-          seriesId: watch.seriesId,
-          round: watch.round,
-          reason: `Watch '${watchId}' reached deadline while disconnected (${watch.lastDisconnectReason}).`,
-          observation: watch.lastObservation,
-          now,
-        });
-        emittedEvent = event;
-      }
     } else {
       const progress = summarizeProgress(response.progress);
       const observedAt = Number.isSafeInteger(response.observedAt) ? response.observedAt : now;
@@ -617,23 +663,6 @@ export class WatchStore {
           seriesId: watch.seriesId,
           round: watch.round,
           reason: `No round ${watch.round} progress observed for ${noProgressMs}ms while connected (stall threshold ${watch.stallMs}ms). Last state: ${progress?.reason ?? "pending"}`,
-          observation: watch.lastObservation,
-          now,
-        });
-        emittedEvent = event;
-      } else if (now >= watch.deadlineAt) {
-        watch.status = "timed_out";
-        watch.completedAt = now;
-        transitioned = true;
-        const eventId = `evt:${watchId}:watch_timeout`;
-        const { event } = this.#ensureEvent({
-          eventId,
-          watchId,
-          kind: "watch_timeout",
-          actionable: true,
-          seriesId: watch.seriesId,
-          round: watch.round,
-          reason: `Watch '${watchId}' timed out after ${watch.timeoutMs}ms waiting for series '${watch.seriesId}' round ${watch.round}.`,
           observation: watch.lastObservation,
           now,
         });
@@ -822,4 +851,84 @@ export class WatchStore {
       decision: structuredClone(event.decision),
     };
   }
+}
+
+export async function pollActiveWatch({
+  watchStore,
+  watch,
+  queryRoundProgress,
+  isReady = true,
+  unavailableReason = null,
+  now = () => Date.now(),
+  maxPollTimeoutMs = MAX_WATCH_POLL_TIMEOUT_MS,
+}) {
+  const startNow = now();
+  if (startNow >= watch.deadlineAt) {
+    return await watchStore.expireWatchIfDue(watch.watchId, { now: startNow });
+  }
+  if (watch.lastPolledAt != null && (startNow - watch.lastPolledAt) < watch.pollIntervalMs) {
+    return { watch, event: null, transitioned: false, skipped: true };
+  }
+  if (!isReady) {
+    return await watchStore.recordWatchObservation(watch.watchId, null, {
+      now: startNow,
+      disconnectError: new Error(unavailableReason ?? "Daemon browser is unavailable."),
+    });
+  }
+
+  const remainingMs = watch.deadlineAt - startNow;
+  const pollTimeoutMs = Math.max(1, Math.min(maxPollTimeoutMs, remainingMs));
+  let response = null;
+  let disconnectError = null;
+  let deadlineTimer = null;
+  let timedOutAtDeadline = false;
+
+  try {
+    const queryPromise = Promise.resolve().then(() => queryRoundProgress(
+      { seriesId: watch.seriesId, round: watch.round },
+      { timeoutMs: pollTimeoutMs, remainingMs, deadlineAt: watch.deadlineAt },
+    ));
+    // Prevent unhandled rejection if the deadline timer wins before queryPromise settles.
+    queryPromise.catch(() => {});
+
+    const deadlinePromise = new Promise((resolve) => {
+      deadlineTimer = setTimeout(() => {
+        timedOutAtDeadline = true;
+        resolve({ __watchTimedOut: true });
+      }, remainingMs);
+      deadlineTimer.unref?.();
+    });
+
+    const raced = await Promise.race([queryPromise, deadlinePromise]);
+    clearTimeout(deadlineTimer);
+    deadlineTimer = null;
+
+    if (timedOutAtDeadline || raced?.__watchTimedOut) {
+      return await watchStore.expireWatchIfDue(watch.watchId, { now: Math.max(now(), watch.deadlineAt) });
+    }
+    response = raced;
+  } catch (error) {
+    if (deadlineTimer !== null) {
+      clearTimeout(deadlineTimer);
+      deadlineTimer = null;
+    }
+    disconnectError = error;
+  }
+
+  const finishNow = now();
+  const isTimeoutError = disconnectError?.code === "BROWSER_TIMEOUT" ||
+    disconnectError?.code === "REQUEST_TIMEOUT" ||
+    response?.error?.code === "BROWSER_TIMEOUT" ||
+    response?.error?.code === "REQUEST_TIMEOUT";
+  if (
+    finishNow >= watch.deadlineAt ||
+    (isTimeoutError && remainingMs <= maxPollTimeoutMs)
+  ) {
+    return await watchStore.expireWatchIfDue(watch.watchId, { now: Math.max(finishNow, watch.deadlineAt) });
+  }
+
+  return await watchStore.recordWatchObservation(watch.watchId, response, {
+    now: finishNow,
+    disconnectError,
+  });
 }

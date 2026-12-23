@@ -301,6 +301,27 @@ try {
   ]);
   assert.equal(unattendedWatch.code, 0, unattendedWatch.stderr || unattendedWatch.stdout);
 
+  // Also create a short-deadline unattended watch that expires BEFORE round 1 completes -> must emit watch_timeout and never authorize a follow-up launch!
+  const expiredUnattendedWatch = await runSpire([
+    "watches", "create", series1, "1",
+    "--watch-id", "watch-unattended-expired",
+    "--poll-interval-ms", "250",
+    "--timeout-ms", "1000",
+    "--stall-ms", "60000",
+    "--mode", "unattended",
+    "--unattended-opt-in",
+    "--budget-file", followUpBudgetPath,
+    "--state-dir", ctrlStateDir, "--json",
+  ]);
+  assert.equal(expiredUnattendedWatch.code, 0, expiredUnattendedWatch.stderr || expiredUnattendedWatch.stdout);
+
+  const expiredUnattendedEv = await waitFor(async () => {
+    const evs = await runSpire(["events", "list", "--watch-id", "watch-unattended-expired", "--kind", "watch_timeout", "--state-dir", ctrlStateDir, "--json"]);
+    return evs.json?.events?.length === 1 ? evs.json.events[0] : null;
+  }, "expired unattended watch emits watch_timeout before round completion", 10_000);
+  assert.equal(expiredUnattendedEv.kind, "watch_timeout");
+  assert.equal(expiredUnattendedEv.observation?.progress?.complete ?? false, false);
+
   // Boot a headless contributor so round 1 completes!
   await withChrome(options.chrome, async (devtools) => {
     const contribUrl = new URL("/control.html", service.origin);
@@ -421,6 +442,22 @@ try {
     assert.equal(retryLaunch.json.idempotentReplay, true);
     const followupSeriesId = retryLaunch.json.launch.seriesId;
     assert.ok(followupSeriesId && followupSeriesId !== series1);
+
+    // Confirm expired unattended watch never emitted round_completed after late completion and cannot authorize a launch
+    const expiredEvsAfterComplete = await runSpire(["events", "list", "--watch-id", "watch-unattended-expired", "--state-dir", ctrlStateDir, "--json"]);
+    assert.equal(expiredEvsAfterComplete.json.total, 1);
+    assert.equal(expiredEvsAfterComplete.json.events[0].kind, "watch_timeout");
+    const lateLaunchAttempt = await runSpire([
+      "events", "decide", expiredUnattendedEv.eventId,
+      "--watch-id", "watch-unattended-expired",
+      "--action", "launch",
+      "--summary", "Attempted launch from expired watch",
+      "--config", followupPath,
+      "--consumer-id", "det-unattended",
+      "--state-dir", ctrlStateDir, "--json",
+    ]);
+    assert.equal(lateLaunchAttempt.code, 1);
+    assert.equal(lateLaunchAttempt.json.error.code, "UNATTENDED_NOT_ALLOWED");
 
     // Confirm exactly 2 authorized series total (initial + 1 follow-up, zero duplicates)
     const finalCtrlState = JSON.parse(await readFile(join(ctrlStateDir, "controller-state.json"), "utf8"));

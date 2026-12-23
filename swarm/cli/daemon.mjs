@@ -41,6 +41,7 @@ import {
 } from "./status.mjs";
 import {
   checkFollowUpLaunchBudget,
+  pollActiveWatch,
   validateFollowUpBudget,
   WatchStore,
 } from "./watch_store.mjs";
@@ -632,7 +633,9 @@ export async function runDaemon(runtimeConfigPath) {
       );
     } catch (error) {
       const message = redactSecret(error?.message ?? "Observer query failed.", activeSecret);
-      const code = /not initialized|closed/i.test(message) ? "OBSERVER_NOT_READY" : "BROWSER_UNAVAILABLE";
+      const code = (error instanceof SpireError && error.code === "BROWSER_TIMEOUT")
+        ? "BROWSER_TIMEOUT"
+        : (/not initialized|closed/i.test(message) ? "OBSERVER_NOT_READY" : "BROWSER_UNAVAILABLE");
       return buildReportErrorResponse({
         code,
         message,
@@ -1805,31 +1808,13 @@ export async function runDaemon(runtimeConfigPath) {
       const activeWatches = watchStore.listActiveWatches();
       for (const watch of activeWatches) {
         if (shutdownController.signal.aborted || daemonState === "stopping" || daemonState === "stopped") break;
-        const now = Date.now();
-        if (watch.lastPolledAt != null && (now - watch.lastPolledAt) < watch.pollIntervalMs && now < watch.deadlineAt) {
-          continue;
-        }
-        if (daemonState !== "running" || !chrome?.isAlive() || !activeTab) {
-          await watchStore.recordWatchObservation(watch.watchId, null, {
-            now,
-            disconnectError: new Error(`Daemon is ${daemonState}; browser unavailable.`),
-          }).catch(() => {});
-          continue;
-        }
-        let response = null;
-        let disconnectError = null;
-        try {
-          response = await runObserverQuery(
-            "queryRoundProgress",
-            { seriesId: watch.seriesId, round: watch.round },
-            { timeoutMs: 10_000 },
-          );
-        } catch (error) {
-          disconnectError = error;
-        }
-        await watchStore.recordWatchObservation(watch.watchId, response, {
-          now: Date.now(),
-          disconnectError,
+        const isReady = daemonState === "running" && Boolean(chrome?.isAlive()) && Boolean(activeTab);
+        await pollActiveWatch({
+          watchStore,
+          watch,
+          isReady,
+          unavailableReason: `Daemon is ${daemonState}; browser unavailable.`,
+          queryRoundProgress: (params, { timeoutMs }) => runObserverQuery("queryRoundProgress", params, { timeoutMs }),
         }).catch(() => {});
       }
     } finally {
@@ -2259,6 +2244,7 @@ export async function runDaemon(runtimeConfigPath) {
         });
         await lifecyclePromise;
         await refreshObserverStatus();
+        watchStore?.resetConnectedStallClocks({ markInterveningDisconnect: true });
         startWatchLoop();
         return currentStatusPayload();
       }

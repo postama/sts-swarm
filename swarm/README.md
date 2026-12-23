@@ -703,8 +703,13 @@ client disconnects and daemon restarts without changing swarm lifecycle state:
 
 - **Restart, reconnect & disconnect semantics:** Active watches reload with
   their original scope and `deadlineAt` after `spire swarm reconnect` or a
-  daemon restart. Disconnected periods never establish a stall or completed
-  work; stall detection resumes from connected progress observations only.
+  daemon restart. Each poll honors `deadlineAt` before starting or accepting a
+  response and bounds the query to the remaining time; once expired, the watch
+  emits `watch_timeout` with its last timely progress rather than accepting a
+  late completion. Disconnected or daemon-stopped periods never establish a
+  stall or completed work: daemon recovery and reconnect reset the connected
+  stall clock while retaining `deadlineAt` and last timely evidence, so stall
+  detection resumes from fresh connected progress observations only.
 - **Deduplicated events & budget rejections:** Watches persist one event per
   terminal transition (`round_completed`, `round_stalled`, `round_paused`,
   `round_canceled`, `watch_timeout`), and controller `BUDGET_EXCEEDED`
