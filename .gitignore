@@ -4,6 +4,7 @@
 *.pem
 *.key
 /.local/
+/todo.md
 *-admin-key.json
 sim/_build/
 sim/deps/
