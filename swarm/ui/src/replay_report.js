@@ -31,6 +31,7 @@ export const MAX_ANALYZE_EXAMPLE_LIMIT = 25;
 export const DEFAULT_ANALYZE_TIMEOUT_MS = 30_000;
 export const MAX_ANALYZE_TIMEOUT_MS = 120_000;
 export const MAX_ANALYZE_SEEDS = 50;
+const ANALYZE_BLOB_START_TIMEOUT_MS = 3_000;
 
 export const REPLAY_RECORDING_SCOPE_CAVEAT =
   "Recorded decision windows contain reconstructed room routes, decisions, floor entry/exit HP and gold, combat opening hands, early-turn enemy snapshots, ordered actions, and enemy-phase HP/Block where recorded. Per-action board state, changing hands, historical inventories, and alternate map branches are not carried in recordings.";
@@ -792,7 +793,7 @@ export async function executeRoundsAnalyze({
             mode: "playback",
             kind: "analysis",
             signal: opController.signal,
-            startTimeoutMs: Math.max(1, remaining),
+            startTimeoutMs: Math.max(1, Math.min(remaining, ANALYZE_BLOB_START_TIMEOUT_MS)),
           });
           verifiedRecordings += 1;
           traces.push(trace);
