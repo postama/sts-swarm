@@ -11,27 +11,22 @@ use crate::baseline;
 use crate::belief::{self, KnownDeck};
 use crate::catalog::Potion;
 use crate::consequence::{Consequence, RunConsequence, RunOrCombatConsequence};
-use crate::features::{
-    prepare_combat_fast_frame, prepare_combat_frame_direct, prepare_position_frame, ElixirTerm,
-};
+use crate::features::ElixirTerm;
 use crate::merchant::ShopAction;
 use crate::model_observation::{
     combat_obs_key, engine_combat_action_with_cache, engine_run_action, observe_run_with_cache,
     CombatActionRef, CombatObsKey, EventPaymentRef, RewardActionRef, RunActionRef,
     RunItemActionRef, StaticObservationCache, TriggerMemo,
 };
-use crate::nn::{CampaignModel, FastInferenceContext};
 use crate::policy::{self, PolicyMode, PolicySelection};
 use crate::position::{self, ActionPreview, FrameOptions, PositionFrame, PositionOutcome};
 use crate::rng::Rng;
 use crate::run::{Run, RunAction, RunPhase};
 use crate::run_event::EventPayment;
-use crate::run_features::prepare_run_frame;
 use crate::run_items::{EncounterRewardKind, RunItemAction, RunItemDeckKind, RunItemPending};
 use crate::run_map::{ActRegion, RoomKind};
 use crate::run_rewards::{RewardAction, RewardClaim, RewardKind};
 use crate::search::{self, SearchConfig, SearchGuideOutput};
-use crate::tensor::{strategic_vocab, tactical_vocab, PreparedFrame};
 use crate::types::{ChooseEnemyTarget, Combat, CombatAction, CombatPhase};
 
 /// Default campaign decision limit matching `SpireSwarm.CampaignSelfPlay.@limit`.
@@ -370,86 +365,6 @@ pub trait CampaignDriver {
     }
 }
 
-/// Standard [`CampaignDriver`] backed directly by an in-memory [`CampaignModel`],
-/// storing [`PreparedFrame`] records.
-pub struct ModelCampaignDriver<'a> {
-    model: &'a CampaignModel,
-    tactical_ctx: FastInferenceContext,
-}
-
-impl<'a> ModelCampaignDriver<'a> {
-    pub fn new(model: &'a CampaignModel) -> Self {
-        Self {
-            model,
-            tactical_ctx: FastInferenceContext::new(),
-        }
-    }
-}
-
-impl CampaignDriver for ModelCampaignDriver<'_> {
-    type StrategicRecord = PreparedFrame;
-    type TacticalRecord = PreparedFrame;
-
-    fn on_strategic_frame(&mut self, _run: &Run, _frame: &StrategicFrame) -> Result<(), String> {
-        Ok(())
-    }
-
-    fn choose_strategic(
-        &mut self,
-        frame: &StrategicFrame,
-        mode: PolicyMode,
-        rng: &mut Rng,
-        collect: bool,
-    ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
-        let prepared = prepare_run_frame(&frame.observation, &frame.actions, &frame.previews)?;
-        let pred = self
-            .model
-            .strategic
-            .try_predict_frame(&prepared, strategic_vocab())?;
-        let policy_f64: Vec<f64> = pred.policy.into_iter().map(f64::from).collect();
-        let selection = policy::select_index(mode, &policy_f64, rng)?;
-        Ok((selection, if collect { Some(prepared) } else { None }))
-    }
-
-    fn predict_tactical(&mut self, frame: &PositionFrame) -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_position_frame(frame)?;
-        let pred = self
-            .model
-            .tactical
-            .try_predict_frame(&prepared, tactical_vocab())?;
-        Ok(SearchGuideOutput::from(pred))
-    }
-
-    fn record_tactical(&mut self, frame: &PositionFrame) -> Result<Self::TacticalRecord, String> {
-        prepare_position_frame(frame)
-    }
-
-    fn predict_tactical_direct(
-        &mut self,
-        combat: &Combat,
-        actions: &[CombatActionRef],
-        previews: &[ActionPreview],
-        cache: &StaticObservationCache,
-    ) -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_combat_fast_frame(combat, actions, previews, cache)?;
-        let pred = self
-            .model
-            .tactical
-            .predict_fast_frame(&prepared, &mut self.tactical_ctx)?;
-        Ok(SearchGuideOutput::from(pred))
-    }
-
-    fn record_tactical_direct(
-        &mut self,
-        combat: &Combat,
-        actions: &[CombatActionRef],
-        previews: &[ActionPreview],
-        cache: &StaticObservationCache,
-    ) -> Result<Self::TacticalRecord, String> {
-        prepare_combat_frame_direct(combat, actions, previews, cache)
-    }
-}
-
 /// Progress units (`floors + 2 * boss_clears`) matching `Runner.progress_units/2`.
 #[inline]
 pub fn progress_units(floors: usize, boss_clears: usize) -> usize {
@@ -508,17 +423,6 @@ pub fn course_floors(run: &Run) -> Result<usize, String> {
         total += (max_row + 1) as usize;
     }
     Ok(total)
-}
-
-/// Runs a full Acts I–III campaign using a [`CampaignModel`] directly.
-pub fn run_campaign_with_model(
-    run: Run,
-    policy_rng: Rng,
-    model: &CampaignModel,
-    config: &RunnerConfig,
-) -> Result<CampaignRunResult<PreparedFrame, PreparedFrame>, String> {
-    let mut driver = ModelCampaignDriver::new(model);
-    run_campaign_loop(run, policy_rng, &mut driver, config)
 }
 
 /// Runs a full Acts I–III campaign loop with a custom [`CampaignDriver`],

@@ -6,20 +6,20 @@ on:
   pull_request:
 
 jobs:
-  ml-pipeline:
-    name: ML Pipeline (ml/)
+  swarm-otp:
+    name: Swarm OTP (swarm/)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: erlef/setup-beam@v1
         with:
-          elixir-version: "1.18"
-          otp-version: "27"
+          elixir-version: "1.20"
+          otp-version: "29"
       - name: Fetch dependencies
-        working-directory: ml
+        working-directory: swarm
         run: MIX_OS_CONCURRENCY_LOCK=0 mix deps.get
       - name: Format check & tests
-        working-directory: ml
+        working-directory: swarm
         run: |
           MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
           MIX_OS_CONCURRENCY_LOCK=0 mix test
@@ -59,10 +59,6 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
           components: rustfmt
-      - uses: erlef/setup-beam@v1
-        with:
-          elixir-version: "1.18"
-          otp-version: "27"
       - name: Format check & Rust workspace tests
         run: |
           cargo fmt --manifest-path sim/Cargo.toml --check

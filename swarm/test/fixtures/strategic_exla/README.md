@@ -1,12 +1,5 @@
 # Strategic browser parity
 
-Regenerate the fixture from `ml/`.
-
-```sh
-MIX_OS_CONCURRENCY_LOCK=0 mix spire.export_strategic /tmp/spire-strategic-export
-cp /tmp/spire-strategic-export/parity.json.gz ../swarm/test/fixtures/strategic_exla/
-```
-
 The width-12 fixture contains trusted engine checkpoints and typed v3 inputs for six legal decisions from printed Act I–III boards (seed 102).
 The fixture uses an upgraded Ironclad deck and extra starting HP so the
 deterministic path reaches Act III. It records native CPU EXLA predictions,

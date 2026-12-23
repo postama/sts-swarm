@@ -6,27 +6,22 @@ representations, pure-AlphaZero self-play, and peer-to-peer browser compute.
 
 ## Architecture
 
-The repository is organized into three sibling packages with strict boundaries:
+The repository is organized into two sibling packages with strict boundaries:
 
-- **`sim/` — Deterministic simulator, features, and MCTS (`spire_core`, `spire_wasm`, `spire_nif`):**
+- **`sim/` — Deterministic simulator, features, and MCTS (`spire_core`, `spire_wasm`):**
   Complete solo board-game rules engine across all four characters (Ironclad,
   Silent, Defect, Watcher) and Ascension `0..13`, including bundled printed
   Acts I–III map layouts, Defect Orbs, row combat, Potions, Relics, Merchant,
   Events, structured mechanics, player-visible observations, deterministic
   single-step consequence previews, versioned worker checkpoints (`Spire.Codec`
   v1), and pure-AlphaZero MCTS. Compiles to `wasm32` (`spire_wasm`) for browser
-  Web Workers and as a native Rustler NIF (`spire_nif`) for `ml/`.
-- **[`ml/`](ml/README.md) — Unified 4-character Transformer + Pure AlphaZero & Strategic PPO (`:spire_ml`):**
-  Shared Encode-Board-Once pre-RMSNorm Transformer over structured mechanics
-  (no opaque card/relic ID memorization) with sparse action joins and pooled
-  per-actor simulator deltas. Calls `spire_core` via `spire_nif` for rollouts
-  and MCTS, and trains with `Nx`, `Axon`, `Polaris`, and `EXLA`.
+  Web Workers.
 - **[`swarm/`](swarm/README.md) — Browser-native P2P compute & learning swarm (`:spire_swarm`):**
   Pairs `spire_wasm` Web Workers (simulation, MCTS, and Float32 inference) with
-  pure `Float32Array` autograd + Adam in Web Workers (`< 1e-4` CPU EXLA parity),
-  Elixir/OTP/Popcorn (`:spire_swarm`), and a Svelte 5 PWA control plane over
-  WebRTC DataChannels with a Cloudflare Workers + SQLite Durable Object
-  signaling relay and same-origin TURN.
+  Tactical and Strategic Transformer training in Web Workers using
+  `Float32Array` autograd and Adam. Elixir/OTP/Popcorn coordinates peers and
+  work over WebRTC DataChannels. The Svelte PWA uses a Cloudflare Workers and
+  SQLite Durable Object signaling relay with same-origin TURN.
 
 ## Quick Start & Verification
 
@@ -36,15 +31,6 @@ Requires Rust (with `wasm32-unknown-unknown` target and `wasm-pack` for browser 
 
 ```sh
 cargo test --manifest-path sim/Cargo.toml -p spire_core
-```
-
-### Native ML Pipeline (`ml/`)
-
-```sh
-cd ml
-MIX_OS_CONCURRENCY_LOCK=0 mix deps.get
-MIX_OS_CONCURRENCY_LOCK=0 mix test
-MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 ```
 
 ### Browser Compute Swarm (`swarm/`)
@@ -68,7 +54,6 @@ node web/dev_server.mjs --skip-build --port 8787
 ## Documentation
 
 - [Project Specification](PROJECT_SPEC.md) — Durable design principles and architectural boundaries
-- [ML Pipeline & Experiments](ml/README.md) — Encoder, `spire_nif`, and native EXLA training
 - [Browser Compute Swarm](swarm/README.md) — P2P WebRTC protocol, Cloudflare deployment, Comparison Lab, Insights, and Roadmap
 - [Catalog Evidence & Rulings](docs/catalog.md) and [Printed Component Audit](docs/printed-audit.md)
 - [Worker Checkpoint Contract](docs/worker-checkpoints.md) — `Spire.Codec` v1 specification

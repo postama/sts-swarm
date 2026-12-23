@@ -4,10 +4,9 @@ A 100% browser-native, peer-to-peer compute and reinforcement-learning swarm.
 Browsers run the deterministic Rust simulator (`spire_wasm`) in Web Workers,
 exchange manifests, chunks, models, and experience blobs over WebRTC
 DataChannels, and retain the Elixir/OTP/Popcorn (`:spire_swarm`) runtime shell.
-Full-Run Self-Play is the sole browser workload and trains Tactical (combat
-MCTS) and Strategic (full-run PPO-Clip + GAE) models in Web Workers using pure
-`Float32Array` autograd and Adam—with no required native learner or cloud
-artifact store.
+Full-Run Self-Play trains Tactical (combat MCTS) and Strategic (full-run
+PPO-Clip + GAE) models in Web Workers using `Float32Array` autograd and Adam.
+Peers store training artifacts locally in IndexedDB.
 
 ## Unified Browser App (PWA)
 
@@ -997,6 +996,5 @@ ambiguous or incomplete observations, and directional reversal.
 - **Optional R2 `PUT /blobs/:hash` auth:** Keep `SWARM_BLOBS` unbound unless
   needed; gate `PUT /blobs/:hash` with Cloudflare WAF/Access or signed upload
   tokens before enabling publicly.
-- **Cross-runtime float/libm & gzip:** Compare browser inference and training
-  numerics against the EXLA parity fixtures. Peers compare content hashes for
-  repeated browser self-play.
+- **Cross-browser determinism:** Compare canonical experience and transport
+  hashes for repeated self-play across browser engines.

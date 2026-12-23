@@ -11,10 +11,6 @@ use spire_core::campaign_self_play::{
 use spire_core::catalog::{BoardGameCatalog, Catalog, EnemyMove, EnemyPattern, Relic};
 use spire_core::combat::{CombatOptions, DecisionWindow};
 use spire_core::events::{simple_trigger, EventType, Reactions};
-use spire_core::ml_runner::{
-    tactical_collect_episode, tactical_evaluate_case, TacticalCase, TacticalEpisodeResult,
-    TacticalEvalPolicy, TacticalSuite,
-};
 use spire_core::model_observation::{
     engine_combat_action_with_cache, CombatActionRef, StaticObservationCache,
 };
@@ -538,55 +534,6 @@ fn committed_die_previews_preserve_reactions_and_chance_boundaries() {
         frame.previews[abacus_idx].consequence.boundary["op"],
         "draw"
     );
-}
-
-#[test]
-fn standalone_ml_runner_advances_out_of_die_modify() {
-    let bg = load_catalog();
-    let (combat, known) = build_die_modify_combat(&bg, 7, &["BGTheAbacus"], &["BGGamblersBrew"]);
-    let test_case = TacticalCase {
-        suite: TacticalSuite::ActOne,
-        character: Some(Character::Ironclad),
-        variant: "die_modify_fixture".to_owned(),
-        seed: 7,
-        combat,
-        rng: Rng::new(77),
-        deck: known.deck.clone(),
-        max_loss: 0,
-        min_damage: 0,
-    };
-
-    let model = zero_model(tactical_vocab().vocab_size());
-    let search_cfg = SearchConfig {
-        simulations: 4,
-        depth: 8,
-        exploration: 1.4,
-        dirichlet_noise: false,
-        frame_options: FrameOptions::default(),
-    };
-
-    let collected =
-        tactical_collect_episode(&bg, &test_case, &model, &search_cfg, 80, true).unwrap();
-    assert!(
-        matches!(collected, TacticalEpisodeResult::Completed { .. }),
-        "expected standalone tactical_collect_episode to complete without truncating in DieModify"
-    );
-
-    for policy in [
-        TacticalEvalPolicy::Random,
-        TacticalEvalPolicy::Greedy,
-        TacticalEvalPolicy::DirectPolicy(&model),
-        TacticalEvalPolicy::Mcts {
-            model: &model,
-            search: search_cfg,
-        },
-    ] {
-        let row = tactical_evaluate_case(&bg, &test_case, &policy, 80).unwrap();
-        assert!(
-            !row.truncated,
-            "expected standalone tactical_evaluate_case to finish without truncating"
-        );
-    }
 }
 
 struct AdversarialDieCampaignDriver {

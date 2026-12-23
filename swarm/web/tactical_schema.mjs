@@ -91,8 +91,8 @@ const categories = [
   "scope/zone_details",
 ];
 
-// Match SpireML.Export.Graph.parameters/2. Bias precedes kernel within a
-// dense layer, and board blocks follow their numerical layer order.
+// Bias precedes kernel within a dense layer, and board blocks follow their
+// numerical layer order.
 export function modelWeights({ width, layers, vocab_size }, valueName) {
   const tokenWidth = Math.floor(width / 2);
   const parameter = (name, shape) => ({ name, shape });

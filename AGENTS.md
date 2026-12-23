@@ -38,12 +38,12 @@ a focused bug fix) rather than accumulating large multi-step changes
 uncommitted. Routine commits for the requested work are already authorized.
 Run `git add` and `git commit` as separate commands so each uses its saved
 command approval. Run the relevant verification checks (`cargo test` from
-`sim/` for simulator/NIF changes, and `mix test` and
-`mix format --check-formatted` from `ml/` or `swarm/` for Elixir changes)
+`sim/` for simulator changes, and `mix test` and
+`mix format --check-formatted` from `swarm/` for Elixir changes)
 before committing.
 
 For shell commands in the Codex sandbox, set `MIX_OS_CONCURRENCY_LOCK=0` on
-every Mix invocation from the first attempt in both `ml/` and `swarm/`.
+every Mix invocation from the first attempt in `swarm/`.
 For example, run `MIX_OS_CONCURRENCY_LOCK=0 mix test` or
 `MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted`. Mix can build and
 run this project inside the sandbox without its local TCP build lock.
@@ -54,11 +54,6 @@ request escalation for Mix's local TCP lock or event subscription.
 
 Run `mix format` as a standalone command from the relevant Mix project.
 When formatting specific files, pass their paths as literal arguments.
-
-From `ml/`, run the tactical and strategic experiments with
-`MIX_OS_CONCURRENCY_LOCK=0 mix spire.tactical` and
-`MIX_OS_CONCURRENCY_LOCK=0 mix spire.strategic`, respectively, with any
-required arguments. Both tasks default to the accelerated Mix environment.
 
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each

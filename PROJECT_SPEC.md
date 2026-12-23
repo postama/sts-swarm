@@ -97,11 +97,9 @@ deterministic.
 
 The simulator package (`sim/`) uses Rust for the deterministic game loop,
 structured mechanics resolution, single-step consequence previews, public
-observations/feature encoding, and MCTS search—compiling ahead of time to
-WebAssembly (`wasm32`, `spire_wasm`) for browser Web Workers and as a native
-NIF (`spire_nif`) for the Elixir training pipeline (`ml/`). Elixir/OTP/Popcorn
-owns distributed swarm coordination, control/orchestration, and native `ml/`
-(`Nx`, `Axon`, `Polaris`, and `EXLA`).
+observations, feature encoding, and MCTS. It compiles to WebAssembly
+(`spire_wasm`) for browser Web Workers. Elixir/OTP/Popcorn in `swarm/` owns
+distributed peer coordination and work scheduling.
 
 Full-Run Self-Play is the browser swarm’s sole workload. It co-trains the
 Strategic and Tactical models in Web Workers using the same deterministic
@@ -109,12 +107,11 @@ simulator and search. Record rule corrections and known gameplay gaps in the
 catalog evidence.
 
 Preserve the interface between the simulator and the model so they can evolve
-independently, keeping `sim/`, `ml/`, and `swarm/` in sibling packages
-with explicit wire contracts.
+independently through explicit wire contracts between `sim/` and `swarm/`.
 
 The browser swarm executes deterministic rollouts, self-play, and model
 training directly in Web Workers over leaderless WebRTC DataChannels, with
-IndexedDB persistence and no required native learner or cloud artifact store.
+IndexedDB persistence.
 Peer connections, anti-entropy sync, and local caches are strictly scoped to
 channel, Ed25519 admin public key, and `engine_version` (pruning superseded
 engines automatically on load while preserving active runs across UI-only
@@ -137,8 +134,8 @@ numerical inputs and relationships alongside that representation where useful.
 
 Encode each public board once with a pre-RMSNorm Transformer. The value head
 reads the board directly. The policy head uses sparse action joins and pooled
-per-actor simulator deltas. Native and browser training share this architecture,
-with deterministic Float32 browser inference and training.
+per-actor simulator deltas. Browser inference and training use deterministic
+Float32 operations.
 
 Prefer a single unified model across all characters rather than forked
 per-character checkpoints or character-specific adapters. Playstyle differences
