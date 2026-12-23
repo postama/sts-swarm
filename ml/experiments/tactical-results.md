@@ -147,7 +147,7 @@ took 2.0–2.2% longer with filtering.
 
 - At matched optimizer steps, point estimates for overall win Brier score and HP MAE favored keeping all rows. At three epochs, the overall point estimates split between the arms. The reported 95% campaign-cluster intervals all include zero. Held-out Brier score worsened from 792 to 1,215 updates in both arms.
 - Omitting `34.84%` of training rows reduced three-epoch Tactical fitting time by `33.4%` (37.43 s to 24.93 s), including the four loss passes. The filtered arm took about `2.2%` longer at matched step counts.
-- Keep all rows in production. The trained-checkpoint comparison covers Act I, and the value-fitting differences are inconclusive. The [review](../../docs/architecture-ml-review.md#d3-measure-forced-row-filtering-beyond-act-i) tracks the later-act check and the playing-strength test needed before adopting filtering.
+- Keep all rows in production. The trained-checkpoint comparison covers Act I, and the value-fitting differences are inconclusive. [M9](#m9--forced-tactical-rows-beyond-act-i-stronger-checkpoint--coverage-check) tested a stronger checkpoint and measured later-act coverage.
 
 ## M9 · Forced Tactical rows beyond Act I (stronger checkpoint & coverage check)
 
@@ -232,4 +232,4 @@ stored report and reran small serial and parallel comparisons.
 
 - Keep all Tactical rows in production. Filtering reduced three-epoch fitting time by 34.2% (145.87 s to 96.02 s). The three-epoch and 2,658-step value differences remain inconclusive.
 - At 4,149 steps, filtering raised row-weighted HP MAE by 0.012283 (95% campaign-cluster interval [0.006069, 0.018239]), with the same direction in both action-count groups. Giving each campaign equal weight yielded a smaller increase of 0.006116 (95% paired interval [−0.000935, 0.013167]). The comparison covers Act I.
-- The [review](../../docs/architecture-ml-review.md#d3-measure-forced-row-filtering-beyond-act-i) tracks later-act coverage and the paired playing-strength check before any production change.
+- The separate 16-simulation probe included one campaign with completed Act II combats out of 256. Neither comparison panel included one (0 of 512 combined). The experiment estimates Act I value-fitting effects. It leaves later-act effects and campaign playing strength at matched training time unmeasured.

@@ -355,9 +355,14 @@ The review reran 42 Elixir tests, the formatter, 148 JavaScript tests, and
 the five-scenario Chrome suite with loopback access. The suite reproduced
 same-browser reissue after producer exit, learner refresh during collection
 and training, and pinned trainer execution with an explicit error when
-the pinned worker was missing. The remaining [review checks](../docs/architecture-ml-review.md#active-milestone)
-cover late-result delivery, simultaneous publication, live archive and
-restore, and sustained endurance.
+the pinned worker was missing. The [Chrome suite](web/preflight_recovery_test.mjs)
+checked that recomputation preserved one accepted result and one model
+revision after producer exit. The original announcement was absent from the
+post-recomputation check. The two-admin case checked eventual agreement with
+ordinary publication timing. Live checkpoint export and restore were outside
+the rehearsal. The [extended endurance trial](#8-extended-endurance-regression-milestone-8-follow-up)
+measured sustained training and repeated catch-up together and hit the admin
+memory ceiling at 54.2 minutes.
 
 ## 12. Local Tactical gradient sharding
 
