@@ -1,6 +1,6 @@
 import { encodeBrowserModel } from "../browser_model.mjs";
 import { readCampaignExperience } from "../campaign_experience.mjs";
-import { campaignSchemaFor, decodeCampaignModel } from "../campaign_model.mjs";
+import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "../campaign_model.mjs";
 import { createSharedDictionary, materializeFrame, packFrame } from "../experience_inputs.mjs";
 import { TacticalShardPool, tacticalShardGradient } from "../tactical_shards.mjs";
 import { TacticalTrainer, tacticalBatches } from "../tactical_trainer.mjs";
@@ -15,7 +15,9 @@ async function loadWorkload(url) {
   if (!response.ok) throw new Error(`Could not load workload at ${url}`);
   const { manifest, modelBase64, chunks } = await response.json();
   const schema = campaignSchemaFor(manifest);
-  const { tactical } = decodeCampaignModel(Uint8Array.fromBase64(modelBase64), schema);
+  const model = Uint8Array.fromBase64(modelBase64);
+  const { tactical } = decodeCampaignModel(model, schema);
+  const strategicEnd = 8 + new DataView(model.buffer).getUint32(4, true);
   const dictionary = createSharedDictionary(schema);
   const refs = [];
   for (const { bytesBase64, manifest: source, result } of chunks) {
@@ -29,7 +31,7 @@ async function loadWorkload(url) {
   }
   const dictionaryEntries = dictionary.seal();
   return {
-    manifest, schema, tactical,
+    manifest, schema, tactical, strategicBytes: model.slice(8, strategicEnd),
     examples: {
       refs, dictionaryEntries, length: refs.length,
       get(index) {
@@ -248,14 +250,55 @@ async function runGpu(gpu, workload) {
   }
 }
 
+async function runBudgetFit(gpu, workload, budgetMs, backend) {
+  const { schema, examples, manifest, tactical, strategicBytes } = workload;
+  const start = performance.now();
+  const deadline = start + budgetMs;
+  const cpu = backend === "fourWorkers" ? cpuTrainer(workload) : null;
+  const trainer = cpu ? null : gpuTrainer(gpu, workload);
+  const pool = cpu ? new TacticalShardPool(4, cpu, examples.dictionaryEntries) : null;
+  let steps = 0;
+  let frames = 0;
+  try {
+    train: for (let epoch = 1; ; epoch++) {
+      for (const batch of tacticalBatches(examples.length, manifest.start_seed + epoch, batchSize)) {
+        if (performance.now() >= deadline) break train;
+        if (cpu) {
+          await pool.update(cpu, examples, batch);
+        } else {
+          trainer.submit(framesFor(examples, batch), { training: true });
+          if ((steps + 1) % gpuQueueDepth === 0) await trainer.sync();
+        }
+        steps++;
+        frames += batch.length;
+      }
+    }
+    if (trainer) await trainer.sync();
+    const state = cpu ?? await trainer.checkpoint();
+    const checkpoint = new Uint8Array(encodeCampaignModel(strategicBytes,
+      encodeBrowserModel(state.weights, state.optimizer, schema)));
+    const elapsedMs = performance.now() - start;
+    if (state.optimizer.step !== tactical.optimizer.step + steps) throw new Error("Wrong optimizer step count");
+    return { elapsedMs, steps, frames, checkpoint: checkpoint.toBase64() };
+  } finally {
+    pool?.close();
+    trainer?.destroy();
+  }
+}
+
 const start = performance.now();
 const gpu = await openTacticalGpu();
 const gpuSetupMs = performance.now() - start;
 
-self.runTacticalFit = async (url, { checkOnly = false } = {}) => {
+self.runTacticalFit = async (url, { checkOnly = false, budgetMs, backend } = {}) => {
   const prepareStart = performance.now();
   const workload = await loadWorkload(url);
   const prepareMs = performance.now() - prepareStart;
+  if (budgetMs) {
+    const fit = await runBudgetFit(gpu, workload, budgetMs, backend);
+    return { width: workload.schema.width, examples: workload.examples.length, batchSize,
+      gpuSetupMs, gpuAdapter: gpu.info, prepareMs, budgetMs, backend, ...fit };
+  }
   const result = { width: workload.schema.width, examples: workload.examples.length, batchSize, epochs,
     gpuSetupMs, gpuAdapter: gpu.info, prepareMs, parity: await verify(gpu, workload),
     saturatedActivationLossError: await verifySaturation(gpu, workload) };

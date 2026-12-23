@@ -46,20 +46,24 @@ export class TacticalShardPool {
     });
   }
 
+  async update(trainer, examples, batch) {
+    const shardCount = Math.min(this.workers.length, batch.length);
+    const pending = [];
+    for (let shard = 0; shard < shardCount; shard++) {
+      const start = Math.floor(shard * batch.length / shardCount);
+      const end = Math.floor((shard + 1) * batch.length / shardCount);
+      const frames = Array.from(batch.subarray(start, end), (index) => examples.refs[index]);
+      pending.push(requestGradient(this.workers[shard], trainer.weights, frames));
+    }
+    // Promise.all keeps partition order even when shards finish out of order.
+    const shards = await Promise.all(pending);
+    const count = sumTacticalGradients(trainer.gradient, shards);
+    trainer.step(1 / count);
+  }
+
   async train(trainer, examples, seed, batchSize) {
     for (const batch of tacticalBatches(examples.length, seed, batchSize)) {
-      const shardCount = Math.min(this.workers.length, batch.length);
-      const pending = [];
-      for (let shard = 0; shard < shardCount; shard++) {
-        const start = Math.floor(shard * batch.length / shardCount);
-        const end = Math.floor((shard + 1) * batch.length / shardCount);
-        const frames = Array.from(batch.subarray(start, end), (index) => examples.refs[index]);
-        pending.push(requestGradient(this.workers[shard], trainer.weights, frames));
-      }
-      // Promise.all keeps partition order even when shards finish out of order.
-      const shards = await Promise.all(pending);
-      const count = sumTacticalGradients(trainer.gradient, shards);
-      trainer.step(1 / count);
+      await this.update(trainer, examples, batch);
     }
   }
 

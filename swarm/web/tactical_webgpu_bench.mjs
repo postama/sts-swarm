@@ -1,7 +1,7 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { cpus } from "node:os";
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { serve } from "./hosting.mjs";
@@ -10,8 +10,17 @@ const { positionals, values } = parseArgs({ allowPositionals: true, options: {
   chrome: { type: "string" },
   output: { type: "string" },
   check: { type: "boolean", default: false },
+  "budget-ms": { type: "string" },
+  "checkpoint-dir": { type: "string" },
 } });
 if (!positionals.length) throw new Error("Provide one or more saved training workload JSON files");
+const budgetMs = values["budget-ms"] === undefined ? undefined : Number(values["budget-ms"]);
+const checkpointDir = values["checkpoint-dir"];
+if (budgetMs !== undefined && (!Number.isSafeInteger(budgetMs) || budgetMs < 1 ||
+    !checkpointDir || values.check || positionals.length !== 1)) {
+  throw new Error("A positive --budget-ms requires --checkpoint-dir and one workload");
+}
+if (budgetMs) await mkdir(checkpointDir, { recursive: true });
 
 const web = new URL("./", import.meta.url);
 const files = new Map();
@@ -47,14 +56,23 @@ try {
     const report = { browser: browser.product, node: process.version, cpu: cpus()[0]?.model, cases: [] };
     for (const [i, path] of positionals.entries()) {
       const workload = basename(path);
-      const opts = JSON.stringify({ checkOnly: values.check });
       const url = `/workloads/${i}`;
       const inputSha256 = createHash("sha256").update(files.get(url).raw).digest("hex");
       console.error(`Running ${workload}`);
-      const result = await devtools.evaluate(tab.sessionId, `runTacticalFit(${JSON.stringify(url)}, ${opts})`);
-      report.cases.push({ workload, inputSha256, ...result });
+      for (const backend of budgetMs ? ["fourWorkers", "webgpu"] : [undefined]) {
+        const opts = JSON.stringify({ checkOnly: values.check, budgetMs, backend });
+        const result = await devtools.evaluate(tab.sessionId, `runTacticalFit(${JSON.stringify(url)}, ${opts})`);
+        if (budgetMs) {
+          const checkpoint = Buffer.from(result.checkpoint, "base64");
+          delete result.checkpoint;
+          result.checkpointPath = join(checkpointDir, `${backend}.swc2`);
+          result.checkpointSha256 = createHash("sha256").update(checkpoint).digest("hex");
+          await writeFile(result.checkpointPath, checkpoint);
+        }
+        report.cases.push({ workload, inputSha256, ...result });
+        console.log(JSON.stringify(report.cases.at(-1), null, 2));
+      }
       if (values.output) await writeFile(values.output, JSON.stringify(report, null, 2) + "\n");
-      console.log(JSON.stringify(report.cases.at(-1), null, 2));
     }
   }, { timeoutMs: 25 * 60_000 });
 } finally {
