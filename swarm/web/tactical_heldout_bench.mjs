@@ -80,10 +80,14 @@ async function main() {
     workers: { type: "string", default: "4" },
     "matched-cpu": { type: "string" },
     "matched-webgpu": { type: "string" },
+    checkpoint: { type: "string", multiple: true },
+    reference: { type: "string", default: "start" },
     output: { type: "string" },
   } });
   const [workloadPath, cpuPath, gpuPath] = positionals;
-  assert.equal(positionals.length, 3, "Provide the workload, four-worker CPU checkpoint, and WebGPU checkpoint");
+  const named = values.checkpoint ?? [];
+  assert(positionals.length === 3 || (positionals.length === 1 && named.length),
+    "Provide a workload and two checkpoints, or a workload with --checkpoint NAME=PATH");
   const [runs, startSeed, workers] = [values.runs, values.seed, values.workers].map(Number);
   assert(Number.isSafeInteger(runs) && runs > 0 && Number.isSafeInteger(workers) && workers > 0);
   assert(Number.isSafeInteger(startSeed) && startSeed >= 0 && Number.isSafeInteger(startSeed + runs));
@@ -91,13 +95,20 @@ async function main() {
   const heldOut = Array.from({ length: runs }, (_, i) => startSeed + i);
   const trainingSeeds = new Set(chunks.map(({ manifest, result }) => manifest.start_seed + result.chunk_index));
   assert(heldOut.every((seed) => !trainingSeeds.has(seed)), "Held-out seeds overlap recorded training runs");
-  const models = {
-    start: Buffer.from(modelBase64, "base64"),
-    fourWorkers: await readFile(cpuPath),
-    webgpu: await readFile(gpuPath),
-  };
+  const models = { start: Buffer.from(modelBase64, "base64") };
+  if (cpuPath) models.fourWorkers = await readFile(cpuPath);
+  if (gpuPath) models.webgpu = await readFile(gpuPath);
   if (values["matched-cpu"]) models.matchedCpu = await readFile(values["matched-cpu"]);
   if (values["matched-webgpu"]) models.matchedWebgpu = await readFile(values["matched-webgpu"]);
+  for (const spec of named) {
+    const equal = spec.indexOf("=");
+    const name = spec.slice(0, equal);
+    assert(equal > 0 && /^[a-z][a-z0-9-]*$/.test(name) && !Object.hasOwn(models, name),
+      "Expected a unique checkpoint name in NAME=PATH");
+    models[name] = await readFile(spec.slice(equal + 1));
+  }
+  assert(Object.hasOwn(models, values.reference), "Reference checkpoint is missing");
+  if (models.matchedCpu || models.matchedWebgpu) assert(models.fourWorkers && models.webgpu);
   const { width, heads, layers, character, simulations, ascension } = manifest;
   const options = { width, heads, layers, character, simulations, ascension, evaluation: true };
   const schema = campaignSchemaFor(options);
@@ -113,9 +124,22 @@ async function main() {
     wasmSha256: await sha256(await readFile(wasmUrl)),
     models: Object.fromEntries(await Promise.all(Object.entries(models).map(async ([backend, bytes]) =>
       [backend, { sha256: await sha256(bytes), ...scorePanel(panel, backend) }]))),
-    pairedFloors: pairedFloors(panel),
-    uncappedPairedFloors: pairedFloors(panel.filter(({ results }) => !results.fourWorkers.truncated && !results.webgpu.truncated)),
   };
+  if (models.fourWorkers && models.webgpu) {
+    report.pairedFloors = pairedFloors(panel);
+    report.uncappedPairedFloors = pairedFloors(panel.filter(({ results }) =>
+      !results.fourWorkers.truncated && !results.webgpu.truncated));
+  }
+  if (named.length) {
+    const reference = values.reference;
+    report.reference = reference;
+    report.comparisons = Object.fromEntries(Object.keys(models).filter((name) => name !== reference).map((name) =>
+      [name, {
+        all: pairedFloors(panel, reference, name),
+        uncapped: pairedFloors(panel.filter(({ results }) =>
+          !results[reference].truncated && !results[name].truncated), reference, name),
+      }]));
+  }
   if (models.matchedCpu || models.matchedWebgpu) {
     const cpu = models.matchedCpu ? "matchedCpu" : "fourWorkers";
     const gpu = models.matchedWebgpu ? "matchedWebgpu" : "webgpu";
