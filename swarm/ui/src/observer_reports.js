@@ -1,3 +1,4 @@
+import { sha256 } from "../../web/blobs.mjs";
 import {
   completedEvaluation,
   compatibleEvaluations,
@@ -17,6 +18,8 @@ export const DEFAULT_LIST_LIMIT = 20;
 export const MAX_LIST_LIMIT = 100;
 export const DEFAULT_SHOW_ROUND_LIMIT = 20;
 export const MAX_SHOW_ROUND_LIMIT = 50;
+export const DEFAULT_COMPARE_INPUTS_LIMIT = 100;
+export const MAX_COMPARE_INPUTS_LIMIT = 100;
 const MAX_MISSING_ROUNDS_LIST = 100;
 
 const percent = (part, total) => (total ? (100 * part) / total : null);
@@ -754,6 +757,104 @@ export function buildRoundsCompareReport(
   }
 
   return { ok: true, report };
+}
+
+function projectCompareResultInput(result) {
+  return {
+    manifest_id: result.manifest_id,
+    chunk_index: result.chunk_index,
+    peer_id: result.peer_id ?? null,
+    digest: result.digest ?? null,
+    summary: result.summary,
+  };
+}
+
+function canonicalJson(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+  const keys = Object.keys(value).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
+}
+
+export async function buildRoundsCompareInputsReport(
+  replica,
+  {
+    seriesId,
+    baselineRound,
+    comparisonRound,
+    offset = 0,
+    limit = DEFAULT_COMPARE_INPUTS_LIMIT,
+  } = {},
+) {
+  if (!Number.isInteger(offset) || offset < 0) {
+    return {
+      ok: false,
+      error: { code: "BAD_ARGS", message: "offset must be a non-negative integer." },
+    };
+  }
+  if (!isPositiveInt(limit) || limit > MAX_COMPARE_INPUTS_LIMIT) {
+    return {
+      ok: false,
+      error: { code: "BAD_ARGS", message: `limit must be an integer between 1 and ${MAX_COMPARE_INPUTS_LIMIT}.` },
+    };
+  }
+
+  // Reuse buildRoundsCompareReport for exact validation, completeness, and compatibility checks.
+  const compareCheck = buildRoundsCompareReport(replica, { seriesId, baselineRound, comparisonRound });
+  if (!compareCheck.ok) return compareCheck;
+
+  const experiments = replica?.experiments ?? [];
+  const group = groupSeries(experiments).find((entry) => entry.id === seriesId);
+  const baseEval = group.rounds.find((r) => r.round === baselineRound).evaluation;
+  const compEval = group.rounds.find((r) => r.round === comparisonRound).evaluation;
+
+  const baseSorted = [...baseEval.results]
+    .sort((a, b) => a.chunk_index - b.chunk_index)
+    .map(projectCompareResultInput);
+  const compSorted = [...compEval.results]
+    .sort((a, b) => a.chunk_index - b.chunk_index)
+    .map(projectCompareResultInput);
+
+  const fingerprintInput = canonicalJson({
+    seriesId,
+    baselineManifest: baseEval.manifest,
+    comparisonManifest: compEval.manifest,
+    baselineResults: baseSorted,
+    comparisonResults: compSorted,
+  });
+  const observationFingerprint = await sha256(new TextEncoder().encode(fingerprintInput));
+
+  const totalChunks = baseSorted.length;
+  const baselineResults = baseSorted.slice(offset, offset + limit);
+  const comparisonResults = compSorted.slice(offset, offset + limit);
+  const returned = baselineResults.length;
+  const hasMore = offset + returned < totalChunks;
+
+  return {
+    ok: true,
+    report: {
+      version: 1,
+      seriesId,
+      panel: compareCheck.report.panel,
+      baselineRound,
+      comparisonRound,
+      observationFingerprint,
+      manifests: {
+        baseline: baseEval.manifest,
+        comparison: compEval.manifest,
+      },
+      pagination: {
+        totalChunks,
+        offset,
+        limit,
+        returned,
+        hasMore,
+        nextOffset: hasMore ? offset + returned : null,
+      },
+      baselineResults,
+      comparisonResults,
+    },
+  };
 }
 
 export function buildRoundProgressReport(

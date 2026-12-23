@@ -1864,6 +1864,9 @@ export async function runDaemon(runtimeConfigPath) {
       if (action === "rounds.compare") {
         return await runObserverQuery("queryRoundsCompare", params);
       }
+      if (action === "rounds.compare_inputs") {
+        return await runObserverQuery("queryRoundsCompareInputs", params);
+      }
       if (action === "rounds.progress") {
         return await runObserverQuery("queryRoundProgress", params);
       }

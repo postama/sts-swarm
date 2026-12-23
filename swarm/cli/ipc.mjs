@@ -17,6 +17,7 @@ import {
   MAX_BEHAVIOR_TIMEOUT_MS,
   VALID_BEHAVIOR_CHARACTERS,
 } from "../ui/src/behavior_report.js";
+import { MAX_COMPARE_INPUTS_LIMIT } from "../ui/src/observer_reports.js";
 import {
   MAX_ANALYZE_EXAMPLE_LIMIT,
   MAX_ANALYZE_FINDING_LIMIT,
@@ -44,6 +45,7 @@ export const ALLOWED_IPC_ACTIONS = new Set([
   "experiments.pause",
   "experiments.resume",
   "rounds.compare",
+  "rounds.compare_inputs",
   "rounds.progress",
   "rounds.replay",
   "rounds.analyze",
@@ -217,6 +219,29 @@ function validateIpcParams(action, rawParams) {
         throw new SpireError("BAD_REQUEST", "seed must be a non-negative integer.");
       }
       params.seed = rawParams.seed;
+    }
+    return params;
+  }
+
+  if (action === "rounds.compare_inputs") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
+      throw new SpireError("BAD_REQUEST", "rounds.compare_inputs requires a params object.");
+    }
+    assertAllowedKeys(
+      rawParams,
+      ["seriesId", "baselineRound", "comparisonRound", "offset", "limit"],
+      "rounds.compare_inputs params",
+    );
+    const params = {
+      seriesId: validateSeriesId(rawParams.seriesId),
+      baselineRound: validateIntRange(rawParams.baselineRound, "baselineRound", 1, Number.MAX_SAFE_INTEGER),
+      comparisonRound: validateIntRange(rawParams.comparisonRound, "comparisonRound", 1, Number.MAX_SAFE_INTEGER),
+    };
+    if (rawParams.offset !== undefined && rawParams.offset !== null) {
+      params.offset = validateIntRange(rawParams.offset, "offset", 0, Number.MAX_SAFE_INTEGER);
+    }
+    if (rawParams.limit !== undefined && rawParams.limit !== null) {
+      params.limit = validateIntRange(rawParams.limit, "limit", 1, MAX_COMPARE_INPUTS_LIMIT);
     }
     return params;
   }

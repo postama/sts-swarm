@@ -9,6 +9,7 @@ import {
   buildExperimentShowReport,
   buildExperimentsListReport,
   buildRoundProgressReport,
+  buildRoundsCompareInputsReport,
   buildRoundsCompareReport,
 } from "./observer_reports.js";
 import {
@@ -25,6 +26,7 @@ export const observerMethods = Object.freeze([
   "queryExperimentShow",
   "queryExperimentBehavior",
   "queryRoundsCompare",
+  "queryRoundsCompareInputs",
   "queryRoundProgress",
   "queryRoundReplay",
   "queryRoundsAnalyze",
@@ -396,6 +398,18 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return plainCopy({ status: observerStatus, ...result });
   }
 
+  async function queryRoundsCompareInputs(options = {}) {
+    const { snap, status: observerStatus } = requireInitializedSnapshot();
+    const result = await buildRoundsCompareInputsReport(snap, {
+      seriesId: options?.seriesId,
+      baselineRound: options?.baselineRound,
+      comparisonRound: options?.comparisonRound,
+      offset: options?.offset,
+      limit: options?.limit,
+    });
+    return plainCopy({ status: observerStatus, ...result });
+  }
+
   function queryRoundProgress(options = {}) {
     const { snap, status: observerStatus } = requireInitializedSnapshot();
     const result = buildRoundProgressReport(snap, {
@@ -489,6 +503,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     queryExperimentShow,
     queryExperimentBehavior,
     queryRoundsCompare,
+    queryRoundsCompareInputs,
     queryRoundProgress,
     queryRoundReplay,
     queryRoundsAnalyze,

@@ -4,8 +4,11 @@ import { pairedEvaluationReport } from "./evaluation_pairs.js";
 import {
   buildExperimentShowReport,
   buildExperimentsListReport,
+  buildRoundsCompareInputsReport,
   buildRoundsCompareReport,
+  MAX_COMPARE_INPUTS_LIMIT,
 } from "./observer_reports.js";
+import { MAX_IPC_RESPONSE_BYTES } from "../../cli/config.mjs";
 
 const engine = "e".repeat(64);
 
@@ -389,4 +392,74 @@ test("buildRoundsCompareReport matches pairedEvaluationReport, handles reversal,
   assert.equal(incompatErr.ok, false);
   assert.equal(incompatErr.error.code, "INCOMPATIBLE_EVALUATIONS");
   assert.equal(incompatErr.error.details.mismatches[0].field, "eval_start_seed");
+});
+
+test("buildRoundsCompareInputsReport paginates bounded inputs, binds observationFingerprint, and recomputes exact pairedEvaluationReport", async () => {
+  const floors1 = Array.from({ length: 125 }, (_, i) => 4 + (i % 9));
+  const floors2 = Array.from({ length: 125 }, (_, i) => 5 + ((i * 3) % 10));
+  const eval1 = makeEvalEntry("s-page", 1, floors1, { capped: [2, 17, 105] });
+  const eval2 = makeEvalEntry("s-page", 2, floors2, { capped: [17, 60] });
+  const replica = { experiments: [eval1, eval2] };
+
+  const expectedCompare = buildRoundsCompareReport(replica, {
+    seriesId: "s-page",
+    baselineRound: 1,
+    comparisonRound: 2,
+  });
+  assert.equal(expectedCompare.ok, true);
+
+  const page1 = await buildRoundsCompareInputsReport(replica, {
+    seriesId: "s-page",
+    baselineRound: 1,
+    comparisonRound: 2,
+    offset: 0,
+    limit: MAX_COMPARE_INPUTS_LIMIT,
+  });
+  assert.equal(page1.ok, true);
+  assert.equal(page1.report.pagination.totalChunks, 125);
+  assert.equal(page1.report.pagination.returned, 100);
+  assert.equal(page1.report.pagination.hasMore, true);
+  assert.equal(page1.report.pagination.nextOffset, 100);
+  assert.match(page1.report.observationFingerprint, /^[0-9a-f]{64}$/);
+  assert.ok(Buffer.byteLength(JSON.stringify(page1.report)) < MAX_IPC_RESPONSE_BYTES);
+
+  const page2 = await buildRoundsCompareInputsReport(replica, {
+    seriesId: "s-page",
+    baselineRound: 1,
+    comparisonRound: 2,
+    offset: page1.report.pagination.nextOffset,
+    limit: MAX_COMPARE_INPUTS_LIMIT,
+  });
+  assert.equal(page2.ok, true);
+  assert.equal(page2.report.pagination.returned, 25);
+  assert.equal(page2.report.pagination.hasMore, false);
+  assert.equal(page2.report.pagination.nextOffset, null);
+  assert.equal(page2.report.observationFingerprint, page1.report.observationFingerprint);
+
+  // Recompute offline from paged inputs alone
+  const recomputed = pairedEvaluationReport(
+    {
+      manifest: page1.report.manifests.baseline,
+      results: [...page1.report.baselineResults, ...page2.report.baselineResults],
+    },
+    {
+      manifest: page1.report.manifests.comparison,
+      results: [...page1.report.comparisonResults, ...page2.report.comparisonResults],
+    },
+  );
+  assert.deepEqual(recomputed.overall, expectedCompare.report.overall);
+  assert.deepEqual(recomputed.byCharacter, expectedCompare.report.byCharacter);
+  assert.deepEqual(recomputed.metrics, expectedCompare.report.metrics);
+  assert.deepEqual(recomputed.distribution, expectedCompare.report.distribution);
+  assert.equal(recomputed.rows.length, expectedCompare.report.totalMatchedRows);
+
+  // Mutating any result changes observationFingerprint
+  const mutatedEval2 = structuredClone(eval2);
+  mutatedEval2.results[10].summary.total_floors += 1;
+  const pageMutated = await buildRoundsCompareInputsReport(
+    { experiments: [eval1, mutatedEval2] },
+    { seriesId: "s-page", baselineRound: 1, comparisonRound: 2, offset: 100, limit: 100 },
+  );
+  assert.equal(pageMutated.ok, true);
+  assert.notEqual(pageMutated.report.observationFingerprint, page1.report.observationFingerprint);
 });
