@@ -358,3 +358,68 @@ and training, and pinned trainer execution with an explicit error when
 the pinned worker was missing. The remaining [review checks](../docs/architecture-ml-review.md#active-milestone)
 cover late-result delivery, simultaneous publication, live archive and
 restore, and sustained endurance.
+
+## 12. Local Tactical gradient sharding
+
+The local benchmark runs Tactical minibatch shards in persistent Chrome
+workers. Every shard reads the same weights, sums the gradients for its
+examples, and returns its sum. The parent reduces the sums in shard order,
+averages them, clips the aggregate gradient, and takes one Adam step.
+Strategic training and the production browser trainer use the serial path.
+
+Run from the repository root with an existing browser WASM build and Chrome.
+Both commands generate the same 192 Ascension 0 campaigns with four MCTS
+simulations and evaluate the trained checkpoints on the same 32 held-out
+seeds. All three replay cohorts are generated from the initial checkpoint,
+so this benchmark isolates fitting and evaluation within one round.
+
+```sh
+node --expose-gc swarm/web/training_memory_bench.mjs \
+  --runs 64 --replay-rounds 3 --simulations 4 --seed 11001 --init-seed 777 \
+  --browser --skip-build --shards 1,2,4 --eval-runs 32 --eval-start-seed 2000000 \
+  --output /tmp/tactical-shards-b16.json
+node --expose-gc swarm/web/training_memory_bench.mjs \
+  --runs 64 --replay-rounds 3 --simulations 4 --seed 11001 --init-seed 777 \
+  --browser --skip-build --shards 4 --batch-size 32 --eval-runs 32 \
+  --eval-start-seed 2000000 --output /tmp/tactical-shards-b32.json
+```
+
+One shard must reproduce the serial checkpoint exactly. The unit test also
+checks the summed gradient and one resumed Adam step against serial training,
+and checks exact repeatability of a fixed multi-shard partition. Over many
+steps, Float32 summation order can change the resulting weights. Paired
+campaign outcomes therefore matter alongside weight differences and losses.
+
+With the `de118dea` trainer, Chrome 159 on an Apple M4 Pro processed 12,287
+Tactical frames and 558 Strategic decisions. Chrome timings include fitting
+and its diagnostics. The development panel used seeds 2,000,000–2,000,031 at
+the same search budget for every checkpoint. The replay campaigns were Act I
+only.
+
+| Tactical minibatch | Gradient workers | Tactical epochs | Total fit | Tactical steps | Mean held-out floors |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 16 | Serial | 64.53 s | 89.61 s | 2,304 | 5.188 |
+| 16 | 1 | 64.20 s | 89.24 s | 2,304 | 5.188 |
+| 16 | 2 | 43.51 s | 68.45 s | 2,304 | 4.438 |
+| 16 | 4 | 33.75 s | 58.77 s | 2,304 | 4.219 |
+| 32 | Serial | 63.20 s | 87.90 s | 1,152 | 4.781 |
+| 32 | 4 | 32.73 s | 57.48 s | 1,152 | 4.781 |
+
+At batch size 16, four workers reduced fit wall time by 34%. One shard
+produced the exact serial checkpoint. The four-shard final Tactical loss was
+1.124566 versus 1.124570 for serial, but the largest weight difference was
+1.384 in the mechanics tag embedding. Across the 31 pairs that finished
+without a cap for either checkpoint, the four-shard model cleared 0.90 fewer
+floors on average, with 3 better, 16 tied, and 12 worse. Each multi-shard
+checkpoint at batch size 16 had one capped run.
+
+At batch size 32, four workers reduced fit wall time by 35%. Both checkpoints
+matched on floors, wins, and cap status on all 32 seeds, including one capped
+pair. Doubling the minibatch halved the number of Tactical optimizer steps,
+and the serial batch-32 checkpoint cleared 0.55 fewer floors on average than
+the serial batch-16 checkpoint across their 31 uncapped pairs. All checkpoints
+had zero confirmed wins. The reported means include observed floors from
+capped runs. Each configuration used one fit from the same initialization and
+replay dataset. The experiment measured fit speed at fixed data coverage and
+playing strength after that fit. Equal-wall-time closed-loop training and
+late-act training data remain unmeasured.
