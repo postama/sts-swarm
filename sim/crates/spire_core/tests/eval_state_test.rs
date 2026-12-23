@@ -21,7 +21,7 @@ use spire_core::types::{
 
 fn load_bg_catalog() -> BoardGameCatalog {
     let path = repo_root()
-        .join("rust")
+        .join("sim")
         .join("data")
         .join("board_game_catalog.json");
     let raw = std::fs::read_to_string(&path).unwrap();

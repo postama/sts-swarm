@@ -37,7 +37,7 @@ a focused bug fix) rather than accumulating large multi-step changes
 uncommitted. Routine commits for the requested work are already authorized.
 Run `git add` and `git commit` as separate commands so each uses its saved
 command approval. Run the relevant verification checks (`cargo test` from
-`rust/` for simulator/NIF changes, and `mix test` and
+`sim/` for simulator/NIF changes, and `mix test` and
 `mix format --check-formatted` from `ml/` or `swarm/` for Elixir changes)
 before committing.
 

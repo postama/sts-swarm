@@ -13,7 +13,7 @@ if (!values["skip-build"]) {
   const wasmPack = spawnSync("wasm-pack", [
     "build", "--target", "web", "--release",
     "--out-dir", "../../../swarm/web/rust_wasm",
-    join(web, "../../rust/crates/spire_wasm"),
+    join(web, "../../sim/crates/spire_wasm"),
     "--", "--offline",
   ], {
     cwd: join(web, "../.."),

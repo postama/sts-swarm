@@ -52,7 +52,7 @@ simulator:
 ## Toolchain & Local Development
 
 Requires Rust (with `wasm32-unknown-unknown` target and `wasm-pack`), Elixir 1.19+ / OTP 29 (locked to Popcorn `1.0.2`), and Node.js 26.
-On a clean checkout, ensure the Cargo dependency cache is populated (`cargo fetch --manifest-path rust/Cargo.toml`) before running `build_deploy.mjs` (which builds `spire_wasm` with `--offline`).
+On a clean checkout, ensure the Cargo dependency cache is populated (`cargo fetch --manifest-path sim/Cargo.toml`) before running `build_deploy.mjs` (which builds `spire_wasm` with `--offline`).
 Run from `swarm/`:
 
 ```sh
@@ -131,7 +131,7 @@ appropriately before public exposure.
 ## Protocol, Persistence & Browser Model
 
 - **Strict `engine_version` isolation:** A compile-time SHA-256 fingerprint
-  ([engine_version.ex](lib/spire_swarm/engine_version.ex)) covers `rust/`
+  ([engine_version.ex](lib/spire_swarm/engine_version.ex)) covers `sim/`
   (`spire_core`, `spire_wasm`, `board_game_catalog.json`), the Popcorn worker
   shell (`swarm/lib/spire_swarm/{application,worker}.ex`), and all browser
   model/schema/trainer/experience `.mjs`/`.wasm` files—excluding Svelte UI and

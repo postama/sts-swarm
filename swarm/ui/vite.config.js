@@ -26,7 +26,7 @@ export default defineConfig({
       },
       load(id) {
         if (id !== "\0virtual:replay-catalog") return;
-        const source = resolve(import.meta.dirname, "../../rust/data/board_game_catalog.json");
+        const source = resolve(import.meta.dirname, "../../sim/data/board_game_catalog.json");
         this.addWatchFile(source);
         const catalog = replayCatalog(JSON.parse(readFileSync(source, "utf8")));
         return `export default ${JSON.stringify(catalog)};`;

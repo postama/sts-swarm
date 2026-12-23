@@ -4,7 +4,7 @@ import test from "node:test";
 import { replayCatalog } from "../replay_catalog.js";
 
 test("projects printed card metadata and only describes supported structured effects", async () => {
-  const source = new URL("../../../rust/data/board_game_catalog.json", import.meta.url);
+  const source = new URL("../../../sim/data/board_game_catalog.json", import.meta.url);
   const catalog = replayCatalog(JSON.parse(await readFile(source, "utf8")));
   assert.deepEqual(catalog.cards.BGStrike_R, {
     character: "ironclad", kind: "attack", cost: 1, description: "Deal 1 damage",

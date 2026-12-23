@@ -4,7 +4,7 @@ defmodule SpireML.Native do
   use Rustler,
     otp_app: :spire_ml,
     crate: "spire_nif",
-    path: "../rust/crates/spire_nif",
+    path: "../sim/crates/spire_nif",
     mode: :release
 
   alias SpireML.Export.Graph

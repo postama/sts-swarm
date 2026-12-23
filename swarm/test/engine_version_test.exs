@@ -13,9 +13,9 @@ defmodule SpireSwarm.EngineVersionTest do
       |> Enum.map(&Path.relative_to(&1, root))
 
     for path <- [
-          "rust/crates/spire_core/src/resolver.rs",
-          "rust/crates/spire_core/src/search.rs",
-          "rust/crates/spire_wasm/src/lib.rs",
+          "sim/crates/spire_core/src/resolver.rs",
+          "sim/crates/spire_core/src/search.rs",
+          "sim/crates/spire_wasm/src/lib.rs",
           "swarm/lib/spire_swarm/control.ex",
           "swarm/lib/spire_swarm/transport.ex",
           "swarm/web/control_vm.mjs",

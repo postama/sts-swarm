@@ -6,9 +6,6 @@
 /.local/
 /todo.md
 *-admin-key.json
-sim/_build/
-sim/deps/
-sim/erl_crash.dump
 assets/board_game_mod/resources/images/
 assets/card-art/
 assets/**/*.pdf

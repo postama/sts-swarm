@@ -12,7 +12,7 @@ pub fn repo_root() -> PathBuf {
         .parent()
         .and_then(|p| p.parent())
         .and_then(|p| p.parent())
-        .expect("spire_core lives under rust/crates/spire_core")
+        .expect("spire_core lives under sim/crates/spire_core")
         .to_path_buf()
 }
 
@@ -39,7 +39,7 @@ pub fn load_fixture<T: for<'de> Deserialize<'de>>(name: &str) -> T {
 }
 
 // ============================================================================
-// `sim/test/fixtures/combat.json` custom summary schema (`SPEC.md` §5.2)
+// Combat fixture summary schema
 // ============================================================================
 
 #[derive(Debug, Clone, Deserialize)]
@@ -101,7 +101,7 @@ pub struct CombatSnapshotSummary {
 }
 
 // ============================================================================
-// Additional `sim/test/fixtures/*.json` summary schemas
+// Additional fixture summary schemas
 // ============================================================================
 
 #[derive(Debug, Clone, Deserialize)]

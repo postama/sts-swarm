@@ -8,7 +8,7 @@ representations, pure-AlphaZero self-play, and peer-to-peer browser compute.
 
 The repository is organized into three sibling packages with strict boundaries:
 
-- **`rust/` — Deterministic simulator, features, and MCTS (`spire_core`, `spire_wasm`, `spire_nif`):**
+- **`sim/` — Deterministic simulator, features, and MCTS (`spire_core`, `spire_wasm`, `spire_nif`):**
   Complete solo board-game rules engine across all four characters (Ironclad,
   Silent, Defect, Watcher) and Ascension `0..13`, including bundled printed
   Acts I–III map layouts, Defect Orbs, row combat, Potions, Relics, Merchant,
@@ -30,12 +30,12 @@ The repository is organized into three sibling packages with strict boundaries:
 
 ## Quick Start & Verification
 
-### Simulator (`rust/`)
+### Simulator (`sim/`)
 
 Requires Rust (with `wasm32-unknown-unknown` target and `wasm-pack` for browser builds):
 
 ```sh
-cargo test --manifest-path rust/Cargo.toml -p spire_core
+cargo test --manifest-path sim/Cargo.toml -p spire_core
 ```
 
 ### Native ML Pipeline (`ml/`)
@@ -59,7 +59,7 @@ MIX_OS_CONCURRENCY_LOCK=0 mix test
 MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
 npm ci --prefix ui
 npm ci --prefix signaling
-cargo fetch --manifest-path ../rust/Cargo.toml
+cargo fetch --manifest-path ../sim/Cargo.toml
 node web/build_deploy.mjs
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
 node web/dev_server.mjs --skip-build --port 8787

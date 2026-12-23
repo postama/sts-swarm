@@ -9,7 +9,7 @@ use spire_core::catalog::BoardGameCatalog;
 #[test]
 fn sim_fixtures_and_catalog_parse_cleanly() {
     let catalog_path = repo_root()
-        .join("rust")
+        .join("sim")
         .join("data")
         .join("board_game_catalog.json");
     let catalog_raw = std::fs::read_to_string(&catalog_path)
