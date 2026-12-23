@@ -1796,8 +1796,10 @@ function recordMatchesBody(record, type, body) {
     notify();
   }
 
-  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onProgress, kind = "replay" } = {}) {
-    if (headless) return Promise.reject(new Error(`${controller ? "Controller" : "Observer"} mode does not support replay operations.`));
+  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onProgress, kind = "replay", startTimeoutMs } = {}) {
+    if (headless && mode !== "playback") {
+      return Promise.reject(new Error(`${controller ? "Controller" : "Observer"} mode only supports recorded-action playback.`));
+    }
     const active = signal ? AbortSignal.any([signal, replaySession.signal]) : replaySession.signal;
     const started = performance.now();
     const progress = (status) => {
@@ -1808,7 +1810,7 @@ function recordMatchesBody(record, type, body) {
 
     const operation = replays.then(async () => {
       active.throwIfAborted();
-      if (locked || (workerInvite && !credentials) || closed || controlFailure || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
+      if (locked || (!headless && workerInvite && !credentials) || closed || controlFailure || !localStore || clearingCache) throw new Error("The swarm is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required for replay.");
       const state = runs.get(manifestId)?.state;
       const result = state?.results.get(chunkIndex);
@@ -1817,7 +1819,15 @@ function recordMatchesBody(record, type, body) {
       if (!replay) {
         progress({ stage: "opening" });
         const moduleUrl = "/replay.mjs";
-        const { ReplayWorker } = await import(/* @vite-ignore */ moduleUrl);
+        let ReplayWorker;
+        try {
+          ({ ReplayWorker } = await import(/* @vite-ignore */ moduleUrl));
+        } catch (reason) {
+          if (active.aborted) throw active.reason;
+          const err = new Error(`Pinned playback assets are unavailable: ${reason?.message ?? "failed to load replay module"}`, { cause: reason });
+          err.code = "PLAYBACK_ASSET_UNAVAILABLE";
+          throw err;
+        }
         active.throwIfAborted();
         if (closed || clearingCache || runs.get(manifestId)?.state !== state) throw new Error("The swarm is unavailable.");
         replay = new ReplayWorker({ engineVersion, expectedWasmSha256: rustWasmSha256 });
@@ -1830,10 +1840,14 @@ function recordMatchesBody(record, type, body) {
           throw new Error(model ? "The pinned replay model is unavailable." : "This experience is outside the retained replay window.");
         }
         try {
-          const bytes = await peerBlobs.get(digest, {
+          const blobOpts = {
             signal: readSignal, kind: model ? "model" : kind,
             onProgress: (status) => progress({ ...status, model }),
-          });
+          };
+          if (Number.isFinite(startTimeoutMs) && startTimeoutMs > 0) {
+            blobOpts.startTimeoutMs = startTimeoutMs;
+          }
+          const bytes = await peerBlobs.get(digest, blobOpts);
           workerStage = mode === "verify" ? "audit" : "reconstructing";
           progress({ stage: workerStage });
           return bytes;
@@ -1851,7 +1865,13 @@ function recordMatchesBody(record, type, body) {
         progress({ stage: "ready" });
         return trace;
       } catch (reason) {
-        if (workerStage === "reconstructing" && !active.aborted && !/SHA-256 mismatch/.test(reason.message)) {
+        const message = reason?.message ?? String(reason ?? "");
+        if (workerStage === "reconstructing" && !active.aborted && !/SHA-256 mismatch/.test(message)) {
+          if (/Failed to fetch|NetworkError|Replay worker failed|Worker engine differs|Failed to load|ERR_FAILED|Load failed|dynamically imported module/i.test(message)) {
+            const err = new Error(`Pinned playback assets are unavailable: ${message}`, { cause: reason });
+            err.code = "PLAYBACK_ASSET_UNAVAILABLE";
+            throw err;
+          }
           throw new Error("Gameplay reconstruction failed.", { cause: reason });
         }
         throw reason;
@@ -1906,6 +1926,7 @@ function recordMatchesBody(record, type, body) {
     runtimeDiagnostics: () => controlFailure,
     retrievalActivity: () => peerBlobs?.activity() ?? {},
     replayAvailability: (digest) => offeredBlobs.has(digest),
+    replayWorkerStarted: () => Boolean(replay),
     async loadAnalytics(digest, { signal, startTimeoutMs } = {}) {
       if (locked || (!observer && workerInvite && !credentials)) throw new Error("Analytics is unavailable in contributor mode.");
       if (!peerBlobs) throw new Error("Swarm session is not connected.");

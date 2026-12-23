@@ -124,7 +124,10 @@ test("createSession in controller mode blocks compute workers, final panels, inv
       await assert.rejects(() => session.invite(), /Controller mode cannot sign invites/);
       await assert.rejects(() => session.importKey(null), /Controller mode cannot import an admin key/);
       assert.throws(() => session.backup(), /Controller mode has no admin key backup export/);
-      await assert.rejects(() => session.inspect("m1", 0, 1), /Controller mode does not support replay/);
+      assert.equal(session.replayWorkerStarted(), false);
+      await assert.rejects(() => session.inspect("m1", 0, 1, { mode: "verify" }), /Controller mode only supports recorded-action playback/);
+      await assert.rejects(() => session.inspect("m1", 0, 1, { mode: "playback" }), /The swarm is unavailable/);
+      assert.equal(session.replayWorkerStarted(), false);
     } finally {
       session.close();
     }

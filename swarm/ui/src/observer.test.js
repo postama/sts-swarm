@@ -286,7 +286,10 @@ test("createSession in observer mode enforces all write, signing, compute, and r
       await assert.rejects(() => session.importKey(null), /cannot import an admin key/);
       assert.throws(() => session.backup(), /no admin key backup/);
       await assert.rejects(() => session.clearLocalCache(), /cannot clear the local cache/);
-      await assert.rejects(() => session.inspect("s:1", 0, 101), /does not support replay/);
+      assert.equal(session.replayWorkerStarted(), false);
+      await assert.rejects(() => session.inspect("s:1", 0, 101, { mode: "verify" }), /only supports recorded-action playback/);
+      await assert.rejects(() => session.inspect("s:1", 0, 101, { mode: "playback" }), /The swarm is unavailable/);
+      assert.equal(session.replayWorkerStarted(), false);
       await assert.rejects(
         () => session.connect({ room: "test", admin: validPin, engineVersion: "c".repeat(64) }),
         /Engine version mismatch/,
