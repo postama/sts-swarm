@@ -17,6 +17,23 @@ warmup_catalog();
 const defaultArch = { width: 16, heads: 2, layers: 1 };
 const defaultSchema = campaignSchemaFor(defaultArch);
 
+// Reported losses can differ in their last few bits across runtimes.
+const lossTolerance = 1e-12;
+
+function assertLossClose(actual, expected, label) {
+  assert.ok(
+    Number.isFinite(actual) && Math.abs(actual - expected) <= lossTolerance,
+    `${label}: expected ${actual} to be within ${lossTolerance} of ${expected}`,
+  );
+}
+
+function assertEpochLossesClose(epochs, expected, label) {
+  assert.equal(epochs.length, expected.length, `${label} epoch count`);
+  expected.forEach((loss, index) => {
+    assertLossClose(epochs[index]?.[0], loss, `${label} epoch ${index + 1} loss`);
+  });
+}
+
 let workerLoaded = false;
 let workerHandler = null;
 let currentListener = null;
@@ -123,18 +140,18 @@ test("single-round multi-character training matches authoritative baseline diges
   assert.equal(result.strategic_optimizer_steps, 9);
   assert.equal(modelDigest, "32b5972b58c7ca6779c233416fbf563e9b15305e36ebdb2ceef49387b0499012");
   assert.equal(analyticsDigest, "9e7ef4c33d41d6d818c240be3844af1ddd245ece563e17ba608cd09d847469bf");
-  assert.equal(result.initial_loss, 1.886796579179259);
-  assert.deepEqual(result.epochs.map(([loss]) => loss), [
+  assertLossClose(result.initial_loss, 1.886796579179259, "Tactical initial loss");
+  assertEpochLossesClose(result.epochs, [
     1.3973307577171308,
     1.3628177233473326,
     1.2427641351112364,
-  ]);
-  assert.equal(result.strategic_initial_loss, 0.150741255090503);
-  assert.deepEqual(result.strategic_epochs.map(([loss]) => loss), [
+  ], "Tactical");
+  assertLossClose(result.strategic_initial_loss, 0.150741255090503, "Strategic initial loss");
+  assertEpochLossesClose(result.strategic_epochs, [
     0.028314236910332743,
     -0.0012513916468902297,
     -0.006294147890566462,
-  ]);
+  ], "Strategic");
 });
 
 test("three-round replay continuing from trained optimizer state matches authoritative baseline", async () => {
@@ -175,18 +192,18 @@ test("three-round replay continuing from trained optimizer state matches authori
   assert.equal(trained3.result.optimizer_steps, 165);
   assert.equal(trained3.result.strategic_examples, 11);
   assert.equal(trained3.result.strategic_optimizer_steps, 9);
-  assert.equal(trained3.result.initial_loss, 1.5697083244500214);
-  assert.deepEqual(trained3.result.epochs.map(([loss]) => loss), [
+  assertLossClose(trained3.result.initial_loss, 1.5697083244500214, "Tactical initial loss");
+  assertEpochLossesClose(trained3.result.epochs, [
     1.2418004196393293,
     1.1708638146870198,
     1.1349071732098313,
-  ]);
-  assert.equal(trained3.result.strategic_initial_loss, 0.015807879452068963);
-  assert.deepEqual(trained3.result.strategic_epochs.map(([loss]) => loss), [
+  ], "Tactical");
+  assertLossClose(trained3.result.strategic_initial_loss, 0.015807879452068963, "Strategic initial loss");
+  assertEpochLossesClose(trained3.result.strategic_epochs, [
     0.004615669479887513,
     -0.003094441682710003,
     -0.006747035141825589,
-  ]);
+  ], "Strategic");
 });
 
 test("truncated current-round campaigns skip Strategic updates while training Tactical", async () => {
