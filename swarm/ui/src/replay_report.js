@@ -634,6 +634,14 @@ export function validateRoundsAnalyzeParams(options = {}) {
       error: { code: "BAD_ARGS", message: `exampleLimit must be an integer between 1 and ${MAX_ANALYZE_EXAMPLE_LIMIT}.` },
     };
   }
+  const findingId = options.findingId ?? null;
+  if (findingId !== null && (typeof findingId !== "string" || !findingId.trim())) {
+    return { ok: false, error: { code: "BAD_ARGS", message: "findingId must be a non-empty string." } };
+  }
+  const exampleOffset = options.exampleOffset ?? 0;
+  if (!Number.isSafeInteger(exampleOffset) || exampleOffset < 0 || (exampleOffset > 0 && !findingId)) {
+    return { ok: false, error: { code: "BAD_ARGS", message: "exampleOffset must be a non-negative integer and requires findingId when nonzero." } };
+  }
   const findingLimit = options.findingLimit === undefined || options.findingLimit === null
     ? DEFAULT_ANALYZE_FINDING_LIMIT
     : options.findingLimit;
@@ -693,12 +701,26 @@ export function validateRoundsAnalyzeParams(options = {}) {
       hasExplicitLimit,
       seeds,
       exampleLimit,
+      exampleOffset,
+      findingId,
       findingLimit,
       findingOffset,
       opportunityLimit,
       opportunityOffset,
       timeoutMs,
     },
+  };
+}
+
+function withExamples(finding, examples, truncatedByByteBudget) {
+  const next = finding.exampleOffset + examples.length;
+  return {
+    ...finding,
+    examplesReturned: examples.length,
+    examplesTruncated: examples.length < finding.occurrences,
+    examplesTruncatedByByteBudget: truncatedByByteBudget,
+    nextExampleOffset: next < finding.occurrences ? next : null,
+    examples,
   };
 }
 
@@ -721,6 +743,8 @@ export async function executeRoundsAnalyze({
     hasExplicitLimit,
     seeds,
     exampleLimit,
+    exampleOffset,
+    findingId,
     findingLimit,
     findingOffset,
     opportunityLimit,
@@ -931,8 +955,10 @@ export async function executeRoundsAnalyze({
     signal?.removeEventListener("abort", onExternalAbort);
   }
 
-  const allFindings = collector.findings().map((finding) => {
-    const capped = finding.examples.slice(0, exampleLimit).map((ex) => ({
+  const allFindings = collector.findings().filter((finding) => findingId === null || finding.id === findingId);
+
+  function findingPage(finding) {
+    const examples = finding.examples.slice(exampleOffset, exampleOffset + exampleLimit).map((ex) => ({
       seed: ex.seed,
       character: ex.character,
       act: ex.act,
@@ -943,23 +969,11 @@ export async function executeRoundsAnalyze({
       baselineCursor: ex.baselineCursor,
       comparisonCursor: ex.comparisonCursor,
       replayRefs: {
-        baseline: {
-          seriesId,
-          round: baselineRound,
-          phase: "eval",
-          seed: ex.seed,
-          cursor: ex.baselineCursor,
-        },
-        comparison: {
-          seriesId,
-          round: comparisonRound,
-          phase: "eval",
-          seed: ex.seed,
-          cursor: ex.comparisonCursor,
-        },
+        baseline: { seriesId, round: baselineRound, phase: "eval", seed: ex.seed, cursor: ex.baselineCursor },
+        comparison: { seriesId, round: comparisonRound, phase: "eval", seed: ex.seed, cursor: ex.comparisonCursor },
       },
     }));
-    return {
+    return withExamples({
       id: finding.id,
       category: finding.category,
       context: finding.context,
@@ -968,12 +982,9 @@ export async function executeRoundsAnalyze({
       occurrences: finding.examples.length,
       affectedSeeds: finding.affected,
       eligibleOpportunities: finding.eligible,
-      examplesReturned: capped.length,
-      examplesTruncated: finding.examples.length > capped.length,
-      examplesTruncatedByByteBudget: false,
-      examples: capped,
-    };
-  });
+      exampleOffset,
+    }, examples, false);
+  }
 
   const allOpportunities = collector.opportunities();
 
@@ -991,6 +1002,8 @@ export async function executeRoundsAnalyze({
       requestedSeeds: seeds,
       limit,
       exampleLimit,
+      exampleOffset,
+      findingId,
       findingLimit,
       findingOffset,
       opportunityLimit,
@@ -1110,7 +1123,8 @@ export async function executeRoundsAnalyze({
   let anyExamplesTruncatedByByteBudget = false;
   let totalExamplesReturned = 0;
 
-  for (const finding of findingSlice) {
+  for (const entry of findingSlice) {
+    const finding = findingPage(entry);
     const sep = boundedFindings.length > 0 ? 1 : 0;
     const fullBytes = utf8ByteLength(finding) + sep;
     if (findingsUsedBytes + fullBytes <= findingsBudget) {
@@ -1119,15 +1133,14 @@ export async function executeRoundsAnalyze({
       totalExamplesReturned += finding.examples.length;
       continue;
     }
-    // Try fitting this finding with fewer examples (down to 0) while preserving exact counts/denominators.
-    const emptyFinding = {
-      ...finding,
-      examplesReturned: 0,
-      examplesTruncated: finding.occurrences > 0,
-      examplesTruncatedByByteBudget: finding.examples.length > 0,
-      examples: [],
-    };
-    const emptyBytes = utf8ByteLength(emptyFinding) + sep;
+    // Reserve enough room for the page metadata before adding examples.
+    const emptyBytes = utf8ByteLength({
+      ...withExamples(finding, [], true),
+      examplesReturned: finding.examples.length,
+      examplesTruncated: false,
+      examplesTruncatedByByteBudget: false,
+      nextExampleOffset: finding.occurrences,
+    }) + sep;
     if (findingsUsedBytes + emptyBytes > findingsBudget) {
       findingsTruncatedByByteBudget = true;
       break;
@@ -1140,31 +1153,14 @@ export async function executeRoundsAnalyze({
       keptExamples.push(ex);
       currentBytes += exBytes;
     }
-    const trimmedFinding = {
-      ...finding,
-      examplesReturned: keptExamples.length,
-      examplesTruncated: finding.occurrences > keptExamples.length,
-      examplesTruncatedByByteBudget: keptExamples.length < finding.examples.length,
-      examples: keptExamples,
-    };
+    const trimmedFinding = withExamples(finding, keptExamples, true);
     const trimmedBytes = utf8ByteLength(trimmedFinding) + sep;
-    if (findingsUsedBytes + trimmedBytes > findingsBudget) {
-      findingsTruncatedByByteBudget = true;
-      break;
-    }
-    if (trimmedFinding.examplesTruncatedByByteBudget) {
-      anyExamplesTruncatedByByteBudget = true;
-    }
+    anyExamplesTruncatedByByteBudget = true;
     boundedFindings.push(trimmedFinding);
     findingsUsedBytes += trimmedBytes;
     totalExamplesReturned += keptExamples.length;
-    if (trimmedFinding.examplesTruncatedByByteBudget) {
-      // Budget is exhausted; stop before later findings.
-      if (boundedFindings.length < findingSlice.length) {
-        findingsTruncatedByByteBudget = true;
-      }
-      break;
-    }
+    findingsTruncatedByByteBudget = boundedFindings.length < findingSlice.length;
+    break;
   }
 
   const oppHasMore = opportunityOffset + boundedOpportunities.length < allOpportunities.length;

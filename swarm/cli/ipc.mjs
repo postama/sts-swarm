@@ -326,6 +326,8 @@ export function validateIpcParams(action, rawParams) {
         "character",
         "seeds",
         "exampleLimit",
+        "exampleOffset",
+        "findingId",
         "findingLimit",
         "findingOffset",
         "opportunityLimit",
@@ -356,6 +358,18 @@ export function validateIpcParams(action, rawParams) {
     }
     if (rawParams.exampleLimit !== undefined && rawParams.exampleLimit !== null) {
       params.exampleLimit = validateIntRange(rawParams.exampleLimit, "exampleLimit", 1, MAX_ANALYZE_EXAMPLE_LIMIT);
+    }
+    if (rawParams.findingId !== undefined && rawParams.findingId !== null) {
+      if (typeof rawParams.findingId !== "string" || !rawParams.findingId.trim()) {
+        throw new SpireError("BAD_REQUEST", "findingId must be a non-empty string.");
+      }
+      params.findingId = rawParams.findingId;
+    }
+    if (rawParams.exampleOffset !== undefined && rawParams.exampleOffset !== null) {
+      params.exampleOffset = validateIntRange(rawParams.exampleOffset, "exampleOffset", 0, Number.MAX_SAFE_INTEGER);
+      if (params.exampleOffset > 0 && !params.findingId) {
+        throw new SpireError("BAD_REQUEST", "exampleOffset requires findingId when nonzero.");
+      }
     }
     if (rawParams.findingLimit !== undefined && rawParams.findingLimit !== null) {
       params.findingLimit = validateIntRange(rawParams.findingLimit, "findingLimit", 1, MAX_ANALYZE_FINDING_LIMIT);

@@ -345,6 +345,34 @@ test("executeRoundsAnalyze selects by |delta| with seed tie-break, preserves ful
   assert.equal(reopened.report.window.items[0].cursor, ex.baselineCursor);
   assert.equal(reopened.report.window.items[0].actionKind, "rest");
 
+  const next = await executeRoundsAnalyze({
+    replica,
+    options: {
+      seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 2, exampleLimit: 1,
+      findingId: campfireFinding.id, exampleOffset: campfireFinding.nextExampleOffset,
+    },
+    replayAvailability: () => true,
+    inspect: async (manifestId, _chunkIndex, seed) => tracesByKey.get(`${manifestId}:${seed}`),
+  });
+  assert.equal(next.ok, true);
+  const [nextFinding] = next.report.findings;
+  assert.equal(next.report.findings.length, 1);
+  assert.equal(nextFinding.id, campfireFinding.id);
+  assert.equal(nextFinding.occurrences, campfireFinding.occurrences);
+  assert.equal(nextFinding.affectedSeeds, campfireFinding.affectedSeeds);
+  assert.equal(nextFinding.eligibleOpportunities, campfireFinding.eligibleOpportunities);
+  assert.equal(nextFinding.exampleOffset, 1);
+  assert.equal(nextFinding.nextExampleOffset, null);
+  assert.deepEqual(nextFinding.examples.map(({ seed }) => seed), [101]);
+  const secondReplay = await executeRoundReplay({
+    replica,
+    options: { ...nextFinding.examples[0].replayRefs.comparison, windowSize: 1 },
+    replayAvailability: () => true,
+    inspect: async (manifestId, _chunkIndex, seed) => tracesByKey.get(`${manifestId}:${seed}`),
+  });
+  assert.equal(secondReplay.ok, true);
+  assert.equal(secondReplay.report.window.items[0].actionKind, "smith");
+
   // Unchanged qualifying opportunities (e.g., Room destination, Card rewards) are preserved
   const unchangedOpp = analyzed.report.opportunities.find(
     (o) => o.category === "Routes" && o.context === "Room destination",
@@ -599,6 +627,10 @@ test("large rounds analyze report (50 pairs, 24 encounters, 96+ findings at max 
     assert.equal(finding.eligibleOpportunities, 50);
     assert.equal(finding.examplesReturned, finding.examples.length);
   }
+
+  const trimmed = analyzed.report.findings.find((finding) => finding.examplesTruncatedByByteBudget);
+  assert.ok(trimmed);
+  assert.equal(trimmed.nextExampleOffset, trimmed.examplesReturned);
 
   // Deterministic pagination via findingOffset returns the next non-overlapping slice
   const page2 = await executeRoundsAnalyze({

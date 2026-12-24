@@ -588,7 +588,11 @@ safe-integer workload limits (`controller.json`):
     `eligibleOpportunities`, and return occurrence counts, distinct affected
     seeds, and bounded examples (`--example-limit`, default `5`, max `25`;
     capping examples leaves counts and denominators intact) with `replayRefs`
-    that `rounds replay` can reopen directly. Displayed findings and
+    that `rounds replay` can reopen directly. Pass the reported ID as
+    `--finding-id` and its `nextExampleOffset` as `--example-offset` to page
+    through examples for that finding. Use the same rounds and seed selection
+    and check replay coverage across requests, since each request reconstructs
+    the available recordings. Displayed findings and
     opportunity groups are bounded and deterministically pageable via
     `--finding-limit` (default `20`, max `50`), `--finding-offset` (default `0`),
     `--opportunity-limit` (default `25`, max `100`), and `--opportunity-offset`

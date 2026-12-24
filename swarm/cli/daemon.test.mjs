@@ -549,12 +549,12 @@ test("validateIpcRequest validates exact arguments for reporting actions and rej
     validateIpcRequest(JSON.stringify({
       version: 1,
       action: "rounds.analyze",
-      params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 5, character: "ironclad", seeds: [100, 101], exampleLimit: 3, timeoutMs: 10000 },
+      params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 5, character: "ironclad", seeds: [100, 101], exampleLimit: 3, exampleOffset: 2, findingId: "recorded pattern", timeoutMs: 10000 },
     })),
     {
       version: 1,
       action: "rounds.analyze",
-      params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 5, character: "ironclad", seeds: [100, 101], exampleLimit: 3, timeoutMs: 10000 },
+      params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 5, character: "ironclad", seeds: [100, 101], exampleLimit: 3, exampleOffset: 2, findingId: "recorded pattern", timeoutMs: 10000 },
     },
   );
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.replay", params: { seriesId: "s1", round: 1, seed: 100, phase: "final" } })), /phase must be one of/);
@@ -562,5 +562,6 @@ test("validateIpcRequest validates exact arguments for reporting actions and rej
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.replay", params: { seriesId: "s1", round: 1, seed: 100, mode: "verify" } })), /unsupported fields/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 51 } })), /between 1 and 50/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleLimit: 26 } })), /between 1 and 25/);
+  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleOffset: 1 } })), /requires findingId/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [] } })), /non-empty array/);
 });

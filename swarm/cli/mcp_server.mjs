@@ -200,6 +200,8 @@ const READ_ONLY_TOOLS = [
           maxItems: MAX_ANALYZE_SEEDS,
         },
         exampleLimit: { type: "integer", minimum: 1, maximum: MAX_ANALYZE_EXAMPLE_LIMIT },
+        exampleOffset: { type: "integer", minimum: 0, description: "Resume examples for findingId at nextExampleOffset." },
+        findingId: { type: "string", minLength: 1, description: "Retrieve a specific finding by its reported ID." },
         findingLimit: { type: "integer", minimum: 1, maximum: MAX_ANALYZE_FINDING_LIMIT },
         findingOffset: { type: "integer", minimum: 0 },
         opportunityLimit: { type: "integer", minimum: 1, maximum: MAX_ANALYZE_OPPORTUNITY_LIMIT },

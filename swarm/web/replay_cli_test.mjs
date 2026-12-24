@@ -600,6 +600,21 @@ try {
       assert.equal(actual.examples.length, Math.min(expected.examples.length, 2));
       assert.equal(actual.examplesTruncated, expected.examples.length > 2);
     }
+    const pageable = analyzeAllFindings.json.findings.find((finding) => finding.occurrences > 1);
+    assert.ok(pageable, "fixture must contain a recurring finding");
+    const targeted = await runSpire([
+      "rounds", "analyze", fixture.seriesId, "1", "2", "--limit", "4",
+      "--finding-id", pageable.id, "--example-offset", "1", "--example-limit", "1",
+      "--state-dir", obsStateDir, "--json",
+    ]);
+    assert.equal(targeted.code, 0, targeted.stdout);
+    assert.deepEqual(targeted.json.findings.map(({ id }) => id), [pageable.id]);
+    const [page] = targeted.json.findings;
+    assert.deepEqual(page.examples, pageable.examples.slice(1, 2));
+    assert.equal(page.occurrences, pageable.occurrences);
+    assert.equal(page.affectedSeeds, pageable.affectedSeeds);
+    assert.equal(page.eligibleOpportunities, pageable.eligibleOpportunities);
+
     // Unchanged opportunities are preserved!
     assert.ok(analyzeAll.json.opportunities.length > 0);
     assert.ok(analyzeAll.json.opportunities.some((o) => o.unchanged > 0), "expected unchanged qualifying opportunities");

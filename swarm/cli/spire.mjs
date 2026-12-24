@@ -89,7 +89,7 @@ const USAGE = [
   "  spire experiments resume <SERIES> --request-id ID [--state-dir PATH] [--json]",
   "  spire rounds compare <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--seed SEED] [--state-dir PATH] [--json]",
   "  spire rounds replay <SERIES> <ROUND> --seed SEED [--phase eval|train] [--cursor N] [--window-size N] [--timeout-ms MS] [--state-dir PATH] [--json]",
-  "  spire rounds analyze <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--limit N] [--character CHAR] [--seed SEED ...] [--example-limit N] [--finding-limit N] [--finding-offset N] [--opportunity-limit N] [--opportunity-offset N] [--timeout-ms MS] [--state-dir PATH] [--json]",
+  "  spire rounds analyze <SERIES> <BASELINE_ROUND> <COMPARISON_ROUND> [--limit N] [--character CHAR] [--seed SEED ...] [--example-limit N] [--finding-id ID] [--example-offset N] [--finding-limit N] [--finding-offset N] [--opportunity-limit N] [--opportunity-offset N] [--timeout-ms MS] [--state-dir PATH] [--json]",
   "  spire rounds wait <SERIES> <ROUND> --timeout-ms N [--stall-ms M] [--state-dir PATH] [--json]",
   "  spire research create [--input PATH] [--id ID] [--title TEXT] [--hypothesis TEXT] [--controls TEXT] [--primary-metric TEXT] [--status STATUS] [--engine-version HEX] [--code-revision SHA] [--observation TEXT] [--conclusion TEXT] [--next-question TEXT] [--archive-dir PATH] [--json]",
   "  spire research update <ID> [--input PATH] [--title TEXT] [--hypothesis TEXT] [--controls TEXT] [--primary-metric TEXT] [--status STATUS] [--engine-version HEX] [--code-revision SHA] [--observation TEXT] [--conclusion TEXT] [--next-question TEXT] [--archive-dir PATH] [--json]",
@@ -852,6 +852,8 @@ async function handleRoundsAnalyze(options, restPositionals) {
   if (options["example-limit"] !== undefined) {
     params.exampleLimit = parseStrictInt(options["example-limit"], "--example-limit", { min: 1, max: MAX_ANALYZE_EXAMPLE_LIMIT });
   }
+  if (options["finding-id"] !== undefined) params.findingId = options["finding-id"];
+  if (options["example-offset"] !== undefined) params.exampleOffset = parseStrictInt(options["example-offset"], "--example-offset", { min: 0 });
   if (options["finding-limit"] !== undefined) {
     params.findingLimit = parseStrictInt(options["finding-limit"], "--finding-limit", { min: 1, max: MAX_ANALYZE_FINDING_LIMIT });
   }
@@ -1126,6 +1128,8 @@ async function handleResearchCapture(options, restPositionals) {
       params.seeds = rawTokens.map((tok) => parseStrictInt(tok, "--seed", { min: 0 }));
     }
     if (options["example-limit"] !== undefined) params.exampleLimit = parseStrictInt(options["example-limit"], "--example-limit", { min: 1, max: MAX_ANALYZE_EXAMPLE_LIMIT });
+    if (options["finding-id"] !== undefined) params.findingId = options["finding-id"];
+    if (options["example-offset"] !== undefined) params.exampleOffset = parseStrictInt(options["example-offset"], "--example-offset", { min: 0 });
     if (options["finding-limit"] !== undefined) params.findingLimit = parseStrictInt(options["finding-limit"], "--finding-limit", { min: 1, max: MAX_ANALYZE_FINDING_LIMIT });
     if (options["finding-offset"] !== undefined) params.findingOffset = parseStrictInt(options["finding-offset"], "--finding-offset", { min: 0 });
     if (options["opportunity-limit"] !== undefined) params.opportunityLimit = parseStrictInt(options["opportunity-limit"], "--opportunity-limit", { min: 1, max: MAX_ANALYZE_OPPORTUNITY_LIMIT });
@@ -1345,6 +1349,8 @@ export async function runCli(argv = process.argv.slice(2)) {
         cursor: { type: "string" },
         "window-size": { type: "string" },
         "example-limit": { type: "string" },
+        "finding-id": { type: "string" },
+        "example-offset": { type: "string" },
         "finding-limit": { type: "string" },
         "finding-offset": { type: "string" },
         "opportunity-limit": { type: "string" },
