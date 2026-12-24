@@ -3186,6 +3186,75 @@ mod tests {
     }
 
     #[test]
+    fn feed_grants_strength_and_exhausts_on_direct_summon_defeat() {
+        let feed = bg_catalog().cards["BGFeed"].clone();
+        let catalog = Catalog::new(
+            vec![feed.clone()],
+            BTreeMap::from([("feed".to_owned(), feed.key)]),
+        )
+        .unwrap();
+        let mut state = State::new(
+            BTreeMap::from([
+                (
+                    "p".to_owned(),
+                    Actor::new(ActorRole::Player, 40, 40).unwrap(),
+                ),
+                (
+                    "summoner".to_owned(),
+                    Actor::new(ActorRole::Enemy, 12, 12).unwrap(),
+                ),
+            ]),
+            5,
+        )
+        .unwrap();
+        let mut zones = Zones::new();
+        zones.draw.push("feed".to_owned());
+        state.put_zones("p", zones).unwrap();
+
+        let mut summoner = fixed_pattern(attack_player_rule(1));
+        summoner.setup = Box::new(Rule::Summon(Summon {
+            owner: Target::Binding("self".to_owned()),
+            roster: vec![EnemyDefinition {
+                struct_tag: StructTag::default(),
+                key: "Minion".to_owned(),
+                hp: 3,
+                pattern: fixed_pattern(attack_player_rule(1)),
+                traits: Vec::new(),
+            }],
+            count: Quantity::literal("count", 1),
+            limit: None,
+            group: None,
+            placement: "left".to_owned(),
+            pool: None,
+            inherit_boss: false,
+            hidden_roster: false,
+            on_arrival: None,
+        }));
+        let (combat, _) = Combat::new(
+            state,
+            catalog,
+            "p".to_owned(),
+            vec!["summoner".to_owned()],
+            BTreeMap::from([("summoner".to_owned(), summoner)]),
+            CombatOptions::default(),
+        )
+        .unwrap()
+        .start()
+        .unwrap();
+
+        assert_eq!(combat.state.summons.len(), 1);
+        let summon = combat.state.summons.keys().next().unwrap().clone();
+        let play =
+            CombatAction::Play(Action::play_card("feed", Some(summon.clone()), None).unwrap());
+        assert!(combat.legal_actions().unwrap().contains(&play));
+        let (after, _) = combat.step(&play).unwrap();
+        assert_eq!(after.state.actor(&summon).unwrap().hp, 0);
+        assert_eq!(after.state.actor("summoner").unwrap().hp, 12);
+        assert_eq!(after.state.actor("p").unwrap().strength, 1);
+        assert_eq!(after.state.zones("p").unwrap().exhaust, ["feed"]);
+    }
+
+    #[test]
     fn run_item_handoff_suspends_and_resumes_cleanly() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
