@@ -3425,6 +3425,55 @@ mod tests {
     }
 
     #[test]
+    fn omniscience_resolves_both_scry_choices_before_exhaust_and_shuffle() {
+        let parent = "BGOmniscience";
+        let child = "BGThirdEye";
+        let discard = "BGStrike_W";
+        let combat = catalog_play_combat(
+            &[parent],
+            &[child, discard, "BGDefend_W", "BGCrescendo"],
+            &[("enemy", 20, 0)],
+        );
+        let initial_rng = combat.state.rng;
+        let play = CombatAction::Play(Action::play_card(parent, None, None).unwrap());
+        let (combat, _) = combat.step(&play).unwrap();
+        let search = CombatAction::ChooseCards(vec![child.to_owned()]);
+        let (combat, _) = combat.step(&search).unwrap();
+        assert_eq!(combat.state.actor("p").unwrap().block, 2);
+
+        let first_scry = CombatAction::ChooseScryDiscards(vec![discard.to_owned()]);
+        let (combat, _) = combat.step(&first_scry).unwrap();
+        let zones = combat.state.zones("p").unwrap();
+        assert_eq!(zones.discard, [discard]);
+        assert_eq!(zones.known_top, ["BGCrescendo", "BGDefend_W"]);
+        assert!(zones.playing.iter().any(|card| card == parent));
+        assert!(zones.playing.iter().any(|card| card == child));
+        assert!(zones.exhaust.is_empty());
+        assert_eq!(combat.state.actor("p").unwrap().block, 4);
+        assert_eq!(combat.state.rng, initial_rng);
+
+        let second_scry = CombatAction::ChooseScryDiscards(vec![]);
+        let (after, trace) = combat.step(&second_scry).unwrap();
+        let cleanup: Vec<_> = trace
+            .iter()
+            .filter(|event| matches!(event.op.as_str(), "card_cleanup" | "shuffle_draw_pile"))
+            .map(|event| (event.op.as_str(), event.card.as_deref()))
+            .collect();
+        assert_eq!(
+            cleanup,
+            [
+                ("card_cleanup", Some(child)),
+                ("shuffle_draw_pile", None),
+                ("card_cleanup", Some(parent)),
+            ]
+        );
+        let zones = after.state.zones("p").unwrap();
+        assert_eq!(zones.exhaust, [child, parent]);
+        assert!(zones.playing.is_empty());
+        assert_eq!(after.state.actor("p").unwrap().energy, 0);
+    }
+
+    #[test]
     fn run_item_handoff_suspends_and_resumes_cleanly() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
