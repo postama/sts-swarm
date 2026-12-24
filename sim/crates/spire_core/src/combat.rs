@@ -3255,6 +3255,79 @@ mod tests {
     }
 
     #[test]
+    fn grand_finale_requires_empty_draw_and_hits_chosen_row_and_boss() {
+        let copies = BTreeMap::from([
+            ("finale".to_owned(), "BGGrandFinale".to_owned()),
+            ("backflip".to_owned(), "BGBackflip".to_owned()),
+            ("strike1".to_owned(), "BGStrike_G".to_owned()),
+            ("strike2".to_owned(), "BGStrike_G".to_owned()),
+        ]);
+        let cards = ["BGGrandFinale", "BGBackflip", "BGStrike_G"]
+            .map(|key| bg_catalog().cards[key].clone());
+        let catalog = Catalog::new(cards.to_vec(), copies).unwrap();
+
+        let enemy_order = ["other", "chosen", "neighbor", "boss"].map(str::to_owned);
+        let mut actors = BTreeMap::new();
+        let mut rules = BTreeMap::new();
+        actors.insert(
+            "p".to_owned(),
+            Actor::new(ActorRole::Player, 40, 40).unwrap(),
+        );
+        for id in &enemy_order {
+            actors.insert(id.clone(), Actor::new(ActorRole::Enemy, 20, 20).unwrap());
+            rules.insert(id.clone(), fixed_pattern(attack_player_rule(1)));
+        }
+        let mut state = State::new(actors, 5).unwrap();
+        state.enemy_layout.rows.insert("chosen".to_owned(), 1);
+        state.enemy_layout.rows.insert("neighbor".to_owned(), 1);
+        state.enemy_layout.bosses.push("boss".to_owned());
+        state.actor_mut("p").unwrap().energy = 1;
+        state.die = Die {
+            initial: Some(1),
+            face: Some(1),
+            locked: true,
+            pending: None,
+        };
+        let mut zones = Zones::new();
+        zones.hand = vec!["finale".to_owned(), "backflip".to_owned()];
+        zones.draw = vec!["strike1".to_owned(), "strike2".to_owned()];
+        state.put_zones("p", zones).unwrap();
+        let combat = Combat::new(
+            state,
+            catalog,
+            "p".to_owned(),
+            enemy_order.to_vec(),
+            rules,
+            CombatOptions {
+                phase: Some(CombatPhase::Play),
+                turn: Some(1),
+                ..CombatOptions::default()
+            },
+        )
+        .unwrap();
+
+        let finale = CombatAction::Play(Action::play_card("finale", None, None).unwrap());
+        assert!(!combat.legal_actions().unwrap().contains(&finale));
+
+        let backflip = CombatAction::Play(Action::play_card("backflip", None, None).unwrap());
+        let (combat, _) = combat.step(&backflip).unwrap();
+        assert!(combat.state.zones("p").unwrap().draw.is_empty());
+        assert_eq!(combat.state.zones("p").unwrap().discard, ["backflip"]);
+        assert_eq!(combat.state.actor("p").unwrap().energy, 0);
+        assert!(combat.legal_actions().unwrap().contains(&finale));
+
+        let (combat, _) = combat.step(&finale).unwrap();
+        let choose_row =
+            CombatAction::ChooseEnemy(crate::types::ChooseEnemyTarget::Single("chosen".to_owned()));
+        assert!(combat.legal_actions().unwrap().contains(&choose_row));
+        let (after, _) = combat.step(&choose_row).unwrap();
+        assert_eq!(after.state.actor("chosen").unwrap().hp, 10);
+        assert_eq!(after.state.actor("neighbor").unwrap().hp, 10);
+        assert_eq!(after.state.actor("boss").unwrap().hp, 10);
+        assert_eq!(after.state.actor("other").unwrap().hp, 20);
+    }
+
+    #[test]
     fn run_item_handoff_suspends_and_resumes_cleanly() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
