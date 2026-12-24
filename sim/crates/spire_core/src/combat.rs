@@ -3637,6 +3637,43 @@ mod tests {
     }
 
     #[test]
+    fn evolve_draws_only_for_printed_statuses_after_offering_exhausts() {
+        for (top, triggers_evolve) in [("BGDazed", true), ("BGStrike_R", false)] {
+            let combat = catalog_play_combat(
+                &["BGEvolve", "BGOffering"],
+                &["BGDefend_R", "BGDuality2Block", "BGClumsy", top],
+                &[("enemy", 20, 0)],
+            );
+            let evolve = CombatAction::Play(Action::play_card("BGEvolve", None, None).unwrap());
+            let (combat, _) = combat.step(&evolve).unwrap();
+            let offering = CombatAction::Play(Action::play_card("BGOffering", None, None).unwrap());
+            let (combat, _) = combat.step(&offering).unwrap();
+
+            let zones = combat.state.zones("p").unwrap();
+            assert_eq!(zones.hand, [top, "BGClumsy", "BGDuality2Block"]);
+            assert_eq!(zones.draw, ["BGDefend_R"]);
+            assert_eq!(zones.exhaust, ["BGOffering"]);
+
+            if triggers_evolve {
+                let actions = combat.legal_actions().unwrap();
+                let [draw @ CombatAction::Reaction(_)] = actions.as_slice() else {
+                    panic!("expected one Evolve reaction for {top}, got {actions:?}");
+                };
+                let (after, _) = combat.step(draw).unwrap();
+                let zones = after.state.zones("p").unwrap();
+                assert_eq!(
+                    zones.hand,
+                    [top, "BGClumsy", "BGDuality2Block", "BGDefend_R"]
+                );
+                assert!(zones.draw.is_empty());
+                assert_eq!(after.decision_window(), DecisionWindow::Play);
+            } else {
+                assert_eq!(combat.decision_window(), DecisionWindow::Play);
+            }
+        }
+    }
+
+    #[test]
     fn run_item_handoff_suspends_and_resumes_cleanly() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
