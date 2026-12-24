@@ -3674,6 +3674,54 @@ mod tests {
     }
 
     #[test]
+    fn fire_breathing_defers_row_damage_for_status_and_curse_draws() {
+        for (top, triggers_fire_breathing) in
+            [("BGDazed", true), ("BGClumsy", true), ("BGDefend_R", false)]
+        {
+            let mut combat = catalog_play_combat(
+                &["BGFire Breathing", "BGOffering"],
+                &["BGStrike_R", "BGDuality2Block", top],
+                &[("left", 20, 0), ("right", 20, 1), ("shared-boss", 20, 0)],
+            );
+            combat
+                .state
+                .enemy_layout
+                .bosses
+                .push("shared-boss".to_owned());
+            let fire_breathing =
+                CombatAction::Play(Action::play_card("BGFire Breathing", None, None).unwrap());
+            let (combat, _) = combat.step(&fire_breathing).unwrap();
+            let offering = CombatAction::Play(Action::play_card("BGOffering", None, None).unwrap());
+            let (combat, _) = combat.step(&offering).unwrap();
+
+            let zones = combat.state.zones("p").unwrap();
+            assert_eq!(zones.hand, [top, "BGDuality2Block", "BGStrike_R"]);
+            assert!(zones.draw.is_empty());
+            assert_eq!(zones.exhaust, ["BGOffering"]);
+            assert_eq!(combat.state.actor("left").unwrap().hp, 20);
+            assert_eq!(combat.state.actor("right").unwrap().hp, 20);
+            assert_eq!(combat.state.actor("shared-boss").unwrap().hp, 20);
+
+            if triggers_fire_breathing {
+                let actions = combat.legal_actions().unwrap();
+                let [damage @ CombatAction::Reaction(_)] = actions.as_slice() else {
+                    panic!("expected one Fire Breathing reaction for {top}, got {actions:?}");
+                };
+                let (combat, _) = combat.step(damage).unwrap();
+                let select_right =
+                    CombatAction::ChooseEnemy(ChooseEnemyTarget::Single("right".to_owned()));
+                let (after, _) = combat.step(&select_right).unwrap();
+                assert_eq!(after.state.actor("left").unwrap().hp, 20);
+                assert_eq!(after.state.actor("right").unwrap().hp, 18);
+                assert_eq!(after.state.actor("shared-boss").unwrap().hp, 18);
+                assert_eq!(after.decision_window(), DecisionWindow::Play);
+            } else {
+                assert_eq!(combat.decision_window(), DecisionWindow::Play);
+            }
+        }
+    }
+
+    #[test]
     fn run_item_handoff_suspends_and_resumes_cleanly() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
