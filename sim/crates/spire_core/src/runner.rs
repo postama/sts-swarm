@@ -816,9 +816,7 @@ fn run_campaign_inner<D: CampaignDriver>(
         } else {
             // Forced moves need no public reference. Keep action ordering and filters
             // shared for both policy decisions and recorded playback.
-            let mut raw_actions = run.legal_actions()?;
-            raw_actions.sort_by(|a, b| run_action_elixir_term(a).cmp(&run_action_elixir_term(b)));
-            let filtered = decision_actions_raw(raw_actions);
+            let filtered = strategic_run_actions(&run)?;
             match filtered.as_slice() {
                 [] => break RunStatus::NoRunActions,
                 [single] => {
@@ -1237,11 +1235,17 @@ pub fn public_run_actions(observation: &Value) -> Result<Vec<RunActionRef>, Stri
         .iter()
         .map(RunActionRef::from_value)
         .collect::<Result<Vec<_>, _>>()?;
-    actions.sort_by(|a, b| run_action_ref_elixir_term(a).cmp(&run_action_ref_elixir_term(b)));
+    sort_run_action_refs(&mut actions);
     Ok(decision_actions_refs(actions))
 }
 
-fn decision_actions_raw(mut actions: Vec<RunAction>) -> Vec<RunAction> {
+pub(crate) fn sort_run_action_refs(actions: &mut [RunActionRef]) {
+    actions.sort_by_cached_key(run_action_ref_elixir_term);
+}
+
+pub(crate) fn strategic_run_actions(run: &Run) -> Result<Vec<RunAction>, String> {
+    let mut actions = run.legal_actions()?;
+    actions.sort_by_cached_key(run_action_elixir_term);
     if let Some(a) = actions.iter().find(|a| {
         matches!(
             a,
@@ -1249,7 +1253,7 @@ fn decision_actions_raw(mut actions: Vec<RunAction>) -> Vec<RunAction> {
                 | RunAction::Item(RunItemAction::ClaimGold)
         )
     }) {
-        return vec![a.clone()];
+        return Ok(vec![a.clone()]);
     }
     if let Some(a) = actions.iter().find(|a| {
         matches!(
@@ -1258,17 +1262,17 @@ fn decision_actions_raw(mut actions: Vec<RunAction>) -> Vec<RunAction> {
                 | RunAction::Item(RunItemAction::RevealEncounterReward(_))
         )
     }) {
-        return vec![a.clone()];
+        return Ok(vec![a.clone()]);
     }
     if actions.contains(&RunAction::AdvanceRegion) {
         if let Some(pos) = actions.iter().position(|a| *a == RunAction::EndRun) {
             actions.remove(pos);
         }
     }
-    actions
+    Ok(actions)
 }
 
-fn decision_actions_refs(mut actions: Vec<RunActionRef>) -> Vec<RunActionRef> {
+pub(crate) fn decision_actions_refs(mut actions: Vec<RunActionRef>) -> Vec<RunActionRef> {
     if let Some(a) = actions.iter().find(|a| {
         matches!(
             a,
@@ -1300,19 +1304,11 @@ fn decision_actions_refs(mut actions: Vec<RunActionRef>) -> Vec<RunActionRef> {
 /// Selects the deterministic combat-item handoff action matching
 /// `SpireML.Strategic.Runner.bridge_action/1`.
 pub fn bridge_action(actions: &[RunAction]) -> RunAction {
-    let mut sorted = actions.to_vec();
-    sorted.sort_by(|a, b| run_action_elixir_term(a).cmp(&run_action_elixir_term(b)));
-    // First-wins min_by matching Elixir `Enum.min_by`.
-    let mut best = &sorted[0];
-    let mut best_prio = bridge_priority(best);
-    for act in sorted.iter().skip(1) {
-        let prio = bridge_priority(act);
-        if prio < best_prio {
-            best = act;
-            best_prio = prio;
-        }
-    }
-    best.clone()
+    actions
+        .iter()
+        .min_by_key(|action| (bridge_priority(action), run_action_elixir_term(action)))
+        .expect("bridge_action called with non-empty actions")
+        .clone()
 }
 
 fn bridge_priority(action: &RunAction) -> u8 {
