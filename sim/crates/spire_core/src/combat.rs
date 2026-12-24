@@ -3474,6 +3474,107 @@ mod tests {
     }
 
     #[test]
+    fn time_eater_replaces_card_allowance_and_exempts_shivs() {
+        let card_keys = [
+            "BGBladeDance",
+            "BGDeflect",
+            "BGNeutralize",
+            "BGBackstab",
+            "BGDefend_G",
+            "BGStrike_G",
+        ];
+        let catalog = Catalog::new(
+            card_keys
+                .iter()
+                .map(|key| bg_catalog().cards[*key].clone())
+                .collect(),
+            card_keys
+                .iter()
+                .map(|&key| (key.to_owned(), key.to_owned()))
+                .collect(),
+        )
+        .unwrap();
+        let eater = &bg_catalog().monsters["BGTimeEater"];
+        let mut state = State::new(
+            BTreeMap::from([
+                (
+                    "p".to_owned(),
+                    Actor::new(ActorRole::Player, 40, 40).unwrap(),
+                ),
+                (
+                    "boss".to_owned(),
+                    Actor::new(ActorRole::Enemy, eater.hp, eater.hp).unwrap(),
+                ),
+            ]),
+            5,
+        )
+        .unwrap();
+        state.enemy_layout.bosses.push("boss".to_owned());
+        let mut zones = Zones::new();
+        zones.draw = card_keys.map(str::to_owned).to_vec();
+        state.put_zones("p", zones).unwrap();
+        let (combat, _) = Combat::new(
+            state,
+            catalog,
+            "p".to_owned(),
+            vec!["boss".to_owned()],
+            BTreeMap::from([("boss".to_owned(), eater.pattern.clone())]),
+            CombatOptions {
+                hand_size: Some(card_keys.len()),
+                ..CombatOptions::default()
+            },
+        )
+        .unwrap()
+        .start()
+        .unwrap();
+
+        let allowance = |combat: &Combat| combat.state.powers["p"]["BGTimeWarpPower"].stacks;
+        let play = |card, target: Option<&str>| {
+            CombatAction::Play(Action::play_card(card, target.map(str::to_owned), None).unwrap())
+        };
+        assert_eq!(allowance(&combat), 5);
+        let (combat, _) = combat.step(&play("BGBladeDance", None)).unwrap();
+        assert_eq!(allowance(&combat), 4);
+        let shiv = CombatAction::UseShiv("boss".to_owned());
+        let (combat, _) = combat.step(&shiv).unwrap();
+        assert_eq!(combat.state.actor("boss").unwrap().hp, eater.hp - 1);
+        assert_eq!(allowance(&combat), 4);
+        let (combat, _) = combat.step(&play("BGDeflect", None)).unwrap();
+        assert_eq!(allowance(&combat), 3);
+
+        let (mut combat, _) = combat.step(&CombatAction::EndTurn).unwrap();
+        for copy in combat.end_turn_discardable().unwrap() {
+            (combat, _) = combat.step(&CombatAction::Discard(copy)).unwrap();
+        }
+        assert_eq!(combat.turn, 2);
+        assert_eq!(allowance(&combat), 4);
+        for action in [
+            play("BGDeflect", None),
+            play("BGNeutralize", Some("boss")),
+            play("BGBackstab", Some("boss")),
+            play("BGDefend_G", None),
+        ] {
+            (combat, _) = combat.step(&action).unwrap();
+        }
+        assert_eq!(allowance(&combat), 0);
+        assert!(combat
+            .state
+            .zones("p")
+            .unwrap()
+            .hand
+            .iter()
+            .any(|card| card == "BGStrike_G"));
+        let strike = play("BGStrike_G", Some("boss"));
+        assert!(!combat.legal_actions().unwrap().contains(&strike));
+
+        let hp = combat.state.actor("boss").unwrap().hp;
+        let (after, _) = combat.step(&shiv).unwrap();
+        assert_eq!(after.state.actor("boss").unwrap().hp, hp - 1);
+        assert_eq!(allowance(&after), 0);
+        assert!(!after.legal_actions().unwrap().contains(&strike));
+    }
+
+    #[test]
     fn run_item_handoff_suspends_and_resumes_cleanly() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
