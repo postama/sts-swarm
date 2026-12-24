@@ -5,7 +5,6 @@ import { pairEvaluations } from "./evaluation_pairs.js";
 import { runIdentity } from "./experiment_research.js";
 import { groupSeries } from "./metrics.js";
 import { buildRoundsCompareReport } from "./observer_reports.js";
-import { alignReplays } from "./replay_alignment.js";
 import { replaySteps } from "./replay_steps.js";
 import {
   enemyNames,
@@ -787,7 +786,6 @@ export async function executeRoundsAnalyze({
   timer.unref?.();
 
   const collector = behaviorPatterns();
-  const opportunityGroups = new Map();
   const selectedSeedReports = [];
 
   let inWindowEligiblePairs = 0;
@@ -847,7 +845,7 @@ export async function executeRoundsAnalyze({
         continue;
       }
 
-      let traces = [];
+      const traces = [];
       let pairFailure = null;
       for (const sideRun of [pair.baseline, pair.comparison]) {
         const remaining = deadline - now();
@@ -907,55 +905,20 @@ export async function executeRoundsAnalyze({
           status: pairFailure.status,
           reason: pairFailure.reason,
         });
-        traces = [];
         continue;
       }
 
       verifiedRecordingPairs += 1;
-      // Extract observations and per-run cursors, then discard full traces immediately.
-      const playbacks = traces.map(({ floors }) => ({ floors, steps: replaySteps(floors) }));
-      const { timeline } = alignReplays(...playbacks);
-      const rawObservations = pairObservations(pair, traces);
-      const enrichedObservations = rawObservations.map((obs) => {
-        const beat = timeline[obs.position];
-        const baselineCursor = beat?.steps?.[0] ?? beat?.positions?.[0] ?? 0;
-        const comparisonCursor = beat?.steps?.[1] ?? beat?.positions?.[1] ?? 0;
-        return { ...obs, baselineCursor, comparisonCursor };
-      });
-      traces = [];
-
-      collector.add(enrichedObservations);
-      for (const obs of enrichedObservations) {
-        const key = JSON.stringify([obs.category, obs.context, obs.opportunity]);
-        let groupEntry = opportunityGroups.get(key);
-        if (!groupEntry) {
-          groupEntry = {
-            category: obs.category,
-            context: obs.context,
-            opportunity: obs.opportunity,
-            eligible: 0,
-            changed: 0,
-            unchanged: 0,
-            affectedSeeds: new Set(),
-          };
-          opportunityGroups.set(key, groupEntry);
-        }
-        groupEntry.eligible += 1;
-        if (obs.pattern) {
-          groupEntry.changed += 1;
-          groupEntry.affectedSeeds.add(obs.seed);
-        } else {
-          groupEntry.unchanged += 1;
-        }
-      }
+      const observations = pairObservations(pair, traces);
+      const changedObservationsCount = collector.add(observations);
 
       analyzedPairs += 1;
       selectedSeedReports.push({
         ...baseRow,
         status: "analyzed",
         reason: null,
-        observationsCount: enrichedObservations.length,
-        changedObservationsCount: enrichedObservations.filter((obs) => Boolean(obs.pattern)).length,
+        observationsCount: observations.length,
+        changedObservationsCount,
       });
 
       // Yield between pairs so timeout/close signals can interrupt promptly.
@@ -1012,17 +975,7 @@ export async function executeRoundsAnalyze({
     };
   });
 
-  const allOpportunities = [...opportunityGroups.values()]
-    .map(({ affectedSeeds: seedSet, ...rest }) => ({
-      ...rest,
-      affectedSeeds: seedSet.size,
-    }))
-    .sort((a, b) =>
-      b.changed - a.changed ||
-      b.eligible - a.eligible ||
-      a.category.localeCompare(b.category) ||
-      a.context.localeCompare(b.context) ||
-      a.opportunity.localeCompare(b.opportunity));
+  const allOpportunities = collector.opportunities();
 
   const offlineFromPeers = (replica?.connected ?? 0) === 0;
   const elapsedMs = Math.max(0, now() - startedAt);

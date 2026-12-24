@@ -29,9 +29,15 @@ test("counts unchanged opportunities and keeps repeated visits and distinct seed
   assert.deepEqual(finding.examples.map(({ visits }) => visits), [[1, 1], [2, 2], [1, 1]]);
   const playbacks = data.map(({ floors }) => ({ floors, steps: replaySteps(floors) }));
   const { timeline } = alignReplays(...playbacks);
-  for (const { position } of finding.examples) {
-    assert.deepEqual(timeline[position].steps.map((index, side) => playbacks[side].steps[index].action.kind), ["rest", "smith"]);
+  for (const { position, baselineCursor, comparisonCursor } of finding.examples) {
+    assert.deepEqual([baselineCursor, comparisonCursor], timeline[position].steps);
+    assert.equal(playbacks[0].steps[baselineCursor].action.kind, "rest");
+    assert.equal(playbacks[1].steps[comparisonCursor].action.kind, "smith");
   }
+  assert.deepEqual(aggregate.opportunities().find(({ opportunity }) => opportunity === finding.opportunity), {
+    category: "Decisions", context: finding.context, opportunity: finding.opportunity,
+    eligible: 4, changed: 3, unchanged: 1, affectedSeeds: 2,
+  });
   assert(find(pairObservations(pair, data.toReversed()), "Upgrade → Rest"));
   assert(pairObservations(pair, [data[0], data[0]]).every(({ pattern }) => !pattern));
 });

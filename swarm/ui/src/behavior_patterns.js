@@ -57,13 +57,19 @@ export function pairObservations(pair, traces) {
     const beats = timeline.slice(start, end + 1);
     const steps = (beat) => beat.steps.map((index, side) => playbacks[side].steps[index]);
     const lastBeat = (kind) => beats.findLastIndex((beat) => steps(beat).some((step) => step?.action?.kind === kind));
-    const add = (category, context, opportunity, pattern, values, offset) => observations.push({
-      category, context, opportunity, pattern, values, position: start + offset,
-      pairId: pair.id, seed: pair.seed, character: pair.character,
-      rounds: [pair.baseline.manifest.round, pair.comparison.manifest.round],
-      act: a.act, floor: a.floor, visits: indices.map((index, side) => visits[side][index]),
-      complete: true,
-    });
+    const add = (category, context, opportunity, pattern, values, offset) => {
+      const position = start + offset;
+      const beat = timeline[position];
+      observations.push({
+        category, context, opportunity, pattern, values, position,
+        baselineCursor: beat?.steps[0] ?? beat?.positions[0] ?? 0,
+        comparisonCursor: beat?.steps[1] ?? beat?.positions[1] ?? 0,
+        pairId: pair.id, seed: pair.seed, character: pair.character,
+        rounds: [pair.baseline.manifest.round, pair.comparison.manifest.round],
+        act: a.act, floor: a.floor, visits: indices.map((index, side) => visits[side][index]),
+        complete: true,
+      });
+    };
 
     const entered = floors.every(({ room, decisions }) => room && decisions?.some(({ kind }) => kind === "enter_room"));
     if (entered) {
@@ -183,25 +189,42 @@ export function pairObservations(pair, traces) {
 }
 
 export function behaviorPatterns() {
-  const eligible = new Map();
+  const opportunities = new Map();
   const patterns = new Map();
   return {
     add(observations) {
+      let changed = 0;
       for (const observation of observations) {
-        const { category, context, opportunity, pattern } = observation;
+        const { category, context, opportunity, pattern, seed } = observation;
         const group = JSON.stringify([category, context, opportunity]);
-        eligible.set(group, (eligible.get(group) ?? 0) + 1);
+        if (!opportunities.has(group)) {
+          opportunities.set(group, { category, context, opportunity, eligible: 0, changed: 0, seeds: new Set() });
+        }
+        const entry = opportunities.get(group);
+        entry.eligible += 1;
         if (!pattern) continue;
+        changed += 1;
+        entry.changed += 1;
+        entry.seeds.add(seed);
         const id = JSON.stringify([group, pattern]);
         if (!patterns.has(id)) patterns.set(id, { id, group, category, context, opportunity, pattern, examples: [], pairs: new Set() });
         const match = patterns.get(id);
         match.examples.push(observation);
         match.pairs.add(observation.pairId);
       }
+      return changed;
+    },
+    opportunities() {
+      return [...opportunities.values()].map(({ seeds, ...entry }) => ({
+        ...entry, unchanged: entry.eligible - entry.changed, affectedSeeds: seeds.size,
+      })).sort((a, b) =>
+        b.changed - a.changed || b.eligible - a.eligible ||
+        a.category.localeCompare(b.category) || a.context.localeCompare(b.context) ||
+        a.opportunity.localeCompare(b.opportunity));
     },
     findings() {
       return [...patterns.values()].map(({ pairs, group, ...finding }) => ({
-        ...finding, affected: pairs.size, eligible: eligible.get(group),
+        ...finding, affected: pairs.size, eligible: opportunities.get(group).eligible,
       })).sort((a, b) => b.affected - a.affected || b.examples.length - a.examples.length || a.id.localeCompare(b.id));
     },
   };
