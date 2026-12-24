@@ -3575,6 +3575,68 @@ mod tests {
     }
 
     #[test]
+    fn scry_replaces_each_weave_discard_with_a_play_unless_conclusion_blocks_it() {
+        let first = "BGWeave";
+        let second = "weave-2";
+        let mut combat = catalog_play_combat(
+            &["BGConclude"],
+            &[first],
+            &[("left", 20, 0), ("right", 20, 1)],
+        );
+        combat
+            .catalog
+            .copies
+            .insert(second.to_owned(), first.to_owned());
+        let mut zones = combat.state.zones("p").unwrap().clone();
+        zones.draw.insert(0, second.to_owned());
+        zones.known_top.clear();
+        combat.state.put_zones("p", zones).unwrap();
+        let golden_eye = &bg_catalog().relics["BGGoldenEye"];
+        combat.state = RelicOps::install(combat.state, "p", golden_eye, &m2b_host()).unwrap();
+
+        let scry =
+            CombatAction::UseRelic(PowerChangeOps::item_key("relic", &golden_eye.key).unwrap());
+        let discard_weaves =
+            CombatAction::ChooseScryDiscards(vec![first.to_owned(), second.to_owned()]);
+        let target = |id: &str| CombatAction::ChooseEnemy(ChooseEnemyTarget::Single(id.to_owned()));
+
+        let (open, _) = combat.clone().step(&scry).unwrap();
+        let (open, _) = open.step(&discard_weaves).unwrap();
+        let (open, _) = open.step(&target("left")).unwrap();
+        let zones = open.state.zones("p").unwrap();
+        assert_eq!(open.state.actor("left").unwrap().hp, 14);
+        assert_eq!(open.state.actor("right").unwrap().hp, 20);
+        assert_eq!(zones.discard, [first]);
+        assert_eq!(zones.scry, [second]);
+
+        let (open, _) = open.step(&target("right")).unwrap();
+        assert_eq!(open.state.actor("left").unwrap().hp, 14);
+        assert_eq!(open.state.actor("right").unwrap().hp, 14);
+        assert_eq!(open.state.actor("p").unwrap().energy, 3);
+        let zones = open.state.zones("p").unwrap();
+        assert_eq!(zones.discard, [first, second]);
+        assert!(zones.scry.is_empty());
+
+        let conclude = CombatAction::Play(Action::play_card("BGConclude", None, None).unwrap());
+        let (locked, _) = combat.step(&conclude).unwrap();
+        let (locked, _) = locked.step(&target("left")).unwrap();
+        let (locked, _) = locked.step(&scry).unwrap();
+        let (locked, trace) = locked.step(&discard_weaves).unwrap();
+        let discarded: Vec<_> = trace
+            .iter()
+            .filter(|event| event.op == "move_card" && event.reason.as_deref() == Some("scry"))
+            .filter_map(|event| event.card.as_deref())
+            .collect();
+        assert_eq!(discarded, [first, second]);
+        assert_eq!(locked.decision_window(), DecisionWindow::Play);
+        assert_eq!(locked.state.actor("left").unwrap().hp, 18);
+        assert_eq!(locked.state.actor("right").unwrap().hp, 20);
+        let zones = locked.state.zones("p").unwrap();
+        assert_eq!(zones.discard, ["BGConclude", first, second]);
+        assert!(zones.scry.is_empty());
+    }
+
+    #[test]
     fn run_item_handoff_suspends_and_resumes_cleanly() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
