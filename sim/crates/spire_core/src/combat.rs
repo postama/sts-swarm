@@ -2322,7 +2322,7 @@ mod tests {
     use crate::catalog::{BoardGameCatalog, EnemyDefinition, Power};
     use crate::events::simple_trigger;
     use crate::state::Zones;
-    use crate::types::{Action, Actor, EnemySelectionKind, EnemyTrackSelection};
+    use crate::types::{Action, Actor, ChooseEnemyTarget, EnemySelectionKind, EnemyTrackSelection};
 
     fn bg_catalog() -> &'static BoardGameCatalog {
         static BG: std::sync::OnceLock<BoardGameCatalog> = std::sync::OnceLock::new();
@@ -2330,6 +2330,52 @@ mod tests {
             BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
                 .unwrap()
         })
+    }
+
+    fn catalog_play_combat(hand: &[&str], draw: &[&str], enemies: &[(&str, i64, usize)]) -> Combat {
+        let cards = hand.iter().chain(draw).map(|&key| &bg_catalog().cards[key]);
+        let catalog = Catalog::new(
+            cards.clone().cloned().collect(),
+            cards
+                .map(|card| (card.key.clone(), card.key.clone()))
+                .collect(),
+        )
+        .unwrap();
+        let mut player = Actor::new(ActorRole::Player, 40, 40).unwrap();
+        player.energy = 3;
+        let mut actors = BTreeMap::from([("p".to_owned(), player)]);
+        let mut rules = BTreeMap::new();
+        for &(id, hp, _) in enemies {
+            actors.insert(id.to_owned(), Actor::new(ActorRole::Enemy, hp, hp).unwrap());
+            rules.insert(id.to_owned(), fixed_pattern(attack_player_rule(1)));
+        }
+        let mut state = State::new(actors, 5).unwrap();
+        for &(id, _, row) in enemies {
+            state.enemy_layout.rows.insert(id.to_owned(), row);
+        }
+        state.die = Die {
+            initial: Some(1),
+            face: Some(1),
+            locked: true,
+            pending: None,
+        };
+        let mut zones = Zones::new();
+        zones.hand = hand.iter().map(|&id| id.to_owned()).collect();
+        zones.draw = draw.iter().map(|&id| id.to_owned()).collect();
+        state.put_zones("p", zones).unwrap();
+        Combat::new(
+            state,
+            catalog,
+            "p".to_owned(),
+            enemies.iter().map(|&(id, _, _)| id.to_owned()).collect(),
+            rules,
+            CombatOptions {
+                phase: Some(CombatPhase::Play),
+                turn: Some(1),
+                ..CombatOptions::default()
+            },
+        )
+        .unwrap()
     }
 
     fn empty_power(key: &str) -> Power {
@@ -3325,6 +3371,57 @@ mod tests {
         assert_eq!(after.state.actor("neighbor").unwrap().hp, 10);
         assert_eq!(after.state.actor("boss").unwrap().hp, 10);
         assert_eq!(after.state.actor("other").unwrap().hp, 20);
+    }
+
+    #[test]
+    fn burst_corpse_explosion_attaches_once_and_detonates_on_poison_defeat() {
+        let corpse = "BGCorpseExplosion";
+        let mut combat = catalog_play_combat(
+            &["BGBurst", corpse],
+            &["BGStrike_G"],
+            &[("marked", 4, 0), ("neighbor", 20, 0), ("other", 20, 1)],
+        );
+        // Leave both played cards in discard when the next turn draws.
+        combat.hand_size = 1;
+
+        let burst = CombatAction::Play(Action::play_card("BGBurst", None, None).unwrap());
+        let (combat, _) = combat.step(&burst).unwrap();
+        let explosion =
+            CombatAction::Play(Action::play_card(corpse, Some("marked".to_owned()), None).unwrap());
+        let (combat, _) = combat.step(&explosion).unwrap();
+        let copy_target = CombatAction::ChooseEnemy(ChooseEnemyTarget::Single("marked".to_owned()));
+        let (combat, _) = combat.step(&copy_target).unwrap();
+
+        let zones = combat.state.zones("p").unwrap();
+        assert_eq!(combat.state.poison.get("marked"), Some(&4));
+        assert_eq!(combat.state.actor("marked").unwrap().hp, 4);
+        assert_eq!(combat.state.card_attachments.len(), 1);
+        assert_eq!(combat.state.card_attachments[corpse].target, "marked");
+        assert_eq!(zones.attached, [corpse]);
+        assert_eq!(zones.discard, ["BGBurst"]);
+
+        let (combat, _) = combat.step(&CombatAction::EndTurn).unwrap();
+        let actions = combat.legal_actions().unwrap();
+        let [poison @ CombatAction::Reaction(_)] = actions.as_slice() else {
+            panic!("expected the end-of-turn Poison reaction, got {actions:?}");
+        };
+        let (combat, _) = combat.step(poison).unwrap();
+        assert_eq!(combat.state.actor("marked").unwrap().hp, 0);
+        assert_eq!(combat.state.zones("p").unwrap().attached, [corpse]);
+        assert_eq!(combat.state.actor("neighbor").unwrap().hp, 20);
+
+        let actions = combat.legal_actions().unwrap();
+        let [detonation @ CombatAction::Reaction(_)] = actions.as_slice() else {
+            panic!("expected one detonation reaction, got {actions:?}");
+        };
+        let (after, _) = combat.step(detonation).unwrap();
+        assert_eq!(after.state.actor("marked").unwrap().hp, 0);
+        assert_eq!(after.state.actor("neighbor").unwrap().hp, 14);
+        assert_eq!(after.state.actor("other").unwrap().hp, 20);
+        assert!(after.state.card_attachments.is_empty());
+        let zones = after.state.zones("p").unwrap();
+        assert!(zones.attached.is_empty());
+        assert_eq!(zones.discard, ["BGBurst", corpse]);
     }
 
     #[test]
