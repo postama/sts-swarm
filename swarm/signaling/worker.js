@@ -27,6 +27,8 @@ export default {
 };
 
 export class SignalingRoom extends DurableObject {
+  #deployedEngineVersion;
+
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -38,8 +40,21 @@ export class SignalingRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  webSocketMessage(socket, message) {
-    receive(socket, message, this.ctx.getWebSockets(), session, attach);
+  async #readEngineVersion() {
+    try {
+      const response = await this.env.ASSETS?.fetch("https://assets/engine-version.json");
+      if (!response?.ok) return null;
+      const { engine_version } = await response.json();
+      return /^[a-f0-9]{64}$/i.test(engine_version) ? engine_version : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async webSocketMessage(socket, message) {
+    this.#deployedEngineVersion ??= this.#readEngineVersion();
+    const version = await this.#deployedEngineVersion;
+    receive(socket, message, this.ctx.getWebSockets(), session, attach, version);
   }
 
   webSocketClose(socket, code) {

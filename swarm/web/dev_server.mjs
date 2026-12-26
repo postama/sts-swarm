@@ -17,7 +17,12 @@ const store = resolve(process.env.SWARM_STORE_DIR ?? join(import.meta.dirname, "
 const { origin } = await serve(files, {
   host: options.host,
   port: Number(options.port),
-  attach: attachRelay,
+  attach: (server) => attachRelay(server, {
+    getEngineVersion: () => {
+      const asset = files.get("/engine-version.json");
+      return asset ? JSON.parse(asset.raw).engine_version : null;
+    },
+  }),
   handleRequest: localDurability(store),
 });
 console.log(`Swarm control available at ${origin}/control.html`);

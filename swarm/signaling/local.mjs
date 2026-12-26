@@ -6,7 +6,7 @@ import { localDurability } from "./storage_local.mjs";
 import { leave, maxSignalBytes, receive, roomName } from "./room.mjs";
 import { roomAdmission } from "./invite.mjs";
 
-export function attachRelay(server, { adminKey } = {}) {
+export function attachRelay(server, { adminKey, getEngineVersion } = {}) {
   const relay = new WebSocketServer({ noServer: true, maxPayload: maxSignalBytes });
   const rooms = new Map();
   const sessions = new WeakMap();
@@ -34,7 +34,8 @@ export function attachRelay(server, { adminKey } = {}) {
       const sockets = rooms.get(room);
       sockets.add(peer);
       peer.on("message", (data, binary) => {
-        receive(peer, binary ? data : data.toString(), [...sockets], session, attach);
+        receive(peer, binary ? data : data.toString(), [...sockets], session, attach,
+          typeof getEngineVersion === "function" ? getEngineVersion() : null);
       });
       peer.on("error", () => peer.terminate());
       peer.on("close", () => {

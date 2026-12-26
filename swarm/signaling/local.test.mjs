@@ -5,9 +5,9 @@ import { test } from "node:test";
 import { WebSocket } from "ws";
 import { attachRelay } from "./local.mjs";
 
-async function relayUrl(t) {
+async function relayUrl(t, options) {
   const server = createServer();
-  const relay = attachRelay(server);
+  const relay = attachRelay(server, options);
   t.after(() => {
     for (const client of relay.clients) client.terminate();
     relay.close();
@@ -93,3 +93,74 @@ async function message(socket) {
   const [data] = await once(socket, "message");
   return JSON.parse(data);
 }
+
+function record(socket) {
+  const events = [];
+  socket.on("message", (data) => events.push(data.toString() === "pong" ? "pong" : JSON.parse(data)));
+  return async () => {
+    const reply = once(socket, "message");
+    socket.send("ping");
+    await reply;
+    while (events.at(-1) !== "pong") await once(socket, "message");
+    events.pop();
+    return events.splice(0);
+  };
+}
+
+function joinEngine(socket, peer_id, engine_version, reconnect_token = peer_id) {
+  socket.send(JSON.stringify({ type: "join", peer_id, reconnect_token, engine_version }));
+}
+
+test("mixed engines exchange version notices and replay each updating peer", { timeout: 5000 }, async (t) => {
+  const url = await relayUrl(t) + "mixed";
+  const older = await connect(url);
+  const oldEvents = record(older);
+  joinEngine(older, "older", "v1");
+  assert.deepEqual(await oldEvents(), [{ type: "peers", peers: [] }]);
+
+  const newer = await connect(url);
+  const newEvents = record(newer);
+  joinEngine(newer, "newer", "v2");
+  assert.deepEqual(await newEvents(), [
+    { type: "peers", peers: ["older"] },
+    { type: "engine_update", from: "older", engine_version: "v1", updating: false },
+  ]);
+  assert.deepEqual(await oldEvents(), [
+    { type: "peer_joined", peer_id: "newer" },
+    { type: "engine_update", from: "newer", engine_version: "v2", updating: false },
+  ]);
+
+  const update = { type: "engine_update", from: "older", engine_version: "v2", updating: true };
+  older.send(JSON.stringify({ ...update, from: "spoofed" }));
+  older.send(JSON.stringify(update));
+  await oldEvents();
+  assert.deepEqual(await newEvents(), [update]);
+
+  const observer = await connect(url);
+  const observerEvents = record(observer);
+  joinEngine(observer, "observer", "v2");
+  assert.deepEqual(await observerEvents(), [{ type: "peers", peers: ["older", "newer"] }, update]);
+});
+
+test("a reconnect receives the deployed engine only if its engine changed", { timeout: 5000 }, async (t) => {
+  let deployed = "v1";
+  const url = await relayUrl(t, { getEngineVersion: () => deployed }) + "reconnect";
+  const first = await connect(url);
+  const events = record(first);
+  joinEngine(first, "worker", "v1");
+  assert.deepEqual(await events(), [{ type: "peers", peers: [] }]);
+
+  const uiOnly = await connect(url);
+  const uiEvents = record(uiOnly);
+  joinEngine(uiOnly, "worker", "v1");
+  assert.deepEqual(await uiEvents(), [{ type: "peers", peers: [] }]);
+
+  deployed = "v2";
+  const returning = await connect(url);
+  const returningEvents = record(returning);
+  joinEngine(returning, "worker", "v1");
+  assert.deepEqual(await returningEvents(), [
+    { type: "peers", peers: [] },
+    { type: "engine_update", engine_version: "v2", updating: false },
+  ]);
+});
