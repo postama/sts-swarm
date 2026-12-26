@@ -1,16 +1,24 @@
 import { rollingThroughput } from "./rolling_throughput.js";
 
+// Keep the worker outside the UI bundle so it loads its versioned WASM assets directly.
+const tacticalUrl = "/tactical_experience.mjs";
+const loadTacticalExperience = () => import(/* @vite-ignore */ tacticalUrl);
+const resultKey = ({ manifest_id, chunk_index, digest }) => JSON.stringify([manifest_id, chunk_index, digest]);
+
 export function createCompute({
   count, peerId, runs, room, controlVm, localStore, expectedEngineVersion, acceptResult, onChange, onError,
+  loadExperience = loadTacticalExperience,
 }) {
-  // Keep compute worker module outside the UI bundle so it loads its versioned WASM assets directly.
-  const tacticalUrl = "/tactical_experience.mjs";
   let tactical;
   let engineVersion;
   let ready = false;
   let closed = false;
+  let draining = false;
+  let schedulerStart;
+  let schedulerDrain;
   let unsubscribe;
   const busySlots = new Map();
+  const pendingPublishes = new Set();
   const notifiedModels = new Set();
   let lastPeerKey = null;
   let chunkWarning;
@@ -40,20 +48,32 @@ export function createCompute({
         room()?.broadcast(message);
         onChange();
       } else if (message.type === "result") {
-        void acceptResult(message).then(() => {
-          if (closed) return;
-          room()?.broadcast(message);
-          room()?.publishPresence();
-          onChange();
-        }).catch(onError);
+        void publishResult(message).catch(onError);
       }
+    }
+  }
+
+  async function publishResult(message) {
+    const key = resultKey(message);
+    const pending = [...pendingPublishes].find((entry) => !entry.publishing && entry.key === key);
+    if (pending) pending.publishing = true;
+    try {
+      await acceptResult(message);
+      if (closed) return;
+      const mesh = room();
+      mesh?.broadcast(message);
+      mesh?.publishPresence();
+      await mesh?.flush();
+    } finally {
+      pendingPublishes.delete(pending);
+      onChange();
     }
   }
 
   async function boot() {
     if (!controlVm) throw new Error("Popcorn control VM is required for compute.");
     const [experience, metaResponse] = await Promise.all([
-      import(/* @vite-ignore */ tacticalUrl),
+      loadExperience(),
       fetch("/engine-version.json", { cache: "no-store" }),
     ]);
     if (closed) return;
@@ -73,15 +93,27 @@ export function createCompute({
     }
     engineVersion = attested.engineVersion;
     unsubscribe = controlVm.onEvent(handleOtpEvent);
-    await controlVm.controlCall(["scheduler_start", peerId, engineVersion, count], { timeoutMs: 10_000 });
+    schedulerStart = controlVm.controlCall(["scheduler_start", peerId, engineVersion, count], { timeoutMs: 10_000 });
+    await schedulerStart;
     if (closed) {
       unsubscribe?.();
       await controlVm.controlCall(["scheduler_stop"]).catch(() => {});
       return;
     }
+    if (draining) await drain();
     ready = true;
     schedule();
     return engineVersion;
+  }
+
+  async function drain() {
+    draining = true;
+    if (schedulerStart) {
+      schedulerDrain ??= schedulerStart.then(() =>
+        controlVm.controlCall(["scheduler_drain"], { timeoutMs: 5_000 }));
+      await schedulerDrain;
+    }
+    onChange();
   }
 
   function close() {
@@ -95,7 +127,7 @@ export function createCompute({
   }
 
   function schedule() {
-    if (closed || !ready || !room() || room().applyingSync) return;
+    if (closed || draining || !ready || !room() || room().applyingSync) return;
     const remotePeers = room().computePeers().map(({ peerId: id }) => id).sort();
     const peerKey = remotePeers.join(",");
     let woke = false;
@@ -122,6 +154,7 @@ export function createCompute({
     const manifest = run.state.manifest;
     const { id } = manifest;
     const current = () => !closed && runs.get(id) === run;
+    let pending;
     try {
       const { bytes, summary } = await tactical.run(slot, manifest, index, run.modelBytes);
       if (!current()) return;
@@ -130,30 +163,43 @@ export function createCompute({
       complete(slot, summary.count);
       run.executed.push(index);
       if (chunkWarning?.run === run && chunkWarning.index === index) chunkWarning = undefined;
+      pending = { key: resultKey({ manifest_id: id, chunk_index: index, digest }), publishing: false };
+      pendingPublishes.add(pending);
       busySlots.delete(slot);
-      void controlVm.controlCast(["scheduler_slot_complete", slot, id, index, digest, summary]);
-      onChange();
+      const ack = await controlVm.controlCall(["scheduler_slot_complete", slot, id, index, digest, summary]);
+      if (!ack?.broadcasted) {
+        pendingPublishes.delete(pending);
+        onChange();
+      }
     } catch (reason) {
-      busySlots.delete(slot);
+      if (!pending) busySlots.delete(slot);
+      else if (!pending.publishing) pendingPublishes.delete(pending);
       if (current()) {
-        chunkWarning = { run, index, message: `Chunk ${index + 1} of ${id} will retry: ${reason.message}` };
+        const outcome = draining ? "failed" : "will retry";
+        const message = `Chunk ${index + 1} of ${id} ${outcome}: ${reason.message}`;
+        chunkWarning = { run, index, message };
         console.warn(chunkWarning.message, reason);
-        void controlVm.controlCast(["scheduler_slot_failed", slot, id, index, String(reason.message ?? reason)]);
+        if (!pending) {
+          void controlVm.controlCast(["scheduler_slot_failed", slot, id, index, String(reason.message ?? reason)]);
+        }
         onChange();
       }
     }
   }
 
   return {
-    boot, close, schedule, rates, count,
+    boot, close, drain, schedule, rates, count,
+    isDrained: () => busySlots.size === 0 && pendingPublishes.size === 0,
     renewLeases: (nowMs = Date.now()) => controlVm.controlCall(["scheduler_renew_leases", nowMs]),
     status: () => ({
+      draining,
+      inFlightJobs: busySlots.size + pendingPublishes.size,
       replacementBoots: tactical?.replacementBoots ?? 0,
       chunkWarning: chunkWarning && runs.get(chunkWarning.run.state.manifest.id) === chunkWarning.run &&
         !chunkWarning.run.state.results.has(chunkWarning.index) ? chunkWarning.message : undefined,
       slots: rates().map((rate, slot) => ({
         rate: rate / 1000,
-        status: busySlots.has(slot) ? "Running" : ready ? "Ready" : "Booting",
+        status: busySlots.has(slot) ? "Running" : draining ? "Draining" : ready ? "Ready" : "Booting",
         manifestId: busySlots.get(slot)?.run.state.manifest.id,
       })),
     }),

@@ -266,7 +266,7 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_call(["mesh_flush"], _from, state) do
-    if is_pid(state.mesh), do: :ok = Mesh.flush(state.mesh)
+    if state.mesh && Process.alive?(state.mesh), do: :ok = Mesh.flush(state.mesh)
     {:reply, %{"ok" => true}, state}
   end
 

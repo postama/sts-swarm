@@ -12,6 +12,7 @@ import {
 } from "./experiment_launch.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
+import { consumeRejoinWorkers, createEngineUpdateController, fetchEngineMetadata } from "./engine_update.js";
 
 const sessionTarget = "spire_swarm_session";
 const prefetchStartTimeout = 15_000;
@@ -101,10 +102,13 @@ export function createSession(onChange, { mode = "app" } = {}) {
   let credentials;
   let workerToken;
   let adminToken;
-  let autoStart = !headless && workerInvite;
+  let autoStartCount = !headless && workerInvite ? initialWorkerSlots.count : 0;
+  let reconnectAfterUpdate = false;
   let locked = false;
   let engineVersion;
   let expectedEngineVersion;
+  let engineUpdate;
+  let announcedMesh;
   let rustWasmSha256;
   let schemaSha256;
   let trainerSha256;
@@ -133,19 +137,72 @@ export function createSession(onChange, { mode = "app" } = {}) {
   let prefetchOutcome;
   let lastLaunch = 0;
 
-  const engineVersionPromise = fetch("/engine-version.json").then(async (response) => {
-    if (!response.ok) throw new Error(`Engine version metadata returned HTTP ${response.status}`);
-    const loaded = await response.json();
-    if (!/^[a-f0-9]{64}$/.test(loaded?.engine_version)) {
+  const updateStorage = (() => {
+    try { return headless ? undefined : globalThis.sessionStorage; } catch { return undefined; }
+  })();
+
+  const engineVersionPromise = fetchEngineMetadata().then((loaded) => {
+    if (typeof loaded?.engine_version !== "string" || !/^[a-f0-9]{64}$/.test(loaded.engine_version)) {
       throw new Error("Invalid engine version metadata.");
     }
     engineVersion = loaded.engine_version;
     rustWasmSha256 = /^[a-f0-9]{64}$/.test(loaded?.rust_wasm_sha256) ? loaded.rust_wasm_sha256 : undefined;
     schemaSha256 = /^[a-f0-9]{64}$/.test(loaded?.schema_sha256) ? loaded.schema_sha256 : undefined;
     trainerSha256 = /^[a-f0-9]{64}$/.test(loaded?.trainer_sha256) ? loaded.trainer_sha256 : undefined;
+    if (!headless) {
+      const workers = consumeRejoinWorkers(updateStorage, engineVersion);
+      if (workers !== null) {
+        reconnectAfterUpdate = true;
+        autoStartCount = Math.min(workers, initialWorkerSlots.max);
+      }
+    }
+    engineUpdate = createEngineUpdateController({
+      currentVersion: engineVersion,
+      autoReload: !headless,
+      storage: updateStorage,
+      announce: announceUpdate,
+      async beginDrain() {
+        progressionEnabled = false;
+        await Promise.all([
+          compute?.drain(),
+          !observer && controlVm?.call(sessionTarget, ["set_auto_tick", false], { timeoutMs: 5000 }),
+        ]);
+      },
+      isIdle: () => !initializing && !busy && !launching && !clearingCache && !learning &&
+        (!compute || compute.isDrained()),
+      isClosed: () => closed || Boolean(controlFailure),
+      async flushBeforeReload() {
+        await controllerMutationQueue;
+        await mesh?.enqueue(() => {}, { notify: false });
+        await mesh?.flush();
+      },
+      getWorkers: () => compute?.count ?? autoStartCount,
+      async reload() {
+        let timeout;
+        try {
+          await Promise.race([
+            Promise.resolve().then(async () => (await navigator.serviceWorker?.getRegistration())?.update()),
+            new Promise((resolve) => { timeout = setTimeout(resolve, 400); }),
+          ]);
+        } catch {} finally { clearTimeout(timeout); }
+        if (!closed) location.reload();
+      },
+      onChange: notify,
+      onError: (reason) => { error = reason.message; notify(); },
+    });
     notify();
     return engineVersion;
   }).catch((reason) => { error = reason.message; notify(); });
+
+  function updatePending() {
+    return Boolean(engineUpdate?.status().targetVersion);
+  }
+
+  function announceUpdate(version) {
+    if (!mesh?.joined || announcedMesh === mesh) return;
+    announcedMesh = mesh;
+    mesh.announceEngineUpdate(version);
+  }
 
   function syncSessionFlags() {
     if (!controlVm || closed || controlFailure) return;
@@ -162,9 +219,15 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   function notify() {
     syncSessionFlags();
+    void engineUpdate?.maybeFinishDrain();
     if (closed || notification !== undefined) return;
     notification = setTimeout(() => {
       notification = undefined;
+      if (!updatePending() && !busy && autoStartCount && mesh?.joined) {
+        const count = autoStartCount;
+        autoStartCount = 0;
+        void start(count);
+      }
       onChange();
     }, 32);
   }
@@ -206,6 +269,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     const totalSims = results.reduce((sum, { summary }) => sum + summary.count, 0);
     const trainingRun = learning && runs.get(learning.run.state.manifest.id) === learning.run ? learning.run : undefined;
     const selectedAdvanceStatus = run?.state.lifecycle.status === "active" ? run.advanceStatus : undefined;
+    const update = engineUpdate?.status() ?? { status: "idle", targetVersion: null };
     return {
       peerId, mode, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
       progressionEnabled,
@@ -219,6 +283,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
       runtime: workers ? "popcorn" : "control_plane", workers, initializing, busy: busy || launching, error: controlFailure ? stoppedMessage : error, locked,
       canSign: !observer && Boolean(credentials && !locked && !controlFailure), hasBackup: !headless && Boolean(credentials), selectedId,
       engineVersion, expectedEngineVersion, rustWasmSha256, schemaSha256, trainerSha256, engineMismatch: mesh?.engineMismatch,
+      engineUpdate: update,
+      updatingPeers: {
+        ...mesh?.updatingPeers(),
+        ...(update.targetVersion ? { [peerId]: update.targetVersion } : {}),
+      },
       controlFailed: Boolean(controlFailure), otpReady: Boolean(controlVm && otpStatus), otpRelease: otpStatus?.otp_release,
       schedulerTicks, lastSchedulerTickAt,
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
@@ -261,11 +330,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
     return typeof seriesId === "string" && pausedSeries.has(seriesId);
   }
 
-  function isProgressionBlocked(run) {
+  function isProgressionBlocked(run, { finishTraining = false } = {}) {
     if (!controller) return false;
     if (!run) return true;
     const seriesId = run.state.manifest.series_id;
-    return !progressionEnabled ||
+    return (!progressionEnabled && !(finishTraining && updatePending())) ||
       !isSeriesAuthorized(seriesId) ||
       isSeriesPaused(seriesId) ||
       run.state.lifecycle.status === "paused" ||
@@ -291,14 +360,14 @@ export function createSession(onChange, { mode = "app" } = {}) {
         prepareModel(run);
       }
     } else if (payload.event === "session_reissue") {
-      if (observer) return;
+      if (observer || updatePending()) return;
       if (controller) {
         const run = runs.get(payload.manifest_id);
         if (isProgressionBlocked(run)) return;
       }
       void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
     } else if (payload.event === "session_advance") {
-      if (observer) return;
+      if (observer || updatePending()) return;
       cacheLatestRevision();
       const run = runs.get(payload.manifest_id);
       if (controller && isProgressionBlocked(run)) return;
@@ -338,11 +407,12 @@ export function createSession(onChange, { mode = "app" } = {}) {
   async function handleReissueChunk(manifestId, chunkIndex, digest) {
     if (observer || closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
     const doReissue = async () => {
-      if (closed || clearingCache || locked || !credentials || !localStore || !mesh) return;
+      if (closed || updatePending() || clearingCache || locked || !credentials || !localStore || !mesh) return;
       const run = runs.get(manifestId);
       if (!run || run.state.lifecycle.status !== "active" || run.state.training) return;
       if (controller && isProgressionBlocked(run)) return;
       const existing = await localStore.getBlob(digest);
+      if (updatePending()) return;
       if (existing) {
         void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
         return;
@@ -534,7 +604,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   function canClearLocalCache() {
-    return Boolean(!headless && mesh && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
+    return Boolean(!headless && mesh && !updatePending() && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
   }
 
   async function clearLocalCache() {
@@ -612,12 +682,13 @@ export function createSession(onChange, { mode = "app" } = {}) {
       },
       onChange: () => {
         notify();
-        if (autoStart && mesh?.joined) {
-          autoStart = false;
-          void start(initialWorkerSlots.count);
-        }
+        const target = engineUpdate?.status().targetVersion;
+        if (target) announceUpdate(target);
         compute?.schedule();
       },
+      onEngineUpdate: (notice) => engineUpdate?.onNotice(notice),
+      onEngineMismatch: () => engineUpdate?.onEngineMismatch(),
+      onReconnected: () => engineUpdate?.onReconnect(),
       onError: (reason) => { error = reason.message; notify(); },
       onLocked: () => {
         locked = true;
@@ -907,7 +978,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   async function start(count) {
     if (headless) throw new Error(`${controller ? "Controller" : "Observer"} mode cannot start compute workers.`);
-    if (controlFailure || initializing || compute || !settings || locked || clearingCache || (busy && !workerInvite)) return;
+    if (updatePending() || controlFailure || initializing || compute || !settings || locked || clearingCache || busy) return;
     if (!Number.isInteger(count) || count < 1 || count > initialWorkerSlots.max) return;
     error = "";
     initializing = true;
@@ -917,6 +988,10 @@ export function createSession(onChange, { mode = "app" } = {}) {
       if (!loadedVersion) throw new Error("Engine version metadata is unavailable.");
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required.");
       const { createCompute } = await import("./compute.js");
+      if (updatePending()) {
+        autoStartCount = count;
+        return;
+      }
       const runner = createCompute({
         count, peerId, runs, room: () => computeEngine && !locked && !clearingCache ? mesh : undefined,
         controlVm,
@@ -937,6 +1012,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     } catch (reason) {
       compute?.close();
       compute = undefined;
+      if (updatePending()) autoStartCount = count;
       error = reason.message;
     } finally {
       initializing = false;
@@ -946,7 +1022,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   async function stop() {
     if (observer) return;
-    if (initializing || clearingCache || !compute) return;
+    if (updatePending() || initializing || clearingCache || !compute) return;
     compute.close();
     compute = undefined;
     computeEngine = undefined;
@@ -1231,6 +1307,7 @@ function recordMatchesBody(record, type, body) {
 
   async function launch(config) {
     if (observer) throw new Error("Observer mode cannot launch experiments.");
+    if (updatePending()) return false;
     const engine_version = snapshot().engineVersion;
     if (!engine_version || !mesh || !credentials || locked || launching || busy || clearingCache) return;
     lastLaunch = Math.max(Date.now(), lastLaunch + 1);
@@ -1505,6 +1582,7 @@ function recordMatchesBody(record, type, body) {
 
   async function extendSeries(seriesId, extraRounds) {
     if (observer) throw new Error("Observer mode cannot add rounds.");
+    if (updatePending()) throw new Error("Wait for the engine update before adding rounds.");
     if (!credentials || locked) throw new Error("Only the swarm admin can add rounds.");
     if (closed || !mesh || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
@@ -1619,20 +1697,21 @@ function recordMatchesBody(record, type, body) {
   }
 
   async function advance(run) {
-    if (observer || !credentials) return;
+    if (observer || !credentials || updatePending()) return;
     const { state } = run;
     const { id, series_id, round, rounds, start_seed, chunk_count, eval_runs, eval_start_seed } = state.manifest;
     if (controller && isProgressionBlocked(run)) return;
     const current = () => !closed && !clearingCache && runs.get(id) === run;
     const publishStep = async (transitionKey, type, body, pendingLabel) => {
+      const finishTraining = type === "training";
       if (controller) {
         const res = await serializeControllerOp(async () => {
-          if (!current() || isProgressionBlocked(run)) {
+          if (!current() || isProgressionBlocked(run, { finishTraining })) {
             return { status: "paused", code: "SERIES_PAUSED", message: "Series progression is paused." };
           }
           return await publishDurable(transitionKey, type, body, {
             check: () => {
-              if (!current() || isProgressionBlocked(run)) {
+              if (!current() || isProgressionBlocked(run, { finishTraining })) {
                 throw new Error("Series progression is paused.");
               }
             },
@@ -1692,11 +1771,11 @@ function recordMatchesBody(record, type, body) {
         if (!current()) return;
         const model_revision = await localStore.putBlob(bytes);
         report.analytics_revision = await localStore.putBlob(analyticsBytes);
-        if (!current() || (controller && isProgressionBlocked(run))) return;
+        if (!current() || isProgressionBlocked(run, { finishTraining: true })) return;
         const reported = await publishStep(`training:${id}`, "training", { manifest_id: id, model_revision, ...report }, "Training report pending");
         if (!reported) return;
       }
-      if (!current() || (controller && isProgressionBlocked(run))) return;
+      if (!current() || updatePending() || (controller && isProgressionBlocked(run))) return;
       const { type, protocol_version, room, signature, created_at, ...fields } = state.manifest;
       const next = { ...fields, model_revision: state.training.model_revision };
       const evaluation = evalId(series_id, round);
@@ -1707,7 +1786,7 @@ function recordMatchesBody(record, type, body) {
         if (!publishedEval) return;
       }
       const nextRound = roundId(series_id, round + 1);
-      if (current() && round < rounds && !runs.has(nextRound)) {
+      if (current() && !updatePending() && round < rounds && !runs.has(nextRound)) {
         const publishedNext = await publishStep(`manifest:${nextRound}`, "manifest", {
           ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count,
         }, "Next round manifest pending");
@@ -1914,6 +1993,10 @@ function recordMatchesBody(record, type, body) {
 
   return {
     snapshot, connect, start, stop, launch, extendSeries, reserveFinalPanel, startFinalComparison,
+    async reconnectAfterEngineUpdate() {
+      await engineVersionPromise;
+      return reconnectAfterUpdate;
+    },
     lifecycle, invite, select, inspect, importKey, clearLocalCache,
     dismissError: () => { error = ""; notify(); },
     async retrievalStatus() {
@@ -1962,13 +2045,14 @@ function recordMatchesBody(record, type, body) {
     async enableProgression(enabled) {
       if (!controller) throw new Error("Only controller sessions support enableProgression.");
       if (closed || controlFailure || !controlVm) throw new Error("Controller session is not ready.");
-      progressionEnabled = Boolean(enabled);
+      progressionEnabled = Boolean(enabled) && !updatePending();
       await controlVm.call(sessionTarget, ["set_auto_tick", progressionEnabled], { timeoutMs: 5000 });
       notify();
       return progressionEnabled;
     },
     async prepareAndPublishLaunch({ seriesId, config, faultHook } = {}) {
       if (!controller) throw new Error("Only controller sessions support prepareAndPublishLaunch.");
+      if (updatePending()) throw new Error("Wait for the engine update before launching experiments.");
       if (closed || controlFailure || !mesh || !credentials || !localStore || !engineVersion || locked || clearingCache) {
         const err = new Error("Controller session is not ready to publish.");
         err.code = "SESSION_UNAVAILABLE";
@@ -2176,6 +2260,7 @@ function recordMatchesBody(record, type, body) {
       faultHook,
     } = {}) {
       if (!controller) throw new Error("Only controller sessions support prepareAndPublishExtension.");
+      if (updatePending()) throw new Error("Wait for the engine update before adding rounds.");
       if (closed || controlFailure || !mesh || !credentials || !localStore || !engineVersion || locked || clearingCache) {
         const err = new Error("Controller session is not ready to publish.");
         err.code = "SESSION_UNAVAILABLE";
@@ -2192,6 +2277,7 @@ function recordMatchesBody(record, type, body) {
         throw err;
       }
       return await serializeControllerOp(async () => {
+        if (updatePending()) throw new Error("Wait for the engine update before adding rounds.");
         if (closed || controlFailure || !mesh || !credentials || !localStore || locked || clearingCache) {
           const err = new Error("Controller session is not ready to publish.");
           err.code = "SESSION_UNAVAILABLE";

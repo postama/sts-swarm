@@ -10,6 +10,7 @@ export class OtpMesh {
   #closed = false;
   #meshId = crypto.randomUUID();
   #computePeers = [];
+  #updatingPeers = {};
   ready = new Map();
   joined = false;
   rejected = 0;
@@ -18,7 +19,7 @@ export class OtpMesh {
 
   constructor({
     controlVm, url, getInvite, getIceServers, hello, apply, persistSync, rates,
-    onChange, onError, onLocked, onPeerReady, blobs,
+    onChange, onError, onLocked, onPeerReady, onEngineUpdate, onEngineMismatch, onReconnected, blobs,
   }) {
     this.controlVm = controlVm;
     this.apply = apply;
@@ -54,6 +55,7 @@ export class OtpMesh {
       this.engineMismatch = Boolean(s.engineMismatch);
       this.sync = s.sync ?? this.sync;
       this.#computePeers = s.computePeers ?? [];
+      this.#updatingPeers = s.updatingPeers ?? {};
       const nextReady = new Map();
       for (const id of s.ready ?? []) {
         const entry = globalThis.__spireOtpPeers?.get(id);
@@ -136,6 +138,14 @@ export class OtpMesh {
         this.blobs?.disconnect({ remoteId });
       } else if (payload.event === "mesh_locked") {
         this.onLocked?.();
+      } else if (payload.event === "mesh_engine_update") {
+        onEngineUpdate?.({
+          engineVersion: payload.engine_version, from: payload.from, updating: payload.updating,
+        });
+      } else if (payload.event === "mesh_engine_mismatch") {
+        onEngineMismatch?.(payload.remote_id);
+      } else if (payload.event === "mesh_reconnected") {
+        onReconnected?.();
       }
     });
 
@@ -196,6 +206,25 @@ export class OtpMesh {
 
   computePeers() {
     return [...this.#computePeers];
+  }
+
+  updatingPeers() {
+    return { ...this.#updatingPeers };
+  }
+
+  announceEngineUpdate(engineVersion, updating = true) {
+    if (!this.#closed) {
+      void this.controlVm.controlCast(["mesh_announce_engine_update", engineVersion, Boolean(updating)]);
+    }
+  }
+
+  async flush() {
+    if (this.#closed) return;
+    try {
+      await this.controlVm.controlCall(["mesh_flush"], { timeoutMs: 5000 });
+    } catch (error) {
+      if (!this.#closed) throw error;
+    }
   }
 
   blobPeers() {
