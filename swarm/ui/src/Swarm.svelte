@@ -11,6 +11,7 @@
     copyInvite, showSettings, showExperiment } = $props();
   let selectedId = $state();
   let selected = $derived(capacity.devices.find(({ peerId }) => peerId === selectedId));
+  let relayUpdating = $derived(capacity.updatingPeers.filter(({ local, connected }) => !local && !connected));
   let recent = $derived(new Set(samples.flatMap(({ peers }) => Object.keys(peers))));
   let disconnected = $derived([...recent].filter((id) =>
     id !== report.peerId && !report.readyPeers.includes(id)));
@@ -50,6 +51,16 @@
       </ul>
     {:else}
       <p class="muted quiet">Invite another browser to add compute to this swarm.</p>
+    {/if}
+    {#if relayUpdating.length}
+      <ul class="divided-list mt-3" aria-label="Updating peers on the relay">
+        {#each relayUpdating as peer (peer.peerId)}
+          <li class="py-2 text-sm">
+            <span title={peer.peerId}>Peer {short(peer.peerId)}</span>
+            <span class="badge" title={peer.targetVersion}>Updating to {short(peer.targetVersion)}</span>
+          </li>
+        {/each}
+      </ul>
     {/if}
     {#if disconnected.length}
       <p class="muted text-sm mt-3">Disconnected in recent history
@@ -115,6 +126,7 @@
         : peer.local && report.initializing ? "Starting workers" : peer.local ? "Compute off" : "No current slot advertisement"}
     </span>
     {#if peer.workers}<SlotRail workers={peer.workers} slots={peer.local ? report.slots : []} />{/if}
+    {#if peer.updating}<span class="badge" title={peer.updatingTarget}>Updating</span>{/if}
     {#if !peer.local && peer.leases}<span class="node-measure">{peer.leases} assigned</span>{/if}
   </button>
 {/snippet}

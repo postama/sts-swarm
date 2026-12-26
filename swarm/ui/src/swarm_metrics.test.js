@@ -38,6 +38,21 @@ test("disconnects remove capacity and reconnects use the new presence", () => {
   assert.equal(reconnected.total, 3);
 });
 
+test("updating peers remain visible outside the ready mesh without contributing capacity", () => {
+  const baseline = swarmCapacity(report);
+  const capacity = swarmCapacity({ ...report, updatingPeers: { local: "v2", remote: "v2", stale: "v2" } });
+  for (const key of ["connected", "contributors", "total", "aggregate"]) {
+    assert.equal(capacity[key], baseline[key]);
+  }
+  assert.deepEqual(capacity.updatingPeers, [
+    { peerId: "local", local: true, connected: false, targetVersion: "v2" },
+    { peerId: "remote", local: false, connected: true, targetVersion: "v2" },
+    { peerId: "stale", local: false, connected: false, targetVersion: "v2" },
+  ]);
+  assert.deepEqual(capacity.devices.filter(({ updating }) => updating).map(({ peerId, updatingTarget }) =>
+    [peerId, updatingTarget]), [["local", "v2"], ["remote", "v2"]]);
+});
+
 test("presence reports recent completed runs, including zero while work is assigned", () => {
   let now = 0;
   const window = rollingThroughput(1, () => now);

@@ -242,11 +242,15 @@ test("status builder distinguishes live sync, direct peers, offline cache, empty
         initialized: true,
         otpReady: true,
         schedulerTicks: 2,
+        engineUpdate: { status: "update_available", targetVersion: "c".repeat(64) },
+        updatingPeers: { p2: "c".repeat(64) },
         connection: { state: "synced", relayAdmitted: true, readyPeerCount: 1, readyPeers: ["p1"], receivedSyncBatches: 1 },
         replica: { state: "synced", trackedManifests: 3, expectedResultChunks: 16, observedResultChunks: 16, completedManifests: 3 },
       },
     });
     assert.equal(synced.state, "synced_live");
+    assert.deepEqual(synced.engineUpdate, { status: "update_available", targetVersion: "c".repeat(64) });
+    assert.deepEqual(synced.updatingPeers, { p2: "c".repeat(64) });
     assert.equal(synced.sync.globalCompleteness, "unknown");
     assert.equal(synced.coverage.observedResultChunks, 16);
     assert.equal(synced.coverage.expectedResultChunks, 16);

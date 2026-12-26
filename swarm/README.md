@@ -84,6 +84,13 @@ SDP/ICE signaling. The build writes `/engine-version.json` with the compiled
 simulator and browser compute fingerprint. The PWA reads it at startup, and
 compute peers check it against their WASM runtime before claiming chunks.
 
+The signaling relay announces engine changes across versions. Browsers verify
+the deployment, finish and publish in-flight work, then reload and rejoin with
+their previous local worker count. The Swarm view shows peers that are still
+updating. A UI-only deploy keeps the existing workers running. Headless
+observers and controllers expose the update in `spire swarm status` and
+remain on their configured engine until restarted with the new engine pin.
+
 ### Private Swarm Access
 
 In the admin browser, copy the 64-hex **Ed25519 public key** from **Settings**

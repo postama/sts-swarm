@@ -22,13 +22,20 @@ export function swarmCapacity(report) {
     const rates = peer?.slotSimsPerSec;
     const rate = workers && rates?.length === workers && rates.every(Number.isFinite)
       ? runsPerMinute(rates.reduce((total, value) => total + value, 0)) : null;
-    return { peerId, local, workers, rate, runtime: peer?.runtime, leases: report.leasesByPeer[peerId] ?? 0 };
+    const updatingTarget = report.updatingPeers?.[peerId] ?? null;
+    return {
+      peerId, local, workers, rate, runtime: peer?.runtime, leases: report.leasesByPeer[peerId] ?? 0,
+      updating: Boolean(updatingTarget), updatingTarget,
+    };
   });
+  const updatingPeers = Object.entries(report.updatingPeers ?? {}).map(([peerId, targetVersion]) => ({
+    peerId, local: peerId === report.peerId, connected: ready.has(peerId), targetVersion,
+  }));
   const contributors = devices.filter(({ workers }) => workers > 0);
   const total = contributors.reduce((sum, { workers }) => sum + workers, 0);
   const measured = contributors.filter(({ rate }) => rate != null);
   return {
-    devices, connected: ready.size, contributors: contributors.length, total,
+    devices, updatingPeers, connected: ready.size, contributors: contributors.length, total,
     local: devices[0].workers, remote: total - devices[0].workers,
     aggregate: measured.length ? measured.reduce((sum, { rate }) => sum + rate, 0) : null,
     missingRates: contributors.length - measured.length,

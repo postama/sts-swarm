@@ -6,9 +6,12 @@
   let changing = $state(false);
   let paused = $state(false);
   let running = $derived(report.slots?.filter(({ status }) => status === "Running").length ?? 0);
+  let inFlight = $derived(report.inFlightJobs ?? running);
+  let updateStatus = $derived(report.engineUpdate?.status ?? "idle");
   let local = $derived(report.compute.find(({ peerId }) => peerId === report.peerId));
   let rate = $derived(local ? runsPerMinute(local.slotSimsPerSec.reduce((total, rate) => total + rate, 0)) : null);
-  let disabled = $derived(report.busy || report.initializing || changing || report.locked || report.clearingCache);
+  let disabled = $derived(report.busy || report.initializing || changing || report.locked || report.clearingCache ||
+    updateStatus !== "idle");
 
   async function stop(restart) {
     changing = true;
@@ -25,10 +28,16 @@
 <section class="panel padded contribution" aria-labelledby="contribution-title">
   <h2 id="contribution-title">{contributor ? "Your contribution" : "This browser"}</h2>
   <p id="status" class="muted" role="status">
-    {report.error || (changing || report.initializing ? "Updating worker slots…" : report.workers
+    {#if updateStatus === "draining"}
+      Engine update · {inFlight} in-flight {inFlight === 1 ? "job" : "jobs"} remaining
+    {:else if updateStatus === "reloading"}
+      Reloading onto the updated engine…
+    {:else}
+      {report.error || (changing || report.initializing ? "Updating worker slots…" : report.workers
       ? running ? `${running} of ${report.workers} slots running` : `${report.workers} slots ready · waiting for work`
       : contributor && !report.joined ? "Waiting for a connection"
       : paused || contributor ? "Compute is paused" : "Compute is off")}
+    {/if}
   </p>
   {#if report.workers || report.initializing}
     <div class="my-3"><SlotRail workers={report.slots?.length ?? report.workers} slots={report.slots} /></div>
@@ -63,7 +72,7 @@
           onclick={() => session.start(count)}>{paused || contributor ? "Resume contributing" : "Start contributing"}</button>
       {/if}
     </div>
-    {#if report.workers && (running || count !== report.workers)}
+    {#if updateStatus === "idle" && report.workers && (running || count !== report.workers)}
       <p class="muted text-sm mt-2">Pausing or restarting interrupts unfinished runs. They can be reassigned when their leases expire.</p>
     {/if}
     {#if report.chunkWarning}<p class="mt-3 muted break-words" role="status">{report.chunkWarning}</p>{/if}

@@ -64,6 +64,25 @@ test("controller adapter exposes only the frozen bounded allowlist", () => {
   }
 });
 
+test("controller status exposes the verified update and paused progression", async () => {
+  const targetVersion = "c".repeat(64);
+  const adapter = createControllerAdapter({ createSession: () => ({
+    connect: async () => {},
+    snapshot: () => ({
+      engineVersion: ENG_A, canSign: true, progressionEnabled: false,
+      engineUpdate: { status: "update_available", targetVersion },
+      updatingPeers: { worker: targetVersion },
+    }),
+  }) });
+  await adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A });
+  const status = adapter.status();
+  assert.deepEqual(status.engineUpdate, { status: "update_available", targetVersion });
+  assert.deepEqual(status.updatingPeers, { worker: targetVersion });
+  assert.equal(status.progressionEnabled, false);
+  assert.equal(status.canSign, true);
+  assert.equal(status.workers, 0);
+});
+
 test("validateControllerConfig enforces required pins and rejects unknown keys or invites", () => {
   const valid = validateControllerConfig({
     room: "main",

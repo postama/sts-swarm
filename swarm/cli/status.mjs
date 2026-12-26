@@ -78,6 +78,8 @@ export function buildDaemonStatus({
     mode,
     observedAt: now(),
     state: overallState,
+    engineUpdate: observerStatus?.engineUpdate ?? { status: "idle", targetVersion: null },
+    updatingPeers: observerStatus?.updatingPeers ?? {},
     scope: {
       origin: config?.origin ?? null,
       room: config?.room ?? observerStatus?.room ?? null,
@@ -161,6 +163,8 @@ export function buildStoppedStatus({ paths, profileDir = null, alreadyStopped = 
     observedAt: now(),
     state: "stopped",
     alreadyStopped,
+    engineUpdate: { status: "idle", targetVersion: null },
+    updatingPeers: {},
     scope: {
       origin: null,
       room: null,

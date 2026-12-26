@@ -181,6 +181,8 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
       publicKey: snap?.publicKey ?? null,
       engineVersion: snap?.engineVersion ?? null,
       expectedEngineVersion: expectedEngineVersion ?? snap?.expectedEngineVersion ?? null,
+      engineUpdate: snap?.engineUpdate ?? { status: "idle", targetVersion: null },
+      updatingPeers: snap?.updatingPeers ?? {},
       runtime: snap?.runtime ?? "control_plane",
       workers: snap?.workers ?? 0,
       canSign: Boolean(snap?.canSign),

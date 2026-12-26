@@ -99,6 +99,24 @@ test("observer adapter exposes only the frozen read-only allowlist", () => {
   }
 });
 
+test("observer status includes verified updates and peers still draining across engine versions", async () => {
+  const fake = makeFakeSession();
+  const adapter = createObserverAdapter({ createSession: () => fake.session });
+  await adapter.init({ room: "main", admin: validPin, engineVersion: validEngine });
+  const targetVersion = "c".repeat(64);
+  fake.setState({
+    engineMismatch: true,
+    engineUpdate: { status: "update_available", targetVersion },
+    updatingPeers: { worker: targetVersion },
+  });
+  const status = adapter.status();
+  assert.deepEqual(status.engineUpdate, { status: "update_available", targetVersion });
+  assert.deepEqual(status.updatingPeers, { worker: targetVersion });
+  assert.equal(status.connection.readyPeerCount, 0);
+  assert.equal(status.canSign, false);
+  assert.equal(status.workers, 0);
+});
+
 test("validateObserverConfig enforces required pins and rejects unknown keys", () => {
   assert.throws(() => validateObserverConfig(null), /plain object/);
   assert.throws(() => validateObserverConfig([]), /plain object/);

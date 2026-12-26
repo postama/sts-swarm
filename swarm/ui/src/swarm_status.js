@@ -2,6 +2,12 @@ export function swarmStatus(report, { online, contributor }) {
   const linked = report.joined || report.connected > 0;
   if (report.locked) return { label: "Swarm locked", tone: "danger" };
   if (report.error) return { label: "Swarm error", tone: "danger" };
+  switch (report.engineUpdate?.status) {
+    case "draining": return { label: "Updating · draining", tone: "warning" };
+    case "reloading": return { label: "Updating · reloading", tone: "warning" };
+    case "reload_blocked":
+    case "update_available": return { label: "Update available", tone: "warning" };
+  }
   if (report.engineMismatch) return { label: "Engine mismatch", tone: "danger" };
   if ((!online && report.connected === 0) || (!linked && (!report.connecting || report.experiments.length))) {
     return { label: report.experiments.length ? "Offline · cached" : "Offline", tone: "muted" };

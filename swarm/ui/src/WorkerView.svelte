@@ -21,6 +21,13 @@
     </div>
   </header>
 
+  {#if report.engineUpdate.status === "reload_blocked"}
+    <div class="notice notice-line" role="status">
+      <span>An engine update is available. Reload manually to retry.</span>
+      <button onclick={() => location.reload()}>Reload</button>
+    </div>
+  {/if}
+
   {#if report.locked}
     <section class="panel padded" role="alert">
       <p id="status">{lockedMessage}</p>

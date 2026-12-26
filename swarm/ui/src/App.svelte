@@ -80,6 +80,9 @@
     capture();
     const timer = setInterval(capture, 1000);
     if (!manual) void session.connect({ ...form });
+    else void session.reconnectAfterEngineUpdate().then((rejoin) => {
+      if (rejoin) void session.connect({ ...form });
+    });
     if (import.meta.env.PROD && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/control-sw.js").catch((reason) =>
         console.warn("Swarm shell cache unavailable", reason));
@@ -233,7 +236,16 @@
         {/if}
       </div>
     {/if}
-    {#if report.engineMismatch && !mismatchDismissed}
+    {#if report.engineUpdate.status === "draining"}
+      <div class="notice" role="status">Engine update available. Finishing in-flight work before reloading…</div>
+    {:else if report.engineUpdate.status === "reloading"}
+      <div class="notice" role="status">Reloading onto the updated engine…</div>
+    {:else if report.engineUpdate.status === "reload_blocked"}
+      <div class="notice notice-line" role="status">
+        <span>An engine update is available, but automatic reload loaded the previous engine. Reload manually to retry.</span>
+        <button onclick={() => location.reload()}>Reload</button>
+      </div>
+    {:else if report.engineMismatch && !mismatchDismissed && report.engineUpdate.status === "idle"}
       <div id="engine-mismatch" class="notice notice-line" role="status">
         <span>A peer is using a different engine version. Reload to check for updates.</span>
         <div class="flex gap-3">

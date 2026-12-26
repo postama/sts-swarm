@@ -24,3 +24,13 @@ test("swarm status distinguishes relay, access, and compute activity", () => {
   assert.equal(status({ error: "Could not start engine" }), "Swarm error");
   assert.equal(deviceAndSlotCounts({ connected: 1, activeWorkers: 2 }), "1 other peer · 2 slots");
 });
+
+test("verified engine updates take precedence over a peer mismatch", () => {
+  for (const [phase, label] of [
+    ["draining", "Updating · draining"], ["reloading", "Updating · reloading"],
+    ["reload_blocked", "Update available"], ["update_available", "Update available"],
+  ]) {
+    const report = { ...connected, engineMismatch: true, engineUpdate: { status: phase } };
+    assert.deepEqual(swarmStatus(report, { online: true }), { label, tone: "warning" });
+  }
+});
