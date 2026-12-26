@@ -35,9 +35,8 @@ export function receive(socket, text, sockets, session, attach, deployedEngineVe
   const peers = sockets.filter((peer) => peer !== socket && peer.readyState === 1 && peerId(peer));
 
   if (!sender && message?.type === "join" && id(message.peer_id) && id(message.reconnect_token)) {
-    const { peer_id, engine_version, updating } = message;
-    if ((engine_version !== undefined && !id(engine_version)) ||
-        (updating !== undefined && typeof updating !== "boolean")) {
+    const { peer_id, engine_version } = message;
+    if (engine_version !== undefined && !id(engine_version)) {
       return socket.close(1008, "Invalid signaling message");
     }
     const stale = peers.findIndex((peer) => peerId(peer) === message.peer_id);
@@ -53,7 +52,7 @@ export function receive(socket, text, sockets, session, attach, deployedEngineVe
     }
     attach(socket, {
       peerId: peer_id, token: message.reconnect_token, engineVersion: engine_version ?? null,
-      updating: Boolean(updating), targetEngineVersion: null, lastAnnouncedVersion: null,
+      updating: false, targetEngineVersion: null, lastAnnouncedVersion: null,
     });
     send(socket, { type: "peers", peers: peers.map(peerId) });
     for (const peer of peers) send(peer, { type: "peer_joined", peer_id: message.peer_id });
@@ -64,10 +63,9 @@ export function receive(socket, text, sockets, session, attach, deployedEngineVe
     }
     for (const peer of peers) {
       const other = session(peer);
-      const target = other.targetEngineVersion ?? other.engineVersion;
-      if (other.updating && target) {
-        engineUpdate(socket, target, true, other.peerId);
-        notified.add(target);
+      if (other.updating && other.targetEngineVersion) {
+        engineUpdate(socket, other.targetEngineVersion, true, other.peerId);
+        notified.add(other.targetEngineVersion);
       }
     }
     for (const peer of peers) {

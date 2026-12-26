@@ -167,14 +167,29 @@ test("a reconnect receives the deployed engine only if its engine changed", { ti
 
 test("rejects invalid engine fields on join and after admission", { timeout: 5000 }, async (t) => {
   const url = await relayUrl(t) + "validation";
-  for (const fields of [{ engine_version: false }, { engine_version: "v/2" }, { updating: "true" }]) {
+  for (const engine_version of [false, "v/2"]) {
     const socket = await connect(url);
     const closed = once(socket, "close");
-    socket.send(JSON.stringify({ type: "join", peer_id: "invalid", reconnect_token: "test", ...fields }));
+    socket.send(JSON.stringify({ type: "join", peer_id: "invalid", reconnect_token: "test", engine_version }));
     assert.equal((await closed)[0], 1008);
   }
   const worker = await join(url, "worker", []);
   const closed = once(worker, "close");
   worker.send(JSON.stringify({ type: "engine_update", engine_version: "v2", updating: 1 }));
   assert.equal((await closed)[0], 1008);
+});
+
+test("join cannot set a peer's updating state", { timeout: 5000 }, async (t) => {
+  const url = await relayUrl(t) + "update-join";
+  const worker = await connect(url);
+  const workerEvents = record(worker);
+  worker.send(JSON.stringify({
+    type: "join", peer_id: "worker", reconnect_token: "test", engine_version: "v1", updating: true,
+  }));
+  assert.deepEqual(await workerEvents(), [{ type: "peers", peers: [] }]);
+
+  const observer = await connect(url);
+  const observerEvents = record(observer);
+  joinEngine(observer, "observer", "v1");
+  assert.deepEqual(await observerEvents(), [{ type: "peers", peers: ["worker"] }]);
 });
