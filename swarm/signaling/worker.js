@@ -45,7 +45,7 @@ export class SignalingRoom extends DurableObject {
       const response = await this.env.ASSETS?.fetch("https://assets/engine-version.json");
       if (!response?.ok) return null;
       const { engine_version } = await response.json();
-      return /^[a-f0-9]{64}$/i.test(engine_version) ? engine_version : null;
+      return typeof engine_version === "string" && /^[a-f0-9]{64}$/i.test(engine_version) ? engine_version : null;
     } catch {
       return null;
     }

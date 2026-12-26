@@ -69,6 +69,9 @@ export function receive(socket, text, sockets, session, attach, deployedEngineVe
         engineUpdate(socket, target, true, other.peerId);
         notified.add(target);
       }
+    }
+    for (const peer of peers) {
+      const other = session(peer);
       if (!engine_version || !other.engineVersion || other.engineVersion === engine_version) continue;
       engineUpdate(peer, engine_version, false, peer_id);
       if (!other.updating && !notified.has(other.engineVersion)) {
