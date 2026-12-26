@@ -199,7 +199,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   function announceUpdate(version) {
-    if (!mesh?.joined || announcedMesh === mesh) return;
+    if (!mesh || announcedMesh === mesh) return;
     announcedMesh = mesh;
     mesh.announceEngineUpdate(version);
   }
@@ -683,7 +683,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       onChange: () => {
         notify();
         const target = engineUpdate?.status().targetVersion;
-        if (target) announceUpdate(target);
+        if (target && announcedMesh !== mesh) announceUpdate(target);
         compute?.schedule();
       },
       onEngineUpdate: (notice) => engineUpdate?.onNotice(notice),

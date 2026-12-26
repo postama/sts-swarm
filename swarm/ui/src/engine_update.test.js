@@ -68,6 +68,30 @@ test("UI-only deploys do not drain and unchanged notices are deduplicated", asyn
   assert.deepEqual(calls, []);
 });
 
+for (const reason of ["notice", "reconnect", "mismatch"]) {
+  test(`a ${reason} during an in-flight check gets a fresh deployment read`, async () => {
+    const started = Promise.withResolvers();
+    const stale = Promise.withResolvers();
+    let checks = 0;
+    const { update, calls } = harness({ fetchEngineVersion: async () => {
+      if (++checks === 1) {
+        started.resolve();
+        return stale.promise;
+      }
+      return metadata(deployed);
+    } });
+    const first = update.onNotice({ engineVersion: "d".repeat(64) });
+    await started.promise;
+    const next = reason === "notice" ? update.onNotice(notice)
+      : reason === "reconnect" ? update.onReconnect()
+      : update.onEngineMismatch();
+    stale.resolve(metadata(current));
+    await Promise.all([first, next]);
+    assert.equal(checks, 2);
+    assert.deepEqual(calls, [["announce", deployed], ["drain"], ["flush"], ["reload"]]);
+  });
+}
+
 test("errors and malformed version metadata leave a notice eligible for retry", async () => {
   let checks = 0;
   const { update, calls } = harness({ fetchEngineVersion: async () => {
@@ -101,6 +125,21 @@ test("a reload onto the previous engine cannot repeat the same automatic attempt
   assert.equal(first.saved.getItem("spire-engine-update-attempt"), undefined);
   assert.equal(consumeRejoinWorkers(first.saved, deployed), 2);
   assert.equal(consumeRejoinWorkers(first.saved, deployed), null);
+});
+
+test("reload onto a deployment that superseded the announced target restores worker slots", async () => {
+  let idle = false;
+  const latest = "d".repeat(64);
+  const { update, saved } = harness({ isIdle: () => idle });
+  await update.onNotice(notice);
+  assert.deepEqual(update.status(), { status: "draining", targetVersion: deployed });
+  idle = true;
+  await update.maybeFinishDrain();
+  assert.deepEqual(JSON.parse(saved.getItem("spire-engine-update-attempt")), { from: current, to: deployed });
+  assert.equal(consumeRejoinWorkers(saved, latest), 2);
+  assert.equal(consumeRejoinWorkers(saved, latest), null);
+  harness({ currentVersion: latest, storage: saved });
+  assert.equal(saved.getItem("spire-engine-update-attempt"), undefined);
 });
 
 for (const eventFirst of [true, false]) {

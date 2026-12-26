@@ -11,7 +11,7 @@ function clearRecord(storage, key) {
 
 export function consumeRejoinWorkers(storage, currentVersion) {
   const saved = readRecord(storage, rejoinKey);
-  if (saved?.targetVersion !== currentVersion) return null;
+  if (!saved?.fromVersion || saved.fromVersion === currentVersion) return null;
   clearRecord(storage, rejoinKey);
   return Number.isInteger(saved.workers) && saved.workers >= 0 ? saved.workers : null;
 }
@@ -32,10 +32,12 @@ export function createEngineUpdateController({
   let checking;
   let drainStarted = false;
   let finalizing = false;
-  const noticed = new Set();
+  let noticed = new Set();
+  let recheck = false;
   const unchanged = new Set();
 
-  if (readRecord(storage, attemptKey)?.to === currentVersion) clearRecord(storage, attemptKey);
+  const attempt = readRecord(storage, attemptKey);
+  if (attempt?.from && attempt.from !== currentVersion) clearRecord(storage, attemptKey);
 
   async function maybeFinishDrain() {
     if (phase !== "draining" || !drainStarted || finalizing || isClosed() || !isIdle()) return;
@@ -72,26 +74,39 @@ export function createEngineUpdateController({
   function checkDeployed(noticedVersion) {
     if (isClosed()) return;
     if (noticedVersion) noticed.add(noticedVersion);
+    else recheck = true;
     checking ??= Promise.resolve().then(async () => {
-      let deployed;
-      try { deployed = (await fetchEngineVersion())?.engine_version; } catch { return; }
-      if (phase !== "idle" || isClosed() || typeof deployed !== "string" || !/^[a-f0-9]{64}$/.test(deployed)) return;
-      if (deployed === currentVersion) {
-        for (const version of noticed) unchanged.add(version);
-        return;
+      try {
+        while (!isClosed() && (noticed.size || recheck)) {
+          const batch = noticed;
+          noticed = new Set();
+          recheck = false;
+
+          let deployed;
+          try { deployed = (await fetchEngineVersion())?.engine_version; } catch {}
+          if (phase !== "idle" || isClosed()) return;
+          if (typeof deployed !== "string" || !/^[a-f0-9]{64}$/.test(deployed)) continue;
+          if (deployed === currentVersion) {
+            for (const version of batch) unchanged.add(version);
+            continue;
+          }
+
+          targetVersion = deployed;
+          phase = "draining";
+          announce(targetVersion);
+          const draining = beginDrain();
+          onChange();
+          await draining;
+          drainStarted = true;
+          await maybeFinishDrain();
+          return;
+        }
+      } finally {
+        noticed.clear();
+        recheck = false;
+        checking = undefined;
       }
-      targetVersion = deployed;
-      phase = "draining";
-      announce(targetVersion);
-      const draining = beginDrain();
-      onChange();
-      await draining;
-      drainStarted = true;
-      await maybeFinishDrain();
-    }).catch(onError).finally(() => {
-      noticed.clear();
-      checking = undefined;
-    });
+    }).catch(onError);
     return checking;
   }
 
