@@ -359,4 +359,66 @@ defmodule SpireSwarm.MeshTest do
     Mesh.close(mesh_a)
     Mesh.close(mesh_b)
   end
+
+  test "re-announces the update after signaling reconnect and flushes ready peers" do
+    {:ok, fabric} = InMemoryFabric.start_link()
+    fabric_key = {:mesh_test_fabric, make_ref()}
+    :persistent_term.put(fabric_key, fabric)
+    on_exit(fn -> :persistent_term.erase(fabric_key) end)
+
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, authority} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+
+    [{mesh_a, replica_a}, {mesh_b, replica_b}] =
+      for peer_id <- ["peer-a", "peer-b"] do
+        {:ok, replica} =
+          Replica.start_link(name: nil, authority: authority, engine_version: "eng-A")
+
+        {:ok, supervisor} = PeerSupervisor.start_link(name: nil)
+
+        {:ok, mesh} =
+          Mesh.start_link(
+            peer_id: peer_id,
+            url: fabric_key,
+            hello: make_hello(peer_id, "eng-A"),
+            replica: replica,
+            peer_supervisor: supervisor,
+            signaling_driver: TestSignalingDriver,
+            peer_driver: TestPeerDriver,
+            ice_servers: [fabric_key],
+            notify_pid: self(),
+            reconnect_delay_ms: 10
+          )
+
+        assert_receive {:mesh_joined, ^peer_id}, 1_000
+        {mesh, replica}
+      end
+
+    assert_receive {:mesh_peer_ready, "peer-a"}, 1_000
+    assert_receive {:mesh_peer_ready, "peer-b"}, 1_000
+
+    Mesh.announce_engine_update(mesh_a, "eng-B")
+    assert_receive {:mesh_engine_update, "eng-B", "peer-a", true}, 1_000
+    assert Mesh.snapshot(mesh_b).updating_peers == %{"peer-a" => "eng-B"}
+
+    InMemoryFabric.unregister_socket(fabric, "peer-a")
+    send(mesh_b, {:ws_message, JSON.encode!(%{"type" => "peer_left", "peer_id" => "peer-a"})})
+    assert Mesh.snapshot(mesh_b).updating_peers == %{}
+    send(mesh_a, :ws_close)
+
+    assert_receive {:mesh_reconnected, "peer-a"}, 1_000
+    assert_receive {:mesh_engine_update, "eng-B", "peer-a", true}, 1_000
+    assert Mesh.snapshot(mesh_b).updating_peers == %{"peer-a" => "eng-B"}
+    assert Mesh.snapshot(mesh_a).ready_peers == ["peer-b"]
+
+    manifest = sample_manifest(priv, "eng-A")
+    assert {:ok, :applied} = Replica.apply_message(replica_a, manifest)
+    Mesh.broadcast(mesh_a, manifest)
+    assert :ok = Mesh.flush(mesh_a)
+    assert_receive {:mesh_replica_applied, ^manifest}, 1_000
+    assert Replica.get_manifest(replica_b, "series:1").manifest == manifest
+
+    Mesh.close(mesh_a)
+    Mesh.close(mesh_b)
+  end
 end
