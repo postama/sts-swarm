@@ -106,6 +106,17 @@ defmodule SpireSwarm.MeshTest do
           end
 
           :ok
+
+        %{"type" => "engine_update"} = message ->
+          sockets = InMemoryFabric.all_sockets(fabric)
+          from = Enum.find_value(sockets, fn {id, pid} -> if pid == mesh_pid, do: id end)
+          wire = JSON.encode!(Map.put(message, "from", from))
+
+          for {_id, pid} <- sockets, pid != mesh_pid do
+            send(pid, {:ws_message, wire})
+          end
+
+          :ok
       end
     end
 
@@ -288,7 +299,7 @@ defmodule SpireSwarm.MeshTest do
     Mesh.close(mesh_b)
   end
 
-  test "rejects peer with mismatched engine_version before sync" do
+  test "relays engine updates between peers rejected before replica sync" do
     {:ok, fabric} = InMemoryFabric.start_link()
     fabric_key = {:mesh_test_fabric, make_ref()}
     :persistent_term.put(fabric_key, fabric)
@@ -335,6 +346,15 @@ defmodule SpireSwarm.MeshTest do
     assert_receive {:mesh_engine_mismatch, "peer-b"}, 1_000
     assert Mesh.snapshot(mesh_a).engine_mismatch == true
     assert Mesh.snapshot(mesh_a).connected == 0
+    assert Mesh.snapshot(mesh_a).sync == %{requests: 0, sent_manifests: 0, sent_results: 0}
+    assert Mesh.snapshot(mesh_b).sync == %{requests: 0, sent_manifests: 0, sent_results: 0}
+
+    Mesh.announce_engine_update(mesh_a, "eng-B")
+    assert_receive {:mesh_engine_update, "eng-B", "peer-a", true}, 1_000
+    assert Mesh.snapshot(mesh_b).updating_peers == %{"peer-a" => "eng-B"}
+
+    send(mesh_b, {:ws_message, JSON.encode!(%{"type" => "peer_left", "peer_id" => "peer-a"})})
+    assert Mesh.snapshot(mesh_b).updating_peers == %{}
 
     Mesh.close(mesh_a)
     Mesh.close(mesh_b)

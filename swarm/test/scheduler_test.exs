@@ -193,6 +193,51 @@ defmodule SpireSwarm.SchedulerTest do
              })
   end
 
+  test "drains leased chunks without claiming replacements or retrying failed work" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    assert {:ok, :applied} = Replica.apply_message(replica, sign_manifest(priv, %{}))
+
+    test_pid = self()
+    :persistent_term.put({TestSlotDriver, :observer}, test_pid)
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+
+    {:ok, sched} =
+      Scheduler.start_link(
+        peer_id: "peer-a",
+        engine_version: "eng-1",
+        slot_count: 2,
+        replica: replica,
+        driver: TestSlotDriver,
+        chunk_backoff_ms: 5,
+        broadcast_fun: fn msg -> send(test_pid, {:broadcast, msg}) end
+      )
+
+    Scheduler.mark_model_ready(sched, "s1:1", 1_000)
+    assert_receive {:slot_started, 0, %{chunk_index: 0}}
+    assert_receive {:slot_started, 1, %{chunk_index: 1}}
+    assert Scheduler.drain(sched) == %{draining: true, busy_count: 2}
+    assert Scheduler.renew_active_leases(sched, System.system_time(:millisecond) + 1_000) == 2
+
+    assert {:ok, %{broadcasted: true, busy_count: 1}} =
+             Scheduler.complete_slot(
+               sched,
+               0,
+               "s1:1",
+               0,
+               String.duplicate("d", 64),
+               sample_summary()
+             )
+
+    assert_receive {:broadcast, %{"type" => "result", "chunk_index" => 0}}
+    Scheduler.fail_slot(sched, 1, "s1:1", 1, :timeout)
+    Scheduler.wake(sched)
+    assert %{draining: true, busy_count: 0} = Scheduler.status(sched)
+    assert %{wake_timer: nil, chunk_retry_at: %{}} = :sys.get_state(sched)
+    refute_receive {:slot_started, _, _}, 25
+  end
+
   test "backed-off chunk leaves slots available for other chunks and becomes eligible at deadline" do
     run = %{
       manifest: %{

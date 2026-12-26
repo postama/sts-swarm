@@ -83,8 +83,10 @@ defmodule SpireSwarm.Scheduler do
   end
 
   def complete_slot(scheduler, slot, manifest_id, chunk_index, digest, summary) do
-    GenServer.cast(scheduler, {:slot_complete, slot, manifest_id, chunk_index, digest, summary})
+    GenServer.call(scheduler, {:slot_complete, slot, manifest_id, chunk_index, digest, summary})
   end
+
+  def drain(scheduler), do: GenServer.call(scheduler, :drain)
 
   def fail_slot(scheduler, slot, manifest_id, chunk_index, reason) do
     GenServer.cast(scheduler, {:slot_failed, slot, manifest_id, chunk_index, reason})
@@ -240,6 +242,7 @@ defmodule SpireSwarm.Scheduler do
       model_ready: Keyword.get(opts, :model_ready, %{}),
       chunk_retry_at: %{},
       busy_slots: %{},
+      draining: false,
       renewal_timers: %{},
       wake_timer: nil,
       last_series: nil
@@ -266,7 +269,14 @@ defmodule SpireSwarm.Scheduler do
         end
       end
 
-    {:reply, %{slots: slots, busy_count: map_size(state.busy_slots)}, state}
+    {:reply, %{slots: slots, busy_count: map_size(state.busy_slots), draining: state.draining},
+     state}
+  end
+
+  def handle_call(:drain, _from, state) do
+    if state.wake_timer, do: Process.cancel_timer(state.wake_timer)
+    state = %{state | draining: true, wake_timer: nil}
+    {:reply, %{draining: true, busy_count: map_size(state.busy_slots)}, state}
   end
 
   def handle_call({:renew_active_leases, now_ms}, _from, state) do
@@ -285,6 +295,34 @@ defmodule SpireSwarm.Scheduler do
     {:reply, renewed, state}
   end
 
+  def handle_call({:slot_complete, slot, manifest_id, chunk_index, digest, summary}, _from, state) do
+    state = release_slot(state, slot)
+
+    {:ok, result} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => manifest_id,
+        "chunk_index" => chunk_index,
+        "peer_id" => state.peer_id,
+        "digest" => digest,
+        "summary" => summary
+      })
+
+    now_ms = state.clock_fun.()
+
+    broadcasted =
+      case Replica.apply_message(state.replica, result, now_ms) do
+        {:ok, _} ->
+          state.broadcast_fun.(result)
+          true
+
+        {:error, _} ->
+          false
+      end
+
+    state = schedule_slots(state)
+    {:reply, {:ok, %{broadcasted: broadcasted, busy_count: map_size(state.busy_slots)}}, state}
+  end
+
   @impl true
   def handle_cast({:model_ready, manifest_id, started_at_ms}, state) do
     state = put_in(state.model_ready[manifest_id], started_at_ms)
@@ -299,26 +337,11 @@ defmodule SpireSwarm.Scheduler do
     {:noreply, schedule_slots(state)}
   end
 
-  def handle_cast({:slot_complete, slot, manifest_id, chunk_index, digest, summary}, state) do
-    state = release_slot(state, slot)
-
-    {:ok, result} =
-      Protocol.wire_message("result", %{
-        "manifest_id" => manifest_id,
-        "chunk_index" => chunk_index,
-        "peer_id" => state.peer_id,
-        "digest" => digest,
-        "summary" => summary
-      })
-
-    now_ms = state.clock_fun.()
-
-    case Replica.apply_message(state.replica, result, now_ms) do
-      {:ok, _} -> state.broadcast_fun.(result)
-      {:error, _} -> :ok
-    end
-
-    {:noreply, schedule_slots(state)}
+  def handle_cast(
+        {:slot_failed, slot, _manifest_id, _chunk_index, _reason},
+        %{draining: true} = state
+      ) do
+    {:noreply, release_slot(state, slot)}
   end
 
   def handle_cast({:slot_failed, slot, manifest_id, chunk_index, _reason}, state) do
@@ -377,6 +400,8 @@ defmodule SpireSwarm.Scheduler do
   end
 
   # --- Internal scheduling ---
+
+  defp schedule_slots(%{draining: true} = state), do: state
 
   defp schedule_slots(state) do
     now_ms = state.clock_fun.()

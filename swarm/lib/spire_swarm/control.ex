@@ -154,6 +154,29 @@ defmodule SpireSwarm.Control do
     {:reply, %{"ok" => false, "renewed" => 0}, state}
   end
 
+  def handle_call(["scheduler_drain"], _from, state) do
+    %{busy_count: count} =
+      if state.scheduler, do: Scheduler.drain(state.scheduler), else: %{busy_count: 0}
+
+    {:reply, %{"ok" => true, "draining" => true, "busy_count" => count}, state}
+  end
+
+  def handle_call(
+        ["scheduler_slot_complete", slot, manifest_id, chunk_index, digest, summary],
+        _from,
+        %{scheduler: pid} = state
+      )
+      when is_pid(pid) do
+    {:ok, %{broadcasted: broadcasted, busy_count: count}} =
+      Scheduler.complete_slot(pid, slot, manifest_id, chunk_index, digest, summary)
+
+    {:reply, %{"ok" => true, "broadcasted" => broadcasted, "busy_count" => count}, state}
+  end
+
+  def handle_call(["scheduler_slot_complete" | _args], _from, state) do
+    {:reply, %{"ok" => false, "broadcasted" => false, "busy_count" => 0}, state}
+  end
+
   def handle_call(["mesh_open", config], _from, state) when is_map(config) do
     if state.mesh && Process.alive?(state.mesh) do
       GenServer.stop(state.mesh, :normal)
@@ -187,6 +210,20 @@ defmodule SpireSwarm.Control do
 
       {:mesh_peer_closed, remote_id} ->
         Transport.send_event(%{"event" => "mesh_peer_closed", "remote_id" => remote_id})
+
+      {:mesh_engine_update, version, from, updating?} ->
+        Transport.send_event(%{
+          "event" => "mesh_engine_update",
+          "engine_version" => version,
+          "from" => from,
+          "updating" => updating?
+        })
+
+      {:mesh_engine_mismatch, remote_id} ->
+        Transport.send_event(%{"event" => "mesh_engine_mismatch", "remote_id" => remote_id})
+
+      {:mesh_reconnected, _peer_id} ->
+        Transport.send_event(%{"event" => "mesh_reconnected"})
 
       {:mesh_locked} ->
         Transport.send_event(%{"event" => "mesh_locked"})
@@ -228,6 +265,11 @@ defmodule SpireSwarm.Control do
     {:reply, %{"ok" => true}, %{state | mesh: nil, mesh_id: nil}}
   end
 
+  def handle_call(["mesh_flush"], _from, state) do
+    if is_pid(state.mesh), do: :ok = Mesh.flush(state.mesh)
+    {:reply, %{"ok" => true}, state}
+  end
+
   @impl true
   def handle_cast(
         ["scheduler_model_ready", manifest_id, started_at_ms],
@@ -250,15 +292,6 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_cast(
-        ["scheduler_slot_complete", slot, manifest_id, chunk_index, digest, summary],
-        %{scheduler: pid} = state
-      )
-      when is_pid(pid) do
-    Scheduler.complete_slot(pid, slot, manifest_id, chunk_index, digest, summary)
-    {:noreply, state}
-  end
-
-  def handle_cast(
         ["scheduler_slot_failed", slot, manifest_id, chunk_index, reason],
         %{scheduler: pid} = state
       )
@@ -269,6 +302,12 @@ defmodule SpireSwarm.Control do
 
   def handle_cast(["mesh_broadcast", message], %{mesh: pid} = state) when is_pid(pid) do
     Mesh.broadcast(pid, message)
+    {:noreply, state}
+  end
+
+  def handle_cast(["mesh_announce_engine_update", version, updating?], %{mesh: pid} = state)
+      when is_pid(pid) do
+    Mesh.announce_engine_update(pid, version, updating?)
     {:noreply, state}
   end
 

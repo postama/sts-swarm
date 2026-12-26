@@ -133,6 +133,12 @@ defmodule SpireSwarm.Mesh do
     GenServer.call(mesh, :snapshot)
   end
 
+  def announce_engine_update(mesh, engine_version, updating? \\ true) do
+    GenServer.cast(mesh, {:announce_engine_update, engine_version, updating?})
+  end
+
+  def flush(mesh), do: GenServer.call(mesh, :flush)
+
   def close(mesh) do
     GenServer.stop(mesh, :normal)
   end
@@ -176,6 +182,9 @@ defmodule SpireSwarm.Mesh do
       on_event: Keyword.get(opts, :on_event),
       socket: nil,
       joined: false,
+      ever_joined: false,
+      updating_target: nil,
+      updating_peers: %{},
       awaiting_pong: false,
       present: MapSet.new(),
       peers: %{},
@@ -234,13 +243,31 @@ defmodule SpireSwarm.Mesh do
       ready_peers: Enum.sort(ready_ids),
       rejected: state.rejected,
       engine_mismatch: state.engine_mismatch,
+      updating_peers: state.updating_peers,
       sync: state.sync
     }
 
     {:reply, snap, state}
   end
 
+  def handle_call(:flush, _from, state) do
+    for {_id, %{pid: pid, phase: :ready}} <- state.peers do
+      try do
+        Peer.status(pid)
+      catch
+        :exit, _ -> :ok
+      end
+    end
+
+    {:reply, :ok, state}
+  end
+
   @impl true
+  def handle_cast({:announce_engine_update, version, updating?}, state) do
+    if state.joined and state.socket, do: send_engine_update(state, version, updating?)
+    {:noreply, %{state | updating_target: if(updating?, do: version)}}
+  end
+
   def handle_cast({:broadcast, message, source_remote_id}, state) do
     do_broadcast(state, message, source_remote_id)
     {:noreply, state}
@@ -287,7 +314,8 @@ defmodule SpireSwarm.Mesh do
       JSON.encode!(%{
         "type" => "join",
         "peer_id" => state.peer_id,
-        "reconnect_token" => state.reconnect_token
+        "reconnect_token" => state.reconnect_token,
+        "engine_version" => state.hello["engine_version"]
       })
 
     _ = state.signaling_driver.send_text(state.socket, join)
@@ -317,11 +345,25 @@ defmodule SpireSwarm.Mesh do
     case JSON.decode(raw_json) do
       {:ok, %{"type" => "peers", "peers" => peer_ids}} when is_list(peer_ids) ->
         present = MapSet.new(peer_ids) |> MapSet.delete(state.peer_id)
-        state = %{state | joined: true, present: present}
+        reconnected? = state.ever_joined
+
+        state = %{
+          state
+          | joined: true,
+            ever_joined: true,
+            present: present,
+            updating_peers: Map.take(state.updating_peers, peer_ids)
+        }
+
+        if state.updating_target && state.socket do
+          send_engine_update(state, state.updating_target, true)
+        end
+
         state = reconcile(state)
         cancel_timer(state.reconcile_timer)
         rec = Process.send_after(self(), :reconcile_tick, state.reconcile_interval_ms)
         notify(state, {:mesh_joined, state.peer_id})
+        if reconnected?, do: notify(state, {:mesh_reconnected, state.peer_id})
         emit_state(state)
         {:noreply, %{state | reconcile_timer: rec}}
 
@@ -343,6 +385,29 @@ defmodule SpireSwarm.Mesh do
               state
           end
 
+        {removed, updating_peers} = Map.pop(state.updating_peers, remote_id)
+        state = %{state | updating_peers: updating_peers}
+        if removed, do: emit_state(state)
+        {:noreply, state}
+
+      {:ok, %{"type" => "engine_update", "engine_version" => version} = message}
+      when is_binary(version) ->
+        from = message["from"]
+        updating? = message["updating"] == true
+
+        state =
+          if is_binary(from) and from != state.peer_id do
+            if updating? do
+              put_in(state.updating_peers[from], version)
+            else
+              %{state | updating_peers: Map.delete(state.updating_peers, from)}
+            end
+          else
+            state
+          end
+
+        notify(state, {:mesh_engine_update, version, from, updating?})
+        emit_state(state)
         {:noreply, state}
 
       {:ok, %{"type" => "signal", "from" => remote_id, "signal" => signal}}
@@ -672,6 +737,17 @@ defmodule SpireSwarm.Mesh do
     end
   end
 
+  defp send_engine_update(state, version, updating?) do
+    message =
+      JSON.encode!(%{
+        "type" => "engine_update",
+        "engine_version" => version,
+        "updating" => updating?
+      })
+
+    state.signaling_driver.send_text(state.socket, message)
+  end
+
   defp notify(state, event) do
     if state.notify_pid, do: send(state.notify_pid, event)
     if state.on_event, do: state.on_event.(event)
@@ -711,6 +787,7 @@ defmodule SpireSwarm.Mesh do
          "computePeers" => compute,
          "rejected" => state.rejected,
          "engineMismatch" => state.engine_mismatch,
+         "updatingPeers" => state.updating_peers,
          "sync" => %{
            "requests" => state.sync.requests,
            "sentManifests" => state.sync.sent_manifests,
