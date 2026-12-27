@@ -162,16 +162,24 @@ pub(crate) fn combat_obs_key(
     cache: &StaticObservationCache,
     trigger_memo: &mut TriggerMemo,
 ) -> Result<(CombatObsKey, Vec<CombatActionRef>), String> {
+    combat_obs_key_with_legal(combat, &combat.legal_actions()?, cache, trigger_memo)
+}
+
+pub(crate) fn combat_obs_key_with_legal(
+    combat: &Combat,
+    legal: &[CombatAction],
+    cache: &StaticObservationCache,
+    trigger_memo: &mut TriggerMemo,
+) -> Result<(CombatObsKey, Vec<CombatActionRef>), String> {
     let state = &combat.state;
-    let legal = combat.legal_actions()?;
     let slots = if legal.iter().any(uses_combat_slot) || !combat.ethereal_reactions.is_empty() {
-        Some(build_combat_slots(combat, &legal, cache)?.0)
+        Some(build_combat_slots(combat, legal, cache)?.0)
     } else {
         None
     };
 
     let mut legal_actions = Vec::with_capacity(legal.len());
-    for act in &legal {
+    for act in legal {
         legal_actions.push(combat_action_ref(act, slots.as_ref())?);
     }
     legal_actions.sort();
