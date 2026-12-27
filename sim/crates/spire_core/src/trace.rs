@@ -2064,8 +2064,8 @@ fn inspect_event_payment(payment: &EventPayment) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model_observation::CombatActionRef;
     use crate::campaign_self_play::{play_campaign, CampaignConfig};
+    use crate::model_observation::CombatActionRef;
     use crate::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
     use crate::tensor::{strategic_vocab, tactical_vocab};
 
