@@ -165,6 +165,12 @@ test("browser reporting path exposes verified diagnostics for one capped run and
     { chunk_index: 0, summary: completeOut.summary },
   );
   assert.deepEqual(completeEp.diagnostics, completeOut.diagnostics);
+  // Each physical copy occupies one row, including duplicate mechanics groups.
+  const [firstBoard] = completeEp.tactical[0].frames[0][0];
+  const knownDraw = firstBoard.filter(([fields]) => fields[8] === 1);
+  assert(knownDraw.length > 1);
+  assert(knownDraw.every(([fields]) => fields[26] === 0));
+  assert(new Set(knownDraw.map(([, mechanics]) => mechanics)).size < knownDraw.length);
   const completePlayback = JSON.parse(
     playback_campaign(
       101n,
