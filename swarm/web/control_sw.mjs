@@ -1,17 +1,19 @@
 import { createHash } from "node:crypto";
 
-export function controlServiceWorker(shellAssets, engineVersion, observerBootAssets = []) {
+export function controlServiceWorker(shellAssets, engineVersion, observerBootAssets = [], runtimeAssets = []) {
   const shell = [...new Set([
     "/index.html", "/control.html", "/swarm.html", "/observer.html", "/controller.html", "/manifest.webmanifest",
     "/control-192.png", "/control-512.png", "/engine-version.json",
     ...shellAssets.map((asset) => `/assets/${asset}`),
     ...observerBootAssets.map((asset) => (asset.startsWith("/") ? asset : `/${asset}`)),
   ])];
-  const digest = createHash("sha256").update(shell.join("\n")).digest("hex").slice(0, 12);
+  const pinned = runtimeAssets.map((asset) => `/engine/${engineVersion}/${asset}`);
+  const digest = createHash("sha256").update([...shell, ...pinned].join("\n")).digest("hex").slice(0, 12);
   const cacheName = `spire-control-ui-${engineVersion.slice(0, 12)}-${digest}`;
   return `
 const cacheName = ${JSON.stringify(cacheName)};
 const shell = ${JSON.stringify(shell)};
+const pinned = ${JSON.stringify(pinned)};
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)).then(() => self.skipWaiting()));
 });
@@ -25,8 +27,15 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { origin, pathname } = new URL(event.request.url);
   const path = pathname === "/" ? "/index.html" : pathname;
-  if (event.request.method !== "GET" || origin !== self.location.origin || !shell.includes(path)) return;
-  event.respondWith(fetch(event.request).catch(() => caches.open(cacheName).then((cache) => cache.match(path))));
+  if (event.request.method !== "GET" || origin !== self.location.origin) return;
+  const runtime = pinned.includes(path);
+  if (!runtime && !shell.includes(path)) return;
+  event.respondWith(fetch(event.request).then(async (response) => {
+    if (runtime && response.ok) {
+      await caches.open(cacheName).then((cache) => cache.put(path, response.clone())).catch(() => {});
+    }
+    return response;
+  }, () => caches.open(cacheName).then((cache) => cache.match(path))));
 });
 `;
 }

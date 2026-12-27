@@ -22,6 +22,7 @@ export function mix(...args) {
 export const tacticalAssets = [
   "blobs.mjs", "tactical_experience.mjs", "tactical_experience_worker.mjs",
   "tactical_schema.mjs", "tactical_trainer.mjs", "browser_model.mjs", "train_worker.mjs",
+  "tactical_gpu.mjs", "tactical_gpu_program.mjs", "tactical_gpu.wgsl",
   "campaign_experience.mjs", "campaign_model.mjs", "campaign_rollout.mjs", "rust_engine.mjs",
   "replay_worker.mjs",
   "strategic_schema.mjs", "strategic_trainer.mjs",
@@ -32,7 +33,7 @@ export const tacticalAssets = [
 const contentTypes = {
   mjs: "text/javascript", js: "text/javascript", html: "text/html", json: "application/json",
   css: "text/css", webmanifest: "application/manifest+json", png: "image/png",
-  wasm: "application/wasm", tar: "application/x-tar", txt: "text/plain",
+  wasm: "application/wasm", tar: "application/x-tar", txt: "text/plain", wgsl: "text/plain",
 };
 
 export async function loadSwarmAssets(skipCook) {
