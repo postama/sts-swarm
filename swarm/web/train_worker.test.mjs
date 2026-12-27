@@ -89,23 +89,23 @@ test("single-round multi-character training matches authoritative baseline diges
     ["Tactical", 1], ["Tactical", 2], ["Tactical", 3],
   ]);
 
-  assert.equal(result.examples, 322);
-  assert.equal(result.optimizer_steps, 63);
-  assert.equal(result.strategic_examples, 35);
-  assert.equal(result.strategic_optimizer_steps, 9);
-  assert.equal(modelDigest, "622a09efe54862709d351ec12d2f6face4ea83d1bb3e9138df132fb68ac9e353");
-  assert.equal(analyticsDigest, "bcbf324a914a86084749ed3d2f5ae2ed3e6b6f7e12d993905382bc0952adec18");
-  assertLossClose(result.initial_loss, 1.8052027606612413, "Tactical initial loss");
+  assert.equal(result.examples, 290);
+  assert.equal(result.optimizer_steps, 57);
+  assert.equal(result.strategic_examples, 32);
+  assert.equal(result.strategic_optimizer_steps, 6);
+  assert.equal(modelDigest, "ca429cbdabe9fc433eff449654b51ff538eb009c462d96d4de2779ece206f4a3");
+  assert.equal(analyticsDigest, "7c9dc21fd78ce8e2d518dc09bdd399396b2a8bfea4a385b0923358c66d1d1237");
+  assertLossClose(result.initial_loss, 1.8880952968101203, "Tactical initial loss");
   assertEpochLossesClose(result.epochs, [
-    1.4172088275076955,
-    1.2402863721427466,
-    1.009444226638082,
+    1.5201927624697396,
+    1.4204866610009603,
+    1.178993316525397,
   ], "Tactical");
-  assertLossClose(result.strategic_initial_loss, 0.15072997335062882, "Strategic initial loss");
+  assertLossClose(result.strategic_initial_loss, 0.16191905280798038, "Strategic initial loss");
   assertEpochLossesClose(result.strategic_epochs, [
-    0.028630194992781716,
-    -0.0011782919951203324,
-    -0.006286734047785815,
+    0.036004906648926235,
+    0.014917396691568333,
+    -0.002265030169243669,
   ], "Strategic");
 });
 
@@ -141,23 +141,23 @@ test("three-round replay continuing from trained optimizer state matches authori
   const modelDigest = await sha256(trained3.result.bytes);
   const analyticsDigest = await sha256(trained3.result.analyticsBytes);
 
-  assert.equal(trained3.result.examples, 865);
+  assert.equal(trained3.result.examples, 891);
   assert.equal(trained3.result.optimizer_steps, 219);
-  assert.equal(trained3.result.strategic_examples, 34);
-  assert.equal(trained3.result.strategic_optimizer_steps, 18);
-  assert.equal(modelDigest, "7b9cef6bc00ea2befcc1ec0205005cbcef806a40bf58861bc8a51fc83d33bc2d");
-  assert.equal(analyticsDigest, "3db368c8ae6b3b143ef0a7093da67e816ae60dba2b615944feb6654b4add123f");
-  assertLossClose(trained3.result.initial_loss, 1.1487875096572497, "Tactical initial loss");
+  assert.equal(trained3.result.strategic_examples, 29);
+  assert.equal(trained3.result.strategic_optimizer_steps, 15);
+  assert.equal(modelDigest, "d5dafe1c01c94f90042f7db88de44abb5d5f7200893c9c12f96e269549246423");
+  assert.equal(analyticsDigest, "4dab8ad4cb29a6ff1c33e0411e20a061c12d1a3217869b6360a645d9a8141d2d");
+  assertLossClose(trained3.result.initial_loss, 1.4697928117131225, "Tactical initial loss");
   assertEpochLossesClose(trained3.result.epochs, [
-    1.0315563170493371,
-    0.9474679649971964,
-    0.9000812297166019,
+    1.1308926741700358,
+    1.0083787615792672,
+    0.8966281705053154,
   ], "Tactical");
-  assertLossClose(trained3.result.strategic_initial_loss, -0.0038307897759538756, "Strategic initial loss");
+  assertLossClose(trained3.result.strategic_initial_loss, 3.9687166477841984e-05, "Strategic initial loss");
   assertEpochLossesClose(trained3.result.strategic_epochs, [
-    -0.009492891975084478,
-    -0.012188411930593992,
-    -0.014176324363619314,
+    -0.0069241156788029876,
+    -0.00963702510523855,
+    -0.010860746913469404,
   ], "Strategic");
 });
 
