@@ -1308,6 +1308,62 @@ mod tests {
     }
 
     #[test]
+    fn commutative_card_lines_share_a_key_after_turn_history_expires() {
+        use crate::types::Action;
+
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) = courier_combat_fixture(
+            &cat,
+            &[
+                "BGDefend_R",
+                "BGDefend_R",
+                "BGDefend_R",
+                "BGDefend_R",
+                "BGDefend_R",
+            ],
+            10,
+            None,
+        );
+        combat.state.potions.clear();
+        combat.state.powers.clear();
+        let play = |c: &Combat, copy| {
+            let action = CombatActionRef::Play(Action::play_card(copy, None, None).unwrap());
+            position::step_owned_with_cache(c.clone(), &action, &cache).unwrap()
+        };
+        let a = play(&play(&combat, "c1"), "c2");
+        let b = play(&play(&combat, "c2"), "c1");
+        let mut memo = HashMap::new();
+        assert_ne!(
+            combat_obs_key(&a, &cache, &mut memo).unwrap(),
+            combat_obs_key(&b, &cache, &mut memo).unwrap(),
+        );
+        let next_turn = |c| {
+            let mut next =
+                position::step_owned_with_cache(c, &CombatActionRef::EndTurn, &cache).unwrap();
+            for _ in 0..8 {
+                if next.turn > combat.turn {
+                    return next;
+                }
+                let actions = position::action_references_with_cache(&next, &cache).unwrap();
+                assert!(matches!(
+                    actions[0],
+                    CombatActionRef::Discard(_) | CombatActionRef::LockDie
+                ));
+                next = position::step_owned_with_cache(next, &actions[0], &cache).unwrap();
+            }
+            panic!("combat did not reach the next turn")
+        };
+        let a = next_turn(a);
+        let b = next_turn(b);
+        assert!(a.state.card_history.is_empty());
+        assert_eq!(
+            combat_obs_key(&a, &cache, &mut memo).unwrap(),
+            combat_obs_key(&b, &cache, &mut memo).unwrap(),
+        );
+    }
+
+    #[test]
     fn public_search_key_distinguishes_active_card_play_history_snapshots() {
         let cat = load_board_game_catalog();
         let cache = StaticObservationCache::new();
