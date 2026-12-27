@@ -822,6 +822,9 @@ impl RunItems {
             .collect();
         draw_pile.extend(self.bottled.iter().cloned());
         draw_pile.extend(temporary);
+        // The master deck and the temporary cards added during setup are public.
+        zones.known_draw = draw_pile.clone();
+        zones.known_draw.sort();
         zones.draw = draw_pile;
         zones.supply = supply.iter().cloned().chain(supplied).collect();
         state.put_zones(&self.owner, zones)?;
@@ -3331,6 +3334,8 @@ mod tests {
         let mut z = combat.state.zones("p").unwrap().clone();
         z.hand = vec!["c1".to_owned()];
         z.draw.clear();
+        z.known_top.clear();
+        z.known_draw.clear();
         combat.state.put_zones("p", z).unwrap();
 
         let use_courier =

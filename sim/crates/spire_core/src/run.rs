@@ -1402,12 +1402,14 @@ impl Run {
             let mut zones = combat.state.zones(&combat.player)?.clone();
             for card in temporary_cards {
                 let copy = combat.catalog.instantiate(&mut combat.state, card)?;
+                zones.known_draw.push(copy.clone());
                 zones.draw.push(copy);
             }
             for card in supply_cards {
                 let copy = combat.catalog.instantiate(&mut combat.state, card)?;
                 zones.supply.push(copy);
             }
+            zones.known_draw.sort();
             combat.state.put_zones(&combat.player, zones)?;
             combat.state = CardAbilitiesOps::sync(combat.state, &combat.catalog, &combat.player)?;
             combat.validate()?;
@@ -2520,6 +2522,10 @@ mod tests {
         let run = run.step(&RunAction::BeginCombat).unwrap();
         let combat = run.combat.as_ref().unwrap();
         let zones = combat.state.zones("player").unwrap();
+        assert!(crate::belief::accounted(combat).unwrap());
+        let mut draw_members = zones.draw.clone();
+        draw_members.sort();
+        assert_eq!(zones.known_draw, draw_members);
         // 2 temporary BGBurns added to combat cards + 10 Dazed + 34 Burn in supply
         let mut burn_in_combat = 0;
         let mut dazed_in_supply = 0;

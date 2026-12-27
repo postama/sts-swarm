@@ -3196,12 +3196,49 @@ mod tests {
 
     #[test]
     fn card_supply_shared_status_and_counts() {
-        let bg = BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
-            .unwrap();
+        let (mut state, catalog, bg) = test_state_with_catalog();
         let dazed = &bg.cards["BGDazed"];
         let burn = &bg.cards["BGBurn"];
         let supply = CardSupplyOps::default_shared_status_supply(dazed, burn, 2).unwrap();
         assert_eq!(supply.len(), 10 + 34);
         assert!(supply[10].tags.contains(&"shared_status_supply".to_owned()));
+
+        let mut zones = state.zones("p").unwrap().clone();
+        for card in supply.into_iter().skip(10).take(2) {
+            zones
+                .supply
+                .push(catalog.instantiate(&mut state, card).unwrap());
+        }
+        state.put_zones("p", zones).unwrap();
+        let owner = Target::Id("p".to_owned());
+        let host = M2bHost(&MockEnemyHost);
+        let (state, gained) = CardSupplyOps::resolve(
+            state,
+            &CardSupply {
+                owner: owner.clone(),
+                template: Box::new(burn.clone()),
+                destination: "draw_top".to_owned(),
+                count: Quantity::literal("count", 2),
+            },
+            Some(&catalog),
+            &host,
+        )
+        .unwrap();
+        let zones = state.zones("p").unwrap();
+        assert_eq!(
+            zones.known_top,
+            gained.cards.iter().rev().cloned().collect::<Vec<_>>()
+        );
+        let (state, _) =
+            crate::subsystems::ShuffleOps::resolve(state, &crate::ast::Shuffle { owner }, &host)
+                .unwrap();
+        let zones = state.zones("p").unwrap();
+        assert!(zones.known_top.is_empty());
+        assert_eq!(zones.draw.len(), 3);
+        assert_eq!(zones.known_draw, gained.cards);
+        assert_ne!(zones.known_draw[0], zones.known_draw[1]);
+        assert!(zones
+            .known_draw_tail()
+            .all(|copy| { catalog.card_in_state(&state, copy).unwrap().key == "BGBurn" }));
     }
 }

@@ -32,11 +32,7 @@ impl Choices {
             return Ok(false);
         }
         let owner = resolve_target_id(&choice.owner)?;
-        let zones = state.zones(owner)?;
-        Ok(zones
-            .draw
-            .iter()
-            .any(|c| !zones.known_draw.contains(c) && !zones.known_top.contains(c)))
+        Ok(!state.zones(owner)?.draw_is_accounted())
     }
 
     pub fn choose_player_candidates(
@@ -119,7 +115,7 @@ impl Choices {
     ) -> Result<Vec<String>, String> {
         let owner = resolve_target_id(&spec.owner)?;
         let mut copies = state.zones(owner)?.zone(&spec.zone)?.clone();
-        if spec.zone == "draw" {
+        if matches!(spec.zone.as_str(), "draw" | "discard") {
             copies.sort();
         }
         let empty_filter = matches!(spec.filter, CardFilter::All(ref v) if v.is_empty());

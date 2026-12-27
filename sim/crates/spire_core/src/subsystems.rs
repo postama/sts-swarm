@@ -1908,21 +1908,8 @@ impl ShuffleOps {
         }
         let mut zones = state.zones(&owner)?.clone();
         state.rng.shuffle(&mut zones.draw);
-        let mut contents = zones.known_draw.clone();
-        for c in &zones.known_top {
-            if !contents.contains(c) {
-                contents.push(c.clone());
-            }
-        }
-        contents.sort();
-        let known_top = if zones.draw.len() == 1 && contents.contains(&zones.draw[0]) {
-            zones.draw.clone()
-        } else {
-            Vec::new()
-        };
+        zones.forget_draw_order();
         let draw_count = zones.draw.len();
-        zones.known_top = known_top;
-        zones.known_draw = contents;
         state.put_zones(&owner, zones)?;
         state = Reactions::record(
             state,

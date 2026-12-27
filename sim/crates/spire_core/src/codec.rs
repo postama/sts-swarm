@@ -5280,6 +5280,10 @@ fn decode_pending_choice(val: &Value) -> Result<Option<PendingChoice>, String> {
         }
         candidates.push(cand);
     }
+    if matches!(&spec, RuntimeRule::Ast(Rule::ChooseCards(choice)) if choice.zone == "discard") {
+        candidates.sort();
+    }
+
     if minimum > maximum || maximum > candidates.len() || maximum == 0 {
         return Err("invalid pending choice bounds".to_owned());
     }

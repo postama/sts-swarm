@@ -1432,7 +1432,7 @@ fn observe_orb_rules(state: &State) -> Value {
     })
 }
 
-fn observe_reactions_public(state: &State) -> Result<Value, String> {
+fn hidden_draw_copies(state: &State) -> BTreeSet<&str> {
     let mut hidden_cards = BTreeSet::new();
     for zones in state.zones.values() {
         let mut known: BTreeSet<&str> = zones.known_top.iter().map(String::as_str).collect();
@@ -1444,6 +1444,10 @@ fn observe_reactions_public(state: &State) -> Result<Value, String> {
         }
     }
 
+    hidden_cards
+}
+
+fn observe_reactions_public(state: &State, hidden_cards: &BTreeSet<&str>) -> Result<Value, String> {
     let mut hidden_ids = BTreeSet::new();
     for (id, trigger) in &state.reactions.triggers {
         if trigger.card.as_ref().is_some_and(
@@ -1614,12 +1618,15 @@ pub fn state_observe(state: &State) -> Result<Value, String> {
         for (copy, amt) in &piles.cost_discounts {
             discounts.insert(copy.clone(), literal_q("energy", *amt));
         }
+        let mut discard = piles.discard.clone();
+        discard.sort();
         zones.insert(
             id.clone(),
             json!({
                 "draw_count": piles.draw.len(),
                 "hand": piles.hand,
-                "discard": piles.discard,
+                "discard": discard,
+                "discard_top": piles.discard.last(),
                 "exhaust": piles.exhaust,
                 "supply": piles.supply,
                 "playing": piles.playing,
@@ -1632,12 +1639,18 @@ pub fn state_observe(state: &State) -> Result<Value, String> {
                 "free_grants": piles.free_grants,
                 "cost_discounts": Value::Object(discounts),
                 "known_top": piles.known_top,
-                "known_draw": piles.known_draw,
+                "known_draw": piles.known_draw_tail().collect::<Vec<_>>(),
             }),
         );
     }
 
-    let reactions = observe_reactions_public(state)?;
+    let hidden_cards = hidden_draw_copies(state);
+    let reactions = observe_reactions_public(state, &hidden_cards)?;
+    let card_copies: std::collections::BTreeMap<_, _> = state
+        .card_copies
+        .iter()
+        .filter(|(copy, _)| !hidden_cards.contains(copy.as_str()))
+        .collect();
     let mut die_controls = Map::new();
     for (id, ctrl) in &state.die_controls {
         die_controls.insert(id.clone(), die_control_mechanics(ctrl));
@@ -1740,7 +1753,7 @@ pub fn state_observe(state: &State) -> Result<Value, String> {
         "summons": Value::Object(summons),
         "death_arrivals": death_arrivals,
         "regrowing": regrowing,
-        "card_copies": state.card_copies,
+        "card_copies": card_copies,
         "card_history": card_history,
         "play_stack": state.play_stack,
         "card_attachments": Value::Object(card_attachments),

@@ -339,9 +339,7 @@ fn belief_fallback_classification_at_generation_trained_and_unfinished() {
     let bg = load_catalog();
     let potion_pool = default_potion_pool(&bg).unwrap();
 
-    // Advance into the opening combat before calling `run_campaign_loop` so `known_deck`
-    // does not yet account for concealed draw-pile copies (`belief::accounted == false`),
-    // exercising genuine greedy preview fallbacks at generation.
+    // Model a combat whose starting pile was only partially observed.
     let mut run = settled_ironclad_run(&bg, 101);
     for _ in 0..20 {
         if run.phase == RunPhase::Combat {
@@ -356,6 +354,13 @@ fn belief_fallback_classification_at_generation_trained_and_unfinished() {
         run = run.step(&next_act).unwrap();
     }
     assert_eq!(run.phase, RunPhase::Combat);
+
+    let combat = run.combat.as_mut().unwrap();
+    let mut zones = combat.state.zones(&combat.player).unwrap().clone();
+    assert!(zones.known_draw.pop().is_some());
+    zones.known_top.clear();
+    combat.state.put_zones(&combat.player, zones).unwrap();
+    assert!(!spire_core::belief::accounted(combat).unwrap());
 
     // 1. Capped mid-combat: belief fallbacks belong to unfinished combat.
     let mut capped_driver = FocusedTacticalDriver {

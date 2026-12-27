@@ -1396,7 +1396,7 @@ fn advance_setup(
 
     let mut rng = state.rng;
     rng.shuffle(&mut zones.draw);
-    zones.known_top.clear();
+    zones.forget_draw_order();
     state.rng = rng;
     state.put_zones(&combat.player, zones)?;
     combat.state = state;
@@ -2511,6 +2511,96 @@ mod tests {
             CombatOptions::default(),
         )
         .unwrap()
+    }
+
+    #[test]
+    fn search_defends_for_a_finisher_and_deals_immediate_damage_for_a_weak_draw() {
+        use crate::model_observation::{CombatActionRef, StaticObservationCache};
+        use crate::search::{run_search_direct, SearchConfig, SearchGuideOutput};
+
+        let cache = StaticObservationCache::new();
+        for (next_card, first_play, hp_remaining) in [
+            ("BGStrike_R+", "BGDefend_R", 2),
+            ("BGStrike_G", "BGStrike_R", 1),
+        ] {
+            let mut combat =
+                catalog_play_combat(&["BGStrike_R", "BGDefend_R"], &[next_card], &[("e", 2, 0)]);
+            let mut player = combat.state.actor("p").unwrap().clone();
+            player.hp = 2;
+            player.energy = 1;
+            combat.state.put_actor("p", player).unwrap();
+            combat.hand_size = 1;
+            combat.energy_per_turn = 1;
+
+            let mut pattern = fixed_pattern(attack_player_rule(1));
+            pattern.script[0].next_index = Some(1);
+            pattern.script.push(simple_move(attack_player_rule(2)));
+            pattern.loop_start = Some(1);
+            combat.enemy_tracks.insert(
+                "e".to_owned(),
+                EnemyPatternOps::select(&pattern, &Default::default(), Some(1)).unwrap(),
+            );
+            combat.enemy_rules =
+                crate::types::SharedEnemyRules::new(BTreeMap::from([("e".to_owned(), pattern)]));
+            EnemyIntentOps::sync(&mut combat).unwrap();
+
+            // Two physical copies of the same next card, with no publicly ordered prefix.
+            let mut zones = combat.state.zones("p").unwrap().clone();
+            let card = combat.catalog.card(next_card).unwrap().clone();
+            zones
+                .draw
+                .push(combat.catalog.instantiate(&mut combat.state, card).unwrap());
+            zones.known_draw = zones.draw.clone();
+            zones.known_draw.sort();
+            combat.state.put_zones("p", zones).unwrap();
+            assert!(combat.state.zones("p").unwrap().known_top.is_empty());
+
+            let mut uniform_guide = |_: &Combat, actions: &[CombatActionRef], _: &[_]| {
+                Ok(SearchGuideOutput {
+                    policy: vec![1.0 / actions.len() as f64; actions.len()],
+                    value: [0.0, 0.0],
+                })
+            };
+            let result = run_search_direct(
+                &combat,
+                None,
+                None,
+                &mut crate::rng::Rng::new(99),
+                &mut uniform_guide,
+                &SearchConfig {
+                    simulations: 96,
+                    depth: 7,
+                    dirichlet_noise: false,
+                    ..Default::default()
+                },
+                &cache,
+            )
+            .unwrap();
+            let action = crate::model_observation::engine_combat_action_with_cache(
+                &combat,
+                &result.action,
+                &cache,
+            )
+            .unwrap();
+            assert!(
+                matches!(&action, CombatAction::Play(play) if play.copy == first_play),
+                "{action:?}"
+            );
+            let (combat, _) = combat.step(&action).unwrap();
+            let (combat, _) = combat.step(&CombatAction::EndTurn).unwrap();
+            let discard = combat.legal_actions().unwrap();
+            assert!(matches!(&discard[..], [CombatAction::Discard(_)]));
+            let (combat, _) = combat.step(&discard[0]).unwrap();
+            assert_eq!(combat.state.actor("p").unwrap().hp, hp_remaining);
+            let lethal = combat
+                .legal_actions()
+                .unwrap()
+                .into_iter()
+                .find(|action| matches!(action, CombatAction::Play(_)))
+                .unwrap();
+            let (won, _) = combat.step(&lethal).unwrap();
+            assert_eq!(won.phase, CombatPhase::Won);
+        }
     }
 
     #[test]

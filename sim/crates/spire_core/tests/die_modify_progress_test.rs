@@ -4,7 +4,6 @@ use std::sync::Arc;
 use spire_core::ast::{
     Effect, EffectTarget, HitTargets, Program, Quantity, Rule, StructTag, Target,
 };
-use spire_core::belief::KnownDeck;
 use spire_core::campaign_self_play::{
     default_potion_pool, play_campaign, summary_from_result, CampaignConfig,
 };
@@ -101,7 +100,7 @@ fn build_die_modify_combat(
     seed: i64,
     relic_keys: &[&str],
     potion_keys: &[&str],
-) -> (Combat, KnownDeck) {
+) -> Combat {
     let strike = bg.cards["BGStrike_R"].clone();
     let mut copies = BTreeMap::new();
     let mut deck = Vec::new();
@@ -123,7 +122,8 @@ fn build_die_modify_combat(
     );
     let mut state = State::new(actors, seed).unwrap();
     let mut zones = Zones::new();
-    zones.draw = deck.clone();
+    zones.known_draw = deck.clone();
+    zones.draw = deck;
     state.put_zones("p", zones).unwrap();
 
     if !potion_keys.is_empty() {
@@ -150,7 +150,7 @@ fn build_die_modify_combat(
     .unwrap();
     let (started, _) = combat.start().unwrap();
     assert_eq!(started.phase, CombatPhase::DieModify);
-    (started, KnownDeck::new(deck))
+    started
 }
 
 /// Adversarial policy that strongly prefers revising the die face (alternating between two faces
@@ -197,7 +197,7 @@ fn adversarial_select_and_adjust_policies_advance_out_of_die_modify() {
         ("select_potion", &[][..], &["BGGamblersBrew"][..]),
         ("adjust_relic", &["BGTheAbacus"][..], &[][..]),
     ] {
-        let (mut combat, known) = build_die_modify_combat(&bg, 7, relics, potions);
+        let mut combat = build_die_modify_combat(&bg, 7, relics, potions);
         let mut rng = Rng::new(42);
         let cfg = SearchConfig {
             simulations: 8,
@@ -214,7 +214,7 @@ fn adversarial_select_and_adjust_policies_advance_out_of_die_modify() {
                 adversarial_die_guide(c, actions)
             };
             let res =
-                search::run_search_direct(&combat, &known, None, &mut rng, &mut guide, &cfg, cache)
+                search::run_search_direct(&combat, None, None, &mut rng, &mut guide, &cfg, cache)
                     .unwrap();
             combat = position::step_owned_with_cache(combat, &res.action, cache).unwrap();
             steps_in_die_modify += 1;
@@ -240,9 +240,9 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
     let cache = StaticObservationCache::global().unwrap();
 
     // Find a small deterministic seed where rerolling repeats the exact same face.
-    let (combat, known, reroll_ref, initial_face) = (1..=200)
+    let (combat, reroll_ref, initial_face) = (1..=200)
         .find_map(|seed| {
-            let (combat, known) =
+            let combat =
                 build_die_modify_combat(&bg, seed, &["BGGambling Chip", "BGTheAbacus"], &[]);
             let initial_face = combat.state.die.face.unwrap();
             let frame =
@@ -262,7 +262,7 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
             let after_reroll =
                 position::step_owned_with_cache(combat.clone(), &reroll_ref, cache).unwrap();
             if after_reroll.state.die.face == Some(initial_face) {
-                Some((combat, known, reroll_ref, initial_face))
+                Some((combat, reroll_ref, initial_face))
             } else {
                 None
             }
@@ -307,7 +307,7 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
     };
     let res = search::run_search_direct(
         &after_reroll,
-        &known,
+        None,
         None,
         &mut rng,
         &mut guide,
@@ -330,7 +330,7 @@ fn unchanged_face_locking_reversible_primitives_and_distinct_provider_costs() {
     let cache = StaticObservationCache::global().unwrap();
 
     // Both BGTheAbacus (relic, adjust +1) and BGGamblersBrew (potion, select 1..6) can reach target_face.
-    let (combat, _known) = build_die_modify_combat(&bg, 7, &["BGTheAbacus"], &["BGGamblersBrew"]);
+    let combat = build_die_modify_combat(&bg, 7, &["BGTheAbacus"], &["BGGamblersBrew"]);
     let initial_face = combat.state.die.face.unwrap();
     let target_face = (initial_face % 6) + 1;
 
@@ -436,7 +436,7 @@ fn committed_die_previews_preserve_reactions_and_chance_boundaries() {
     let cache = StaticObservationCache::global().unwrap();
 
     // Case A: DieLocked reaction is preserved in preview and execution.
-    let (mut reaction_combat, _) = build_die_modify_combat(&bg, 7, &["BGTheAbacus"], &[]);
+    let mut reaction_combat = build_die_modify_combat(&bg, 7, &["BGTheAbacus"], &[]);
     let trig = simple_trigger(
         EventType::DieLocked,
         RuntimeRule::Ast(Rule::Effect(Effect {

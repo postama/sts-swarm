@@ -9,7 +9,8 @@
 use std::collections::HashMap;
 
 use crate::baseline;
-use crate::belief::{self, KnownDeck};
+use crate::belief;
+use crate::catalog::Potion;
 use crate::features::prepare_combat_fast_frame;
 use crate::model_observation::{
     combat_obs_key, CombatActionRef, CombatObsKey, StaticObservationCache, TriggerMemo,
@@ -122,7 +123,7 @@ pub fn utility(value: [f64; 2]) -> f64 {
 /// (or an empty cache if uninitialized).
 pub fn run_search<F>(
     combat: &Combat,
-    known: &KnownDeck,
+    potion_pool: Option<&[Potion]>,
     root_frame: Option<&PositionFrame>,
     rng: &mut Rng,
     guide: &mut F,
@@ -133,14 +134,14 @@ where
 {
     let empty = StaticObservationCache::new();
     let cache = StaticObservationCache::global().unwrap_or(&empty);
-    run_search_with_cache(combat, known, root_frame, rng, guide, config, cache)
+    run_search_with_cache(combat, potion_pool, root_frame, rng, guide, config, cache)
 }
 
 /// Runs single-player PUCT search directly against an in-memory [`Stw2Model`],
 /// avoiding any `STI2` base64/JSON round-trip and JSON observation materialization.
 pub fn run_search_with_model(
     combat: &Combat,
-    known: &KnownDeck,
+    potion_pool: Option<&[Potion]>,
     root_frame: Option<&PositionFrame>,
     rng: &mut Rng,
     model: &Stw2Model,
@@ -162,7 +163,7 @@ pub fn run_search_with_model(
     };
     run_search_direct(
         combat,
-        known,
+        potion_pool,
         root_direct.as_ref(),
         rng,
         &mut guide,
@@ -173,11 +174,11 @@ pub fn run_search_with_model(
 
 /// Runs single-player PUCT search with an explicit [`StaticObservationCache`].
 ///
-/// If `!belief::accounted(combat, known)?`, falls back to
+/// If `!belief::accounted(combat)?`, falls back to
 /// [`baseline::greedy_action`] with a 1-hot policy without consuming `rng`.
 pub fn run_search_with_cache<F>(
     combat: &Combat,
-    known: &KnownDeck,
+    potion_pool: Option<&[Potion]>,
     root_frame: Option<&PositionFrame>,
     rng: &mut Rng,
     guide: &mut F,
@@ -214,7 +215,7 @@ where
     };
     run_search_direct(
         combat,
-        known,
+        potion_pool,
         Some(&root_direct),
         rng,
         &mut direct_guide,
@@ -227,7 +228,7 @@ where
 /// and direct `(Combat, actions, previews)` guide evaluation.
 pub fn run_search_direct<F>(
     combat: &Combat,
-    known: &KnownDeck,
+    potion_pool: Option<&[Potion]>,
     root_frame: Option<&DirectPositionFrame>,
     rng: &mut Rng,
     guide: &mut F,
@@ -257,7 +258,7 @@ where
         );
     }
 
-    if !belief::accounted(combat, known)? {
+    if !belief::accounted(combat)? {
         let best = baseline::greedy_action_direct(&combat.player, &root.actions, &root.previews)?;
         let visits: Vec<(CombatActionRef, usize)> = root
             .actions
@@ -279,7 +280,7 @@ where
         });
     }
 
-    let prepared_belief = belief::prepare(combat, known)?;
+    let prepared_belief = belief::prepare(combat, potion_pool)?;
 
     // Exact RNG stream parity with `SpireML.Tactical.Search.run/5`:
     // 1) Draw 1 next53 for root edge shuffle.
@@ -694,11 +695,6 @@ mod tests {
             combat.enemy_rules = crate::types::SharedEnemyRules::new(rules);
         }
 
-        let z = &combat.state.zones[&combat.player];
-        let mut deck = Vec::new();
-        deck.extend(z.draw.iter().cloned());
-        deck.extend(z.hand.iter().cloned());
-        deck.extend(z.discard.iter().cloned());
         let mut potion_pool = combat
             .state
             .potion_deck
@@ -708,7 +704,6 @@ mod tests {
         if let Some(inv) = combat.state.potions.get(&combat.player) {
             potion_pool.extend(inv.items.iter().cloned());
         }
-        let known = KnownDeck::with_potion_pool(deck, potion_pool);
         let config = SearchConfig {
             simulations: 6,
             depth: 8,
@@ -726,7 +721,7 @@ mod tests {
         let empty_cache = StaticObservationCache::new();
         let result = run_search_with_cache(
             &combat,
-            &known,
+            Some(&potion_pool),
             None,
             &mut rng,
             &mut guide,
@@ -808,11 +803,6 @@ mod tests {
                 },
             );
 
-        let z = &combat.state.zones[&combat.player];
-        let mut deck = Vec::new();
-        deck.extend(z.draw.iter().cloned());
-        deck.extend(z.hand.iter().cloned());
-        deck.extend(z.discard.iter().cloned());
         let mut potion_pool = combat
             .state
             .potion_deck
@@ -822,7 +812,6 @@ mod tests {
         if let Some(inv) = combat.state.potions.get(&combat.player) {
             potion_pool.extend(inv.items.iter().cloned());
         }
-        let known = KnownDeck::with_potion_pool(deck, potion_pool);
         let config = SearchConfig {
             simulations: 1,
             depth: 3,
@@ -849,9 +838,16 @@ mod tests {
             })
         };
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
-        let result =
-            run_search_with_cache(&combat, &known, None, &mut rng, &mut guide, &config, cache)
-                .expect("cycle search must succeed");
+        let result = run_search_with_cache(
+            &combat,
+            Some(&potion_pool),
+            None,
+            &mut rng,
+            &mut guide,
+            &config,
+            cache,
+        )
+        .expect("cycle search must succeed");
         let total_visits: usize = result.visits.iter().map(|(_, v)| *v).sum();
         assert_eq!(
             total_visits, 1,
@@ -883,7 +879,7 @@ mod tests {
         deck_keys: &[&str],
         player_hp: i64,
         enemy_hp_override: Option<i64>,
-    ) -> (Combat, KnownDeck) {
+    ) -> (Combat, Vec<Potion>) {
         use crate::catalog::Catalog;
         use crate::run_decks::DeckItem;
         use crate::run_items::{RelicSource, RunEncounter, RunItems, RunItemsOptions};
@@ -967,15 +963,14 @@ mod tests {
             combat.state.put_actor(&enemy_id, enemy).unwrap();
         }
         let potion_pool = vec![fire_potion, block_potion, swift_potion];
-        let known = KnownDeck::with_potion_pool(deck, potion_pool);
-        (combat, known)
+        (combat, potion_pool)
     }
 
     #[test]
     fn courier_suspension_backs_up_continuation_estimate_and_never_terminal_loss() {
         let cat = load_board_game_catalog();
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
-        let (combat, known) = courier_combat_fixture(&cat, &["BGStrike_R"], 10, None);
+        let (combat, potion_pool) = courier_combat_fixture(&cat, &["BGStrike_R"], 10, None);
 
         let frame = position::previews_with_cache(&combat, cache, FrameOptions::default()).unwrap();
         let courier_action = frame
@@ -1001,7 +996,7 @@ mod tests {
         };
         assert!(run_search_with_cache(
             &suspended,
-            &known,
+            Some(&potion_pool),
             None,
             &mut Rng::new(1),
             &mut root_err_guide,
@@ -1312,7 +1307,7 @@ mod tests {
     fn forced_moves_and_post_chance_decisions_are_preserved() {
         let cat = load_board_game_catalog();
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
-        let (mut combat, known) = courier_combat_fixture(
+        let (mut combat, potion_pool) = courier_combat_fixture(
             &cat,
             &[
                 "BGStrike_R",
@@ -1332,7 +1327,9 @@ mod tests {
         combat.state.powers.clear();
         let mut z = combat.state.zones("p").unwrap().clone();
         z.discard.extend(z.hand.drain(..));
-        z.discard.extend(z.draw.drain(..));
+        z.discard.append(&mut z.draw);
+        z.known_top.clear();
+        z.known_draw.clear();
         combat.state.put_zones("p", z).unwrap();
 
         let mut trigger_memo = HashMap::new();
@@ -1362,9 +1359,16 @@ mod tests {
                 value: [0.6, 0.8],
             })
         };
-        let result =
-            run_search_with_cache(&combat, &known, None, &mut rng, &mut guide, &config, cache)
-                .expect("forced move into post-chance decision must succeed");
+        let result = run_search_with_cache(
+            &combat,
+            Some(&potion_pool),
+            None,
+            &mut rng,
+            &mut guide,
+            &config,
+            cache,
+        )
+        .expect("forced move into post-chance decision must succeed");
         assert_eq!(result.action, CombatActionRef::EndTurn);
         assert_eq!(result.visits, vec![(CombatActionRef::EndTurn, 8)]);
         assert!(
@@ -1377,7 +1381,7 @@ mod tests {
     fn courier_continuation_does_not_leak_concealed_order_or_live_rng() {
         let cat = load_board_game_catalog();
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
-        let (mut combat_a, mut known) = courier_combat_fixture(
+        let (mut combat_a, _) = courier_combat_fixture(
             &cat,
             &[
                 "BGStrike_R",
@@ -1405,7 +1409,8 @@ mod tests {
         z.draw = all_cards[2..5].to_vec();
         z.discard = all_cards[5..8].to_vec();
         z.known_top.clear();
-        z.known_draw.clear();
+        z.known_draw = z.draw.clone();
+        z.known_draw.sort();
         combat_a.state.put_zones("p", z).unwrap();
 
         let p_fire = cat.potion("BGFire Potion").unwrap().clone();
@@ -1422,13 +1427,13 @@ mod tests {
         let p_extra_2 = extra_potions[1].clone();
         combat_a.state.potion_deck =
             Some(vec![p_swift.clone(), p_extra_1.clone(), p_extra_2.clone()].into());
-        known.potion_pool = Some(vec![
+        let potion_pool = vec![
             p_fire,
             p_block,
             p_swift.clone(),
             p_extra_1.clone(),
             p_extra_2.clone(),
-        ]);
+        ];
         combat_a.state.rng = Rng::new(11111);
 
         // Build combat_b with identical public state, but reversed concealed draw order,
@@ -1473,7 +1478,7 @@ mod tests {
         let mut guide_b = make_guide();
         let res_a = run_search_with_cache(
             &combat_a,
-            &known,
+            Some(&potion_pool),
             None,
             &mut Rng::new(1234),
             &mut guide_a,
@@ -1483,7 +1488,7 @@ mod tests {
         .expect("search combat_a");
         let res_b = run_search_with_cache(
             &combat_b,
-            &known,
+            Some(&potion_pool),
             None,
             &mut Rng::new(1234),
             &mut guide_b,

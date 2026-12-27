@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use crate::analytics::{FinishedRunAnalytics, RunAnalytics};
 use crate::baseline;
-use crate::belief::{self, KnownDeck};
+use crate::belief;
 use crate::catalog::Potion;
 use crate::consequence::{Consequence, RunConsequence, RunOrCombatConsequence};
 use crate::features::ElixirTerm;
@@ -612,7 +612,6 @@ fn run_campaign_inner<D: CampaignDriver>(
     let mut steps = 0usize;
     let mut left = config.limit;
     let mut combat_steps = 0usize;
-    let mut known_deck: BTreeSet<String> = BTreeSet::new();
     let mut starting_deck_size = 0usize;
     let mut strategic_decisions: Vec<PendingStrategic<D::StrategicRecord>> = Vec::new();
     let mut combat_decisions: Vec<PendingTactical<D::TacticalRecord>> = Vec::new();
@@ -725,16 +724,11 @@ fn run_campaign_inner<D: CampaignDriver>(
                         .ok_or_else(|| "campaign driver is required".to_owned())?;
                     let frame =
                         position::previews_with_cache(combat, cache, search_config.frame_options)?;
-                    update_known_deck(&mut known_deck, combat)?;
 
                     let (selected, policy_vec, fallback) = if frame.actions.len() == 1 {
                         (0usize, vec![1.0], false)
                     } else {
-                        let known = KnownDeck {
-                            deck: known_deck.iter().cloned().collect(),
-                            potion_pool: config.potion_pool.clone(),
-                        };
-                        if !position::is_terminal(combat) && belief::accounted(combat, &known)? {
+                        if !position::is_terminal(combat) && belief::accounted(combat)? {
                             let mut guide =
                                 |c: &Combat,
                                  actions: &[CombatActionRef],
@@ -743,7 +737,7 @@ fn run_campaign_inner<D: CampaignDriver>(
                                 };
                             let res = search::run_search_direct(
                                 combat,
-                                &known,
+                                config.potion_pool.as_deref(),
                                 Some(&frame),
                                 &mut combat_rng,
                                 &mut guide,
@@ -896,7 +890,6 @@ fn run_campaign_inner<D: CampaignDriver>(
             }
             let next_combat_seed = combat_seeds.next53() as i64;
             combat_rng = Rng::new(next_combat_seed);
-            known_deck = next.items.deck.iter().cloned().collect();
             starting_deck_size = next.items.deck.len();
             combat_decisions.clear();
             combat_steps = 0;
@@ -1033,29 +1026,6 @@ fn step_run(run: &Run, action: &RunAction) -> Result<Run, String> {
         }
     }
     Ok(next)
-}
-
-fn update_known_deck(
-    known_deck: &mut BTreeSet<String>,
-    combat: &crate::types::Combat,
-) -> Result<(), String> {
-    let zones = combat.state.zones(&combat.player)?;
-    for pile in [
-        &zones.hand,
-        &zones.known_top,
-        &zones.known_draw,
-        &zones.discard,
-        &zones.exhaust,
-        &zones.playing,
-        &zones.powers,
-        &zones.scry,
-        &zones.attached,
-    ] {
-        for copy in pile {
-            known_deck.insert(copy.clone());
-        }
-    }
-    Ok(())
 }
 
 fn label_decisions<S>(
@@ -1824,7 +1794,7 @@ mod tests {
     }
 
     #[test]
-    fn combat_obs_key_preserves_public_boundary_under_hidden_draw_permutation() {
+    fn remaining_deck_is_public_but_hidden_order_and_rng_are_invariant() {
         let bg = load_catalog();
         let cache = StaticObservationCache::get_or_init_global(&bg).unwrap();
         let mut run = Run::board_game_seeded(
@@ -1855,26 +1825,175 @@ mod tests {
             let (next, _) = c.step(&acts[0]).unwrap();
             c = next;
         }
-        let mut permuted = c.clone();
-        let mut zones = permuted.state.zones(&permuted.player).unwrap().clone();
-        assert!(zones.draw.len() >= 2, "expected concealed draw cards");
-        zones.draw.reverse();
-        assert_ne!(
-            c.state.zones(&c.player).unwrap().draw,
-            zones.draw,
-            "draw pile order should differ after reversal"
-        );
-        permuted
-            .state
-            .put_zones(&permuted.player.clone(), zones)
-            .unwrap();
+        use crate::experience::TokenDictionary;
+        use crate::features::{
+            prepare_combat_fast_frame, prepare_combat_frame_direct, prepare_position_frame,
+        };
 
+        let mut zones = c.state.zones(&c.player).unwrap().clone();
+        assert!(zones.draw.len() >= 4);
+        zones.known_top = zones.draw.iter().rev().take(2).cloned().collect();
+        zones.discard.extend(zones.hand.drain(..3));
+        c.state.put_zones(&c.player, zones.clone()).unwrap();
+
+        let raw = crate::mechanics::combat_observe(&c).unwrap();
+        let frame = position::frame_with_cache(&c, cache, FrameOptions::default()).unwrap();
+        let prepared = prepare_position_frame(&frame).unwrap();
+        let fast = prepare_combat_fast_frame(&c, &frame.actions, &frame.previews, cache).unwrap();
+        let mut dictionary = TokenDictionary::new();
+        let recording = dictionary.encode_shared_frame(&prepared);
         let mut memo = TriggerMemo::new();
-        let (k1, _) = combat_obs_key(&c, cache, &mut memo).unwrap();
-        let (k2, _) = combat_obs_key(&permuted, cache, &mut memo).unwrap();
+        let key = combat_obs_key(&c, cache, &mut memo).unwrap();
+        let potions = crate::campaign_self_play::default_potion_pool(&bg).unwrap();
+        let belief = belief::prepare(&c, Some(&potions)).unwrap();
+        assert_eq!(belief.top, zones.known_top);
+        assert_eq!(belief.hidden.len() + belief.top.len(), zones.draw.len());
+        let public = &frame.observation["state"]["zones"][&c.player];
         assert_eq!(
-            k1, k2,
-            "hidden draw pile permutation must not change public combat decision key"
+            public["known_draw"]["items"],
+            serde_json::json!(belief.hidden)
+        );
+        assert_eq!(public["known_top"]["items"], serde_json::json!(belief.top));
+
+        let tail_len = zones.draw.len() - zones.known_top.len();
+        for (reverse_draw, reverse_discard, change_rng) in [
+            (true, false, false),
+            (false, true, false),
+            (false, false, true),
+            (true, true, true),
+        ] {
+            let mut variant = c.clone();
+            let mut variant_zones = zones.clone();
+            if reverse_draw {
+                variant_zones.draw[..tail_len].reverse();
+            }
+            if reverse_discard {
+                variant_zones.discard.swap(0, 1);
+            }
+            if change_rng {
+                variant.state.rng = Rng::new(783);
+            }
+            variant.state.put_zones(&c.player, variant_zones).unwrap();
+            assert_ne!(variant.state, c.state);
+            assert_eq!(raw, crate::mechanics::combat_observe(&variant).unwrap());
+            let other_frame =
+                position::frame_with_cache(&variant, cache, FrameOptions::default()).unwrap();
+            assert_eq!(frame, other_frame);
+            assert_eq!(key, combat_obs_key(&variant, cache, &mut memo).unwrap());
+            let other_belief = belief::prepare(&variant, Some(&potions)).unwrap();
+            assert_eq!(belief, other_belief);
+            assert_eq!(
+                belief::sample_prepared(&c, &belief, &mut Rng::new(32)).unwrap(),
+                belief::sample_prepared(&variant, &other_belief, &mut Rng::new(32)).unwrap()
+            );
+            let recorded = prepare_combat_frame_direct(
+                &variant,
+                &other_frame.actions,
+                &other_frame.previews,
+                cache,
+            )
+            .unwrap();
+            assert_eq!(prepared, recorded);
+            let mut other_dictionary = TokenDictionary::new();
+            assert_eq!(recording, other_dictionary.encode_shared_frame(&recorded));
+            assert_eq!(dictionary.entries(), other_dictionary.entries());
+            assert_eq!(
+                fast,
+                prepare_combat_fast_frame(
+                    &variant,
+                    &other_frame.actions,
+                    &other_frame.previews,
+                    cache,
+                )
+                .unwrap()
+            );
+        }
+
+        // A multi-card discard choice must also present the same selections in both states.
+        use crate::ast::{CardFilter, ChooseCards, Condition, Quantity, Rule, Target};
+        let spec = ChooseCards {
+            owner: Target::Id(c.player.clone()),
+            zone: "discard".to_owned(),
+            filter: CardFilter::All(Vec::new()),
+            minimum: Quantity::literal("count", 2),
+            maximum: Quantity::literal("count", 2),
+            order_by: "source".to_owned(),
+            timing: "immediate".to_owned(),
+            condition: Condition::always(),
+            body: Box::new(Rule::empty_sequence()),
+            after_selection: None,
+        };
+        let mut choice = c.clone();
+        let mut choice_permuted = c.clone();
+        let mut choice_zones = zones.clone();
+        choice_zones.discard.swap(0, 1);
+        choice_permuted
+            .state
+            .put_zones(&c.player, choice_zones)
+            .unwrap();
+        for combat in [&mut choice, &mut choice_permuted] {
+            (combat.state, _) = crate::choices::Choices::suspend_choose_cards(
+                combat.state.clone(),
+                &spec,
+                Some(&combat.catalog),
+                &crate::enemies::m2b_host(),
+            )
+            .unwrap();
+            assert_eq!(combat.legal_actions().unwrap().len(), 3);
+        }
+        assert_eq!(
+            crate::mechanics::combat_observe(&choice).unwrap(),
+            crate::mechanics::combat_observe(&choice_permuted).unwrap()
+        );
+        assert_eq!(
+            position::frame_with_cache(&choice, cache, FrameOptions::default()).unwrap(),
+            position::frame_with_cache(&choice_permuted, cache, FrameOptions::default()).unwrap(),
+        );
+
+        // Public order is significant. The two known cards stay out of the unordered tail.
+        let mut reordered = c.clone();
+        zones.known_top.reverse();
+        zones.draw[tail_len..].reverse();
+        reordered.state.put_zones(&c.player, zones).unwrap();
+        assert_ne!(key, combat_obs_key(&reordered, cache, &mut memo).unwrap());
+        let reordered_frame =
+            position::frame_with_cache(&reordered, cache, FrameOptions::default()).unwrap();
+        assert_ne!(frame.observation, reordered_frame.observation);
+        assert_ne!(prepared, prepare_position_frame(&reordered_frame).unwrap());
+
+        let mut partial = c.clone();
+        let mut zones = partial.state.zones(&c.player).unwrap().clone();
+        let unavailable = zones.draw[0].clone();
+        zones.known_draw.retain(|copy| copy != &unavailable);
+        partial.state.put_zones(&c.player, zones.clone()).unwrap();
+        let partial_frame =
+            position::frame_with_cache(&partial, cache, FrameOptions::default()).unwrap();
+        let partial_prepared = prepare_position_frame(&partial_frame).unwrap();
+        assert_eq!(partial_prepared.entities.len() + 1, prepared.entities.len());
+        assert!(!belief::accounted(&partial).unwrap());
+        assert!(belief::prepare(&partial, Some(&potions)).is_err());
+        assert!(partial_frame.observation["cards"]
+            .get(&unavailable)
+            .is_none());
+
+        let mut other_hidden = partial.clone();
+        let hidden_card = other_hidden
+            .catalog
+            .instantiate(&mut other_hidden.state, bg.cards["BGDazed"].clone())
+            .unwrap();
+        zones.draw[0] = hidden_card.clone();
+        other_hidden.state.put_zones(&c.player, zones).unwrap();
+        let other_frame =
+            position::frame_with_cache(&other_hidden, cache, FrameOptions::default()).unwrap();
+        assert_eq!(partial_frame, other_frame);
+        assert_eq!(
+            crate::mechanics::combat_observe(&partial).unwrap(),
+            crate::mechanics::combat_observe(&other_hidden).unwrap()
+        );
+        assert!(other_frame.observation["cards"].get(&hidden_card).is_none());
+        assert_eq!(
+            combat_obs_key(&partial, cache, &mut memo).unwrap(),
+            combat_obs_key(&other_hidden, cache, &mut memo).unwrap(),
         );
     }
 }

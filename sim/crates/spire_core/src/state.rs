@@ -33,6 +33,7 @@ pub struct Zones {
     pub free_grants: Vec<String>,
     pub cost_discounts: BTreeMap<String, i64>,
     pub known_top: Vec<String>,
+    /// Sorted physical copies whose draw-pile membership is public, possibly including the prefix.
     pub known_draw: Vec<String>,
 }
 
@@ -43,6 +44,25 @@ impl Zones {
 
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Unordered public draw membership below the known top-first prefix.
+    pub fn known_draw_tail(&self) -> impl Iterator<Item = &String> {
+        self.known_draw
+            .iter()
+            .filter(|copy| !self.known_top.contains(copy))
+    }
+
+    /// Whether public card copies account for every draw slot.
+    pub(crate) fn draw_is_accounted(&self) -> bool {
+        self.known_top.len() + self.known_draw_tail().count() == self.draw.len()
+    }
+
+    /// A shuffle hides the prefix order while preserving the cards it revealed.
+    pub(crate) fn forget_draw_order(&mut self) {
+        self.known_draw.append(&mut self.known_top);
+        self.known_draw.sort();
+        self.known_draw.dedup();
     }
 
     pub fn validate(&mut self) -> Result<(), String> {
@@ -102,8 +122,8 @@ impl Zones {
             return Err("known draw contents must be a sorted subset without order".to_owned());
         }
 
-        if self.draw.len() == 1 && self.known_draw.iter().any(|id| id == &self.draw[0]) {
-            self.known_top = self.draw.clone();
+        if self.draw.len() == 1 && self.known_draw.len() == 1 {
+            self.known_top.clone_from(&self.known_draw);
         }
 
         Ok(())

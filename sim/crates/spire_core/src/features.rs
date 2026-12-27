@@ -3568,14 +3568,19 @@ fn prepare_combat_frame_generic<S: TokenSink>(
             }
             _ => {
                 let pile = match zone {
-                    "known_draw" => &zones.known_draw,
-                    "discard" => &zones.discard,
-                    "exhaust" => &zones.exhaust,
-                    "attached" => &zones.attached,
-                    "powers" => &zones.powers,
+                    "known_draw" => None,
+                    "discard" => Some(&zones.discard),
+                    "exhaust" => Some(&zones.exhaust),
+                    "attached" => Some(&zones.attached),
+                    "powers" => Some(&zones.powers),
                     _ => continue,
                 };
-                for copy in pile {
+                for copy in pile.into_iter().flatten().chain(
+                    (zone == "known_draw")
+                        .then(|| zones.known_draw_tail())
+                        .into_iter()
+                        .flatten(),
+                ) {
                     let card = combat.catalog.card_in_state(state, copy)?;
                     let cached = cache.cached_card(card)?;
                     let is_dtop = zone == "discard" && discard_top == Some(copy.as_str());

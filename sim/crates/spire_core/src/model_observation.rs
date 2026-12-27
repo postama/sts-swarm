@@ -248,7 +248,7 @@ pub(crate) fn combat_obs_key(
                 scry: piles.scry.clone(),
                 attached: sorted_vec(&piles.attached),
                 known_top: piles.known_top.clone(),
-                known_draw: sorted_vec(&piles.known_draw),
+                known_draw: piles.known_draw_tail().cloned().collect(),
             },
         ));
     }
@@ -3232,7 +3232,7 @@ fn project_state(
                 "attached": unordered_values(piles.attached.iter().map(|c| json!(c)).collect()),
                 "draw_blocked": piles.draw_blocked,
                 "known_top": ordered_values(piles.known_top.iter().map(|c| json!(c)).collect()),
-                "known_draw": unordered_values(piles.known_draw.iter().map(|c| json!(c)).collect()),
+                "known_draw": unordered_values(piles.known_draw_tail().map(|c| json!(c)).collect()),
             }),
         );
     }
