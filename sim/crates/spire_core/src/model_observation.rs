@@ -194,29 +194,38 @@ pub(crate) fn combat_obs_key(
     cache: &StaticObservationCache,
     trigger_memo: &mut TriggerMemo,
 ) -> Result<(CombatObsKey, Vec<CombatActionRef>), String> {
-    combat_obs_key_with_legal(combat, &combat.legal_actions()?, cache, trigger_memo)
+    let actions = combat_action_refs_with_legal(combat, &combat.legal_actions()?, cache)?;
+    let key = combat_obs_key_with_actions(combat, actions.clone(), cache, trigger_memo)?;
+    Ok((key, actions))
 }
 
-pub(crate) fn combat_obs_key_with_legal(
+/// Projects an existing legal list to the sorted public action space used by search.
+pub(crate) fn combat_action_refs_with_legal(
     combat: &Combat,
     legal: &[CombatAction],
     cache: &StaticObservationCache,
-    trigger_memo: &mut TriggerMemo,
-) -> Result<(CombatObsKey, Vec<CombatActionRef>), String> {
-    let state = &combat.state;
-    let slots = if legal.iter().any(uses_combat_slot) || !combat.ethereal_reactions.is_empty() {
+) -> Result<Vec<CombatActionRef>, String> {
+    let slots = if legal.iter().any(uses_combat_slot) {
         Some(build_combat_slots(combat, legal, cache)?.0)
     } else {
         None
     };
+    let mut actions = legal
+        .iter()
+        .map(|action| combat_action_ref(action, slots.as_ref()))
+        .collect::<Result<Vec<_>, _>>()?;
+    actions.sort();
+    actions.dedup();
+    Ok(actions)
+}
 
-    let mut legal_actions = Vec::with_capacity(legal.len());
-    for act in legal {
-        legal_actions.push(combat_action_ref(act, slots.as_ref())?);
-    }
-    legal_actions.sort();
-    legal_actions.dedup();
-
+pub(crate) fn combat_obs_key_with_actions(
+    combat: &Combat,
+    legal_actions: Vec<CombatActionRef>,
+    cache: &StaticObservationCache,
+    trigger_memo: &mut TriggerMemo,
+) -> Result<CombatObsKey, String> {
+    let state = &combat.state;
     let hslots = if state.card_history.is_empty() {
         HashMap::new()
     } else {
@@ -603,18 +612,18 @@ pub(crate) fn combat_obs_key_with_legal(
 
     let mut ethereal_reactions = Vec::with_capacity(combat.ethereal_reactions.len());
     if !combat.ethereal_reactions.is_empty() {
-        let s = slots.as_ref().expect("slots built for ethereal reactions");
+        let order = reaction_ids(state)?;
         for id in &combat.ethereal_reactions {
-            let slot = *s
-                .reactions
-                .get(id)
+            let slot = order
+                .iter()
+                .position(|candidate| candidate == id)
                 .ok_or_else(|| format!("missing ethereal reaction slot for {id}"))?;
             ethereal_reactions.push(slot);
         }
         ethereal_reactions.sort_unstable();
     }
 
-    let key = CombatObsKey {
+    Ok(CombatObsKey {
         phase: combat.phase,
         turn: combat.turn,
         player: combat.player.clone(),
@@ -664,7 +673,7 @@ pub(crate) fn combat_obs_key_with_legal(
         card_copies,
         play_stack,
         hp_loss_guards,
-        legal_actions: legal_actions.clone(),
+        legal_actions,
         ethereal_reactions,
         triggers_sig,
         pending_choice_json,
@@ -675,9 +684,7 @@ pub(crate) fn combat_obs_key_with_legal(
         state_enemy_intents_json,
         run_item_request_json,
         encounter_reward_json,
-    };
-
-    Ok((key, legal_actions))
+    })
 }
 
 fn serialize_visible_triggers(

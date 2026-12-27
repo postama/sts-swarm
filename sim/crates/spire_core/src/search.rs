@@ -13,8 +13,9 @@ use crate::belief;
 use crate::catalog::Potion;
 use crate::features::prepare_combat_fast_frame;
 use crate::model_observation::{
-    combat_obs_key, combat_obs_key_with_legal, observe_combat_with_cache, CombatActionRef,
-    CombatObsKey, HeldCardModifiers, StaticObservationCache, TriggerMemo,
+    combat_action_refs_with_legal, combat_obs_key_with_actions, engine_combat_action_with_cache,
+    observe_combat_with_cache, CombatActionRef, CombatObsKey, HeldCardModifiers,
+    StaticObservationCache, TriggerMemo,
 };
 use crate::nn::{FastInferenceContext, Prediction, Stw2Model};
 use crate::position::{self, ActionPreview, DirectPositionFrame, FrameOptions, PositionFrame};
@@ -277,14 +278,15 @@ where
             &owned_actions
         }
     };
-    match actions.as_slice() {
+    let groups = ActionGroups::new(combat, actions, bottled, cache)?;
+    match groups.representatives.as_slice() {
         [] => return Err("search requires a decision with legal actions".to_owned()),
-        [action] => {
-            return Ok(SearchResult {
-                action: action.clone(),
-                visits: vec![(action.clone(), config.simulations)],
-                policy: vec![1.0],
-            });
+        [index] => {
+            return Ok(one_hot_result(
+                actions,
+                &actions[*index],
+                config.simulations,
+            ))
         }
         _ => {}
     }
@@ -300,31 +302,14 @@ where
 
     if !belief::accounted(combat)? {
         let best = baseline::greedy_action_direct(&combat.player, &root.actions, &root.previews)?;
-        let visits: Vec<(CombatActionRef, usize)> = root
-            .actions
-            .iter()
-            .map(|a| {
-                let count = if *a == best { config.simulations } else { 0 };
-                (a.clone(), count)
-            })
-            .collect();
-        let policy: Vec<f64> = root
-            .actions
-            .iter()
-            .map(|a| if *a == best { 1.0 } else { 0.0 })
-            .collect();
-        return Ok(SearchResult {
-            action: best,
-            visits,
-            policy,
-        });
+        return Ok(one_hot_result(&root.actions, &best, config.simulations));
     }
 
     let prepared_belief = belief::prepare(combat, potion_pool)?;
 
     let shuffle_seed = rng.next53() as i64;
     let root_pred = guide(combat, &root.actions, &root.previews)?;
-    let (actions, priors) = group_policy(combat, &root.actions, &root_pred.policy, bottled, cache)?;
+    let priors = groups.sum_priors(&root_pred.policy)?;
     let priors = if config.dirichlet_noise {
         noisy_priors(&priors, rng)
     } else {
@@ -332,12 +317,18 @@ where
     };
 
     let mut trigger_memo = HashMap::new();
-    let (root_key, _) = combat_obs_key(combat, cache, &mut trigger_memo)?;
+    let root_key =
+        combat_obs_key_with_actions(combat, root.actions.clone(), cache, &mut trigger_memo)?;
     let mut tree: HashMap<CombatObsKey, SearchNode> = HashMap::new();
     let mut root_shuffle_rng = Rng::new(shuffle_seed);
     tree.insert(
         root_key.clone(),
-        make_node(&actions, &priors, root_pred.value, &mut root_shuffle_rng),
+        make_node(
+            &groups.actions(&root.actions),
+            &priors,
+            root_pred.value,
+            &mut root_shuffle_rng,
+        ),
     );
 
     // 4) Run `simulations` determinized rollouts.
@@ -405,6 +396,21 @@ where
     })
 }
 
+fn one_hot_result(
+    actions: &[CombatActionRef],
+    selected: &CombatActionRef,
+    budget: usize,
+) -> SearchResult {
+    SearchResult {
+        action: selected.clone(),
+        visits: actions
+            .iter()
+            .map(|a| (a.clone(), usize::from(a == selected) * budget))
+            .collect(),
+        policy: actions.iter().map(|a| f64::from(a == selected)).collect(),
+    }
+}
+
 fn classify_boundary(combat: &Combat) -> Result<SearchBoundary, String> {
     if position::is_terminal(combat) {
         return Ok(SearchBoundary::Terminal);
@@ -450,8 +456,8 @@ where
 {
     let mut suspended_hops = 0;
     let mut forced_hops = 0;
-    let legal = loop {
-        match classify_boundary(&combat)? {
+    let (actions, groups) = loop {
+        let forced_action = match classify_boundary(&combat)? {
             SearchBoundary::Terminal => return outcome_value(&combat),
             SearchBoundary::ClosedNonTerminal => {
                 return Err(
@@ -467,110 +473,100 @@ where
                 }
                 suspended_hops += 1;
                 combat = resume_suspended_combat(combat)?;
+                continue;
             }
-            SearchBoundary::Forced(action) => {
-                if forced_hops == MAX_FORCED_TRANSITIONS {
-                    return Err("exceeded forced combat transition limit during search".to_owned());
+            SearchBoundary::Forced(action) => action,
+            SearchBoundary::Decision(legal) => {
+                let actions = combat_action_refs_with_legal(&combat, &legal, cache)?;
+                let groups = ActionGroups::new(&combat, &actions, bottled, cache)?;
+                match groups.representatives.as_slice() {
+                    [i] => engine_combat_action_with_cache(&combat, &actions[*i], cache)?,
+                    _ => break (actions, groups),
                 }
-                forced_hops += 1;
-                suspended_hops = 0;
-                combat = position::step_engine_action(combat, &action)?;
             }
-            SearchBoundary::Decision(legal) => break legal,
-        }
-    };
-    if depth == 0 {
-        let frame = position::previews_with_cache(&combat, cache, frame_options)?;
-        let pred = guide(&combat, &frame.actions, &frame.previews)?;
-        return Ok(pred.value);
-    }
-
-    let (key, _) = combat_obs_key_with_legal(&combat, &legal, cache, trigger_memo)?;
-    if let Some(current) = tree.get(&key) {
-        let first_play_value = if current.visits == 0 {
-            current.initial
-        } else {
-            current.total / (current.visits as f64)
         };
-        let parent_sqrt = ((current.visits + 1) as f64).sqrt();
-
-        // First-wins argmax over edges, matching Elixir `Enum.max_by`.
-        let mut best_idx = 0usize;
-        let mut best_score = f64::NEG_INFINITY;
-        for (idx, edge) in current.edges.iter().enumerate() {
-            let mean = if edge.visits == 0 {
-                first_play_value
-            } else {
-                edge.total / (edge.visits as f64)
-            };
-            let score = mean + exploration * edge.prior * parent_sqrt / ((edge.visits + 1) as f64);
-            if idx == 0 || score > best_score {
-                best_score = score;
-                best_idx = idx;
-            }
+        if forced_hops == MAX_FORCED_TRANSITIONS {
+            return Err("exceeded forced combat transition limit during search".to_owned());
         }
+        forced_hops += 1;
+        suspended_hops = 0;
+        combat = position::step_engine_action(combat, &forced_action)?;
+    };
 
-        // Snapshot the node before recursing so that on unwind we write back our own
-        // single +1 update (matching Elixir's immutable Map.put/3 in SpireML.Tactical.Search).
-        // This guarantees a same-observation cycle never double-counts visits on the root.
-        let mut updated = current.clone();
-        let action = updated.edges[best_idx].action.clone();
-        let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
-        let value = visit_direct(
-            next_combat,
-            tree,
-            guide,
-            local_rng,
-            depth - 1,
-            exploration,
-            cache,
-            frame_options,
-            bottled,
-            trigger_memo,
-        )?;
-        let score = utility(value);
+    let key = (depth > 0)
+        .then(|| combat_obs_key_with_actions(&combat, actions, cache, trigger_memo))
+        .transpose()?;
+    let current = key.as_ref().and_then(|k| tree.get(k));
+    match (key, current) {
+        (Some(key), Some(current)) => {
+            let first_play_value = if current.visits == 0 {
+                current.initial
+            } else {
+                current.total / (current.visits as f64)
+            };
+            let parent_sqrt = ((current.visits + 1) as f64).sqrt();
 
-        let edge = &mut updated.edges[best_idx];
-        edge.visits += 1;
-        edge.total += score;
-        updated.visits += 1;
-        updated.total += score;
-        tree.insert(key, updated);
-        Ok(value)
-    } else {
-        expand_node(
-            &combat,
-            key,
-            tree,
-            guide,
-            local_rng,
-            cache,
-            frame_options,
-            bottled,
-        )
+            // First-wins argmax over edges, matching Elixir `Enum.max_by`.
+            let mut best_idx = 0usize;
+            let mut best_score = f64::NEG_INFINITY;
+            for (idx, edge) in current.edges.iter().enumerate() {
+                let mean = if edge.visits == 0 {
+                    first_play_value
+                } else {
+                    edge.total / (edge.visits as f64)
+                };
+                let score =
+                    mean + exploration * edge.prior * parent_sqrt / ((edge.visits + 1) as f64);
+                if idx == 0 || score > best_score {
+                    best_score = score;
+                    best_idx = idx;
+                }
+            }
+
+            // Snapshot the node before recursing so that on unwind we write back our own
+            // single +1 update (matching Elixir's immutable Map.put/3 in SpireML.Tactical.Search).
+            // This guarantees a same-observation cycle never double-counts visits on the root.
+            let mut updated = current.clone();
+            let action = updated.edges[best_idx].action.clone();
+            let next_combat = position::step_owned_with_cache(combat, &action, cache)?;
+            let value = visit_direct(
+                next_combat,
+                tree,
+                guide,
+                local_rng,
+                depth - 1,
+                exploration,
+                cache,
+                frame_options,
+                bottled,
+                trigger_memo,
+            )?;
+            let score = utility(value);
+
+            let edge = &mut updated.edges[best_idx];
+            edge.visits += 1;
+            edge.total += score;
+            updated.visits += 1;
+            updated.total += score;
+            tree.insert(key, updated);
+            Ok(value)
+        }
+        (key, _) => {
+            let frame = position::previews_with_cache(&combat, cache, frame_options)?;
+            let pred = guide(&combat, &frame.actions, &frame.previews)?;
+            if let Some(key) = key {
+                let priors = groups.sum_priors(&pred.policy)?;
+                let node = make_node(
+                    &groups.actions(&frame.actions),
+                    &floor_priors(&priors),
+                    pred.value,
+                    local_rng,
+                );
+                tree.insert(key, node);
+            }
+            Ok(pred.value)
+        }
     }
-}
-
-#[allow(clippy::too_many_arguments)]
-fn expand_node<F>(
-    combat: &Combat,
-    key: CombatObsKey,
-    tree: &mut HashMap<CombatObsKey, SearchNode>,
-    guide: &mut F,
-    local_rng: &mut Rng,
-    cache: &StaticObservationCache,
-    frame_options: FrameOptions,
-    bottled: &[String],
-) -> Result<[f64; 2], String>
-where
-    F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
-{
-    let frame = position::previews_with_cache(combat, cache, frame_options)?;
-    let pred = guide(combat, &frame.actions, &frame.previews)?;
-    let (actions, priors) = group_policy(combat, &frame.actions, &pred.policy, bottled, cache)?;
-    let node = make_node(&actions, &floor_priors(&priors), pred.value, local_rng);
-    tree.insert(key, node);
-    Ok(pred.value)
 }
 
 /// Only substitute copies that agree on public mechanics and location. A copy
@@ -601,6 +597,13 @@ impl ActionGroups {
         bottled: &[String],
         cache: &StaticObservationCache,
     ) -> Result<Self, String> {
+        if actions.len() <= 1 {
+            let indices: Vec<_> = (0..actions.len()).collect();
+            return Ok(Self {
+                representatives: indices.clone(),
+                group_indices: indices,
+            });
+        }
         let state = &combat.state;
         let zones = state.zones(&combat.player)?;
         let card_group =
@@ -741,17 +744,6 @@ impl ActionGroups {
     }
 }
 
-fn group_policy(
-    combat: &Combat,
-    actions: &[CombatActionRef],
-    policy: &[f64],
-    bottled: &[String],
-    cache: &StaticObservationCache,
-) -> Result<(Vec<CombatActionRef>, Vec<f64>), String> {
-    let groups = ActionGroups::new(combat, actions, bottled, cache)?;
-    Ok((groups.actions(actions), groups.sum_priors(policy)?))
-}
-
 fn floor_priors(priors: &[f64]) -> Vec<f64> {
     let uniform = 0.1 / (priors.len() as f64);
     priors.iter().map(|&p| 0.9 * p + uniform).collect()
@@ -807,6 +799,7 @@ fn outcome_value(combat: &Combat) -> Result<[f64; 2], String> {
 mod tests {
     use super::*;
     use crate::catalog::BoardGameCatalog;
+    use crate::model_observation::combat_obs_key;
     use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
     use crate::run_decks::Character;
     use std::sync::Arc;
@@ -1157,7 +1150,9 @@ mod tests {
         combat.state.powers.clear();
         let actions = position::action_references_with_cache(&combat, &cache).unwrap();
         let policy = vec![1.0 / actions.len() as f64; actions.len()];
-        let (reps, priors) = group_policy(&combat, &actions, &policy, &[], &cache).unwrap();
+        let groups = ActionGroups::new(&combat, &actions, &[], &cache).unwrap();
+        let reps = groups.actions(&actions);
+        let priors = groups.sum_priors(&policy).unwrap();
         let plays = |actions: &[CombatActionRef]| {
             actions
                 .iter()
@@ -1235,9 +1230,9 @@ mod tests {
         let (combat, _) = courier_combat_fixture(&cat, &["BGStrike_R", "BGStrike_R"], 10, None);
         let play_groups = |c: &Combat, bottled: &[String]| {
             let actions = position::action_references_with_cache(c, &cache).unwrap();
-            let priors = vec![1.0 / actions.len() as f64; actions.len()];
-            let (groups, _) = group_policy(c, &actions, &priors, bottled, &cache).unwrap();
+            let groups = ActionGroups::new(c, &actions, bottled, &cache).unwrap();
             groups
+                .actions(&actions)
                 .iter()
                 .filter(|a| matches!(a, CombatActionRef::Play(_)))
                 .count()
@@ -1306,9 +1301,9 @@ mod tests {
         };
         second.target = Some("another enemy".to_owned());
         assert_eq!(
-            group_policy(&modified, &actions, &[0.5, 0.5], &[], &cache)
+            ActionGroups::new(&modified, &actions, &[], &cache)
                 .unwrap()
-                .0
+                .representatives
                 .len(),
             2
         );
@@ -1321,6 +1316,91 @@ mod tests {
             cat.card("BGStrike_R+").unwrap().clone(),
         );
         assert_eq!(play_groups(&modified, &[]), 2, "upgraded copy");
+    }
+
+    #[test]
+    fn single_group_roots_return_full_targets_and_rollouts_keep_their_ply() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) = courier_combat_fixture(&cat, &["BGDefend_R"; 5], 10, None);
+        combat.state.potions.clear();
+        combat.state.powers.clear();
+        combat.state.potion_deck = None;
+        let discard =
+            position::step_owned_with_cache(combat.clone(), &CombatActionRef::EndTurn, &cache)
+                .unwrap();
+        set_card_choice(&mut combat, "hand", 2);
+
+        for root in [&combat, &discard] {
+            let actions = position::action_references_with_cache(root, &cache).unwrap();
+            assert!(actions.len() > 1);
+            let mut rng = Rng::new(27);
+            let result = run_search_direct(
+                root,
+                None,
+                None,
+                &mut rng,
+                &mut |_, _, _| panic!("single-group root must skip inference"),
+                &SearchConfig {
+                    simulations: 8,
+                    dirichlet_noise: true,
+                    ..Default::default()
+                },
+                &cache,
+            )
+            .unwrap();
+            assert_eq!(rng, Rng::new(27));
+            assert_eq!(result.action, actions[0]);
+            for (i, action) in actions.iter().enumerate() {
+                assert_eq!(
+                    result.visits[i],
+                    (action.clone(), if i == 0 { 8 } else { 0 })
+                );
+                assert_eq!(result.policy[i], f64::from(i == 0));
+            }
+        }
+
+        let mut expected = discard.clone();
+        while expected.phase == crate::types::CombatPhase::Discard {
+            let actions = position::action_references_with_cache(&expected, &cache).unwrap();
+            expected = position::step_owned_with_cache(expected, &actions[0], &cache).unwrap();
+        }
+
+        let mut memo = HashMap::new();
+        let (expected_key, _) = combat_obs_key(&expected, &cache, &mut memo).unwrap();
+        let mut tree = HashMap::new();
+        let mut guide_calls = 0;
+        let value = visit_direct(
+            discard,
+            &mut tree,
+            &mut |c, actions, _| {
+                guide_calls += 1;
+                assert_eq!(c.turn, expected.turn);
+                assert_eq!(c.state.zones("p"), expected.state.zones("p"));
+                assert!(actions
+                    .iter()
+                    .any(|a| matches!(a, CombatActionRef::Play(_))));
+                Ok(SearchGuideOutput {
+                    policy: vec![1.0 / actions.len() as f64; actions.len()],
+                    value: [0.6, 0.8],
+                })
+            },
+            &mut Rng::new(27),
+            1,
+            DEFAULT_EXPLORATION,
+            &cache,
+            FrameOptions::default(),
+            &[],
+            &mut memo,
+        )
+        .unwrap();
+        assert_eq!(value, [0.6, 0.8]);
+        assert_eq!(guide_calls, 1);
+        assert_eq!(tree.len(), 1);
+        assert!(
+            tree.contains_key(&expected_key),
+            "only the next real decision expands"
+        );
     }
 
     #[test]

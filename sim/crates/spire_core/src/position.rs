@@ -7,8 +7,8 @@ use serde_json::Value;
 use crate::combat::CombatTransition;
 use crate::consequence::Consequence;
 use crate::model_observation::{
-    combat_action_pairs_with_cache, engine_combat_action_with_cache, observe_combat_with_cache,
-    CombatActionRef, StaticObservationCache,
+    combat_action_pairs_with_cache, combat_action_refs_with_legal, engine_combat_action_with_cache,
+    observe_combat_with_cache, CombatActionRef, StaticObservationCache,
 };
 use crate::types::{Combat, CombatAction, CombatPhase};
 
@@ -165,10 +165,7 @@ pub fn action_references_with_cache(
     combat: &Combat,
     cache: &StaticObservationCache,
 ) -> Result<Vec<CombatActionRef>, String> {
-    let pairs = combat_action_pairs_with_cache(combat, cache)?;
-    let mut refs: Vec<CombatActionRef> = pairs.into_iter().map(|(r, _)| r).collect();
-    refs.dedup();
-    Ok(refs)
+    combat_action_refs_with_legal(combat, &combat.legal_actions()?, cache)
 }
 
 /// Selects a recorded action index from `actions` (`SpireML.Tactical.Position.take_recorded_action!/2`).
