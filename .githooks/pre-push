@@ -1,0 +1,60 @@
+#!/bin/sh
+set -eu
+
+for dir in /opt/homebrew/opt/rustup/bin "$HOME/.cargo/bin"; do
+  if [ -d "$dir" ]; then
+    case ":$PATH:" in
+      *":$dir:"*) ;;
+      *) PATH="$dir:$PATH" ;;
+    esac
+  fi
+done
+export PATH
+
+repo_root=$(git rev-parse --show-toplevel)
+changed=""
+
+while read -r _local_ref local_oid _remote_ref remote_oid; do
+  [ -n "${local_oid:-}" ] || continue
+  case "$local_oid" in
+    *[1-9a-fA-F]*) ;;
+    *) continue ;;
+  esac
+
+  files=""
+  case "$remote_oid" in
+    *[1-9a-fA-F]*)
+      if git cat-file -e "${remote_oid}^{commit}" 2>/dev/null; then
+        files=$(git diff --name-only "$remote_oid" "$local_oid")
+      else
+        files=$(git log -m --format= --name-only "$local_oid" --not --remotes)
+      fi
+      ;;
+    *)
+      files=$(git log -m --format= --name-only "$local_oid" --not --remotes)
+      ;;
+  esac
+
+  if [ -n "$files" ]; then
+    changed="${changed}${files}
+"
+  fi
+done
+
+if [ -z "$changed" ]; then
+  exit 0
+fi
+
+if printf '%s' "$changed" | grep -Eq '^sim/'; then
+  cargo fmt --manifest-path "$repo_root/sim/Cargo.toml" --check
+  cargo test --manifest-path "$repo_root/sim/Cargo.toml"
+  cargo check --manifest-path "$repo_root/sim/Cargo.toml" -p spire_wasm --target wasm32-unknown-unknown
+fi
+
+if printf '%s' "$changed" | grep -Eq '^swarm/(lib|test|config|portable)/|^swarm/(mix\.exs|mix\.lock|\.formatter\.exs)$'; then
+  (
+    cd "$repo_root/swarm"
+    MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+    MIX_OS_CONCURRENCY_LOCK=0 mix test
+  )
+fi
