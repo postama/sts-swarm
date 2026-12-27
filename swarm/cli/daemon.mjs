@@ -48,6 +48,59 @@ import {
 
 const PAUSE_REMOTE_WORKER_CAVEAT =
   "Remote compute workers may still be finishing previously leased work or may observe the pause only once connected.";
+const MANIFEST_BROWSER_FAULTS = new Set([
+  "before_outbox_write",
+  "after_outbox_before_apply",
+  "after_apply_before_broadcast",
+]);
+const LIFECYCLE_BROWSER_FAULTS = new Set([
+  ...MANIFEST_BROWSER_FAULTS,
+  "after_first_lifecycle_manifest",
+  "after_first_lifecycle_before_second_sign",
+]);
+const LAUNCH_PRE_SIGN_ERROR_CODES = new Set([
+  "CHECKPOINT_UNAVAILABLE",
+  "CHECKPOINT_INVALID",
+  "ARCHITECTURE_MISMATCH",
+  "CONCRETE_CHECKPOINT_REQUIRED",
+  "INVALID_LAUNCH_PROPOSAL",
+]);
+const EXTEND_PRE_SIGN_ERROR_CODES = new Set([
+  "INVALID_EXTENSION",
+  "INVALID_SEED_RANGE",
+  "CHECKPOINT_UNAVAILABLE",
+  "CHECKPOINT_INVALID",
+  "SERIES_INCOMPLETE",
+  "SERIES_REISSUING",
+  "SERIES_CANCELED",
+  "SERIES_PAUSED",
+  "SERIES_STATE_CHANGED",
+  "UNAUTHORIZED_SERIES",
+]);
+
+function signedManifestSummary(record, fallback = null) {
+  if (!record) return fallback;
+  return {
+    id: record.id,
+    signature: record.signature,
+    created_at: record.created_at,
+    model_revision: record.model_revision,
+  };
+}
+
+function isReconciledManifestStatus(status) {
+  return status === "applied" || status === "already_applied_exact" || status === "reconciled_from_replica";
+}
+
+function isControllerSessionReady(status) {
+  return Boolean(
+    status?.initialized &&
+    status?.canSign &&
+    status?.otpReady &&
+    !status?.controlFailed &&
+    !status?.connection?.admissionRejected,
+  );
+}
 
 function selectPauseTargets(seriesId, replicaExperiments) {
   const entries = replicaExperiments.filter(
@@ -345,76 +398,118 @@ export async function runDaemon(runtimeConfigPath) {
     return lastObserverStatus;
   }
 
+  async function evaluateController(
+    method,
+    payload,
+    { timeoutMs = 15_000, browser = chrome, tab = activeTab, ignoreErrors = false, updateStatus = true } = {},
+  ) {
+    const arg = payload === undefined ? "" : JSON.stringify(payload);
+    const expr = `window.spireController.${method}(${arg})`;
+    const run = browser.devtools.evaluate(tab.sessionId, expr, { timeoutMs });
+    const res = ignoreErrors ? await run.catch(() => null) : await run;
+    if (updateStatus && res?.status) {
+      lastObserverStatus = res.status;
+    }
+    return res;
+  }
+
+  async function syncControllerSeries({
+    authorized = false,
+    paused = false,
+    browser = chrome,
+    tab = activeTab,
+    ignoreErrors = false,
+  } = {}) {
+    if (authorized) {
+      await evaluateController("setAuthorizedSeries", controllerStore.authorizedSeries, {
+        timeoutMs: 10_000,
+        browser,
+        tab,
+        ignoreErrors,
+        updateStatus: false,
+      });
+    }
+    if (paused) {
+      await evaluateController("setPausedSeries", controllerStore.pausedSeriesIds, {
+        timeoutMs: 10_000,
+        browser,
+        tab,
+        ignoreErrors,
+        updateStatus: false,
+      });
+    }
+  }
+
+  async function reconcileManifestEntry(
+    entry,
+    { kind = entry.kind ?? "launch", faultStage = null, browser = chrome, tab = activeTab, updateStatus = true } = {},
+  ) {
+    const recRes = await evaluateController("reconcileLaunch", {
+      manifestId: entry.manifestId,
+      seriesId: entry.seriesId,
+      ...(faultStage ? { faultHook: faultStage } : {}),
+    }, { timeoutMs: 15_000, browser, tab, ignoreErrors: true, updateStatus });
+    const rec = recRes?.reconciliation;
+    if (!recRes?.ok || !rec) return { outcome: "absent", reconciliation: null };
+    if (isReconciledManifestStatus(rec.status)) {
+      const updated = await controllerStore.updateRequest(entry.requestId, {
+        state: "published",
+        durableLocal: true,
+        signedManifest: signedManifestSummary(rec.signedRecord, entry.signedManifest),
+        remoteReceipt: rec.remoteReceipt ?? entry.remoteReceipt,
+        lastError: null,
+      });
+      return { outcome: "published", entry: updated, reconciliation: rec };
+    }
+    if (rec.status === "rejected") {
+      await controllerStore.updateRequest(entry.requestId, {
+        state: "conflict",
+        lastError: { code: rec.code ?? "SIGNATURE_CONFLICT", message: rec.message ?? "Reconciliation conflict." },
+      }, { releaseAuthorization: kind === "launch" });
+      return { outcome: "conflict", reconciliation: rec };
+    }
+    if (rec.status === "uncertain") {
+      return { outcome: "uncertain", reconciliation: rec };
+    }
+    return { outcome: "absent", reconciliation: rec };
+  }
+
+  async function finalizePublishedLifecycle(entry, { kind, signedRevisions, remoteReceipt }) {
+    if (kind === "resume") {
+      await controllerStore.clearSeriesHold(entry.seriesId);
+    }
+    return await controllerStore.updateRequest(entry.requestId, {
+      state: "published",
+      durableLocal: true,
+      signedRevisions: signedRevisions ?? entry.signedRevisions ?? [],
+      remoteReceipt: remoteReceipt ?? entry.remoteReceipt ?? null,
+      lastError: null,
+    });
+  }
+
   async function reconcilePendingControllerLaunches(browser, tab) {
     if (!isController || !controllerStore) return;
-    await browser.devtools.evaluate(
-      tab.sessionId,
-      `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
-      { timeoutMs: 10_000 },
-    );
-    await browser.devtools.evaluate(
-      tab.sessionId,
-      `window.spireController.setPausedSeries(${JSON.stringify(controllerStore.pausedSeriesIds)})`,
-      { timeoutMs: 10_000 },
-    );
+    await syncControllerSeries({ authorized: true, paused: true, browser, tab });
     const pending = controllerStore.activePendingMutations();
     for (const entry of pending) {
       if (shutdownController.signal.aborted) return;
       const kind = entry.kind ?? "launch";
       if (kind === "launch" || kind === "extend") {
-        const res = await browser.devtools.evaluate(
-          tab.sessionId,
-          `window.spireController.reconcileLaunch(${JSON.stringify({ manifestId: entry.manifestId, seriesId: entry.seriesId })})`,
-          { timeoutMs: 15_000 },
-        ).catch(() => null);
-        if (!res?.ok || !res.reconciliation) continue;
-        const rec = res.reconciliation;
-        if (rec.status === "applied" || rec.status === "already_applied_exact" || rec.status === "reconciled_from_replica") {
-          const m = rec.signedRecord;
-          await controllerStore.updateRequest(entry.requestId, {
-            state: "published",
-            durableLocal: true,
-            signedManifest: m ? {
-              id: m.id,
-              signature: m.signature,
-              created_at: m.created_at,
-              model_revision: m.model_revision,
-            } : entry.signedManifest,
-            remoteReceipt: rec.remoteReceipt ?? entry.remoteReceipt,
-            lastError: null,
-          });
-        } else if (rec.status === "rejected") {
-          await controllerStore.updateRequest(entry.requestId, {
-            state: "conflict",
-            lastError: { code: rec.code ?? "SIGNATURE_CONFLICT", message: rec.message ?? "Reconciliation conflict." },
-          }, { releaseAuthorization: kind === "launch" });
-        }
+        await reconcileManifestEntry(entry, { kind, browser, tab, updateStatus: false });
       } else if (kind === "pause" || kind === "resume") {
-        const targets = entry.target?.targets ?? [];
-        const status = kind === "pause" ? "paused" : "active";
-        const holdAfter = kind === "pause";
-        const res = await browser.devtools.evaluate(
-          tab.sessionId,
-          `window.spireController.reconcileLifecycleRevisions(${JSON.stringify({
-            seriesId: entry.seriesId,
-            status,
-            targets,
-            holdAfter,
-          })})`,
-          { timeoutMs: 15_000 },
-        ).catch(() => null);
+        const res = await evaluateController("reconcileLifecycleRevisions", {
+          seriesId: entry.seriesId,
+          status: kind === "pause" ? "paused" : "active",
+          targets: entry.target?.targets ?? [],
+          holdAfter: kind === "pause",
+        }, { timeoutMs: 15_000, browser, tab, ignoreErrors: true, updateStatus: false });
         if (!res?.ok || !res.reconciliation) continue;
         const rec = res.reconciliation;
         if (rec.allApplied) {
-          if (kind === "resume") {
-            await controllerStore.clearSeriesHold(entry.seriesId);
-          }
-          await controllerStore.updateRequest(entry.requestId, {
-            state: "published",
-            durableLocal: true,
-            signedRevisions: rec.results ?? entry.signedRevisions,
-            remoteReceipt: rec.remoteReceipt ?? entry.remoteReceipt,
-            lastError: null,
+          await finalizePublishedLifecycle(entry, {
+            kind,
+            signedRevisions: rec.results,
+            remoteReceipt: rec.remoteReceipt,
           });
         } else if (rec.results?.some((r) => r.durableLocal)) {
           await controllerStore.updateRequest(entry.requestId, {
@@ -429,27 +524,20 @@ export async function runDaemon(runtimeConfigPath) {
 
     // Sync durable authorizedSeries and pausedSeries to browser, recover applicable authorized outbox entries,
     // and only then enable automatic progression.
-    await browser.devtools.evaluate(
-      tab.sessionId,
-      `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
-      { timeoutMs: 10_000 },
-    );
-    await browser.devtools.evaluate(
-      tab.sessionId,
-      `window.spireController.setPausedSeries(${JSON.stringify(controllerStore.pausedSeriesIds)})`,
-      { timeoutMs: 10_000 },
-    );
-    await browser.devtools.evaluate(
-      tab.sessionId,
-      "window.spireController.recoverOutbox()",
-      { timeoutMs: 15_000 },
-    ).catch(() => null);
-    const enabled = await browser.devtools.evaluate(
-      tab.sessionId,
-      "window.spireController.enableProgression(true)",
-      { timeoutMs: 10_000 },
-    );
-    if (enabled?.status) lastObserverStatus = enabled.status;
+    await syncControllerSeries({ authorized: true, paused: true, browser, tab });
+    await evaluateController("recoverOutbox", undefined, {
+      timeoutMs: 15_000,
+      browser,
+      tab,
+      ignoreErrors: true,
+      updateStatus: false,
+    });
+    await evaluateController("enableProgression", true, {
+      timeoutMs: 10_000,
+      browser,
+      tab,
+      updateStatus: true,
+    });
   }
 
   async function connectObserverSession({ isStartup = false } = {}) {
@@ -695,12 +783,12 @@ export async function runDaemon(runtimeConfigPath) {
     });
   }
 
-  async function executeSerializedLaunch({ config: launchConfig, requestId }) {
+  function checkControllerMutationPrereqs(actionLabel) {
     if (!isController || !controllerStore) {
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(),
         code: "OBSERVER_MODE",
-        message: "Observer mode is read-only and cannot launch experiments. Start a controller daemon with mode: 'controller'.",
+        message: `Observer mode is read-only and cannot ${actionLabel}. Start a controller daemon with mode: 'controller'.`,
       });
     }
     if (daemonState === "stopping" || daemonState === "stopped") {
@@ -717,131 +805,382 @@ export async function runDaemon(runtimeConfigPath) {
         lastKnown: lastKnownContext(),
       });
     }
+    return null;
+  }
 
-    const requestHash = computeLaunchRequestHash(scope, launchConfig);
-    const faultStage = await consumeTestFault();
+  function checkExistingMutationConflictOrSettled({
+    existing,
+    kind,
+    requestId,
+    requestHash,
+    conflictMessage,
+    settledConflictMessage,
+    settledConflictDetails,
+  }) {
+    if (!existing) return null;
+    const existingKind = existing.kind ?? "launch";
+    if (existingKind !== kind || existing.requestHash !== requestHash) {
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: "REQUEST_CONFLICT",
+        message: conflictMessage,
+        details: {
+          requestId,
+          existingKind,
+          existingSeriesId: existing.seriesId,
+          existingState: existing.state,
+        },
+      });
+    }
+    if (existing.state === "conflict") {
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: existing.lastError?.code ?? "SIGNATURE_CONFLICT",
+        message: existing.lastError?.message ?? settledConflictMessage,
+        details: settledConflictDetails(existing),
+      });
+    }
+    return null;
+  }
 
-    const existing = controllerStore.getRequest(requestId);
-    if (existing) {
-      if (existing.requestHash !== requestHash) {
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: "REQUEST_CONFLICT",
-          message: `Request ID '${requestId}' was already used with a different launch configuration or scope.`,
-          details: { requestId, existingSeriesId: existing.seriesId, existingState: existing.state },
-        });
+  async function replayPublishedMutation(existing, { method, payload, formatReceipt }) {
+    // Re-verify / re-broadcast exact signed record(s) if needed without re-signing.
+    const recRes = await evaluateController(method, payload, { ignoreErrors: true });
+    const entry = recRes?.ok && recRes.reconciliation?.remoteReceipt
+      ? await controllerStore.updateRequest(existing.requestId, {
+        remoteReceipt: recRes.reconciliation.remoteReceipt,
+      }).catch(() => existing)
+      : existing;
+    return formatReceipt(currentStatusPayload(), entry, { idempotentReplay: true });
+  }
+
+  async function resolveExistingManifestMutation({
+    existing,
+    kind,
+    requestId,
+    requestHash,
+    faultStage,
+    pendingCode,
+    conflictMessage,
+    settledConflictMessage,
+    reconcileConflictMessage,
+    pendingMessage,
+    syncAuthorized = false,
+    throwOnAfterBroadcast = false,
+    formatReceipt,
+  }) {
+    const conflictOrSettled = checkExistingMutationConflictOrSettled({
+      existing,
+      kind,
+      requestId,
+      requestHash,
+      conflictMessage,
+      settledConflictMessage,
+      settledConflictDetails: (entry) => ({
+        requestId,
+        seriesId: entry.seriesId,
+        manifestId: entry.manifestId,
+      }),
+    });
+    if (conflictOrSettled) return conflictOrSettled;
+    if (!existing) return null;
+
+    if (existing.state === "published") {
+      return await replayPublishedMutation(existing, {
+        method: "reconcileLaunch",
+        payload: { manifestId: existing.manifestId, seriesId: existing.seriesId },
+        formatReceipt,
+      });
+    }
+
+    if (existing.state === "pending_intent" || existing.state === "signed_local") {
+      const { outcome, entry: updated, reconciliation: rec } = await reconcileManifestEntry(existing, {
+        kind,
+        faultStage,
+      });
+      if (outcome === "published") {
+        if (syncAuthorized) {
+          await syncControllerSeries({ authorized: true, ignoreErrors: true });
+        } else {
+          await refreshObserverStatus();
+        }
+        if (throwOnAfterBroadcast && faultStage === "after_broadcast_before_response") {
+          throw new SpireError("INTERRUPTED_RESPONSE", "Injected interruption after broadcast before CLI response.");
+        }
+        return formatReceipt(currentStatusPayload(), updated, { idempotentReplay: true });
       }
-      if (existing.state === "conflict") {
+      if (outcome === "conflict") {
+        if (syncAuthorized) {
+          await syncControllerSeries({ authorized: true, ignoreErrors: true });
+        }
         return buildReportErrorResponse({
           statusPayload: currentStatusPayload(),
-          code: existing.lastError?.code ?? "SIGNATURE_CONFLICT",
-          message: existing.lastError?.message ?? "Launch request settled in a signature conflict.",
+          code: rec?.code ?? "SIGNATURE_CONFLICT",
+          message: rec?.message ?? reconcileConflictMessage,
           details: { requestId, seriesId: existing.seriesId, manifestId: existing.manifestId },
         });
       }
-      if (existing.state === "published") {
-        // Re-verify / re-broadcast exact signed record if needed without re-signing.
-        const recRes = await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.reconcileLaunch(${JSON.stringify({ manifestId: existing.manifestId, seriesId: existing.seriesId })})`,
-          { timeoutMs: 15_000 },
-        ).catch(() => null);
-        if (recRes?.status) lastObserverStatus = recRes.status;
-        if (recRes?.ok && recRes.reconciliation?.remoteReceipt) {
-          const updated = await controllerStore.updateRequest(requestId, {
-            remoteReceipt: recRes.reconciliation.remoteReceipt,
-          }).catch(() => existing);
-          return formatLaunchReceipt(currentStatusPayload(), updated, { idempotentReplay: true });
-        }
-        return formatLaunchReceipt(currentStatusPayload(), existing, { idempotentReplay: true });
-      }
-      if (existing.state === "pending_intent" || existing.state === "signed_local") {
-        const recRes = await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.reconcileLaunch(${JSON.stringify({
-            manifestId: existing.manifestId,
+      // If uncertain or absent from a partial replica after signed_local, never re-sign.
+      if (outcome === "uncertain" || existing.state === "signed_local") {
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: rec?.code ?? pendingCode,
+          message: rec?.message ?? pendingMessage,
+          details: {
+            requestId,
             seriesId: existing.seriesId,
-            ...(faultStage ? { faultHook: faultStage } : {}),
-          })})`,
-          { timeoutMs: 15_000 },
-        ).catch(() => null);
-        if (recRes?.status) lastObserverStatus = recRes.status;
-        const rec = recRes?.reconciliation;
-        if (rec && (rec.status === "applied" || rec.status === "already_applied_exact" || rec.status === "reconciled_from_replica")) {
-          const m = rec.signedRecord;
-          const updated = await controllerStore.updateRequest(requestId, {
-            state: "published",
-            durableLocal: true,
-            signedManifest: m ? {
-              id: m.id,
-              signature: m.signature,
-              created_at: m.created_at,
-              model_revision: m.model_revision,
-            } : existing.signedManifest,
-            remoteReceipt: rec.remoteReceipt ?? existing.remoteReceipt,
-            lastError: null,
-          });
-          await chrome.devtools.evaluate(
-            activeTab.sessionId,
-            `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
-            { timeoutMs: 10_000 },
-          ).catch(() => {});
-          if (faultStage === "after_broadcast_before_response") {
-            throw new SpireError("INTERRUPTED_RESPONSE", "Injected interruption after broadcast before CLI response.");
-          }
-          return formatLaunchReceipt(currentStatusPayload(), updated, { idempotentReplay: true });
-        }
-        if (rec?.status === "rejected") {
-          await controllerStore.updateRequest(requestId, {
-            state: "conflict",
-            lastError: { code: rec.code ?? "SIGNATURE_CONFLICT", message: rec.message ?? "Launch conflict." },
-          }, { releaseAuthorization: true });
-          await chrome.devtools.evaluate(
-            activeTab.sessionId,
-            `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
-            { timeoutMs: 10_000 },
-          ).catch(() => {});
-          return buildReportErrorResponse({
-            statusPayload: currentStatusPayload(),
-            code: rec.code ?? "SIGNATURE_CONFLICT",
-            message: rec.message ?? "Launch reconciliation detected a conflict.",
-            details: { requestId, seriesId: existing.seriesId, manifestId: existing.manifestId },
-          });
-        }
-        if (rec?.status === "uncertain") {
-          return buildReportErrorResponse({
-            statusPayload: currentStatusPayload(),
-            code: rec.code ?? "LAUNCH_PENDING",
-            message: rec.message ?? "Launch publication is still uncertain; retry reconciliation.",
-            details: {
-              requestId,
-              seriesId: existing.seriesId,
-              manifestId: existing.manifestId,
-              durableLocal: Boolean(rec.durableLocal),
-            },
-          });
-        }
-        // If absent from a partial replica after a previously signed_local state, never re-sign!
-        if (existing.state === "signed_local") {
-          return buildReportErrorResponse({
-            statusPayload: currentStatusPayload(),
-            code: "LAUNCH_PENDING",
-            message: "Previously signed launch record is not yet visible in the current replica; retry once synced.",
-            details: { requestId, seriesId: existing.seriesId, manifestId: existing.manifestId },
-          });
-        }
+            manifestId: existing.manifestId,
+            durableLocal: Boolean(rec?.durableLocal ?? existing.durableLocal),
+          },
+        });
       }
     }
+    return null;
+  }
 
-    // Fresh admission or continuing a pending_intent that never reached signing:
+  async function requireReadyController(actionLabel, { seriesId = null } = {}) {
     const liveStatus = await refreshObserverStatus();
-    if (!liveStatus?.initialized || !liveStatus?.canSign || !liveStatus?.otpReady || liveStatus?.controlFailed || liveStatus?.connection?.admissionRejected) {
+    if (!isControllerSessionReady(liveStatus)) {
+      return {
+        error: buildReportErrorResponse({
+          statusPayload: currentStatusPayload(liveStatus),
+          code: "CONTROLLER_NOT_READY",
+          message: `Controller session is not ready to ${actionLabel}.`,
+        }),
+      };
+    }
+    if (seriesId !== null && !controllerStore.authorizedSeries.includes(seriesId)) {
+      return {
+        error: buildReportErrorResponse({
+          statusPayload: currentStatusPayload(liveStatus),
+          code: "UNAUTHORIZED_SERIES",
+          message: `Series '${seriesId}' is not authorized for this controller.`,
+          details: { seriesId },
+        }),
+      };
+    }
+    return { liveStatus };
+  }
+
+  async function requireFreshReplica(liveStatus, message) {
+    const freshReplica = await fetchFreshReplicaExperiments();
+    if (!freshReplica.fresh) {
+      return {
+        error: buildReportErrorResponse({
+          statusPayload: currentStatusPayload(liveStatus),
+          code: "REPLICA_UNAVAILABLE",
+          message,
+        }),
+      };
+    }
+    return { experiments: freshReplica.experiments };
+  }
+
+  async function recordBudgetExceeded({ requestId, operation, seriesId, budget, liveStatus, extraDetails = {} }) {
+    if (watchStore) {
+      await watchStore.recordBudgetRejection({
+        requestId,
+        operation,
+        seriesId,
+        violation: budget.violation,
+        caveats: budget.caveats,
+      }).catch(() => {});
+    }
+    return buildReportErrorResponse({
+      statusPayload: currentStatusPayload(liveStatus),
+      code: "BUDGET_EXCEEDED",
+      message: budget.violation.message,
+      details: {
+        ...budget.violation,
+        ...extraDetails,
+        caveats: budget.caveats,
+      },
+    });
+  }
+
+  async function persistControllerIntent(writeFn, fallbackMessage) {
+    try {
+      const rec = await writeFn();
+      return { entry: rec.entry };
+    } catch (error) {
+      return {
+        error: buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: error instanceof SpireError ? error.code : "JOURNAL_FAILURE",
+          message: error?.message ?? fallbackMessage,
+        }),
+      };
+    }
+  }
+
+  async function settleManifestPublication({
+    requestId,
+    intentEntry,
+    res,
+    faultStage,
+    releaseAuthorization = false,
+    definitePreSignCodes,
+    preSignDetails,
+    failedCode,
+    failedMessage,
+    pendingCode,
+    throwOnAfterBroadcast = false,
+    formatReceipt,
+  }) {
+    const pub = res?.publication;
+    if (!res?.ok) {
+      const errCode = res?.error?.code ?? pub?.code ?? failedCode;
+      const errMsg = res?.error?.message ?? pub?.message ?? failedMessage;
+      // Definite pre-sign failure: release reservation (and launch authorization) cleanly.
+      if (!pub && definitePreSignCodes.has(errCode)) {
+        await controllerStore.updateRequest(requestId, {
+          state: "failed",
+          lastError: { code: errCode, message: errMsg },
+        }, { releaseAuthorization });
+        if (releaseAuthorization) {
+          await syncControllerSeries({ authorized: true, ignoreErrors: true });
+        }
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: errCode,
+          message: errMsg,
+          details: preSignDetails(res, intentEntry),
+        });
+      }
+      if (pub?.status === "rejected") {
+        await controllerStore.updateRequest(requestId, {
+          state: "conflict",
+          lastError: { code: errCode, message: errMsg },
+        }, { releaseAuthorization });
+        if (releaseAuthorization) {
+          await syncControllerSeries({ authorized: true, ignoreErrors: true });
+        }
+        return buildReportErrorResponse({
+          statusPayload: currentStatusPayload(),
+          code: errCode,
+          message: errMsg,
+          details: { requestId, seriesId: intentEntry.seriesId, manifestId: intentEntry.manifestId },
+        });
+      }
+      // Uncertain outcome: keep reservation intact until reconciled.
+      await controllerStore.updateRequest(requestId, {
+        state: pub?.durableLocal ? "signed_local" : "pending_intent",
+        durableLocal: Boolean(pub?.durableLocal),
+        signedManifest: signedManifestSummary(pub?.signedRecord, intentEntry.signedManifest),
+        remoteReceipt: pub?.remoteReceipt ?? null,
+        lastError: { code: errCode, message: errMsg },
+      });
       return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "CONTROLLER_NOT_READY",
-        message: "Controller session is not ready to sign and publish experiments.",
+        statusPayload: currentStatusPayload(),
+        code: errCode === "INJECTED_INTERRUPTION" ? pendingCode : errCode,
+        message: errMsg,
+        details: {
+          requestId,
+          seriesId: intentEntry.seriesId,
+          manifestId: intentEntry.manifestId,
+          durableLocal: Boolean(pub?.durableLocal),
+        },
       });
     }
+
+    const publishedEntry = await controllerStore.updateRequest(requestId, {
+      state: "published",
+      durableLocal: true,
+      signedManifest: signedManifestSummary(pub.signedRecord),
+      remoteReceipt: pub.remoteReceipt ?? null,
+      lastError: null,
+    });
+    await refreshObserverStatus();
+
+    if (throwOnAfterBroadcast && faultStage === "after_broadcast_before_response") {
+      throw new SpireError("INTERRUPTED_RESPONSE", "Injected interruption after broadcast before CLI response.");
+    }
+
+    return formatReceipt(currentStatusPayload(), publishedEntry);
+  }
+
+  async function executeAndSettleLifecycleRevisions({
+    kind,
+    seriesId,
+    requestId,
+    entry,
+    targets,
+    faultStage,
+    idempotentReplay,
+  }) {
+    const targetStatus = kind === "pause" ? "paused" : "active";
+    const holdAfter = kind === "pause";
+    const browserFault = LIFECYCLE_BROWSER_FAULTS.has(faultStage) ? faultStage : undefined;
+    const applyRes = await evaluateController("applyLifecycleRevisions", {
+      seriesId,
+      status: targetStatus,
+      targets,
+      holdAfter,
+      ...(browserFault ? { faultHook: browserFault } : {}),
+    }, { timeoutMs: 30_000 });
+
+    const pub = applyRes?.publication;
+    if (!applyRes?.ok) {
+      const errCode = applyRes?.error?.code ?? pub?.code ?? "LIFECYCLE_PENDING";
+      const errMsg = applyRes?.error?.message ?? pub?.message ?? `Lifecycle ${kind} did not complete for all targets.`;
+      await controllerStore.updateRequest(requestId, {
+        state: pub?.anyDurableLocal ? "partial" : entry.state,
+        durableLocal: Boolean(pub?.anyDurableLocal || entry.durableLocal),
+        signedRevisions: pub?.results ?? entry.signedRevisions ?? [],
+        remoteReceipt: pub?.remoteReceipt ?? entry.remoteReceipt ?? null,
+        lastError: { code: errCode, message: errMsg },
+      });
+      return buildReportErrorResponse({
+        statusPayload: currentStatusPayload(),
+        code: errCode === "INJECTED_INTERRUPTION" ? "LIFECYCLE_PENDING" : errCode,
+        message: errMsg,
+        details: {
+          requestId,
+          seriesId,
+          targets: pub?.results ?? targets,
+          durableLocal: Boolean(pub?.anyDurableLocal),
+        },
+      });
+    }
+
+    const publishedEntry = await finalizePublishedLifecycle(entry, {
+      kind,
+      signedRevisions: pub?.results,
+      remoteReceipt: pub?.remoteReceipt,
+    });
+    await refreshObserverStatus();
+
+    return formatLifecycleReceipt(currentStatusPayload(), publishedEntry, { idempotentReplay });
+  }
+
+  async function executeSerializedLaunch({ config: launchConfig, requestId }) {
+    const prereqError = checkControllerMutationPrereqs("launch experiments");
+    if (prereqError) return prereqError;
+
+    const requestHash = computeLaunchRequestHash(scope, launchConfig);
+    const faultStage = await consumeTestFault();
+    const existing = controllerStore.getRequest(requestId);
+    const existingResponse = await resolveExistingManifestMutation({
+      existing,
+      kind: "launch",
+      requestId,
+      requestHash,
+      faultStage,
+      pendingCode: "LAUNCH_PENDING",
+      conflictMessage: `Request ID '${requestId}' was already used with a different launch configuration or scope.`,
+      settledConflictMessage: "Launch request settled in a signature conflict.",
+      reconcileConflictMessage: "Launch reconciliation detected a conflict.",
+      pendingMessage: "Previously signed launch record is not yet visible in the current replica; retry once synced.",
+      syncAuthorized: true,
+      throwOnAfterBroadcast: true,
+      formatReceipt: formatLaunchReceipt,
+    });
+    if (existingResponse) return existingResponse;
+
+    // Fresh admission or continuing a pending_intent that never reached signing:
+    const ready = await requireReadyController("sign and publish experiments");
+    if (ready.error) return ready.error;
+    const { liveStatus } = ready;
 
     if (launchConfig.launchMode === "resume" && launchConfig.starting === "latest") {
       return buildReportErrorResponse({
@@ -854,12 +1193,9 @@ export async function runDaemon(runtimeConfigPath) {
 
     // Revalidate proposal (seeds, overlaps, architecture, checkpoint presence) against live replica.
     const manifestLaunchConfig = toManifestLaunchConfig(launchConfig);
-    const previewRes = await chrome.devtools.evaluate(
-      activeTab.sessionId,
-      `window.spireController.queryExperimentPreview(${JSON.stringify({ config: manifestLaunchConfig })})`,
-      { timeoutMs: 15_000 },
-    );
-    if (previewRes?.status) lastObserverStatus = previewRes.status;
+    const previewRes = await evaluateController("queryExperimentPreview", {
+      config: manifestLaunchConfig,
+    });
     if (!previewRes?.ok) {
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(),
@@ -870,14 +1206,11 @@ export async function runDaemon(runtimeConfigPath) {
     }
 
     // Require a fresh scoped replica read before hard admission decisions.
-    const freshReplica = await fetchFreshReplicaExperiments();
-    if (!freshReplica.fresh) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "REPLICA_UNAVAILABLE",
-        message: "Cannot evaluate launch admission without a fresh scoped replica observation.",
-      });
-    }
+    const replica = await requireFreshReplica(
+      liveStatus,
+      "Cannot evaluate launch admission without a fresh scoped replica observation.",
+    );
+    if (replica.error) return replica.error;
 
     // Enforce workload & concurrency budgets (excluding this request's own pending reservation if retrying).
     const otherPending = controllerStore.activePendingReservations().filter((r) => r.requestId !== requestId);
@@ -888,58 +1221,37 @@ export async function runDaemon(runtimeConfigPath) {
       config: launchConfig,
       limits: config.limits,
       authorizedSeries: otherAuthorized,
-      replicaExperiments: freshReplica.experiments,
+      replicaExperiments: replica.experiments,
       pendingReservations: otherPending,
       replicaFresh: true,
     });
     if (!budget.allowed) {
-      if (watchStore) {
-        await watchStore.recordBudgetRejection({
-          requestId,
-          operation: "launch",
-          seriesId: existing?.seriesId ?? null,
-          violation: budget.violation,
-          caveats: budget.caveats,
-        }).catch(() => {});
-      }
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: "BUDGET_EXCEEDED",
-        message: budget.violation.message,
-        details: {
-          ...budget.violation,
-          caveats: budget.caveats,
-        },
+      return await recordBudgetExceeded({
+        requestId,
+        operation: "launch",
+        seriesId: existing?.seriesId ?? null,
+        budget,
       });
     }
 
     // Persist durable intent & reservation BEFORE calling browser signing.
     const seriesId = existing?.seriesId ?? generateSeriesId(Date.now());
-    let intentEntry;
-    try {
-      const rec = await controllerStore.recordIntent({
+    const intent = await persistControllerIntent(
+      () => controllerStore.recordIntent({
         requestId,
         seriesId,
         normalizedRequest: launchConfig,
         requestHash,
         reservation: budget.reservation,
         faultHook: faultStage === "journal_write_fail" ? "journal_write_fail" : undefined,
-      });
-      intentEntry = rec.entry;
-    } catch (error) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: error instanceof SpireError ? error.code : "JOURNAL_FAILURE",
-        message: error?.message ?? "Failed to persist controller launch intent.",
-      });
-    }
+      }),
+      "Failed to persist controller launch intent.",
+    );
+    if (intent.error) return intent.error;
+    const intentEntry = intent.entry;
 
     // Update browser authorizedSeries so the newly minted series is authorized upon landing.
-    await chrome.devtools.evaluate(
-      activeTab.sessionId,
-      `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
-      { timeoutMs: 10_000 },
-    );
+    await syncControllerSeries({ authorized: true });
 
     if (faultStage === "after_intent_before_sign") {
       return buildReportErrorResponse({
@@ -951,116 +1263,30 @@ export async function runDaemon(runtimeConfigPath) {
     }
 
     // Materialize fresh weights or verify resume checkpoint bytes & publish durably in browser.
-    const browserFault = ["before_outbox_write", "after_outbox_before_apply", "after_apply_before_broadcast"].includes(faultStage)
-      ? faultStage
-      : undefined;
-    const launchRes = await chrome.devtools.evaluate(
-      activeTab.sessionId,
-      `window.spireController.launchExperiment(${JSON.stringify({
-        seriesId: intentEntry.seriesId,
-        config: manifestLaunchConfig,
-        ...(browserFault ? { faultHook: browserFault } : {}),
-      })})`,
-      { timeoutMs: 45_000 },
-    );
-    if (launchRes?.status) lastObserverStatus = launchRes.status;
+    const browserFault = MANIFEST_BROWSER_FAULTS.has(faultStage) ? faultStage : undefined;
+    const launchRes = await evaluateController("launchExperiment", {
+      seriesId: intentEntry.seriesId,
+      config: manifestLaunchConfig,
+      ...(browserFault ? { faultHook: browserFault } : {}),
+    }, { timeoutMs: 45_000 });
 
-    const pub = launchRes?.publication;
-    if (!launchRes?.ok) {
-      const errCode = launchRes?.error?.code ?? pub?.code ?? "LAUNCH_FAILED";
-      const errMsg = launchRes?.error?.message ?? pub?.message ?? "Launch failed.";
-      // Definite pre-sign failure: release reservation & authorization cleanly.
-      const isDefinitePreSign = !pub && [
-        "CHECKPOINT_UNAVAILABLE",
-        "CHECKPOINT_INVALID",
-        "ARCHITECTURE_MISMATCH",
-        "CONCRETE_CHECKPOINT_REQUIRED",
-        "INVALID_LAUNCH_PROPOSAL",
-      ].includes(errCode);
-      if (isDefinitePreSign) {
-        await controllerStore.updateRequest(requestId, {
-          state: "failed",
-          lastError: { code: errCode, message: errMsg },
-        }, { releaseAuthorization: true });
-        await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
-          { timeoutMs: 10_000 },
-        ).catch(() => {});
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: errCode,
-          message: errMsg,
-          details: launchRes?.error?.details,
-        });
-      }
-      if (pub?.status === "rejected") {
-        await controllerStore.updateRequest(requestId, {
-          state: "conflict",
-          lastError: { code: errCode, message: errMsg },
-        }, { releaseAuthorization: true });
-        await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.setAuthorizedSeries(${JSON.stringify(controllerStore.authorizedSeries)})`,
-          { timeoutMs: 10_000 },
-        ).catch(() => {});
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: errCode,
-          message: errMsg,
-          details: { requestId, seriesId: intentEntry.seriesId, manifestId: intentEntry.manifestId },
-        });
-      }
-      // Uncertain outcome: keep reservation intact until reconciled!
-      const signed = pub?.signedRecord;
-      await controllerStore.updateRequest(requestId, {
-        state: pub?.durableLocal ? "signed_local" : "pending_intent",
-        durableLocal: Boolean(pub?.durableLocal),
-        signedManifest: signed ? {
-          id: signed.id,
-          signature: signed.signature,
-          created_at: signed.created_at,
-          model_revision: signed.model_revision,
-        } : intentEntry.signedManifest,
-        remoteReceipt: pub?.remoteReceipt ?? null,
-        lastError: { code: errCode, message: errMsg },
-      });
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: errCode === "INJECTED_INTERRUPTION" ? "LAUNCH_PENDING" : errCode,
-        message: errMsg,
-        details: {
-          requestId,
-          seriesId: intentEntry.seriesId,
-          manifestId: intentEntry.manifestId,
-          durableLocal: Boolean(pub?.durableLocal),
-        },
-      });
-    }
-
-    const signed = pub.signedRecord;
-    const publishedEntry = await controllerStore.updateRequest(requestId, {
-      state: "published",
-      durableLocal: true,
-      signedManifest: {
-        id: signed.id,
-        signature: signed.signature,
-        created_at: signed.created_at,
-        model_revision: signed.model_revision,
-      },
-      remoteReceipt: pub.remoteReceipt ?? null,
-      lastError: null,
-    });
-    await refreshObserverStatus();
-
-    if (faultStage === "after_broadcast_before_response") {
-      throw new SpireError("INTERRUPTED_RESPONSE", "Injected interruption after broadcast before CLI response.");
-    }
-
-    return formatLaunchReceipt(currentStatusPayload(), publishedEntry, {
-      idempotentReplay: Boolean(existing),
-      seedCoverage: previewRes.report?.preview?.seedCoverage ?? null,
-      warnings: previewRes.report?.preview?.warnings ?? [],
+    return await settleManifestPublication({
+      requestId,
+      intentEntry,
+      res: launchRes,
+      faultStage,
+      releaseAuthorization: true,
+      definitePreSignCodes: LAUNCH_PRE_SIGN_ERROR_CODES,
+      preSignDetails: (res) => res?.error?.details,
+      failedCode: "LAUNCH_FAILED",
+      failedMessage: "Launch failed.",
+      pendingCode: "LAUNCH_PENDING",
+      throwOnAfterBroadcast: true,
+      formatReceipt: (statusPayload, entry) => formatLaunchReceipt(statusPayload, entry, {
+        idempotentReplay: Boolean(existing),
+        seedCoverage: previewRes.report?.preview?.seedCoverage ?? null,
+        warnings: previewRes.report?.preview?.warnings ?? [],
+      }),
     });
   }
 
@@ -1130,31 +1356,6 @@ export async function runDaemon(runtimeConfigPath) {
     });
   }
 
-  function checkControllerMutationPrereqs(actionLabel) {
-    if (!isController || !controllerStore) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: "OBSERVER_MODE",
-        message: `Observer mode is read-only and cannot ${actionLabel}. Start a controller daemon with mode: 'controller'.`,
-      });
-    }
-    if (daemonState === "stopping" || daemonState === "stopped") {
-      return buildReportErrorResponse({
-        code: "SHUTDOWN_IN_PROGRESS",
-        message: "Controller daemon is stopping.",
-        lastKnown: lastKnownContext(),
-      });
-    }
-    if (!chrome?.isAlive() || !activeTab) {
-      return buildReportErrorResponse({
-        code: "BROWSER_UNAVAILABLE",
-        message: "Controller browser is unavailable; run `spire swarm reconnect` or restart the daemon.",
-        lastKnown: lastKnownContext(),
-      });
-    }
-    return null;
-  }
-
   async function executeSerializedExtend({ seriesId, rounds: extraRounds, requestId }) {
     const prereqError = checkControllerMutationPrereqs("extend experiments");
     if (prereqError) return prereqError;
@@ -1162,108 +1363,26 @@ export async function runDaemon(runtimeConfigPath) {
     const normalizedArgs = { seriesId, rounds: extraRounds };
     const requestHash = computeMutationRequestHash(scope, "extend", normalizedArgs);
     const faultStage = await consumeTestFault();
-
     const existing = controllerStore.getRequest(requestId);
-    if (existing) {
-      if ((existing.kind ?? "launch") !== "extend" || existing.requestHash !== requestHash) {
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: "REQUEST_CONFLICT",
-          message: `Request ID '${requestId}' was already used with a different operation, arguments, or scope.`,
-          details: { requestId, existingKind: existing.kind ?? "launch", existingSeriesId: existing.seriesId, existingState: existing.state },
-        });
-      }
-      if (existing.state === "conflict") {
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: existing.lastError?.code ?? "SIGNATURE_CONFLICT",
-          message: existing.lastError?.message ?? "Extension request settled in a conflict.",
-          details: { requestId, seriesId: existing.seriesId, manifestId: existing.manifestId },
-        });
-      }
-      if (existing.state === "published") {
-        const recRes = await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.reconcileLaunch(${JSON.stringify({ manifestId: existing.manifestId, seriesId: existing.seriesId })})`,
-          { timeoutMs: 15_000 },
-        ).catch(() => null);
-        if (recRes?.status) lastObserverStatus = recRes.status;
-        if (recRes?.ok && recRes.reconciliation?.remoteReceipt) {
-          const updated = await controllerStore.updateRequest(requestId, {
-            remoteReceipt: recRes.reconciliation.remoteReceipt,
-          }).catch(() => existing);
-          return formatExtendReceipt(currentStatusPayload(), updated, { idempotentReplay: true });
-        }
-        return formatExtendReceipt(currentStatusPayload(), existing, { idempotentReplay: true });
-      }
-      if (existing.state === "pending_intent" || existing.state === "signed_local") {
-        const recRes = await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.reconcileLaunch(${JSON.stringify({
-            manifestId: existing.manifestId,
-            seriesId: existing.seriesId,
-            ...(faultStage ? { faultHook: faultStage } : {}),
-          })})`,
-          { timeoutMs: 15_000 },
-        ).catch(() => null);
-        if (recRes?.status) lastObserverStatus = recRes.status;
-        const rec = recRes?.reconciliation;
-        if (rec && (rec.status === "applied" || rec.status === "already_applied_exact" || rec.status === "reconciled_from_replica")) {
-          const m = rec.signedRecord;
-          const updated = await controllerStore.updateRequest(requestId, {
-            state: "published",
-            durableLocal: true,
-            signedManifest: m ? {
-              id: m.id,
-              signature: m.signature,
-              created_at: m.created_at,
-              model_revision: m.model_revision,
-            } : existing.signedManifest,
-            remoteReceipt: rec.remoteReceipt ?? existing.remoteReceipt,
-            lastError: null,
-          });
-          await refreshObserverStatus();
-          return formatExtendReceipt(currentStatusPayload(), updated, { idempotentReplay: true });
-        }
-        if (rec?.status === "rejected") {
-          await controllerStore.updateRequest(requestId, {
-            state: "conflict",
-            lastError: { code: rec.code ?? "SIGNATURE_CONFLICT", message: rec.message ?? "Extension reconciliation conflict." },
-          });
-          return buildReportErrorResponse({
-            statusPayload: currentStatusPayload(),
-            code: rec.code ?? "SIGNATURE_CONFLICT",
-            message: rec.message ?? "Extension reconciliation detected a conflict.",
-            details: { requestId, seriesId: existing.seriesId, manifestId: existing.manifestId },
-          });
-        }
-        if (rec?.status === "uncertain" || existing.state === "signed_local") {
-          return buildReportErrorResponse({
-            statusPayload: currentStatusPayload(),
-            code: rec?.code ?? "EXTENSION_PENDING",
-            message: rec?.message ?? "Previously signed extension record is not yet visible in the current replica; retry once synced.",
-            details: { requestId, seriesId: existing.seriesId, manifestId: existing.manifestId, durableLocal: Boolean(rec?.durableLocal ?? existing.durableLocal) },
-          });
-        }
-      }
-    }
+    const existingResponse = await resolveExistingManifestMutation({
+      existing,
+      kind: "extend",
+      requestId,
+      requestHash,
+      faultStage,
+      pendingCode: "EXTENSION_PENDING",
+      conflictMessage: `Request ID '${requestId}' was already used with a different operation, arguments, or scope.`,
+      settledConflictMessage: "Extension request settled in a conflict.",
+      reconcileConflictMessage: "Extension reconciliation detected a conflict.",
+      pendingMessage: "Previously signed extension record is not yet visible in the current replica; retry once synced.",
+      formatReceipt: formatExtendReceipt,
+    });
+    if (existingResponse) return existingResponse;
 
-    const liveStatus = await refreshObserverStatus();
-    if (!liveStatus?.initialized || !liveStatus?.canSign || !liveStatus?.otpReady || liveStatus?.controlFailed || liveStatus?.connection?.admissionRejected) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "CONTROLLER_NOT_READY",
-        message: "Controller session is not ready to extend experiments.",
-      });
-    }
-    if (!controllerStore.authorizedSeries.includes(seriesId)) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "UNAUTHORIZED_SERIES",
-        message: `Series '${seriesId}' is not authorized for this controller.`,
-        details: { seriesId },
-      });
-    }
+    const ready = await requireReadyController("extend experiments", { seriesId });
+    if (ready.error) return ready.error;
+    const { liveStatus } = ready;
+
     if (controllerStore.getSeriesHold(seriesId)) {
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(liveStatus),
@@ -1273,16 +1392,13 @@ export async function runDaemon(runtimeConfigPath) {
       });
     }
 
-    const freshReplica = await fetchFreshReplicaExperiments();
-    if (!freshReplica.fresh) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "REPLICA_UNAVAILABLE",
-        message: "Cannot evaluate extension admission without a fresh scoped replica observation.",
-      });
-    }
+    const replica = await requireFreshReplica(
+      liveStatus,
+      "Cannot evaluate extension admission without a fresh scoped replica observation.",
+    );
+    if (replica.error) return replica.error;
 
-    const eligibility = inspectExtendEligibility(seriesId, freshReplica.experiments);
+    const eligibility = inspectExtendEligibility(seriesId, replica.experiments);
     if (eligibility.error) {
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(liveStatus),
@@ -1303,29 +1419,20 @@ export async function runDaemon(runtimeConfigPath) {
       simulations: lastManifest.simulations,
       limits: config.limits,
       authorizedSeries: controllerStore.authorizedSeries,
-      replicaExperiments: freshReplica.experiments,
+      replicaExperiments: replica.experiments,
       pendingReservations: otherPending,
       replicaFresh: true,
     });
     if (!budget.allowed) {
-      if (watchStore) {
-        await watchStore.recordBudgetRejection({
-          requestId,
-          operation: "extend",
-          seriesId,
-          violation: budget.violation,
-          caveats: budget.caveats,
-        }).catch(() => {});
-      }
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "BUDGET_EXCEEDED",
-        message: budget.violation.message,
-        details: {
-          ...budget.violation,
+      return await recordBudgetExceeded({
+        requestId,
+        operation: "extend",
+        seriesId,
+        budget,
+        liveStatus,
+        extraDetails: {
           addedWorkload: budget.addedWorkload,
           totalWorkload: budget.totalWorkload,
-          caveats: budget.caveats,
         },
       });
     }
@@ -1343,9 +1450,8 @@ export async function runDaemon(runtimeConfigPath) {
       totalWorkload: budget.totalWorkload,
     };
 
-    let intentEntry;
-    try {
-      const rec = await controllerStore.recordMutationIntent({
+    const intent = await persistControllerIntent(
+      () => controllerStore.recordMutationIntent({
         requestId,
         kind: "extend",
         seriesId,
@@ -1354,15 +1460,11 @@ export async function runDaemon(runtimeConfigPath) {
         requestHash,
         reservation: budget.reservation,
         faultHook: faultStage === "journal_write_fail" ? "journal_write_fail" : undefined,
-      });
-      intentEntry = rec.entry;
-    } catch (error) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: error instanceof SpireError ? error.code : "JOURNAL_FAILURE",
-        message: error?.message ?? "Failed to persist controller extension intent.",
-      });
-    }
+      }),
+      "Failed to persist controller extension intent.",
+    );
+    if (intent.error) return intent.error;
+    const intentEntry = intent.entry;
 
     if (faultStage === "after_intent_before_sign") {
       return buildReportErrorResponse({
@@ -1373,101 +1475,29 @@ export async function runDaemon(runtimeConfigPath) {
       });
     }
 
-    const browserFault = ["before_outbox_write", "after_outbox_before_apply", "after_apply_before_broadcast"].includes(faultStage)
-      ? faultStage
-      : undefined;
-    const extRes = await chrome.devtools.evaluate(
-      activeTab.sessionId,
-      `window.spireController.extendExperiment(${JSON.stringify({
-        seriesId,
-        extraRounds,
-        expectedNextManifestId: intentEntry.manifestId,
-        expectedBaseRound: intentEntry.target.baseRound,
-        expectedModelRevision: intentEntry.target.baseModelRevision,
-        ...(browserFault ? { faultHook: browserFault } : {}),
-      })})`,
-      { timeoutMs: 45_000 },
-    );
-    if (extRes?.status) lastObserverStatus = extRes.status;
+    const browserFault = MANIFEST_BROWSER_FAULTS.has(faultStage) ? faultStage : undefined;
+    const extRes = await evaluateController("extendExperiment", {
+      seriesId,
+      extraRounds,
+      expectedNextManifestId: intentEntry.manifestId,
+      expectedBaseRound: intentEntry.target.baseRound,
+      expectedModelRevision: intentEntry.target.baseModelRevision,
+      ...(browserFault ? { faultHook: browserFault } : {}),
+    }, { timeoutMs: 45_000 });
 
-    const pub = extRes?.publication;
-    if (!extRes?.ok) {
-      const errCode = extRes?.error?.code ?? pub?.code ?? "EXTENSION_FAILED";
-      const errMsg = extRes?.error?.message ?? pub?.message ?? "Series extension failed.";
-      const isDefinitePreSign = !pub && [
-        "INVALID_EXTENSION",
-        "INVALID_SEED_RANGE",
-        "CHECKPOINT_UNAVAILABLE",
-        "CHECKPOINT_INVALID",
-        "SERIES_INCOMPLETE",
-        "SERIES_REISSUING",
-        "SERIES_CANCELED",
-        "SERIES_PAUSED",
-        "SERIES_STATE_CHANGED",
-        "UNAUTHORIZED_SERIES",
-      ].includes(errCode);
-      if (isDefinitePreSign) {
-        await controllerStore.updateRequest(requestId, {
-          state: "failed",
-          lastError: { code: errCode, message: errMsg },
-        });
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: errCode,
-          message: errMsg,
-          details: { requestId, seriesId, manifestId: intentEntry.manifestId },
-        });
-      }
-      if (pub?.status === "rejected") {
-        await controllerStore.updateRequest(requestId, {
-          state: "conflict",
-          lastError: { code: errCode, message: errMsg },
-        });
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: errCode,
-          message: errMsg,
-          details: { requestId, seriesId, manifestId: intentEntry.manifestId },
-        });
-      }
-      const signed = pub?.signedRecord;
-      await controllerStore.updateRequest(requestId, {
-        state: pub?.durableLocal ? "signed_local" : "pending_intent",
-        durableLocal: Boolean(pub?.durableLocal),
-        signedManifest: signed ? {
-          id: signed.id,
-          signature: signed.signature,
-          created_at: signed.created_at,
-          model_revision: signed.model_revision,
-        } : intentEntry.signedManifest,
-        remoteReceipt: pub?.remoteReceipt ?? null,
-        lastError: { code: errCode, message: errMsg },
-      });
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: errCode === "INJECTED_INTERRUPTION" ? "EXTENSION_PENDING" : errCode,
-        message: errMsg,
-        details: { requestId, seriesId, manifestId: intentEntry.manifestId, durableLocal: Boolean(pub?.durableLocal) },
-      });
-    }
-
-    const signed = pub.signedRecord;
-    const publishedEntry = await controllerStore.updateRequest(requestId, {
-      state: "published",
-      durableLocal: true,
-      signedManifest: {
-        id: signed.id,
-        signature: signed.signature,
-        created_at: signed.created_at,
-        model_revision: signed.model_revision,
-      },
-      remoteReceipt: pub.remoteReceipt ?? null,
-      lastError: null,
-    });
-    await refreshObserverStatus();
-
-    return formatExtendReceipt(currentStatusPayload(), publishedEntry, {
-      idempotentReplay: Boolean(existing),
+    return await settleManifestPublication({
+      requestId,
+      intentEntry,
+      res: extRes,
+      faultStage,
+      definitePreSignCodes: EXTEND_PRE_SIGN_ERROR_CODES,
+      preSignDetails: (_res, entry) => ({ requestId, seriesId, manifestId: entry.manifestId }),
+      failedCode: "EXTENSION_FAILED",
+      failedMessage: "Series extension failed.",
+      pendingCode: "EXTENSION_PENDING",
+      formatReceipt: (statusPayload, entry) => formatExtendReceipt(statusPayload, entry, {
+        idempotentReplay: Boolean(existing),
+      }),
     });
   }
 
@@ -1482,123 +1512,60 @@ export async function runDaemon(runtimeConfigPath) {
     const faultStage = await consumeTestFault();
 
     const existing = controllerStore.getRequest(requestId);
-    if (existing) {
-      if ((existing.kind ?? "launch") !== kind || existing.requestHash !== requestHash) {
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: "REQUEST_CONFLICT",
-          message: `Request ID '${requestId}' was already used with a different operation, arguments, or scope.`,
-          details: { requestId, existingKind: existing.kind ?? "launch", existingSeriesId: existing.seriesId, existingState: existing.state },
-        });
-      }
-      if (existing.state === "conflict") {
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: existing.lastError?.code ?? "SIGNATURE_CONFLICT",
-          message: existing.lastError?.message ?? `Lifecycle ${kind} request settled in a conflict.`,
-          details: { requestId, seriesId, targets: existing.target?.targets ?? [] },
-        });
-      }
-      if (existing.state === "published") {
-        const recRes = await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.reconcileLifecycleRevisions(${JSON.stringify({
-            seriesId,
-            status: targetStatus,
-            targets: existing.target?.targets ?? [],
-            holdAfter,
-          })})`,
-          { timeoutMs: 15_000 },
-        ).catch(() => null);
-        if (recRes?.status) lastObserverStatus = recRes.status;
-        return formatLifecycleReceipt(currentStatusPayload(), existing, { idempotentReplay: true });
-      }
-      if (existing.state === "pending_intent" || existing.state === "signed_local" || existing.state === "partial") {
-        const intendedTargets = existing.target?.targets ?? [];
-        const browserFault = ["before_outbox_write", "after_outbox_before_apply", "after_apply_before_broadcast", "after_first_lifecycle_manifest", "after_first_lifecycle_before_second_sign"].includes(faultStage)
-          ? faultStage
-          : undefined;
-        const applyRes = await chrome.devtools.evaluate(
-          activeTab.sessionId,
-          `window.spireController.applyLifecycleRevisions(${JSON.stringify({
-            seriesId,
-            status: targetStatus,
-            targets: intendedTargets,
-            holdAfter,
-            ...(browserFault ? { faultHook: browserFault } : {}),
-          })})`,
-          { timeoutMs: 30_000 },
-        );
-        if (applyRes?.status) lastObserverStatus = applyRes.status;
-        const pub = applyRes?.publication;
-        if (applyRes?.ok) {
-          if (kind === "resume") {
-            await controllerStore.clearSeriesHold(seriesId);
-          }
-          const updated = await controllerStore.updateRequest(requestId, {
-            state: "published",
-            durableLocal: true,
-            signedRevisions: pub?.results ?? existing.signedRevisions,
-            remoteReceipt: pub?.remoteReceipt ?? existing.remoteReceipt,
-            lastError: null,
-          });
-          await refreshObserverStatus();
-          return formatLifecycleReceipt(currentStatusPayload(), updated, { idempotentReplay: true });
-        }
-        const errCode = applyRes?.error?.code ?? pub?.code ?? "LIFECYCLE_PENDING";
-        const errMsg = applyRes?.error?.message ?? pub?.message ?? `Lifecycle ${kind} retry did not finish all targets.`;
-        await controllerStore.updateRequest(requestId, {
-          state: pub?.anyDurableLocal ? "partial" : existing.state,
-          durableLocal: Boolean(pub?.anyDurableLocal ?? existing.durableLocal),
-          signedRevisions: pub?.results ?? existing.signedRevisions,
-          remoteReceipt: pub?.remoteReceipt ?? existing.remoteReceipt,
-          lastError: { code: errCode, message: errMsg },
-        });
-        return buildReportErrorResponse({
-          statusPayload: currentStatusPayload(),
-          code: errCode === "INJECTED_INTERRUPTION" ? "LIFECYCLE_PENDING" : errCode,
-          message: errMsg,
-          details: {
-            requestId,
-            seriesId,
-            targets: pub?.results ?? intendedTargets,
-            durableLocal: Boolean(pub?.anyDurableLocal),
-          },
-        });
-      }
-    }
+    const conflictOrSettled = checkExistingMutationConflictOrSettled({
+      existing,
+      kind,
+      requestId,
+      requestHash,
+      conflictMessage: `Request ID '${requestId}' was already used with a different operation, arguments, or scope.`,
+      settledConflictMessage: `Lifecycle ${kind} request settled in a conflict.`,
+      settledConflictDetails: (entry) => ({
+        requestId,
+        seriesId,
+        targets: entry.target?.targets ?? [],
+      }),
+    });
+    if (conflictOrSettled) return conflictOrSettled;
 
-    const liveStatus = await refreshObserverStatus();
-    if (!liveStatus?.initialized || !liveStatus?.canSign || !liveStatus?.otpReady || liveStatus?.controlFailed || liveStatus?.connection?.admissionRejected) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "CONTROLLER_NOT_READY",
-        message: `Controller session is not ready to ${kind} experiments.`,
+    if (existing?.state === "published") {
+      return await replayPublishedMutation(existing, {
+        method: "reconcileLifecycleRevisions",
+        payload: {
+          seriesId,
+          status: targetStatus,
+          targets: existing.target?.targets ?? [],
+          holdAfter,
+        },
+        formatReceipt: formatLifecycleReceipt,
       });
     }
-    if (!controllerStore.authorizedSeries.includes(seriesId)) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "UNAUTHORIZED_SERIES",
-        message: `Series '${seriesId}' is not authorized for this controller.`,
-        details: { seriesId },
+    if (existing && (existing.state === "pending_intent" || existing.state === "signed_local" || existing.state === "partial")) {
+      return await executeAndSettleLifecycleRevisions({
+        kind,
+        seriesId,
+        requestId,
+        entry: existing,
+        targets: existing.target?.targets ?? [],
+        faultStage,
+        idempotentReplay: true,
       });
     }
 
-    const freshReplica = await fetchFreshReplicaExperiments();
-    if (!freshReplica.fresh) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(liveStatus),
-        code: "REPLICA_UNAVAILABLE",
-        message: `Cannot evaluate ${kind} targets without a fresh scoped replica observation.`,
-      });
-    }
+    const ready = await requireReadyController(`${kind} experiments`, { seriesId });
+    if (ready.error) return ready.error;
+    const { liveStatus } = ready;
+
+    const replica = await requireFreshReplica(
+      liveStatus,
+      `Cannot evaluate ${kind} targets without a fresh scoped replica observation.`,
+    );
+    if (replica.error) return replica.error;
 
     let targets;
     let coveredManifestIds = [];
     let seriesHold = null;
     if (kind === "pause") {
-      const selection = selectPauseTargets(seriesId, freshReplica.experiments);
+      const selection = selectPauseTargets(seriesId, replica.experiments);
       if (selection.error) {
         return buildReportErrorResponse({
           statusPayload: currentStatusPayload(liveStatus),
@@ -1634,7 +1601,7 @@ export async function runDaemon(runtimeConfigPath) {
           details: { seriesId },
         });
       }
-      const selection = selectResumeTargets(seriesId, hold, freshReplica.experiments);
+      const selection = selectResumeTargets(seriesId, hold, replica.experiments);
       if (selection.error) {
         return buildReportErrorResponse({
           statusPayload: currentStatusPayload(liveStatus),
@@ -1647,9 +1614,8 @@ export async function runDaemon(runtimeConfigPath) {
       coveredManifestIds = hold.manifestIds ?? [];
     }
 
-    let intentEntry;
-    try {
-      const rec = await controllerStore.recordMutationIntent({
+    const intent = await persistControllerIntent(
+      () => controllerStore.recordMutationIntent({
         requestId,
         kind,
         seriesId,
@@ -1658,22 +1624,14 @@ export async function runDaemon(runtimeConfigPath) {
         requestHash,
         seriesHold,
         faultHook: faultStage === "journal_write_fail" ? "journal_write_fail" : undefined,
-      });
-      intentEntry = rec.entry;
-    } catch (error) {
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: error instanceof SpireError ? error.code : "JOURNAL_FAILURE",
-        message: error?.message ?? `Failed to persist controller ${kind} intent.`,
-      });
-    }
+      }),
+      `Failed to persist controller ${kind} intent.`,
+    );
+    if (intent.error) return intent.error;
+    const intentEntry = intent.entry;
 
     if (kind === "pause") {
-      await chrome.devtools.evaluate(
-        activeTab.sessionId,
-        `window.spireController.setPausedSeries(${JSON.stringify(controllerStore.pausedSeriesIds)})`,
-        { timeoutMs: 10_000 },
-      );
+      await syncControllerSeries({ paused: true });
     }
 
     if (faultStage === "after_intent_before_sign") {
@@ -1685,59 +1643,13 @@ export async function runDaemon(runtimeConfigPath) {
       });
     }
 
-    const browserFault = ["before_outbox_write", "after_outbox_before_apply", "after_apply_before_broadcast", "after_first_lifecycle_manifest", "after_first_lifecycle_before_second_sign"].includes(faultStage)
-      ? faultStage
-      : undefined;
-    const applyRes = await chrome.devtools.evaluate(
-      activeTab.sessionId,
-      `window.spireController.applyLifecycleRevisions(${JSON.stringify({
-        seriesId,
-        status: targetStatus,
-        targets,
-        holdAfter,
-        ...(browserFault ? { faultHook: browserFault } : {}),
-      })})`,
-      { timeoutMs: 30_000 },
-    );
-    if (applyRes?.status) lastObserverStatus = applyRes.status;
-
-    const pub = applyRes?.publication;
-    if (!applyRes?.ok) {
-      const errCode = applyRes?.error?.code ?? pub?.code ?? "LIFECYCLE_PENDING";
-      const errMsg = applyRes?.error?.message ?? pub?.message ?? `Lifecycle ${kind} did not complete for all targets.`;
-      await controllerStore.updateRequest(requestId, {
-        state: pub?.anyDurableLocal ? "partial" : "pending_intent",
-        durableLocal: Boolean(pub?.anyDurableLocal),
-        signedRevisions: pub?.results ?? [],
-        remoteReceipt: pub?.remoteReceipt ?? null,
-        lastError: { code: errCode, message: errMsg },
-      });
-      return buildReportErrorResponse({
-        statusPayload: currentStatusPayload(),
-        code: errCode === "INJECTED_INTERRUPTION" ? "LIFECYCLE_PENDING" : errCode,
-        message: errMsg,
-        details: {
-          requestId,
-          seriesId,
-          targets: pub?.results ?? targets,
-          durableLocal: Boolean(pub?.anyDurableLocal),
-        },
-      });
-    }
-
-    if (kind === "resume") {
-      await controllerStore.clearSeriesHold(seriesId);
-    }
-    const publishedEntry = await controllerStore.updateRequest(requestId, {
-      state: "published",
-      durableLocal: true,
-      signedRevisions: pub?.results ?? [],
-      remoteReceipt: pub?.remoteReceipt ?? null,
-      lastError: null,
-    });
-    await refreshObserverStatus();
-
-    return formatLifecycleReceipt(currentStatusPayload(), publishedEntry, {
+    return await executeAndSettleLifecycleRevisions({
+      kind,
+      seriesId,
+      requestId,
+      entry: intentEntry,
+      targets,
+      faultStage,
       idempotentReplay: Boolean(existing),
     });
   }
