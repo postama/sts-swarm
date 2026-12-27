@@ -14,13 +14,18 @@ inputs, and deterministic simulator. Before changing an effect or its encoding,
 consider both execution and model inputs, including relationships with existing
 mechanics. Do not infer learned understanding from encoder shape tests.
 
-Treat code simplicity as a primary goal. Delete obsolete branches,
-backwards-compatibility shims, and superseded "training wheel" code paths
-instead of merely turning them off behind flags or config options. Writing or
-restoring focused code for a future experiment is cheap; leaving behind dead
-paths, stale workarounds, and complex branching is expensive and error-prone.
-When a refactor would simplify the code, recommend it and explain what it
-would simplify.
+Treat code simplicity and low code volume as primary goals. Prefer the smallest,
+most direct design that satisfies the requirement: reuse existing modules,
+helpers, and paths instead of re-implementing the same logic in a new place, and
+introduce focused shared abstractions when they genuinely eliminate duplication
+or simplify callers (avoiding speculative or single-use indirection). Delete
+obsolete branches, backwards-compatibility shims, and superseded "training
+wheel" code paths instead of hiding them behind flags or config options. Writing
+or restoring focused code for a future experiment is cheap; leaving behind dead
+paths, duplicated logic, stale workarounds, and complex branching is expensive
+and error-prone. During implementation and review, actively challenge
+unnecessary code and duplication, and recommend or apply refactors that leave
+the codebase smaller and clearer.
 
 Make implementation decisions evident in code and tests. Skip standalone
 technical decision records. Keep `PROJECT_SPEC.md` focused on project goals
