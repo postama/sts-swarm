@@ -8,12 +8,13 @@
 
 use std::collections::HashMap;
 
+use crate::ast::CardRef;
 use crate::baseline;
 use crate::belief;
 use crate::catalog::Potion;
 use crate::features::prepare_combat_fast_frame;
 use crate::model_observation::{
-    combat_obs_key, combat_obs_key_with_legal, CombatActionRef, CombatObsKey,
+    combat_obs_key, combat_obs_key_with_legal, CombatActionRef, CombatObsKey, HeldCardModifiers,
     StaticObservationCache, TriggerMemo,
 };
 use crate::nn::{FastInferenceContext, Prediction, Stw2Model};
@@ -230,6 +231,33 @@ pub fn run_search_direct<F>(
 where
     F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
 {
+    run_search_direct_with_bottled(
+        combat,
+        potion_pool,
+        root_frame,
+        rng,
+        guide,
+        config,
+        cache,
+        &[],
+    )
+}
+
+/// Campaign search also knows the physical copies designated as bottled by the run.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn run_search_direct_with_bottled<F>(
+    combat: &Combat,
+    potion_pool: Option<&[Potion]>,
+    root_frame: Option<&DirectPositionFrame>,
+    rng: &mut Rng,
+    guide: &mut F,
+    config: &SearchConfig,
+    cache: &StaticObservationCache,
+    bottled: &[String],
+) -> Result<SearchResult, String>
+where
+    F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
+{
     if config.simulations == 0
         || config.depth == 0
         || position::is_terminal(combat)
@@ -292,24 +320,13 @@ where
 
     let prepared_belief = belief::prepare(combat, potion_pool)?;
 
-    // Exact RNG stream parity with `SpireML.Tactical.Search.run/5`:
-    // 1) Draw 1 next53 for root edge shuffle.
-    // 2) Evaluate root guide.
-    // 3) Apply Dirichlet(1.0) noise (consuming N rng.random() draws) or floor_priors.
     let shuffle_seed = rng.next53() as i64;
     let root_pred = guide(combat, &root.actions, &root.previews)?;
-    if root_pred.policy.len() != root.actions.len() {
-        return Err(format!(
-            "tactical guide returned {} priors for {} actions",
-            root_pred.policy.len(),
-            root.actions.len()
-        ));
-    }
-
+    let (actions, priors) = group_policy(combat, &root.actions, &root_pred.policy, bottled)?;
     let priors = if config.dirichlet_noise {
-        noisy_priors(&root_pred.policy, rng)
+        noisy_priors(&priors, rng)
     } else {
-        floor_priors(&root_pred.policy)
+        floor_priors(&priors)
     };
 
     let mut trigger_memo = HashMap::new();
@@ -318,12 +335,7 @@ where
     let mut root_shuffle_rng = Rng::new(shuffle_seed);
     tree.insert(
         root_key.clone(),
-        make_node(
-            &root.actions,
-            &priors,
-            root_pred.value,
-            &mut root_shuffle_rng,
-        ),
+        make_node(&actions, &priors, root_pred.value, &mut root_shuffle_rng),
     );
 
     // 4) Run `simulations` determinized rollouts.
@@ -340,6 +352,7 @@ where
             config.exploration,
             cache,
             config.frame_options,
+            bottled,
             &mut trigger_memo,
         )?;
     }
@@ -376,9 +389,9 @@ where
     let mut visits = Vec::with_capacity(root.actions.len());
     let mut policy = Vec::with_capacity(root.actions.len());
     for action in &root.actions {
-        let count = *visits_by_action
-            .get(action)
-            .ok_or_else(|| "search root missing edge for legal action".to_owned())?;
+        // The original action list is the replay and training index space.
+        // Credit every group visit to its first legal action.
+        let count = visits_by_action.get(action).copied().unwrap_or(0);
         visits.push((action.clone(), count));
         policy.push((count as f64) / budget_f);
     }
@@ -427,6 +440,7 @@ fn visit_direct<F>(
     exploration: f64,
     cache: &StaticObservationCache,
     frame_options: FrameOptions,
+    bottled: &[String],
     trigger_memo: &mut TriggerMemo,
 ) -> Result<[f64; 2], String>
 where
@@ -509,6 +523,7 @@ where
             exploration,
             cache,
             frame_options,
+            bottled,
             trigger_memo,
         )?;
         let score = utility(value);
@@ -521,10 +536,20 @@ where
         tree.insert(key, updated);
         Ok(value)
     } else {
-        expand_node(&combat, key, tree, guide, local_rng, cache, frame_options)
+        expand_node(
+            &combat,
+            key,
+            tree,
+            guide,
+            local_rng,
+            cache,
+            frame_options,
+            bottled,
+        )
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn expand_node<F>(
     combat: &Combat,
     key: CombatObsKey,
@@ -533,23 +558,89 @@ fn expand_node<F>(
     local_rng: &mut Rng,
     cache: &StaticObservationCache,
     frame_options: FrameOptions,
+    bottled: &[String],
 ) -> Result<[f64; 2], String>
 where
     F: FnMut(&Combat, &[CombatActionRef], &[ActionPreview]) -> Result<SearchGuideOutput, String>,
 {
     let frame = position::previews_with_cache(combat, cache, frame_options)?;
     let pred = guide(combat, &frame.actions, &frame.previews)?;
-    if pred.policy.len() != frame.actions.len() {
-        return Err(format!(
-            "tactical guide returned {} priors for {} actions",
-            pred.policy.len(),
-            frame.actions.len()
-        ));
-    }
-    let priors = floor_priors(&pred.policy);
-    let node = make_node(&frame.actions, &priors, pred.value, local_rng);
+    let (actions, priors) = group_policy(combat, &frame.actions, &pred.policy, bottled)?;
+    let node = make_node(&actions, &floor_priors(&priors), pred.value, local_rng);
     tree.insert(key, node);
     Ok(pred.value)
+}
+
+/// Only substitute physical copies of the same definition, with the same target,
+/// payment and held modifiers. Keep identity-bearing copies as singleton groups.
+fn group_policy(
+    combat: &Combat,
+    actions: &[CombatActionRef],
+    policy: &[f64],
+    bottled: &[String],
+) -> Result<(Vec<CombatActionRef>, Vec<f64>), String> {
+    if policy.len() != actions.len() {
+        return Err(format!(
+            "tactical guide returned {} priors for {} actions",
+            policy.len(),
+            actions.len()
+        ));
+    }
+
+    let state = &combat.state;
+    let zones = state.zones(&combat.player)?;
+    let group_key =
+        |action: &crate::types::Action| {
+            let copy = &action.copy;
+            let definition = combat.catalog.copies.get(copy)?;
+            if bottled.contains(copy)
+                || state.card_attachments.contains_key(copy)
+                || state.card_play_snapshots.contains_key(copy)
+                || state
+                    .card_copies
+                    .values()
+                    .any(|entry| entry.source.as_ref() == Some(copy))
+                || state
+                    .card_history
+                    .iter()
+                    .any(|entry| entry.source.as_ref() == Some(copy))
+                || state
+                    .hp_loss_guards
+                    .values()
+                    .flatten()
+                    .any(|entry| &entry.card == copy)
+                || state.reactions.triggers.values().any(
+                    |trigger| matches!(&trigger.card, Some(CardRef::Copy(bound)) if bound == copy),
+                )
+            {
+                return None;
+            }
+            Some(definition)
+        };
+
+    let mut groups = HashMap::new();
+    let mut reps = Vec::new();
+    let mut priors = Vec::new();
+    for (action, prior) in actions.iter().zip(policy) {
+        if let CombatActionRef::Play(play) = action {
+            if let Some(definition) = group_key(play) {
+                let key = (
+                    definition,
+                    play.target.as_deref(),
+                    play.x_energy,
+                    HeldCardModifiers::new(combat, zones, &play.copy),
+                );
+                let index = *groups.entry(key).or_insert(reps.len());
+                if index < reps.len() {
+                    priors[index] += prior;
+                    continue;
+                }
+            }
+        }
+        reps.push(action.clone());
+        priors.push(*prior);
+    }
+    Ok((reps, priors))
 }
 
 fn floor_priors(priors: &[f64]) -> Vec<f64> {
@@ -937,6 +1028,193 @@ mod tests {
     }
 
     #[test]
+    fn equivalent_plays_use_the_first_action_for_search_targets_and_replay() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) = courier_combat_fixture(
+            &cat,
+            &[
+                "BGStrike_R",
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGDefend_R",
+                "BGStrike_R+",
+            ],
+            10,
+            None,
+        );
+        combat.state.potions.clear();
+        combat.state.potion_deck = None;
+        combat.state.powers.clear();
+        let actions = position::action_references_with_cache(&combat, &cache).unwrap();
+        let policy = vec![1.0 / actions.len() as f64; actions.len()];
+        let (reps, priors) = group_policy(&combat, &actions, &policy, &[]).unwrap();
+        let plays = |actions: &[CombatActionRef]| {
+            actions
+                .iter()
+                .filter_map(|action| match action {
+                    CombatActionRef::Play(play) => Some(play.copy.clone()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(plays(&actions), ["c1", "c2", "c3", "c4", "c5"]);
+        assert_eq!(plays(&reps), ["c1", "c3", "c5"]);
+        assert_eq!(priors, [1.0 / 6.0, 2.0 / 6.0, 2.0 / 6.0, 1.0 / 6.0]);
+
+        let config = SearchConfig {
+            simulations: 16,
+            dirichlet_noise: true,
+            ..Default::default()
+        };
+        let search = || {
+            let mut rng = Rng::new(42);
+            let result = run_search_direct(
+                &combat,
+                None,
+                None,
+                &mut rng,
+                &mut |_, actions, _| {
+                    Ok(SearchGuideOutput {
+                        policy: vec![1.0 / actions.len() as f64; actions.len()],
+                        value: [0.5, 0.5],
+                    })
+                },
+                &config,
+                &cache,
+            )
+            .unwrap();
+            (result, rng)
+        };
+        let (result, rng) = search();
+        assert_eq!((result.clone(), rng), search());
+        assert_eq!(
+            result
+                .visits
+                .iter()
+                .map(|(action, _)| action.clone())
+                .collect::<Vec<_>>(),
+            actions
+        );
+        assert_eq!(
+            result.visits.iter().map(|(_, n)| n).sum::<usize>(),
+            config.simulations
+        );
+        for (i, (action, n)) in result.visits.iter().enumerate() {
+            assert_eq!(result.policy[i], *n as f64 / config.simulations as f64);
+            if !reps.contains(action) {
+                assert_eq!(*n, 0);
+            }
+        }
+        assert!(reps.contains(&result.action));
+        let recorded_index = actions
+            .iter()
+            .position(|action| action == &result.action)
+            .unwrap();
+        let recorded = position::take_recorded_action(&actions, recorded_index).unwrap();
+        assert_eq!(
+            position::step(&combat, &recorded).unwrap(),
+            position::step(&combat, &result.action).unwrap()
+        );
+    }
+
+    #[test]
+    fn play_groups_respect_copy_specific_rules() {
+        use crate::types::{AttachmentPhase, CardAttachmentEntry};
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (combat, _) = courier_combat_fixture(&cat, &["BGStrike_R", "BGStrike_R"], 10, None);
+        let play_groups = |c: &Combat, bottled: &[String]| {
+            let actions = position::action_references_with_cache(c, &cache).unwrap();
+            let priors = vec![1.0 / actions.len() as f64; actions.len()];
+            let (groups, _) = group_policy(c, &actions, &priors, bottled).unwrap();
+            groups
+                .iter()
+                .filter(|a| matches!(a, CombatActionRef::Play(_)))
+                .count()
+        };
+        assert_eq!(play_groups(&combat, &[]), 1);
+        assert_eq!(play_groups(&combat, &["c2".to_owned()]), 2);
+
+        let mut modified = combat.clone();
+        let mut zones = combat.state.zones("p").unwrap().clone();
+        zones.cost_discounts.insert("c2".to_owned(), 1);
+        modified.state.put_zones("p", zones).unwrap();
+        assert_eq!(play_groups(&modified, &[]), 2, "discount");
+
+        for (label, set_marker) in [
+            (
+                "retained",
+                (|z: &mut crate::state::Zones| &mut z.retained)
+                    as fn(&mut crate::state::Zones) -> &mut Vec<String>,
+            ),
+            ("retain grant", |z| &mut z.retain_grants),
+            ("free grant", |z| &mut z.free_grants),
+        ] {
+            let mut modified = combat.clone();
+            let mut zones = combat.state.zones("p").unwrap().clone();
+            set_marker(&mut zones).push("c2".to_owned());
+            modified.state.put_zones("p", zones).unwrap();
+            assert_eq!(play_groups(&modified, &[]), 2, "{label}");
+        }
+
+        let mut modified = combat.clone();
+        modified.end_protected.push("c2".to_owned());
+        assert_eq!(play_groups(&modified, &[]), 2, "end-turn protection");
+
+        let mut modified = combat.clone();
+        modified.state.card_attachments.insert(
+            "c2".to_owned(),
+            CardAttachmentEntry {
+                id: 1,
+                owner: modified.player.clone(),
+                target: modified.enemy_order[0].clone(),
+                phase: AttachmentPhase::Released,
+                power: cat.relic("BGVajra").unwrap().abilities.clone(),
+                damage: 1,
+            },
+        );
+        assert_eq!(play_groups(&modified, &[]), 2, "attachment");
+
+        let mut modified = combat.clone();
+        let card = combat.catalog.card("c2").unwrap();
+        modified.state = crate::card_play::CardHistoryOps::record(
+            modified.state,
+            "p",
+            Some("c2"),
+            card,
+            0,
+            false,
+        )
+        .unwrap();
+        assert_eq!(play_groups(&modified, &[]), 2, "history source");
+
+        let mut modified = combat.clone();
+        let mut actions = position::action_references_with_cache(&modified, &cache).unwrap();
+        actions.retain(|a| matches!(a, CombatActionRef::Play(_)));
+        let CombatActionRef::Play(second) = &mut actions[1] else {
+            unreachable!()
+        };
+        second.target = Some("another enemy".to_owned());
+        assert_eq!(
+            group_policy(&modified, &actions, &[0.5, 0.5], &[])
+                .unwrap()
+                .0
+                .len(),
+            2
+        );
+        modified
+            .catalog
+            .copies
+            .insert("c2".to_owned(), "BGStrike_R+".to_owned());
+        modified.catalog.definitions.insert(
+            "BGStrike_R+".to_owned(),
+            cat.card("BGStrike_R+").unwrap().clone(),
+        );
+        assert_eq!(play_groups(&modified, &[]), 2, "upgraded copy");
+    }
+
+    #[test]
     fn courier_suspension_backs_up_continuation_estimate_and_never_terminal_loss() {
         let cat = load_board_game_catalog();
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
@@ -1019,6 +1297,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             cache,
             FrameOptions::default(),
+            &[],
             &mut trigger_memo,
         )
         .unwrap();
@@ -1096,6 +1375,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             cache,
             FrameOptions::default(),
+            &[],
             &mut trigger_memo,
         )
         .unwrap();
@@ -1108,6 +1388,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             cache,
             FrameOptions::default(),
+            &[],
             &mut trigger_memo,
         )
         .unwrap();
@@ -1171,6 +1452,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             cache,
             FrameOptions::default(),
+            &[],
             &mut trigger_memo,
         )
         .unwrap();
@@ -1238,6 +1520,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             cache,
             FrameOptions::default(),
+            &[],
             &mut trigger_memo,
         )
         .unwrap();
@@ -1262,6 +1545,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             cache,
             FrameOptions::default(),
+            &[],
             &mut trigger_memo,
         )
         .is_err());
@@ -1343,6 +1627,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             cache,
             FrameOptions::default(),
+            &[],
             &mut trigger_memo,
         )
         .unwrap();
@@ -1383,6 +1668,7 @@ mod tests {
             DEFAULT_EXPLORATION,
             &cache,
             FrameOptions::default(),
+            &[],
             &mut HashMap::new(),
         );
         assert_eq!(

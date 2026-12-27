@@ -735,7 +735,7 @@ fn run_campaign_inner<D: CampaignDriver>(
                                  previews: &[ActionPreview]| {
                                     drv.predict_tactical_direct(c, actions, previews, cache)
                                 };
-                            let res = search::run_search_direct(
+                            let res = search::run_search_direct_with_bottled(
                                 combat,
                                 config.potion_pool.as_deref(),
                                 Some(&frame),
@@ -743,6 +743,7 @@ fn run_campaign_inner<D: CampaignDriver>(
                                 &mut guide,
                                 &search_config,
                                 cache,
+                                &run.items.bottled,
                             )?;
                             let idx = if sample_combat {
                                 policy::sample_index(&res.policy, &mut combat_rng).ok_or_else(

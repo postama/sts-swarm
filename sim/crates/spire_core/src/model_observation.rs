@@ -71,11 +71,32 @@ pub fn observation_key(value: &Value) -> ObservationKey {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct HeldCardModifiers {
+    retained: bool,
+    retain_granted: bool,
+    end_protected: bool,
+    free: bool,
+    discount: i64,
+}
+
+impl HeldCardModifiers {
+    pub(crate) fn new(combat: &Combat, zones: &crate::state::Zones, copy: &str) -> Self {
+        Self {
+            retained: zones.retained.iter().any(|c| c == copy),
+            retain_granted: zones.retain_grants.iter().any(|c| c == copy),
+            end_protected: combat.end_protected.iter().any(|c| c == copy),
+            free: zones.free_grants.iter().any(|c| c == copy),
+            discount: zones.cost_discounts.get(copy).copied().unwrap_or(0),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct PublicZoneKey {
     draw_count: usize,
     draw_blocked: bool,
     discard_top: Option<String>,
-    hand: Vec<(String, bool, bool, bool, bool, i64)>,
+    hand: Vec<(String, HeldCardModifiers)>,
     discard: Vec<String>,
     exhaust: Vec<String>,
     supply: Vec<String>,
@@ -222,19 +243,11 @@ pub(crate) fn combat_obs_key_with_legal(
                 visible_all.insert(copy.as_str());
             }
         }
-        let mut hand: Vec<(String, bool, bool, bool, bool, i64)> =
-            Vec::with_capacity(piles.hand.len());
-        for copy in &piles.hand {
-            let discount = piles.cost_discounts.get(copy).copied().unwrap_or(0);
-            hand.push((
-                copy.clone(),
-                piles.retained.contains(copy),
-                piles.retain_grants.contains(copy),
-                combat.end_protected.contains(copy),
-                piles.free_grants.contains(copy),
-                discount,
-            ));
-        }
+        let mut hand: Vec<_> = piles
+            .hand
+            .iter()
+            .map(|copy| (copy.clone(), HeldCardModifiers::new(combat, piles, copy)))
+            .collect();
         hand.sort_by(|a, b| a.0.cmp(&b.0));
         let sorted_vec = |src: &[String]| -> Vec<String> {
             let mut v = src.to_vec();
