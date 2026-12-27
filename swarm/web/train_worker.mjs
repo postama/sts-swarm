@@ -4,6 +4,7 @@ import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "./c
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { encodeBrowserModel } from "./browser_model.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
+import { openTacticalGpu, TacticalGpuTrainer } from "./tactical_gpu.mjs";
 
 function packTacticalExample([frame, policy, selected], value, resolveToken) {
   if (!validActionIndex(selected, frame)) throw new Error("Invalid Tactical action index");
@@ -120,7 +121,7 @@ async function campaignExamples(chunks, current, schema, strategicTrainer) {
 
 async function fit(trainer, examples, seed, brain, epochStep = (model, data, epochSeed) => model.epoch(data, epochSeed)) {
   if (!examples.length) throw new Error(`No completed decisions for ${brain}`);
-  const initial_loss = trainer.meanLoss(examples);
+  const initial_loss = await trainer.meanLoss(examples);
   const epochs = [];
   for (let epoch = 1; epoch <= 3; epoch++) {
     const start = performance.now();
@@ -128,7 +129,36 @@ async function fit(trainer, examples, seed, brain, epochStep = (model, data, epo
     epochs.push([loss, performance.now() - start]);
     self.postMessage({ epoch, loss, brain });
   }
-  return { initial_loss, epochs, examples: examples.length, optimizer_steps: trainer.optimizer.step };
+  return { initial_loss, epochs, examples: examples.length };
+}
+
+async function fitTactical(tactical, schema, examples, seed, learningRate, tacticalEpoch) {
+  if (!examples.length) throw new Error("No completed decisions for Tactical");
+  const gpu = tacticalEpoch ? null : await openTacticalGpu().catch((error) => {
+    throw new Error(`Tactical WebGPU setup failed: ${error.message}`);
+  });
+  if (!gpu) {
+    const trainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
+    return { checkpoint: tactical, report: await fit(trainer, examples, seed, "Tactical", tacticalEpoch) };
+  }
+
+  const filters = ["internal", "out-of-memory", "validation"];
+  let trainer;
+  try {
+    for (const filter of filters) gpu.device.pushErrorScope(filter);
+    trainer = new TacticalGpuTrainer(gpu, schema, tactical, learningRate);
+    const report = await fit(trainer, examples, seed, "Tactical");
+    const checkpoint = await trainer.checkpoint();
+    const errors = await Promise.all(filters.map(() => gpu.device.popErrorScope()));
+    const error = errors.find(Boolean);
+    if (error) throw error;
+    return { checkpoint, report };
+  } catch (error) {
+    throw new Error(`Tactical WebGPU training failed: ${error.message}`);
+  } finally {
+    trainer?.destroy();
+    gpu.device.destroy();
+  }
 }
 
 async function verifyPinnedEngine(expectedEngineVersion) {
@@ -164,23 +194,23 @@ export async function trainCampaign({ model, chunks, seed, manifest, expectedEng
     const schema = campaignSchemaFor(manifest);
     const { strategic, tactical } = decodeCampaignModel(model, schema);
     const strategicTrainer = new StrategicTrainer(schema.strategic, strategic.weights, strategic.optimizer, learningRate);
-    const tacticalTrainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
     const examples = await campaignExamples(chunks, manifest, schema, strategicTrainer);
     const runReport = examples.strategic.length
       ? await fit(strategicTrainer, examples.strategic, seed, "Strategic")
-      : { initial_loss: 0, epochs: [], examples: 0, optimizer_steps: strategic.optimizer.step };
+      : { initial_loss: 0, epochs: [], examples: 0 };
     examples.strategic = null;
-    const combatReport = await fit(tacticalTrainer, examples.tactical, seed, "Tactical", tacticalEpoch);
+    const { checkpoint, report } = await fitTactical(tactical, schema, examples.tactical, seed, learningRate, tacticalEpoch);
     examples.tactical = null;
     const bytes = encodeCampaignModel(
       encodeBrowserModel(strategic.weights, strategic.optimizer, schema.strategic),
-      encodeBrowserModel(tactical.weights, tactical.optimizer, schema),
+      encodeBrowserModel(checkpoint.weights, checkpoint.optimizer, schema),
     );
     const strategicReport = Object.fromEntries(Object.entries(runReport).map(([key, value]) =>
       [`strategic_${key}`, value]));
     const { analyticsBytes } = examples;
     self.postMessage(
-      { bytes, analyticsBytes, ...(pinned ? { __pinned: pinned } : {}), ...combatReport, ...strategicReport },
+      { bytes, analyticsBytes, ...(pinned ? { __pinned: pinned } : {}), ...report, ...strategicReport,
+        optimizer_steps: checkpoint.optimizer.step, strategic_optimizer_steps: strategic.optimizer.step },
       [bytes, analyticsBytes],
     );
   } catch (error) {

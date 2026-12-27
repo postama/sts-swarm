@@ -1,13 +1,35 @@
 import { tacticalProgram } from "./tactical_gpu_program.mjs";
+import { exampleAt, tacticalBatches } from "./tactical_trainer.mjs";
 
 const persistentScalars = 2;
 const commandWords = 16;
 const workgroupSize = 64;
+export const gpuQueueDepth = 4;
 
 export async function openTacticalGpu() {
-  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" });
-  if (!adapter || adapter.info.isFallbackAdapter) throw new Error("The WebGPU benchmark requires a hardware adapter");
-  const device = await adapter.requestDevice();
+  const adapter = await globalThis.navigator?.gpu?.requestAdapter({ powerPreference: "high-performance" })
+    .catch(() => null);
+  if (adapter?.info?.isFallbackAdapter !== false) return null;
+  const { maxBufferSize, maxStorageBufferBindingSize } = adapter.limits;
+  const device = await adapter.requestDevice({ requiredLimits: { maxBufferSize, maxStorageBufferBindingSize } });
+  const gpu = { device };
+  device.addEventListener("uncapturederror", (event) => {
+    event.preventDefault();
+    gpu.error ??= event.error.message;
+  });
+  device.lost.then(({ message }) => { gpu.error ??= `device lost: ${message}`; });
+  try {
+    await prepareDevice(gpu, adapter.info);
+    if (gpu.error !== undefined) throw new Error(gpu.error);
+    return gpu;
+  } catch (error) {
+    device.destroy();
+    throw error;
+  }
+}
+
+async function prepareDevice(gpu, adapterInfo) {
+  const { device } = gpu;
   const response = await fetch(new URL("./tactical_gpu.wgsl", import.meta.url));
   if (!response.ok) throw new Error("Could not load the Tactical WebGPU shader");
   const module = device.createShaderModule({ code: await response.text() });
@@ -33,8 +55,21 @@ export async function openTacticalGpu() {
   const pipelines = new Map(await Promise.all(names.map(async (name) => [
     name, await device.createComputePipelineAsync({ layout, compute: { module, entryPoint: name } }),
   ])));
-  const { vendor, architecture, device: adapterDevice, description } = adapter.info;
-  return { device, bindLayout, pipelines, info: { vendor, architecture, device: adapterDevice, description } };
+  const { vendor, architecture, device: adapterDevice, description } = adapterInfo;
+  Object.assign(gpu, { bindLayout, pipelines, info: { vendor, architecture, device: adapterDevice, description } });
+}
+
+export function tacticalGpuFrames(examples, indices) {
+  return Array.from(indices, (index) => {
+    const { inputs, labels } = exampleAt(examples, index);
+    return { inputs, label: labels[0] };
+  });
+}
+
+function* sequentialBatches(length, batchSize) {
+  for (let start = 0; start < length; start += batchSize) {
+    yield Int32Array.from({ length: Math.min(batchSize, length - start) }, (_, i) => start + i);
+  }
 }
 
 export class TacticalGpuTrainer {
@@ -47,31 +82,36 @@ export class TacticalGpuTrainer {
     this.persistentWords = weights.length * 3 + persistentScalars;
     this.retired = [];
     this.buffers = {};
-    this.errors = [];
-    this.onError = ({ error }) => this.errors.push(error.message);
-    gpu.device.addEventListener("uncapturederror", this.onError);
-    const usage = GPUBufferUsage;
-    this.resize("values", this.persistentWords * 4, usage.STORAGE | usage.COPY_DST | usage.COPY_SRC);
-    const { queue } = gpu.device;
-    queue.writeBuffer(this.buffers.values, 0, weights);
-    queue.writeBuffer(this.buffers.values, weights.byteLength, optimizer.first);
-    queue.writeBuffer(this.buffers.values, weights.byteLength * 2, optimizer.second);
+    const { device } = gpu;
+    try {
+      this.resize("values", this.persistentWords * 4,
+        GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC);
+      device.queue.writeBuffer(this.buffers.values, 0, weights);
+      device.queue.writeBuffer(this.buffers.values, weights.byteLength, optimizer.first);
+      device.queue.writeBuffer(this.buffers.values, weights.byteLength * 2, optimizer.second);
+    } catch (error) {
+      this.destroy();
+      throw error;
+    }
   }
 
   resize(name, bytes, usage) {
     const old = this.buffers[name];
     if (old?.size >= bytes) return false;
     const { device } = this.gpu;
-    const size = Math.max(256, 2 ** Math.ceil(Math.log2(bytes)));
+    const limit = usage & GPUBufferUsage.STORAGE
+      ? device.limits.maxStorageBufferBindingSize : device.limits.maxBufferSize;
+    if (bytes > limit) throw new Error(`Tactical WebGPU ${name} requires ${bytes} bytes (device limit ${limit})`);
+    const size = Math.min(limit, Math.max(256, 2 ** Math.ceil(Math.log2(bytes))));
     const buffer = device.createBuffer({ label: `Tactical ${name}`, size, usage });
     this.buffers[name] = buffer;
     if (old) {
+      this.retired.push(old);
       if (name === "values") {
         const encoder = device.createCommandEncoder();
         encoder.copyBufferToBuffer(old, 0, buffer, 0, this.persistentWords * 4);
         device.queue.submit([encoder.finish()]);
       }
-      this.retired.push(old);
     }
     return true;
   }
@@ -83,7 +123,7 @@ export class TacticalGpuTrainer {
   async sync() {
     await this.gpu.device.queue.onSubmittedWorkDone();
     for (const buffer of this.retired.splice(0)) buffer.destroy();
-    if (this.errors.length) throw new Error(this.errors.join("\n"));
+    if (this.gpu.error !== undefined) throw new Error(this.gpu.error);
   }
 
   submit(frames, { training, step = training, loss = !training }) {
@@ -98,7 +138,12 @@ export class TacticalGpuTrainer {
     const { commands } = program;
     const stride = Math.max(commandWords, device.limits.minUniformBufferOffsetAlignment / 4);
     const headers = new Uint32Array(commands.length * stride);
-    for (const [i, [, , args]] of commands.entries()) headers.set(args, i * stride);
+    const limit = device.limits.maxComputeWorkgroupsPerDimension;
+    // The last command word is the row stride for dispatches that spill into Y.
+    for (const [i, [, count, args]] of commands.entries()) {
+      headers.set(args, i * stride);
+      headers[i * stride + commandWords - 1] = Math.min(limit, Math.ceil(count / workgroupSize)) * workgroupSize;
+    }
     const resized = [
       this.resize("values", program.size * 4, usage.STORAGE | usage.COPY_DST | usage.COPY_SRC),
       this.resize("grads", program.size * 4, usage.STORAGE | usage.COPY_DST | usage.COPY_SRC),
@@ -125,11 +170,41 @@ export class TacticalGpuTrainer {
       if (!count) continue;
       pass.setPipeline(pipelines.get(name));
       pass.setBindGroup(0, this.bindGroup, [i * stride * 4]);
-      pass.dispatchWorkgroups(Math.ceil(count / workgroupSize));
+      const workgroups = Math.ceil(count / workgroupSize);
+      pass.dispatchWorkgroups(Math.min(limit, workgroups), Math.ceil(workgroups / limit));
     }
     pass.end();
     queue.submit([encoder.finish()]);
     return { packMs: packed - start, submitMs: performance.now() - packed };
+  }
+
+  async batches(examples, batches, training, timing) {
+    let count = 0;
+    for (const batch of batches) {
+      const start = performance.now();
+      const frames = tacticalGpuFrames(examples, batch);
+      const materializeMs = performance.now() - start;
+      const { packMs, submitMs } = this.submit(frames, { training });
+      timing?.(materializeMs + packMs, submitMs);
+      if (++count % gpuQueueDepth === 0) await this.sync();
+    }
+    await this.sync();
+  }
+
+  async updateEpoch(examples, seed, batchSize, timing) {
+    await this.batches(examples, tacticalBatches(examples.length, seed, batchSize), true, timing);
+  }
+
+  async meanLoss(examples, batchSize = 16, timing) {
+    this.resetLoss();
+    await this.batches(examples, sequentialBatches(examples.length, batchSize), false, timing);
+    const [loss] = await this.read("values", this.persistentWords - 1, 1);
+    return loss / examples.length;
+  }
+
+  async epoch(examples, seed) {
+    await this.updateEpoch(examples, seed);
+    return this.meanLoss(examples);
   }
 
   async read(name, offset, length) {
@@ -142,6 +217,7 @@ export class TacticalGpuTrainer {
       encoder.copyBufferToBuffer(this.buffers[name], offset * 4, reader, 0, length * 4);
       device.queue.submit([encoder.finish()]);
       await reader.mapAsync(GPUMapMode.READ);
+      await this.sync();
       const values = new Float32Array(reader.getMappedRange()).slice();
       if (!values.every(Number.isFinite)) throw new Error(`Non-finite WebGPU ${name} readback`);
       return values;
@@ -160,7 +236,6 @@ export class TacticalGpuTrainer {
   }
 
   destroy() {
-    this.gpu.device.removeEventListener("uncapturederror", this.onError);
     for (const buffer of [...Object.values(this.buffers), ...this.retired]) buffer.destroy();
   }
 }

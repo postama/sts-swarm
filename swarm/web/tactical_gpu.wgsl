@@ -4,12 +4,14 @@ struct Command { words: array<vec4<u32>, 4> }
 @group(0) @binding(2) var<storage, read> data: array<u32>;
 @group(0) @binding(3) var<uniform> command: Command;
 fn arg(i: u32) -> u32 { return command.words[i / 4][i % 4]; }
+fn invocation(id: vec3<u32>) -> u32 { return id.x + id.y * arg(15); }
 fn number(i: u32) -> f32 { return bitcast<f32>(data[i]); }
 fn floatArg(i: u32) -> f32 { return bitcast<f32>(arg(i)); }
 
 @compute @workgroup_size(64)
 fn loadInput(@builtin(global_invocation_id) id: vec3<u32>) {
-  if (id.x < arg(0)) { values[arg(1) + id.x] = number(arg(2) + id.x); }
+  let index = invocation(id);
+  if (index < arg(0)) { values[arg(1) + index] = number(arg(2) + index); }
 }
 
 // Route table rows contain a destination span and a list of locally aligned
@@ -33,11 +35,11 @@ fn route(i: u32, backward: bool) {
 }
 @compute @workgroup_size(64)
 fn routeForward(@builtin(global_invocation_id) id: vec3<u32>) {
-  route(id.x, false);
+  route(invocation(id), false);
 }
 @compute @workgroup_size(64)
 fn routeBackward(@builtin(global_invocation_id) id: vec3<u32>) {
-  route(id.x, true);
+  route(invocation(id), true);
 }
 
 // Dense arguments are rows, input width, output width, input, kernel, bias,
@@ -48,41 +50,44 @@ fn denseGradient(i: u32) -> f32 {
 }
 @compute @workgroup_size(64)
 fn denseForward(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let columns = arg(2);
-  if (id.x >= arg(0) * columns) { return; }
-  let row = id.x / columns;
-  let col = id.x % columns;
+  if (index >= arg(0) * columns) { return; }
+  let row = index / columns;
+  let col = index % columns;
   var sum = 0.0;
   for (var i = 0u; i < arg(1); i++) {
     sum += values[arg(3) + row * arg(1) + i] * values[arg(4) + i * columns + col];
   }
   let y = sum + values[arg(5) + col];
   if (arg(7) == 0) {
-    values[arg(6) + id.x] = y;
+    values[arg(6) + index] = y;
   } else {
     // Float32 tanh already rounds to ±1 at ±10. Limit the intrinsic's
     // input because Metal can return a non-finite result for large values.
-    values[arg(6) + id.x] = select(tanh(clamp(y, -10.0, 10.0)), sign(y), abs(y) >= 10.0);
+    values[arg(6) + index] = select(tanh(clamp(y, -10.0, 10.0)), sign(y), abs(y) >= 10.0);
   }
 }
 @compute @workgroup_size(64)
 fn denseInputGradient(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let inputWidth = arg(1);
   let columns = arg(2);
-  if (id.x >= arg(0) * inputWidth) { return; }
-  let row = id.x / inputWidth;
-  let col = id.x % inputWidth;
+  if (index >= arg(0) * inputWidth) { return; }
+  let row = index / inputWidth;
+  let col = index % inputWidth;
   var sum = 0.0;
   for (var j = 0u; j < columns; j++) {
     sum += values[arg(4) + col * columns + j] * denseGradient(row * columns + j);
   }
-  grads[arg(3) + id.x] += sum;
+  grads[arg(3) + index] += sum;
 }
 @compute @workgroup_size(64)
 fn denseParameterGradient(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let columns = arg(2);
-  let inputRow = id.x / columns;
-  let column = id.x % columns;
+  let inputRow = index / columns;
+  let column = index % columns;
   if (inputRow > arg(1)) { return; }
   let bias = inputRow == arg(1);
   var sum = 0.0;
@@ -91,7 +96,7 @@ fn denseParameterGradient(@builtin(global_invocation_id) id: vec3<u32>) {
     if (!bias) { x = values[arg(3) + row * arg(1) + inputRow]; }
     sum += x * denseGradient(row * columns + column);
   }
-  let dest = select(arg(4) + id.x, arg(5) + column, bias);
+  let dest = select(arg(4) + index, arg(5) + column, bias);
   grads[dest] += sum;
 }
 
@@ -101,10 +106,11 @@ fn tokenWeight(token: u32) -> f32 {
 }
 @compute @workgroup_size(64)
 fn mechanicsPool(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let width = arg(2);
-  if (id.x >= arg(0) * width) { return; }
-  let group = id.x / width;
-  let col = id.x % width;
+  if (index >= arg(0) * width) { return; }
+  let group = index / width;
+  let col = index % width;
   var total = 0.0;
   var sum = 0.0;
   for (var t = data[arg(5) + group]; t < data[arg(5) + group + 1]; t++) {
@@ -112,69 +118,74 @@ fn mechanicsPool(@builtin(global_invocation_id) id: vec3<u32>) {
     total += weight;
     sum += weight * values[arg(3) + t * width + col];
   }
-  values[arg(7) + id.x] = sum / max(total, 1e-9);
+  values[arg(7) + index] = sum / max(total, 1e-9);
   if (col == 0) { values[arg(8) + group] = total; }
 }
 @compute @workgroup_size(64)
 fn mechanicsGradient(@builtin(global_invocation_id) id: vec3<u32>) {
-  if (id.x >= arg(1)) { return; }
-  let group = data[arg(6) + id.x];
+  let index = invocation(id);
+  if (index >= arg(1)) { return; }
+  let group = data[arg(6) + index];
   let width = arg(2);
-  let weight = tokenWeight(id.x) / values[arg(8) + group];
-  let score = values[arg(4) + id.x];
+  let weight = tokenWeight(index) / values[arg(8) + group];
+  let score = values[arg(4) + index];
   var scoreGradient = 0.0;
   for (var j = 0u; j < width; j++) {
-    let token = id.x * width + j;
+    let token = index * width + j;
     let pool = arg(7) + group * width + j;
     let dx = weight * grads[pool];
     grads[arg(3) + token] += dx;
     scoreGradient += dx * (values[arg(3) + token] - values[pool]);
   }
-  if (score >= -10.0 && score <= 10.0) { grads[arg(4) + id.x] += scoreGradient; }
+  if (score >= -10.0 && score <= 10.0) { grads[arg(4) + index] += scoreGradient; }
 }
 
 // RMSNorm arguments are rows, width, input, gamma, output, inverse RMS.
 @compute @workgroup_size(64)
 fn rmsInverse(@builtin(global_invocation_id) id: vec3<u32>) {
-  if (id.x >= arg(0)) { return; }
+  let index = invocation(id);
+  if (index >= arg(0)) { return; }
   var sum = 0.0;
   for (var j = 0u; j < arg(1); j++) {
-    let x = values[arg(2) + id.x * arg(1) + j];
+    let x = values[arg(2) + index * arg(1) + j];
     sum += x * x;
   }
-  values[arg(5) + id.x] = inverseSqrt(sum / f32(arg(1)) + 1e-6);
+  values[arg(5) + index] = inverseSqrt(sum / f32(arg(1)) + 1e-6);
 }
 @compute @workgroup_size(64)
 fn rmsForward(@builtin(global_invocation_id) id: vec3<u32>) {
-  if (id.x >= arg(0) * arg(1)) { return; }
-  values[arg(4) + id.x] = values[arg(2) + id.x] * values[arg(5) + id.x / arg(1)]
-    * values[arg(3) + id.x % arg(1)];
+  let index = invocation(id);
+  if (index >= arg(0) * arg(1)) { return; }
+  values[arg(4) + index] = values[arg(2) + index] * values[arg(5) + index / arg(1)]
+    * values[arg(3) + index % arg(1)];
 }
 @compute @workgroup_size(64)
 fn rmsInputGradient(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let width = arg(1);
-  if (id.x >= arg(0) * width) { return; }
-  let row = id.x / width;
+  if (index >= arg(0) * width) { return; }
+  let row = index / width;
   let scale = values[arg(5) + row];
   var dot = 0.0;
   for (var j = 0u; j < width; j++) {
-    let index = row * width + j;
-    dot += grads[arg(4) + index] * values[arg(3) + j] * values[arg(2) + index];
+    let cell = row * width + j;
+    dot += grads[arg(4) + cell] * values[arg(3) + j] * values[arg(2) + cell];
   }
   let correction = dot * scale * scale / f32(width);
-  grads[arg(2) + id.x] += scale * (grads[arg(4) + id.x] * values[arg(3) + id.x % width]
-    - values[arg(2) + id.x] * correction);
+  grads[arg(2) + index] += scale * (grads[arg(4) + index] * values[arg(3) + index % width]
+    - values[arg(2) + index] * correction);
 }
 @compute @workgroup_size(64)
 fn rmsParameterGradient(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let width = arg(1);
-  if (id.x >= width) { return; }
+  if (index >= width) { return; }
   var sum = 0.0;
   for (var row = 0u; row < arg(0); row++) {
-    let index = row * width + id.x;
-    sum += grads[arg(4) + index] * values[arg(2) + index] * values[arg(5) + row];
+    let cell = row * width + index;
+    sum += grads[arg(4) + cell] * values[arg(2) + cell] * values[arg(5) + row];
   }
-  grads[arg(3) + id.x] += sum;
+  grads[arg(3) + index] += sum;
 }
 
 // Attention pads only the score matrices within a minibatch. Entity tensors
@@ -193,8 +204,9 @@ fn attentionRow(frame: u32, head: u32, query: u32) -> u32 {
 }
 @compute @workgroup_size(64)
 fn attentionScores(@builtin(global_invocation_id) id: vec3<u32>) {
-  if (id.x >= pairCount()) { return; }
-  let pair = attentionPair(id.x);
+  let index = invocation(id);
+  if (index >= pairCount()) { return; }
+  let pair = attentionPair(index);
   if (pair.query >= pair.count || pair.key >= pair.count) { return; }
   let width = arg(1);
   let depth = width / arg(2);
@@ -202,26 +214,28 @@ fn attentionScores(@builtin(global_invocation_id) id: vec3<u32>) {
   let k = arg(7) + (pair.base + pair.key) * width + pair.head * depth;
   var dot = 0.0;
   for (var j = 0u; j < depth; j++) { dot += values[q + j] * values[k + j]; }
-  values[arg(9) + id.x] = dot * inverseSqrt(f32(depth));
+  values[arg(9) + index] = dot * inverseSqrt(f32(depth));
 }
 @compute @workgroup_size(64)
 fn attentionWeights(@builtin(global_invocation_id) id: vec3<u32>) {
-  if (id.x >= pairCount()) { return; }
-  let pair = attentionPair(id.x);
+  let index = invocation(id);
+  if (index >= pairCount()) { return; }
+  let pair = attentionPair(index);
   if (pair.query >= pair.count || pair.key >= pair.count) { return; }
-  let row = id.x - pair.key;
+  let row = index - pair.key;
   var highest = -3.402823e38;
   for (var k = 0u; k < pair.count; k++) { highest = max(highest, values[arg(9) + row + k]); }
   var total = 0.0;
   for (var k = 0u; k < pair.count; k++) { total += exp(values[arg(9) + row + k] - highest); }
-  values[arg(10) + id.x] = exp(values[arg(9) + id.x] - highest) / total;
+  values[arg(10) + index] = exp(values[arg(9) + index] - highest) / total;
 }
 @compute @workgroup_size(64)
 fn attentionMix(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let width = arg(1);
-  let entity = id.x / width;
+  let entity = index / width;
   if (entity >= data[arg(4) + arg(0)]) { return; }
-  let column = id.x % width;
+  let column = index % width;
   let frame = data[arg(5) + entity];
   let base = data[arg(4) + frame];
   let count = data[arg(4) + frame + 1] - base;
@@ -230,12 +244,13 @@ fn attentionMix(@builtin(global_invocation_id) id: vec3<u32>) {
   for (var k = 0u; k < count; k++) {
     sum += values[arg(10) + row + k] * values[arg(8) + (base + k) * width + column];
   }
-  values[arg(11) + id.x] = sum;
+  values[arg(11) + index] = sum;
 }
 @compute @workgroup_size(64)
 fn attentionScoreGradient(@builtin(global_invocation_id) id: vec3<u32>) {
-  if (id.x >= pairCount()) { return; }
-  let pair = attentionPair(id.x);
+  let index = invocation(id);
+  if (index >= pairCount()) { return; }
+  let pair = attentionPair(index);
   if (pair.query >= pair.count || pair.key >= pair.count) { return; }
   let width = arg(1);
   let depth = width / arg(2);
@@ -245,14 +260,15 @@ fn attentionScoreGradient(@builtin(global_invocation_id) id: vec3<u32>) {
   for (var j = 0u; j < depth; j++) {
     dot += grads[arg(11) + q + j] * (values[arg(8) + k + j] - values[arg(11) + q + j]);
   }
-  grads[arg(9) + id.x] = values[arg(10) + id.x] * dot * inverseSqrt(f32(depth));
+  grads[arg(9) + index] = values[arg(10) + index] * dot * inverseSqrt(f32(depth));
 }
 @compute @workgroup_size(64)
 fn attentionGradient(@builtin(global_invocation_id) id: vec3<u32>) {
+  let index = invocation(id);
   let width = arg(1);
-  let entity = id.x / width;
+  let entity = index / width;
   if (entity >= data[arg(4) + arg(0)]) { return; }
-  let column = id.x % width;
+  let column = index % width;
   let frame = data[arg(5) + entity];
   let base = data[arg(4) + frame];
   let count = data[arg(4) + frame + 1] - base;
@@ -269,16 +285,16 @@ fn attentionGradient(@builtin(global_invocation_id) id: vec3<u32>) {
     dk += grads[arg(9) + opposite] * values[arg(6) + otherIndex];
     dv += values[arg(10) + opposite] * grads[arg(11) + otherIndex];
   }
-  grads[arg(6) + id.x] += dq;
-  grads[arg(7) + id.x] += dk;
-  grads[arg(8) + id.x] += dv;
+  grads[arg(6) + index] += dq;
+  grads[arg(7) + index] += dk;
+  grads[arg(8) + index] += dv;
 }
 
 // One policy and value loss per board. The policy target can have zero mass
 // on some legal actions. The value head uses sigmoid and weighted MSE.
 @compute @workgroup_size(64)
 fn objective(@builtin(global_invocation_id) id: vec3<u32>) {
-  let frame = id.x;
+  let frame = invocation(id);
   if (frame >= arg(0)) { return; }
   let start = data[arg(1) + frame];
   let end = data[arg(1) + frame + 1];
@@ -333,7 +349,7 @@ fn clipGradient(@builtin(local_invocation_index) i: u32) {
 }
 @compute @workgroup_size(64)
 fn adam(@builtin(global_invocation_id) id: vec3<u32>) {
-  let i = id.x;
+  let i = invocation(id);
   let size = arg(0);
   if (i >= size) { return; }
   let gradient = grads[i] * values[arg(2)];

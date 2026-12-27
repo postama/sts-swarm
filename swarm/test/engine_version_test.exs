@@ -22,6 +22,9 @@ defmodule SpireSwarm.EngineVersionTest do
           "swarm/web/browser_model.mjs",
           "swarm/web/campaign_experience.mjs",
           "swarm/web/strategic_schema.mjs",
+          "swarm/web/tactical_gpu.mjs",
+          "swarm/web/tactical_gpu_program.mjs",
+          "swarm/web/tactical_gpu.wgsl",
           "swarm/web/tactical_trainer.mjs"
         ] do
       assert path in resources

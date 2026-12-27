@@ -18,9 +18,9 @@ The repository is organized into two sibling packages with strict boundaries:
   Web Workers.
 - **[`swarm/`](swarm/README.md) — Browser-native P2P compute & learning swarm (`:spire_swarm`):**
   Pairs `spire_wasm` Web Workers (simulation, MCTS, and Float32 inference) with
-  Tactical and Strategic Transformer training in Web Workers using
-  `Float32Array` autograd and Adam. Elixir/OTP/Popcorn coordinates peers and
-  work over WebRTC DataChannels. The Svelte PWA uses a Cloudflare Workers and
+  Transformer training in Web Workers. Tactical uses hardware WebGPU or the
+  CPU trainer, and Strategic uses the CPU trainer. Elixir/OTP/Popcorn coordinates
+  peers and work over WebRTC DataChannels. The Svelte PWA uses a Cloudflare Workers and
   SQLite Durable Object signaling relay with same-origin TURN.
 
 ## Quick Start & Verification

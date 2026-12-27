@@ -1,21 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "./campaign_model.mjs";
 import { createSharedDictionary, frameInputs, materializeFrame, packFrame } from "./experience_inputs.mjs";
-import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 import { StrategicTrainer } from "./strategic_trainer.mjs";
 import { sumTacticalGradients, tacticalShardGradient } from "./tactical_shards.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
+import { defaultArch, makeRoundChunks } from "./train_worker_fixture.mjs";
 
-const wasmBytes = await readFile(new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url));
-await initWasm({ module_or_path: wasmBytes });
-warmup_catalog();
-
-const defaultArch = { width: 16, heads: 2, layers: 1 };
 const defaultSchema = campaignSchemaFor(defaultArch);
 
 // Reported losses can differ in their last few bits across runtimes.
@@ -58,54 +52,14 @@ async function runTrainWorker({ model, chunks, seed, manifest }) {
     else done.resolve(msg);
   };
   try {
-    await workerHandler({ data: { model: model.slice(0), chunks, seed, manifest } });
-    const result = await done.promise;
+    const [, result] = await Promise.all([
+      workerHandler({ data: { model: model.slice(0), chunks, seed, manifest } }),
+      done.promise,
+    ]);
     return { result, progress };
   } finally {
     currentListener = null;
   }
-}
-
-async function makeRoundChunks({ seriesId, round, rounds, startSeed, count, modelBytes, replayRounds = 3, character = "all" }) {
-  const modelRevision = await sha256(modelBytes);
-  const modelU8 = new Uint8Array(modelBytes);
-  const manifest = {
-    id: `${seriesId}:r${round}`,
-    series_id: seriesId,
-    round,
-    rounds,
-    phase: "train",
-    workload: "campaign_self_play",
-    chunk_size: 1,
-    chunk_count: count,
-    start_seed: startSeed,
-    ascension: 0,
-    character,
-    simulations: 1,
-    ...defaultArch,
-    learning_rate: 0.003,
-    tactical_replay_rounds: replayRounds,
-    strategic_replay_rounds: 1,
-    model_revision: modelRevision,
-  };
-  const chunks = [];
-  for (let i = 0; i < count; i++) {
-    const seed = startSeed + i;
-    const { raw, summary } = JSON.parse(
-      run_campaign(
-        JSON.stringify({ seed, simulations: 1, ascension: 0, evaluation: false, character, ...defaultArch }),
-        modelU8,
-      ),
-    );
-    const gz = gzipSync(Buffer.from(raw, "utf8")).toString("base64");
-    chunks.push({
-      bytes: encodeCampaignExperience(manifest, i, gz),
-      manifest,
-      result: { chunk_index: i, summary },
-      raw,
-    });
-  }
-  return { manifest, chunks };
 }
 
 test("single-round multi-character training matches authoritative baseline digests and losses", async () => {
@@ -564,4 +518,62 @@ test("rejects duplicate chunks, out-of-window rounds, missing current chunks, an
     runTrainWorker({ model: modelBytes, chunks: base, seed: 701, manifest: { ...manifest, phase: "eval" } }),
     /Training requires train-phase experience/,
   );
+});
+
+test("live Tactical worker selects CPU fallback and reports hardware WebGPU setup failures", async (t) => {
+  const architecture = { width: 8, heads: 1, layers: 1 };
+  const model = freshCampaignModel(101, campaignSchemaFor(architecture));
+  const { manifest, chunks: [chunk] } = await makeRoundChunks({
+    seriesId: "adapter-selection", round: 1, rounds: 1, startSeed: 101,
+    count: 1, modelBytes: model, architecture, character: "ironclad",
+  });
+  const train = () => runTrainWorker({ model, manifest, seed: manifest.start_seed, chunks: [chunk] });
+  const cpu = await train();
+  assert.ok(cpu.result.optimizer_steps > 0);
+
+  for (const [label, gpu] of [
+    ["missing navigator.gpu", undefined],
+    ["no adapter", { requestAdapter: async () => null }],
+    ["adapter request rejected", { requestAdapter: async () => { throw new Error("adapter unavailable"); } }],
+    ...[true, undefined, null, 0].map((isFallbackAdapter) => [
+      `adapter hardware flag ${isFallbackAdapter}`,
+      { requestAdapter: async () => ({
+        info: { isFallbackAdapter },
+        requestDevice: () => assert.fail("Unverified hardware must not open a device"),
+      }) },
+    ]),
+  ]) {
+    await t.test(label, async (subtest) => {
+      subtest.mock.getter(globalThis, "navigator", () => ({ gpu }));
+      const fallback = await train();
+      assert.deepEqual(fallback.result.bytes, cpu.result.bytes);
+      assert.deepEqual(fallback.result.analyticsBytes, cpu.result.analyticsBytes);
+      assert.deepEqual(fallback.progress, cpu.progress);
+    });
+  }
+
+  function mockHardware(subtest, requestDevice) {
+    const requestAdapter = async () => ({
+      info: { isFallbackAdapter: false },
+      limits: { maxBufferSize: 256, maxStorageBufferBindingSize: 256 },
+      requestDevice,
+    });
+    subtest.mock.getter(globalThis, "navigator", () => ({ gpu: { requestAdapter } }));
+  }
+
+  await t.test("hardware device request failure is reported", async (subtest) => {
+    const requestDevice = subtest.mock.fn(async () => { throw new Error("device unavailable"); });
+    mockHardware(subtest, requestDevice);
+    await assert.rejects(train(), /Tactical WebGPU setup failed: device unavailable/);
+    assert.equal(requestDevice.mock.callCount(), 1);
+  });
+
+  await t.test("shader load failure is reported and destroys the opened device", async (subtest) => {
+    const lost = Promise.withResolvers();
+    const destroy = subtest.mock.fn(() => lost.resolve({ message: "destroyed" }));
+    mockHardware(subtest, async () => Object.assign(new EventTarget(), { destroy, lost: lost.promise }));
+    subtest.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
+    await assert.rejects(train(), /Tactical WebGPU setup failed: Could not load the Tactical WebGPU shader/);
+    assert.equal(destroy.mock.callCount(), 1);
+  });
 });

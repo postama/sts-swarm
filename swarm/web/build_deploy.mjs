@@ -37,16 +37,13 @@ try {
   if (ui.status !== 0) throw new Error("Vite build failed. Install UI dependencies with npm ci --prefix ui.");
 
   const { engine_version: engineVersion } = JSON.parse(await readFile(join(web, "engine-version.json"), "utf8"));
-  const runtimeAssets = ["control_vm.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
-  for (const asset of ["engine-version.json", ...runtimeAssets]) {
-    const dest = join(staging, asset);
-    await mkdir(dirname(dest), { recursive: true });
-    await copyFile(join(web, asset), dest);
-  }
-  for (const asset of ["engine-version.json", ...runtimeAssets]) {
-    const versioned = join(staging, "engine", engineVersion, asset);
-    await mkdir(dirname(versioned), { recursive: true });
-    await copyFile(join(web, asset), versioned);
+  const runtimeAssets = ["engine-version.json", "control_vm.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
+  for (const directory of [staging, join(staging, "engine", engineVersion)]) {
+    for (const asset of runtimeAssets) {
+      const dest = join(directory, asset);
+      await mkdir(dirname(dest), { recursive: true });
+      await copyFile(join(web, asset), dest);
+    }
   }
   await cp(join(web, "out"), join(staging, "out"), { recursive: true });
   await writeFile(join(staging, "_headers"), `/*
@@ -61,7 +58,8 @@ try {
     .filter((asset) => asset.startsWith("index-") || asset.startsWith("observer-") || asset.startsWith("controller-") || asset.startsWith("session-") || asset.startsWith("behavior_patterns-"))
     .sort();
   const observerBootAssets = ["/control_vm.mjs", ...(await cookedAssets()).map((asset) => `/${asset}`)];
-  await writeFile(join(staging, "control-sw.js"), controlServiceWorker(shellAssets, engineVersion, observerBootAssets));
+  await writeFile(join(staging, "control-sw.js"),
+    controlServiceWorker(shellAssets, engineVersion, observerBootAssets, runtimeAssets));
   await rm(dist, { recursive: true, force: true });
   await rename(staging, dist);
 } finally {

@@ -2,6 +2,7 @@ defmodule SpireSwarm.EngineVersion do
   @moduledoc false
 
   @root Path.expand("../../..", __DIR__)
+  @tactical_gpu_pattern "swarm/web/tactical_gpu{.mjs,_program.mjs,.wgsl}"
   @patterns [
     "sim/Cargo.toml",
     "sim/Cargo.lock",
@@ -12,6 +13,7 @@ defmodule SpireSwarm.EngineVersion do
     "swarm/web/{protocol,replay,replay_worker,control_vm,rust_engine}.mjs",
     "swarm/web/rust_wasm/{spire_wasm.js,spire_wasm_bg.wasm}",
     # Browser compute assets listed in web/hosting.mjs.
+    @tactical_gpu_pattern,
     "swarm/web/{blobs,tactical_experience,tactical_experience_worker,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
     "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,strategic_vocabulary,playable_categories,experience_inputs}.mjs"
   ]
@@ -26,6 +28,7 @@ defmodule SpireSwarm.EngineVersion do
     "swarm/web/{tactical_schema,strategic_schema,strategic_vocabulary,playable_categories}.mjs"
   ]
   @trainer_patterns [
+    @tactical_gpu_pattern,
     "swarm/web/{blobs,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
     "swarm/web/{campaign_experience,campaign_model,strategic_schema,strategic_trainer,strategic_vocabulary,playable_categories,experience_inputs}.mjs"
   ]

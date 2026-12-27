@@ -4,11 +4,10 @@ import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "../
 import { createSharedDictionary, materializeFrame, packFrame } from "../experience_inputs.mjs";
 import { TacticalShardPool, tacticalShardGradient } from "../tactical_shards.mjs";
 import { TacticalTrainer, tacticalBatches } from "../tactical_trainer.mjs";
-import { TacticalGpuTrainer, openTacticalGpu } from "./tactical_gpu.mjs";
+import { TacticalGpuTrainer, gpuQueueDepth, openTacticalGpu, tacticalGpuFrames } from "../tactical_gpu.mjs";
 
 const batchSize = 16;
 const epochs = 3;
-const gpuQueueDepth = 4;
 
 async function loadWorkload(url) {
   const response = await fetch(url);
@@ -52,13 +51,6 @@ function gpuTrainer(gpu, { schema, tactical, manifest }) {
   return new TacticalGpuTrainer(gpu, schema, tactical, manifest.learning_rate);
 }
 
-function framesFor(examples, indices) {
-  return Array.from(indices, (index) => {
-    const { inputs, labels } = examples.get(index);
-    return { inputs, label: labels[0] };
-  });
-}
-
 function difference(a, b) {
   let maxAbs = 0, maxReference = 0, d2 = 0, r2 = 0;
   let index = 0;
@@ -86,7 +78,7 @@ async function verifySaturation(gpu, workload) {
   const cpu = cpuTrainer(workload);
   cpu.layers.action_features.bias.set([48, -48]);
   cpu.layers.policy_logits.kernel.set([0.125, -0.125]);
-  const [frame] = framesFor(workload.examples, [0]);
+  const [frame] = tacticalGpuFrames(workload.examples, [0]);
   const expected = cpu.forward(frame.inputs, [frame.label]).loss;
   const trainer = gpuTrainer(gpu, { ...workload, tactical: cpu });
   try {
@@ -105,7 +97,7 @@ async function verifySaturation(gpu, workload) {
 async function verify(gpu, workload) {
   const { examples, manifest, schema } = workload;
   const indices = tacticalBatches(examples.length, manifest.start_seed + 1, batchSize).next().value;
-  const frames = framesFor(examples, indices);
+  const frames = tacticalGpuFrames(examples, indices);
   const cpu = cpuTrainer(workload);
   const trainer = gpuTrainer(gpu, workload);
   try {
@@ -198,43 +190,22 @@ async function runGpu(gpu, workload) {
   let updateMs = 0, diagnosticMs = 0;
   let updatePackMs = 0, updateSubmitMs = 0, diagnosticPackMs = 0, diagnosticSubmitMs = 0;
   const losses = [];
-  async function batches(indices, training) {
-    let count = 0;
-    for (const batch of indices) {
-      const materializeStart = performance.now();
-      const frames = framesFor(examples, batch);
-      const materializeMs = performance.now() - materializeStart;
-      const { packMs, submitMs } = trainer.submit(frames, { training });
-      if (training) {
-        updatePackMs += materializeMs + packMs;
-        updateSubmitMs += submitMs;
-      } else {
-        diagnosticPackMs += materializeMs + packMs;
-        diagnosticSubmitMs += submitMs;
-      }
-      if (++count % gpuQueueDepth === 0) await trainer.sync();
-    }
-    await trainer.sync();
-  }
-  function* sequentialBatches() {
-    for (let start = 0; start < examples.length; start += batchSize) {
-      const count = Math.min(batchSize, examples.length - start);
-      yield Int32Array.from({ length: count }, (_, i) => start + i);
-    }
-  }
   async function diagnose() {
     const before = performance.now();
-    trainer.resetLoss();
-    await batches(sequentialBatches(), false);
-    const [loss] = await trainer.read("values", trainer.persistentWords - 1, 1);
-    losses.push(loss / examples.length);
+    losses.push(await trainer.meanLoss(examples, batchSize, (packMs, submitMs) => {
+      diagnosticPackMs += packMs;
+      diagnosticSubmitMs += submitMs;
+    }));
     diagnosticMs += performance.now() - before;
   }
   try {
     await diagnose();
     for (let epoch = 1; epoch <= epochs; epoch++) {
       const before = performance.now();
-      await batches(tacticalBatches(examples.length, manifest.start_seed + epoch, batchSize), true);
+      await trainer.updateEpoch(examples, manifest.start_seed + epoch, batchSize, (packMs, submitMs) => {
+        updatePackMs += packMs;
+        updateSubmitMs += submitMs;
+      });
       updateMs += performance.now() - before;
       await diagnose();
     }
@@ -266,7 +237,7 @@ async function runLimitedFit(gpu, workload, { budgetMs, updates, backend }) {
         if (cpu) {
           await pool.update(cpu, examples, batch);
         } else {
-          trainer.submit(framesFor(examples, batch), { training: true });
+          trainer.submit(tacticalGpuFrames(examples, batch), { training: true });
           if ((steps + 1) % gpuQueueDepth === 0) await trainer.sync();
         }
         steps++;
@@ -288,6 +259,7 @@ async function runLimitedFit(gpu, workload, { budgetMs, updates, backend }) {
 
 const start = performance.now();
 const gpu = await openTacticalGpu();
+if (!gpu) throw new Error("The WebGPU benchmark requires a hardware adapter");
 const gpuSetupMs = performance.now() - start;
 
 self.runTacticalFit = async (url, { checkOnly = false, budgetMs, updates, fitEpochs, backend } = {}) => {

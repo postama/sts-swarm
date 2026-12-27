@@ -5,7 +5,11 @@ Browsers run the deterministic Rust simulator (`spire_wasm`) in Web Workers,
 exchange manifests, chunks, models, and experience blobs over WebRTC
 DataChannels, and retain the Elixir/OTP/Popcorn (`:spire_swarm`) runtime shell.
 Full-Run Self-Play trains Tactical (combat MCTS) and Strategic (full-run
-PPO-Clip + GAE) models in Web Workers using `Float32Array` autograd and Adam.
+PPO-Clip + GAE) models in Web Workers. Tactical uses hardware WebGPU when
+available and deterministic CPU training otherwise. Strategic uses CPU
+training. Both Tactical backends use the same SWC2 format for weights and
+Adam state. Training can produce different floating-point values across
+backends.
 Peers store training artifacts locally in IndexedDB.
 
 ## Unified Browser App (PWA)
@@ -83,6 +87,8 @@ SQLite-backed `SignalingRoom` Durable Object for peer discovery and WebRTC
 SDP/ICE signaling. The build writes `/engine-version.json` with the compiled
 simulator and browser compute fingerprint. The PWA reads it at startup, and
 compute peers check it against their WASM runtime before claiming chunks.
+The Service Worker caches pinned compute assets, including the Tactical
+WebGPU shader, when requested and serves cached copies if the network fails.
 
 The signaling relay announces engine changes across versions. Browsers verify
 the deployment, finish and publish in-flight work, then reload and rejoin with
@@ -860,8 +866,10 @@ node web/resilience_test.mjs --headless --skip-build
 node web/mesh_endurance_test.mjs --headless
 node web/compute_endurance_test.mjs --headless --skip-build
 node web/campaign_learn_test.mjs --headless --skip-build
+node web/train_worker_webgpu_test.mjs --headless --skip-build
 ```
 
+The Tactical WebGPU integration test requires a hardware WebGPU adapter.
 Set `SWARM_WORKSPACE_ARTIFACTS` to capture desktop, tablet, and phone
 views of a live campaign with independent contributors.
 
