@@ -1334,6 +1334,104 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "comparison fixture for Tactical search changes"]
+    fn measure_tactical_tree() {
+        use crate::nn::{expected_weight_count, ModelConfig};
+        use crate::tensor::tactical_vocab;
+
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let vocab_size = tactical_vocab().vocab_size();
+        let model = Stw2Model::from_weights(
+            ModelConfig {
+                width: 16,
+                heads: 2,
+                layers: 1,
+                vocab_size,
+                adam_step: 0,
+            },
+            &vec![0.0; expected_weight_count(16, 1, vocab_size)],
+        )
+        .unwrap();
+
+        // Count card plays and completed turns at each inference leaf. The history
+        // sequence number persists across turns even though the entries are cleared.
+        for enemy_hp in [1, 30] {
+            let (mut combat, _) = courier_combat_fixture(
+                &cat,
+                &[
+                    "BGStrike_R",
+                    "BGStrike_R",
+                    "BGStrike_R",
+                    "BGDefend_R",
+                    "BGDefend_R",
+                ],
+                10,
+                None,
+            );
+            combat.state.potions.clear();
+            combat.state.potion_deck = None;
+            combat.state.powers.clear();
+            let enemy = combat.state.actors.get_mut(&combat.enemy_order[0]).unwrap();
+            enemy.max_hp = enemy.max_hp.max(enemy_hp);
+            enemy.hp = enemy_hp;
+
+            if enemy_hp == 30 {
+                combat.state.actors.get_mut("p").unwrap().energy = 1;
+                combat.energy_per_turn = 1;
+            }
+
+            let mut ctx = FastInferenceContext::new();
+            let mut evals = 0;
+            let mut forced_evals = 0;
+            let mut max_plies = 0;
+            let mut guide =
+                |c: &Combat, actions: &[CombatActionRef], previews: &[ActionPreview]| {
+                    evals += 1;
+                    forced_evals += usize::from(actions.len() == 1);
+                    let plays = c.state.next_card_history - combat.state.next_card_history;
+                    max_plies = max_plies.max(c.turn - combat.turn + plays as usize);
+                    let frame = prepare_combat_fast_frame(c, actions, previews, cache)?;
+                    let pred = model.predict_fast_frame(&frame, &mut ctx)?;
+                    Ok(SearchGuideOutput::from(pred))
+                };
+            let result = run_search_direct(
+                &combat,
+                None,
+                None,
+                &mut Rng::new(42),
+                &mut guide,
+                &SearchConfig {
+                    simulations: 64,
+                    depth: 4,
+                    ..Default::default()
+                },
+                cache,
+            )
+            .unwrap();
+            let effective_branching = 1.0 / result.policy.iter().map(|p| p * p).sum::<f64>();
+            // The extra root copies in this fixture are Strike c2/c3 and Defend c5.
+            let duplicate_visit_mass: f64 = result
+                .visits
+                .iter()
+                .zip(&result.policy)
+                .filter_map(|((action, _), p)| match action {
+                    CombatActionRef::Play(play)
+                        if matches!(play.copy.as_str(), "c2" | "c3" | "c5") =>
+                    {
+                        Some(p)
+                    }
+                    _ => None,
+                })
+                .sum();
+            let visits: Vec<_> = result.visits.iter().map(|(_, n)| *n).collect();
+            eprintln!(
+                "HP {enemy_hp}: root visits {visits:?}, duplicate visit mass {duplicate_visit_mass:.6}, effective branching {effective_branching:.6}, NN evals {evals}, forced evals {forced_evals}, max play/end-turn plies at inference {max_plies}"
+            );
+        }
+    }
+
+    #[test]
     fn courier_suspension_backs_up_continuation_estimate_and_never_terminal_loss() {
         let cat = load_board_game_catalog();
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
