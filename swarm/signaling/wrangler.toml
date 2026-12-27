@@ -6,7 +6,7 @@ compatibility_date = "2026-12-04"
 directory = "../dist"
 binding = "ASSETS"
 html_handling = "none"
-run_worker_first = ["/", "/rooms/*", "/blobs/*", "/turn-credentials"]
+run_worker_first = ["/", "/rooms/*", "/turn-credentials"]
 
 [[durable_objects.bindings]]
 name = "ROOMS"

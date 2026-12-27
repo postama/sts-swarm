@@ -133,13 +133,6 @@ requests with HTTP 403), issues 24-hour credentials, and clients automatically
 refresh credentials after 12 hours (falling back to Cloudflare STUN if
 unavailable).
 
-### Optional Cloudflare R2 Storage
-
-Browser self-play uses IndexedDB and WebRTC peer transfers. The standalone
-HTTP blob and index endpoints return HTTP 501 by default. To enable them,
-bind `SWARM_BLOBS` in `signaling/wrangler.toml` and gate `PUT /blobs/:hash`
-appropriately before public exposure.
-
 ## Protocol, Persistence & Browser Model
 
 - **Strict `engine_version` isolation:** A compile-time SHA-256 fingerprint
@@ -1058,8 +1051,5 @@ ambiguous or incomplete observations, and directional reversal.
 - **Cooperative Multiplayer (2–4 Players):** Extend the simulator, unified
   parameter-shared models, and swarm self-play/inspector to cooperative 2–4
   player board-game runs.
-- **Optional R2 `PUT /blobs/:hash` auth:** Keep `SWARM_BLOBS` unbound unless
-  needed; gate `PUT /blobs/:hash` with Cloudflare WAF/Access or signed upload
-  tokens before enabling publicly.
 - **Cross-browser determinism:** Compare canonical experience and transport
   hashes for repeated self-play across browser engines.

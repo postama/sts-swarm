@@ -7,7 +7,6 @@
 /web/browser-report.json
 /web/engine-version.json
 /web/swarm-report.json
-/.swarm-store/
 /dist/
 /.wrangler/
 /web/node_modules/

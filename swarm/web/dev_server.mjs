@@ -1,7 +1,5 @@
-import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
-import { localDurability } from "../signaling/storage_local.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
 const { values: options } = parseArgs({
@@ -13,7 +11,6 @@ const { values: options } = parseArgs({
 });
 
 const files = await loadSwarmAssets(options["skip-build"]);
-const store = resolve(process.env.SWARM_STORE_DIR ?? join(import.meta.dirname, "../.swarm-store"));
 const { origin } = await serve(files, {
   host: options.host,
   port: Number(options.port),
@@ -23,6 +20,5 @@ const { origin } = await serve(files, {
       return asset ? JSON.parse(asset.raw).engine_version : null;
     },
   }),
-  handleRequest: localDurability(store),
 });
 console.log(`Swarm control available at ${origin}/control.html`);
