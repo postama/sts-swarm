@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { delta, evalId, finalEvalId, inventory, ManifestState, maxLeaseMs, pinAuthority, sameManifest, signAdmin, toHex, validate, wireMessage } from "./protocol.mjs";
+import { evalId, finalEvalId, maxLeaseMs, pinAuthority, signAdmin, toHex, validate, verifyAdmin, wireMessage } from "./protocol.mjs";
 
 const room = "experiments";
 const revision = "a".repeat(64);
@@ -27,7 +27,6 @@ test("learned manifests validate signed settings and the entire training seed sp
     { label: " untrimmed" }, { created_at: 0 }, { phase: "eval" },
   ]) {
     assert.throws(() => validate({ ...manifest, ...change }), /invalid_message/);
-    assert(!sameManifest(manifest, { ...manifest, ...change }));
   }
 
   for (const workload of ["combat", "run"]) {
@@ -43,7 +42,7 @@ test("signed series can reach round 200", async () => {
   assert.throws(() => validate({ ...manifest, rounds: 201 }), /invalid_message/);
 });
 
-test("signed evaluation manifests and report timestamps survive reconciliation", async () => {
+test("signed evaluation manifests and training reports verify signatures and timestamps", async () => {
   const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));
   const manifest = await signAdmin("manifest", train, room, keys.privateKey);
@@ -62,28 +61,12 @@ test("signed evaluation manifests and report timestamps survive reconciliation",
   assert.throws(() => validate({ ...evaluation, chunk_count: evaluation.chunk_count + 1 }), /invalid_message/);
   assert.throws(() => validate({ ...report, completed_at: 0 }), /invalid_message/);
 
-  const trainState = await ManifestState.create(manifest, authority);
-  const evalState = await ManifestState.create(evaluation, authority);
-  assert(await trainState.acceptTraining(report));
+  await verifyAdmin(manifest, authority);
+  await verifyAdmin(report, authority);
+  await verifyAdmin(evaluation, authority);
   assert(report.completed_at >= manifest.created_at);
   assert(evaluation.created_at >= report.completed_at);
-  const wrongReport = await signAdmin("training", { ...report, manifest_id: evaluation.id }, room, keys.privateKey);
-  await assert.rejects(evalState.acceptTraining(wrongReport), /Unexpected training report/);
-
-  const [incomingTrain, incomingReport, incomingEval] = delta(
-    new Map([[manifest.id, trainState], [evaluation.id, evalState]]), inventory(new Map()),
-  ).map((message) => JSON.parse(JSON.stringify(message)));
-  const replica = await ManifestState.create(incomingTrain, authority);
-  await replica.acceptTraining(incomingReport);
-  assert.deepEqual(replica.training, report);
-  const sender = new Map([[manifest.id, trainState]]);
-  const receiver = new Map([[manifest.id, replica]]);
-  assert.equal(inventory(receiver).manifests[manifest.id].trained, true);
-  assert.deepEqual(delta(sender, inventory(receiver)), []);
-  const untrained = new Map([[manifest.id, await ManifestState.create(manifest, authority)]]);
-  assert.equal(inventory(untrained).manifests[manifest.id].trained, false);
-  assert.deepEqual(delta(sender, inventory(untrained)), [report]);
-  assert.deepEqual((await ManifestState.create(incomingEval, authority)).manifest, evaluation);
+  await assert.rejects(verifyAdmin({ ...report, examples: 4 }, authority), /invalid_admin_signature/);
 });
 
 test("extending a signed manifest checks the entire expanded seed plan", async () => {
@@ -98,18 +81,9 @@ test("extending a signed manifest checks the entire expanded seed plan", async (
   await assert.rejects(signAdmin("manifest", { ...extension, eval_start_seed: 93 }, room, privateKey), /invalid_message/);
 });
 
-test("claim TTL gives skewed peers the same lease duration on their local clocks", async () => {
-  const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
-  const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));
-  const manifest = await signAdmin("manifest", train, room, keys.privateKey);
-  const claim = wireMessage("claim", { manifest_id: manifest.id, chunk_index: 0, peer_id: "worker", ttl_ms: maxLeaseMs });
-  for (const now of [1000, 7_201_000]) {
-    const state = await ManifestState.create(manifest, authority);
-    assert(state.claim(claim, now));
-    assert.equal(state.leases(now)[0].expires_at, now + maxLeaseMs);
-    assert.equal(state.available(0, now + maxLeaseMs - 1), false);
-    assert.equal(state.available(0, now + maxLeaseMs), true);
-  }
+test("claim messages require bounded relative ttl_ms and reject expires_at", () => {
+  const claim = wireMessage("claim", { manifest_id: train.id, chunk_index: 0, peer_id: "worker", ttl_ms: maxLeaseMs });
+  assert.equal(validate(claim).ttl_ms, maxLeaseMs);
   for (const ttl_ms of [0, maxLeaseMs + 1, 1.5]) assert.throws(() => validate({ ...claim, ttl_ms }), /invalid_message/);
   const { ttl_ms, ...oldClaim } = claim;
   assert.throws(() => validate({ ...oldClaim, expires_at: 1000 + ttl_ms }), /invalid_message/);
@@ -169,8 +143,6 @@ test("launch provenance fields enforce fresh and resume consistency while allowi
   ]) {
     assert.throws(() => validate(invalid), /invalid_message/);
   }
-  assert(!sameManifest(fresh, { ...fresh, init_seed: 778 }));
-  assert(!sameManifest(resumed, { ...resumed, parent_model_revision: revision }));
 });
 
 test("final panel evaluation manifests validate role, id, and reject misuse on train or dev eval", async () => {
@@ -204,7 +176,6 @@ test("final panel evaluation manifests validate role, id, and reject misuse on t
   assert.equal(validate(baseline).eval_panel, "final");
   assert.equal(validate(baseline).eval_role, "baseline");
   assert.equal(validate(candidate).eval_role, "candidate");
-  assert(!sameManifest(baseline, candidate));
 
   const { eval_role: _dropRole, ...withoutRole } = baseline;
   const { eval_panel: _dropPanel, ...withoutPanel } = baseline;

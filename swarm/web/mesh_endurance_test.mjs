@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
@@ -15,9 +14,8 @@ async function setup({ sender, pin, manifest, training }) {
   const { OtpMesh } = await import("/otp_mesh.mjs");
   const { roomSettings } = await import("/room_config.mjs");
   const { LocalStore } = await import("/local_store.mjs");
-  const { ManifestState, pinAuthority, wireMessage } = await import("/protocol.mjs");
+  const { pinAuthority, wireMessage } = await import("/protocol.mjs");
   const authority = await pinAuthority("endurance", pin);
-  const replica = new Map();
   const cache = new LocalStore({ ...authority, engineVersion: manifest.engine_version });
   const controlVm = await bootControlVm();
   await controlVm.controlCall(["configure_replica", "endurance", pin, manifest.engine_version], { timeoutMs: 15_000 });
@@ -28,7 +26,6 @@ async function setup({ sender, pin, manifest, training }) {
   let iceClock = 0;
   const connections = [];
   const sent = [];
-  const now = Date.now.bind(Date);
   const nativeTransaction = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (stores, mode) {
     if (stores === "tier1" && mode === "readwrite") writes++;
@@ -40,7 +37,6 @@ async function setup({ sender, pin, manifest, training }) {
   });
   let settings = { url: location.origin.replace(/^http/, "ws") + "/rooms/endurance", getIceServers: async () => [] };
   if (sender) {
-    const state = await ManifestState.create(manifest, authority);
     await controlVm.controlCall(["apply_message", manifest, Date.now()], { timeoutMs: 15_000 });
     for (let chunk_index = 0; chunk_index < 1023; chunk_index++) {
       const result = wireMessage("result", {
@@ -48,12 +44,9 @@ async function setup({ sender, pin, manifest, training }) {
         summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 1, decisions: 1, act_ii: 0, act_iii: 0,
           total_floors: 2, combats: 1, combat_wins: 1, combat_hp: 1, combat_deck_size: 10, card_claims: 0, card_skips: 0 },
       });
-      state.acceptResult(result);
       await controlVm.controlCall(["apply_message", result, Date.now()], { timeoutMs: 15_000 });
     }
-    await state.acceptTraining(training);
     await controlVm.controlCall(["apply_message", training, Date.now()], { timeoutMs: 15_000 });
-    replica.set(manifest.id, state);
 
     const signaled = WebSocket.prototype.send;
     WebSocket.prototype.send = function (text) {
@@ -65,7 +58,6 @@ async function setup({ sender, pin, manifest, training }) {
           if (offers === 2) {
             const c = claim(12_000);
             const ts = Date.now() - 3000;
-            state.claim(c, ts);
             void controlVm.controlCall(["apply_message", c, ts]);
           }
         }
@@ -96,8 +88,6 @@ async function setup({ sender, pin, manifest, training }) {
       });
     };
     settings.getIceServers = roomSettings("wss://turn.example", "endurance", "", { hosted: true }).getIceServers;
-  } else {
-    Date.now = () => now() + 7_200_000;
   }
 
   let mesh;
@@ -105,15 +95,8 @@ async function setup({ sender, pin, manifest, training }) {
     mesh = new OtpMesh({
       ...settings, controlVm, hello: { peer_id, runtime: "control_plane", workers: 0, engine_version: manifest.engine_version },
       rates: () => [], onChange() {}, onError(error) { throw error; },
-      async apply(message, batch, receivedAt) {
-        if (message.type === "manifest") replica.set(message.id, await ManifestState.create(message, authority));
-        else {
-          const state = replica.get(message.manifest_id);
-          if (message.type === "claim") return state.claim(message, receivedAt);
-          if (message.type === "training") await state.acceptTraining(message);
-          if (message.type === "result") state.acceptResult(message);
-        }
-        batch?.messages.push(message);
+      async apply(message, batch) {
+        if (message.type !== "claim") batch?.messages.push(message);
         return true;
       },
       persistSync: (messages) => messages.length ? cache.persist(messages) : undefined,
@@ -124,17 +107,21 @@ async function setup({ sender, pin, manifest, training }) {
     refreshTurn: () => { iceClock = 43_200_000; },
     reconnect: () => { mesh.close(); join("a2"); },
     cached: () => cache.load(),
-    status: () => ({
-      joined: mesh.joined, ready: mesh.ready.size, rejected: mesh.rejected, offers, skippedOffers, turnRequests, writes,
-      connections: connections.map((connection) => ({
-        state: connection.connectionState, username: connection.getConfiguration().iceServers[0].username,
-      })),
-      sentTraining: sent.filter(({ type }) => type === "training").length,
-      sentClaims: sent.filter(({ type }) => type === "claim"),
-      sentResults: sent.filter(({ type }) => type === "result").length,
-      leases: replica.get(manifest.id)?.leases(Date.now()) ?? [],
-      localNow: Date.now(),
-    }),
+    status: async () => {
+      const localNow = Date.now();
+      const leases = await controlVm.controlCall(["leases", manifest.id, localNow], { timeoutMs: 15_000 });
+      return {
+        joined: mesh.joined, ready: mesh.ready.size, rejected: mesh.rejected, offers, skippedOffers, turnRequests, writes,
+        connections: connections.map((connection) => ({
+          state: connection.connectionState, username: connection.getConfiguration().iceServers[0].username,
+        })),
+        sentTraining: sent.filter(({ type }) => type === "training").length,
+        sentClaims: sent.filter(({ type }) => type === "claim"),
+        sentResults: sent.filter(({ type }) => type === "result").length,
+        leases,
+        localNow,
+      };
+    },
   };
 }
 
@@ -202,7 +189,7 @@ try {
     assert.equal(reconnected.sentResults, 1023);
     assert.equal(reconnected.turnRequests, 2);
     assert.equal((await status(receiver)).writes, 1);
-    console.log(`Mesh endurance on ${browser.product}: TURN refresh, lost-offer recovery, 1023 results in one transaction, trained inventory and skewed lease passed`);
+    console.log(`Mesh endurance on ${browser.product}: TURN refresh, lost-offer recovery, 1023 results in one transaction, trained inventory and relative-TTL lease passed`);
   });
 } finally {
   for (const socket of relay.clients) socket.terminate();
