@@ -488,10 +488,11 @@ pub(crate) fn combat_obs_key_with_legal(
         None => None,
         Some(ch) => {
             let raw_spec = runtime_rule_mechanics(&ch.spec)?;
-            let is_ordered = matches!(
-                raw_spec.get("op").and_then(Value::as_str),
-                Some("scry" | "choose_option")
-            );
+            let op = raw_spec.get("op").and_then(Value::as_str);
+            // Multi-card choices apply effects in candidate order or use it
+            // to break cost ties, even though public action refs are unordered.
+            let is_ordered = matches!(op, Some("scry" | "choose_option"))
+                || (op == Some("choose_cards") && ch.maximum > 1);
             let spec = mechanics(rebase_history(raw_spec, &hslots));
             let cont: Vec<Value> = ch
                 .continuation

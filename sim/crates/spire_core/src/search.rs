@@ -324,7 +324,7 @@ where
 
     let shuffle_seed = rng.next53() as i64;
     let root_pred = guide(combat, &root.actions, &root.previews)?;
-    let (actions, priors) = group_policy(combat, &root.actions, &root_pred.policy, bottled)?;
+    let (actions, priors) = group_policy(combat, &root.actions, &root_pred.policy, bottled, cache)?;
     let priors = if config.dirichlet_noise {
         noisy_priors(&priors, rng)
     } else {
@@ -567,82 +567,189 @@ where
 {
     let frame = position::previews_with_cache(combat, cache, frame_options)?;
     let pred = guide(combat, &frame.actions, &frame.previews)?;
-    let (actions, priors) = group_policy(combat, &frame.actions, &pred.policy, bottled)?;
+    let (actions, priors) = group_policy(combat, &frame.actions, &pred.policy, bottled, cache)?;
     let node = make_node(&actions, &floor_priors(&priors), pred.value, local_rng);
     tree.insert(key, node);
     Ok(pred.value)
 }
 
-/// Only substitute physical copies of the same definition, with the same target,
-/// payment and held modifiers. Keep identity-bearing copies as singleton groups.
+/// Only substitute copies that agree on public mechanics and location. A copy
+/// tied to a particular effect keeps its identity, even within a selection.
+#[derive(Clone, PartialEq, Eq, Hash)]
+enum CardGroup<'a> {
+    Copy(&'a str),
+    Equivalent(u32, &'static str, bool, HeldCardModifiers),
+}
+
+#[derive(PartialEq, Eq, Hash)]
+enum ActionGroup<'a> {
+    Play(CardGroup<'a>, Option<&'a str>, Option<i64>),
+    Discard(CardGroup<'a>),
+    ChooseCards(Vec<CardGroup<'a>>),
+    Potion(&'static str, usize),
+}
+
+struct ActionGroups {
+    representatives: Vec<usize>,
+    group_indices: Vec<usize>,
+}
+
+impl ActionGroups {
+    fn new(
+        combat: &Combat,
+        actions: &[CombatActionRef],
+        bottled: &[String],
+        cache: &StaticObservationCache,
+    ) -> Result<Self, String> {
+        let state = &combat.state;
+        let zones = state.zones(&combat.player)?;
+        let card_group =
+            |copy| {
+                let singleton = CardGroup::Copy(copy);
+                let zone = crate::state::Zones::ALL_ZONES.into_iter().find(|z| {
+                    zones
+                        .zone(z)
+                        .is_ok_and(|pile| pile.iter().any(|c| c == copy))
+                });
+                if zone.is_none()
+                || matches!(zone, Some("playing" | "scry"))
+                || (zone == Some("draw") && !zones.known_draw.iter().any(|c| c == copy))
+                || zones.known_top.iter().any(|c| c == copy)
+                || bottled.iter().any(|c| c == copy)
+                || state.card_attachments.contains_key(copy)
+                || state.card_play_snapshots.contains_key(copy)
+                || state.card_copies.contains_key(copy)
+                || state.card_copies.values().any(|e| e.source.as_deref() == Some(copy))
+                || state.card_history.iter().any(|e| e.source.as_deref() == Some(copy))
+                || state.hp_loss_guards.values().flatten().any(|e| e.card == copy)
+                || state.reactions.triggers.values().any(
+                    |trigger| matches!(&trigger.card, Some(CardRef::Copy(bound)) if bound == copy),
+                )
+                || state.play_stack.iter().any(|e| e.copy.as_deref() == Some(copy))
+                || state.pending_choice.as_ref().and_then(|p| p.completion.as_ref())
+                    .is_some_and(|c| c.copy == copy)
+            {
+                return Ok::<_, String>(singleton);
+            }
+                let card = combat.catalog.card_in_state(state, copy)?;
+                Ok(CardGroup::Equivalent(
+                    cache.cached_card(card)?.id,
+                    zone.expect("copy has a public zone"),
+                    zones.discard.last().is_some_and(|c| c == copy),
+                    HeldCardModifiers::new(combat, zones, copy),
+                ))
+            };
+
+        let choice_order: HashMap<_, _> = state
+            .pending_choice
+            .iter()
+            .flat_map(|choice| choice.candidates.iter())
+            .enumerate()
+            .filter_map(|(rank, candidate)| match candidate {
+                crate::types::ChoiceCandidate::Id(copy) => Some((copy.as_str(), rank)),
+                crate::types::ChoiceCandidate::Index(_) => None,
+            })
+            .collect();
+        let inventory = state
+            .potions
+            .get(&combat.player)
+            .map_or(&[][..], |p| &p.items);
+        let offers = crate::subsystems::PotionInventoryOps::offers(state, &combat.player);
+        let potion_group = |action: &CombatActionRef, potions: &[Potion], slot: usize| {
+            // Removing either end of a run of identical slots leaves the same
+            // ordered belt or offers. A different potion between them matters.
+            let potion = potions.get(slot)?;
+            let first = slot
+                - potions[..slot]
+                    .iter()
+                    .rev()
+                    .take_while(|p| *p == potion)
+                    .count();
+            Some(ActionGroup::Potion(action.kind(), first))
+        };
+
+        let mut by_key = HashMap::new();
+        let mut by_copy: HashMap<&str, CardGroup<'_>> = HashMap::new();
+        let mut representatives = Vec::new();
+        let mut group_indices = Vec::with_capacity(actions.len());
+        let mut card_key = |copy| match by_copy.entry(copy) {
+            std::collections::hash_map::Entry::Occupied(entry) => Ok(entry.get().clone()),
+            std::collections::hash_map::Entry::Vacant(entry) => {
+                Ok(entry.insert(card_group(copy)?).clone())
+            }
+        };
+        for (i, action) in actions.iter().enumerate() {
+            let key = match action {
+                CombatActionRef::Play(play) => Some(ActionGroup::Play(
+                    card_key(&play.copy)?,
+                    play.target.as_deref(),
+                    play.x_energy,
+                )),
+                CombatActionRef::Discard(copy) => Some(ActionGroup::Discard(card_key(copy)?)),
+                CombatActionRef::ChooseCards(copies) => {
+                    // Public selections are unordered. Preserve the source
+                    // order used to apply their effects (and to break cost ties).
+                    let mut ordered: Vec<_> = copies.iter().map(String::as_str).collect();
+                    ordered.sort_by_key(|copy| choice_order.get(copy).copied());
+                    Some(ActionGroup::ChooseCards(
+                        ordered
+                            .into_iter()
+                            .map(&mut card_key)
+                            .collect::<Result<_, String>>()?,
+                    ))
+                }
+                CombatActionRef::UsePotion(slot) | CombatActionRef::DiscardPotion(slot) => {
+                    potion_group(action, inventory, *slot)
+                }
+                CombatActionRef::ClaimPotionOffer(slot)
+                | CombatActionRef::SkipPotionOffer(slot) => potion_group(action, offers, *slot),
+                _ => None,
+            };
+            let next_group = representatives.len();
+            let group = key.map_or(next_group, |key| *by_key.entry(key).or_insert(next_group));
+            if group == next_group {
+                representatives.push(i);
+            }
+            group_indices.push(group);
+        }
+        Ok(Self {
+            representatives,
+            group_indices,
+        })
+    }
+
+    fn sum_priors(&self, policy: &[f64]) -> Result<Vec<f64>, String> {
+        if policy.len() != self.group_indices.len() {
+            return Err(format!(
+                "tactical guide returned {} priors for {} actions",
+                policy.len(),
+                self.group_indices.len()
+            ));
+        }
+        let mut priors = vec![0.0; self.representatives.len()];
+        for (&group, &prior) in self.group_indices.iter().zip(policy) {
+            priors[group] += prior;
+        }
+        Ok(priors)
+    }
+
+    fn actions(&self, actions: &[CombatActionRef]) -> Vec<CombatActionRef> {
+        self.representatives
+            .iter()
+            .map(|&i| actions[i].clone())
+            .collect()
+    }
+}
+
 fn group_policy(
     combat: &Combat,
     actions: &[CombatActionRef],
     policy: &[f64],
     bottled: &[String],
+    cache: &StaticObservationCache,
 ) -> Result<(Vec<CombatActionRef>, Vec<f64>), String> {
-    if policy.len() != actions.len() {
-        return Err(format!(
-            "tactical guide returned {} priors for {} actions",
-            policy.len(),
-            actions.len()
-        ));
-    }
-
-    let state = &combat.state;
-    let zones = state.zones(&combat.player)?;
-    let group_key =
-        |action: &crate::types::Action| {
-            let copy = &action.copy;
-            let definition = combat.catalog.copies.get(copy)?;
-            if bottled.contains(copy)
-                || state.card_attachments.contains_key(copy)
-                || state.card_play_snapshots.contains_key(copy)
-                || state
-                    .card_copies
-                    .values()
-                    .any(|entry| entry.source.as_ref() == Some(copy))
-                || state
-                    .card_history
-                    .iter()
-                    .any(|entry| entry.source.as_ref() == Some(copy))
-                || state
-                    .hp_loss_guards
-                    .values()
-                    .flatten()
-                    .any(|entry| &entry.card == copy)
-                || state.reactions.triggers.values().any(
-                    |trigger| matches!(&trigger.card, Some(CardRef::Copy(bound)) if bound == copy),
-                )
-            {
-                return None;
-            }
-            Some(definition)
-        };
-
-    let mut groups = HashMap::new();
-    let mut reps = Vec::new();
-    let mut priors = Vec::new();
-    for (action, prior) in actions.iter().zip(policy) {
-        if let CombatActionRef::Play(play) = action {
-            if let Some(definition) = group_key(play) {
-                let key = (
-                    definition,
-                    play.target.as_deref(),
-                    play.x_energy,
-                    HeldCardModifiers::new(combat, zones, &play.copy),
-                );
-                let index = *groups.entry(key).or_insert(reps.len());
-                if index < reps.len() {
-                    priors[index] += prior;
-                    continue;
-                }
-            }
-        }
-        reps.push(action.clone());
-        priors.push(*prior);
-    }
-    Ok((reps, priors))
+    let groups = ActionGroups::new(combat, actions, bottled, cache)?;
+    Ok((groups.actions(actions), groups.sum_priors(policy)?))
 }
 
 fn floor_priors(priors: &[f64]) -> Vec<f64> {
@@ -1050,7 +1157,7 @@ mod tests {
         combat.state.powers.clear();
         let actions = position::action_references_with_cache(&combat, &cache).unwrap();
         let policy = vec![1.0 / actions.len() as f64; actions.len()];
-        let (reps, priors) = group_policy(&combat, &actions, &policy, &[]).unwrap();
+        let (reps, priors) = group_policy(&combat, &actions, &policy, &[], &cache).unwrap();
         let plays = |actions: &[CombatActionRef]| {
             actions
                 .iter()
@@ -1129,7 +1236,7 @@ mod tests {
         let play_groups = |c: &Combat, bottled: &[String]| {
             let actions = position::action_references_with_cache(c, &cache).unwrap();
             let priors = vec![1.0 / actions.len() as f64; actions.len()];
-            let (groups, _) = group_policy(c, &actions, &priors, bottled).unwrap();
+            let (groups, _) = group_policy(c, &actions, &priors, bottled, &cache).unwrap();
             groups
                 .iter()
                 .filter(|a| matches!(a, CombatActionRef::Play(_)))
@@ -1199,7 +1306,7 @@ mod tests {
         };
         second.target = Some("another enemy".to_owned());
         assert_eq!(
-            group_policy(&modified, &actions, &[0.5, 0.5], &[])
+            group_policy(&modified, &actions, &[0.5, 0.5], &[], &cache)
                 .unwrap()
                 .0
                 .len(),
@@ -1214,6 +1321,192 @@ mod tests {
             cat.card("BGStrike_R+").unwrap().clone(),
         );
         assert_eq!(play_groups(&modified, &[]), 2, "upgraded copy");
+    }
+
+    #[test]
+    fn tactical_groups_discard_choices_and_generated_cards_by_mechanics() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) =
+            courier_combat_fixture(&cat, &["BGDefend_R", "BGDefend_R", "BGStrike_R"], 10, None);
+        let mut zones = combat.state.zones("p").unwrap().clone();
+        let generated = combat
+            .catalog
+            .instantiate(&mut combat.state, cat.card("BGDefend_R").unwrap().clone())
+            .unwrap();
+        zones.hand.push(generated.clone());
+        combat.state.put_zones("p", zones).unwrap();
+
+        let actions = position::action_references_with_cache(&combat, &cache).unwrap();
+        let groups = ActionGroups::new(&combat, &actions, &[], &cache).unwrap();
+        let play_index = |copy: &str| {
+            actions
+                .iter()
+                .position(|a| matches!(a, CombatActionRef::Play(p) if p.copy == copy))
+                .unwrap()
+        };
+        assert_eq!(
+            groups.group_indices[play_index(&generated)],
+            groups.group_indices[play_index("c1")]
+        );
+
+        let discard =
+            position::step_owned_with_cache(combat, &CombatActionRef::EndTurn, &cache).unwrap();
+        let actions = position::action_references_with_cache(&discard, &cache).unwrap();
+        let groups = ActionGroups::new(&discard, &actions, &[], &cache).unwrap();
+        assert_eq!(actions.len(), 4);
+        assert_eq!(
+            groups.actions(&actions),
+            [
+                CombatActionRef::Discard(generated.clone()),
+                CombatActionRef::Discard("c3".to_owned()),
+            ]
+        );
+        let after = position::step_owned_with_cache(discard, &actions[0], &cache).unwrap();
+        assert_eq!(
+            after.state.zones("p").unwrap().discard.last().unwrap(),
+            &generated
+        );
+    }
+
+    #[test]
+    fn tactical_groups_card_subsets_and_preserves_ordered_zones() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) = courier_combat_fixture(&cat, &["BGDefend_R"; 5], 10, None);
+        let count_groups = |c: &Combat, actions: &[CombatActionRef]| {
+            ActionGroups::new(c, actions, &[], &cache)
+                .unwrap()
+                .representatives
+                .len()
+        };
+        set_card_choice(&mut combat, "hand", 2);
+        let actions = position::action_references_with_cache(&combat, &cache).unwrap();
+        assert_eq!(actions.len(), 10);
+        assert_eq!(count_groups(&combat, &actions), 1);
+        let chosen = position::step(&combat, &actions[0]).unwrap();
+        assert_eq!(chosen.state.zones("p").unwrap().discard.len(), 2);
+
+        let before = combat_obs_key(&combat, &cache, &mut HashMap::new()).unwrap();
+        combat
+            .state
+            .pending_choice
+            .as_mut()
+            .unwrap()
+            .candidates
+            .reverse();
+        let after = combat_obs_key(&combat, &cache, &mut HashMap::new()).unwrap();
+        assert_eq!(before.1, after.1);
+        assert_ne!(before.0, after.0);
+
+        let mut zones = combat.state.zones("p").unwrap().clone();
+        zones.hand.clear();
+        zones.discard = ["c1", "c2", "c3"].map(str::to_owned).to_vec();
+        zones.draw = ["c4", "c5"].map(str::to_owned).to_vec();
+        zones.known_top = vec!["c5".to_owned()];
+        zones.known_draw = zones.draw.clone();
+        combat.state.put_zones("p", zones).unwrap();
+        combat.state.pending_choice = None;
+        set_card_choice(&mut combat, "discard", 1);
+        let actions = position::action_references_with_cache(&combat, &cache).unwrap();
+        assert_eq!(actions.len(), 3);
+        assert_eq!(
+            count_groups(&combat, &actions),
+            2,
+            "discard top and buried copies differ"
+        );
+
+        combat.state.pending_choice = None;
+        set_card_choice(&mut combat, "draw", 1);
+        let actions = position::action_references_with_cache(&combat, &cache).unwrap();
+        assert_eq!(actions.len(), 2);
+        assert_eq!(
+            count_groups(&combat, &actions),
+            2,
+            "known prefix preserves identity"
+        );
+
+        let scry = ["c1", "c2"].map(|c| CombatActionRef::ChooseScryDiscards(vec![c.to_owned()]));
+        assert_eq!(count_groups(&combat, &scry), 2);
+    }
+
+    fn set_card_choice(combat: &mut Combat, zone: &str, count: i64) {
+        use crate::ast::{CardFilter, CardMove, ChooseCards, Condition, Quantity, Rule, Target};
+        let owner = Target::Id(combat.player.clone());
+        let spec = ChooseCards {
+            owner: owner.clone(),
+            zone: zone.to_owned(),
+            filter: CardFilter::All(Vec::new()),
+            minimum: Quantity::literal("count", count),
+            maximum: Quantity::literal("count", count),
+            order_by: "source".to_owned(),
+            timing: "ordered".to_owned(),
+            condition: Condition::always(),
+            body: Box::new(Rule::CardMove(CardMove {
+                owner,
+                card: CardRef::Binding("chosen".to_owned()),
+                from: zone.to_owned(),
+                to: (if zone == "hand" { "discard" } else { "hand" }).to_owned(),
+                reason: "effect".to_owned(),
+            })),
+            after_selection: None,
+        };
+        let (state, _) = crate::choices::Choices::suspend_choose_cards(
+            combat.state.clone(),
+            &spec,
+            Some(&combat.catalog),
+            &crate::enemies::m2b_host(),
+        )
+        .unwrap();
+        combat.state = state;
+    }
+
+    #[test]
+    fn tactical_groups_duplicate_potion_slots_by_operation() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) = courier_combat_fixture(&cat, &[], 10, None);
+        let block = cat.potion("BGBlock Potion").unwrap().clone();
+        let swift = cat.potion("BGSwift Potion").unwrap().clone();
+        combat.state.potions.get_mut("p").unwrap().items = vec![block.clone(), block.clone()];
+        let play = position::action_references_with_cache(&combat, &cache).unwrap();
+        let groups = ActionGroups::new(&combat, &play, &[], &cache).unwrap();
+        assert!(play.contains(&CombatActionRef::UsePotion(1)));
+        assert!(!groups
+            .actions(&play)
+            .contains(&CombatActionRef::UsePotion(1)));
+        let first = position::step(&combat, &CombatActionRef::UsePotion(0)).unwrap();
+        let second = position::step(&combat, &CombatActionRef::UsePotion(1)).unwrap();
+        assert_eq!(
+            combat_obs_key(&first, &cache, &mut HashMap::new()).unwrap(),
+            combat_obs_key(&second, &cache, &mut HashMap::new()).unwrap()
+        );
+
+        combat
+            .state
+            .potion_offers
+            .insert("p".to_owned(), vec![block.clone(), block.clone()]);
+        let rewards = crate::subsystems::PotionInventoryOps::reward_actions(&combat.state, "p");
+        assert!(rewards.contains(&CombatAction::DiscardPotion(1)));
+        let actions = [
+            CombatActionRef::DiscardPotion(0),
+            CombatActionRef::DiscardPotion(1),
+            CombatActionRef::ClaimPotionOffer(0),
+            CombatActionRef::ClaimPotionOffer(1),
+            CombatActionRef::SkipPotionOffer(0),
+            CombatActionRef::SkipPotionOffer(1),
+        ];
+        let grouped = ActionGroups::new(&combat, &actions, &[], &cache).unwrap();
+        assert_eq!(grouped.group_indices, [0, 0, 1, 1, 2, 2]);
+
+        combat.state.potions.get_mut("p").unwrap().items = vec![block.clone(), swift, block];
+        let actions = [CombatActionRef::UsePotion(0), CombatActionRef::UsePotion(2)];
+        assert_eq!(
+            ActionGroups::new(&combat, &actions, &[], &cache)
+                .unwrap()
+                .representatives,
+            [0, 1]
+        );
     }
 
     #[test]
