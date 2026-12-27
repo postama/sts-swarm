@@ -1215,6 +1215,125 @@ mod tests {
     }
 
     #[test]
+    fn public_search_keys_share_commutative_lines_and_preserve_public_distinctions() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) = courier_combat_fixture(
+            &cat,
+            &[
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGBash",
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGStrike_R",
+            ],
+            10,
+            None,
+        );
+        let belt = combat.state.potions.get_mut("p").unwrap();
+        belt.items = vec![
+            cat.potion("BGBlock Potion").unwrap().clone(),
+            cat.potion("BGSwift Potion").unwrap().clone(),
+        ];
+        let step = |c: &Combat, slot| {
+            position::step_owned_with_cache(c.clone(), &CombatActionRef::UsePotion(slot), &cache)
+                .unwrap()
+        };
+        let block_then_swift = step(&step(&combat, 0), 0);
+        let swift_then_block = step(&step(&combat, 1), 0);
+        let mut memo = HashMap::new();
+        let mut key = |c: &Combat| combat_obs_key(c, &cache, &mut memo).unwrap();
+        assert_eq!(key(&block_then_swift), key(&swift_then_block));
+
+        let mut changed = combat.clone();
+        let mut zones = combat.state.zones("p").unwrap().clone();
+        assert!(zones.known_top.is_empty());
+        zones.draw.reverse();
+        changed.state.rng = Rng::new(19);
+        changed.state.put_zones("p", zones.clone()).unwrap();
+        assert_eq!(key(&combat), key(&changed), "hidden order and RNG");
+
+        let old = zones.draw.pop().unwrap();
+        let replacement = "public replacement".to_owned();
+        changed
+            .catalog
+            .copies
+            .insert(replacement.clone(), "BGBash".to_owned());
+        zones.draw.push(replacement.clone());
+        zones.known_draw.retain(|copy| copy != &old);
+        zones.known_draw.push(replacement);
+        changed.state.put_zones("p", zones).unwrap();
+        let original = key(&combat);
+        let other_deck = key(&changed);
+        assert_eq!(
+            original.1, other_deck.1,
+            "the current legal actions are identical"
+        );
+        assert_ne!(
+            original.0, other_deck.0,
+            "same-size draw piles with different membership"
+        );
+
+        let mut changed = combat.clone();
+        changed.state.actors.get_mut("p").unwrap().energy = 0;
+        let no_energy = key(&changed);
+        assert_ne!(original.1, no_energy.1);
+        assert_ne!(original.0, no_energy.0);
+
+        let mut changed = combat.clone();
+        for copy in ["c1", "c2"] {
+            changed.state = crate::card_play::CardHistoryOps::record(
+                changed.state,
+                "p",
+                Some(copy),
+                combat.catalog.card(copy).unwrap(),
+                0,
+                false,
+            )
+            .unwrap();
+        }
+        let ordered_history = key(&changed);
+        changed.state.card_history.reverse();
+        let reversed_history = key(&changed);
+        assert_eq!(ordered_history.1, reversed_history.1);
+        assert_ne!(
+            ordered_history.0, reversed_history.0,
+            "history queries observe play order"
+        );
+    }
+
+    #[test]
+    fn public_search_key_distinguishes_active_card_play_history_snapshots() {
+        let cat = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (mut combat, _) = courier_combat_fixture(&cat, &["BGStrike_R"], 10, None);
+        combat.state.card_play_snapshots.insert(
+            "c1".to_owned(),
+            crate::types::CardPlaySnapshot {
+                owner: "p".to_owned(),
+                card: combat.catalog.card("c1").unwrap().clone(),
+                x_energy: 0,
+                entered: false,
+                fixed_zero: false,
+            },
+        );
+        let mut memo = HashMap::new();
+        let before = combat_obs_key(&combat, &cache, &mut memo).unwrap();
+        combat
+            .state
+            .card_play_snapshots
+            .get_mut("c1")
+            .unwrap()
+            .fixed_zero = true;
+        let after = combat_obs_key(&combat, &cache, &mut memo).unwrap();
+        assert_eq!(before.1, after.1);
+        assert_ne!(before.0, after.0);
+    }
+
+    #[test]
     fn courier_suspension_backs_up_continuation_estimate_and_never_terminal_loss() {
         let cat = load_board_game_catalog();
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();

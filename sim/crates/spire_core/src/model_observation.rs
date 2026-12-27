@@ -108,10 +108,20 @@ struct PublicZoneKey {
     known_draw: Vec<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+struct CardPlayKey {
+    copy: String,
+    owner: String,
+    definition: u32,
+    x_energy: i64,
+    entered: bool,
+    fixed_zero: bool,
+}
+
 /// Compact typed MCTS transposition key built directly from `&Combat` + `&StaticObservationCache`
 /// without constructing or serializing a `serde_json::Value` tree.
 ///
-/// Observationally equivalent to `observation_key(&observe_combat_with_cache(combat, cache))`.
+/// Retains public state needed for both legal action mapping and continuation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct CombatObsKey {
     phase: crate::types::CombatPhase,
@@ -144,6 +154,7 @@ pub(crate) struct CombatObsKey {
     summons: Vec<(String, String)>,
     regrowing: Vec<String>,
     card_history: Vec<(String, Option<String>, bool, i64, u32)>,
+    card_plays: Vec<CardPlayKey>,
     card_copies: Vec<(String, String, Option<String>, Option<usize>)>,
     play_stack: Vec<(String, Option<String>, String, Vec<(String, i64)>)>,
     hp_loss_guards: Vec<(String, Vec<(String, i64)>)>,
@@ -274,29 +285,9 @@ pub(crate) fn combat_obs_key_with_legal(
         ));
     }
 
-    // Player visible card definitions (IDs from StaticObservationCache)
-    let player_zones = state.zones(&combat.player)?;
-    let mut player_visible: Vec<&str> = Vec::new();
-    for pile in [
-        &player_zones.hand,
-        &player_zones.discard,
-        &player_zones.exhaust,
-        &player_zones.playing,
-        &player_zones.powers,
-        &player_zones.scry,
-        &player_zones.attached,
-        &player_zones.known_top,
-        &player_zones.known_draw,
-        &player_zones.supply,
-    ] {
-        for c in pile {
-            player_visible.push(c.as_str());
-        }
-    }
-    player_visible.sort_unstable();
-    player_visible.dedup();
-    let mut visible_cards = Vec::with_capacity(player_visible.len());
-    for copy in player_visible {
+    // Resolve public membership, including the known membership of the hidden draw tail.
+    let mut visible_cards = Vec::with_capacity(visible_all.len());
+    for &copy in &visible_all {
         let card = combat.catalog.card_in_state(state, copy)?;
         let id = cache.cached_card(card)?.id;
         visible_cards.push((copy.to_owned(), id));
@@ -383,6 +374,18 @@ pub(crate) fn combat_obs_key_with_legal(
             entry.x_energy,
             cid,
         ));
+    }
+
+    let mut card_plays = Vec::with_capacity(state.card_play_snapshots.len());
+    for (copy, play) in &state.card_play_snapshots {
+        card_plays.push(CardPlayKey {
+            copy: copy.clone(),
+            owner: play.owner.clone(),
+            definition: cache.cached_card(&play.card)?.id,
+            x_energy: play.x_energy,
+            entered: play.entered,
+            fixed_zero: play.fixed_zero,
+        });
     }
 
     // Visible card copies
@@ -506,16 +509,18 @@ pub(crate) fn combat_obs_key_with_legal(
             } else {
                 unordered_values(cands)
             };
+            let completion = if let Some(c) = &ch.completion {
+                Some((&c.owner, &c.copy, cache.cached_card(&c.card)?.id))
+            } else {
+                None
+            };
             Some(canonical_json(&json!({
                 "spec": spec,
                 "minimum": literal_q("count", ch.minimum as i64),
                 "maximum": literal_q("count", ch.maximum as i64),
                 "candidates": candidates,
                 "continuation": ordered_values(cont),
-                "completion": ch.completion.as_ref().map(|c| json!({
-                    "owner": c.owner,
-                    "copy": c.copy,
-                })),
+                "completion": completion,
                 "ethereal": ch.ethereal,
             })))
         }
@@ -535,10 +540,8 @@ pub(crate) fn combat_obs_key_with_legal(
             .reaction_continuations
             .iter()
             .map(|c| {
-                Ok(mechanics(rebase_history(
-                    runtime_rule_mechanics(&c.body)?,
-                    &hslots,
-                )))
+                let body = mechanics(rebase_history(runtime_rule_mechanics(&c.body)?, &hslots));
+                Ok(json!({ "body": body, "combat": c.combat }))
             })
             .collect::<Result<Vec<_>, String>>()?;
         Some(canonical_json(&ordered_values(items)))
@@ -656,6 +659,7 @@ pub(crate) fn combat_obs_key_with_legal(
         summons,
         regrowing,
         card_history,
+        card_plays,
         card_copies,
         play_stack,
         hp_loss_guards,
