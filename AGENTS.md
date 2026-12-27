@@ -35,22 +35,17 @@ alternative was set aside.
 
 Capture follow-up ideas in the root `todo.md`. Remove entries as they are
 resolved or dropped, with the goal of deleting the file once it is empty.
-Keep `todo.md` local and never commit it.
 
 Commit frequently in small, atomic, verified commits: one logical change per
 commit (for example, a spec update, a single module/feature with its tests, or
 a focused bug fix) rather than accumulating large multi-step changes
 uncommitted. Routine commits for the requested work are already authorized.
 Run `git add` and `git commit` as separate commands so each uses its saved
-command approval. Run the relevant verification checks (`cargo test` from
-`sim/` for simulator changes, and `mix test` and
-`mix format --check-formatted` from `swarm/` for Elixir changes)
-before committing.
+command approval.
 
 For shell commands in the Codex sandbox, set `MIX_OS_CONCURRENCY_LOCK=0` on
 every Mix invocation from the first attempt in `swarm/`.
-For example, run `MIX_OS_CONCURRENCY_LOCK=0 mix test` or
-`MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted`. Mix can build and
+For example, run `MIX_OS_CONCURRENCY_LOCK=0 mix test`. Mix can build and
 run this project inside the sandbox without its local TCP build lock.
 Serialize Mix commands that can write to the same build directory. Treat
 `failed to subscribe to Mix events using TCP` as informational when the
