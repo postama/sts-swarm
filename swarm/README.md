@@ -866,8 +866,10 @@ node web/resilience_test.mjs --headless --skip-build
 node web/mesh_endurance_test.mjs --headless
 node web/compute_endurance_test.mjs --headless --skip-build
 node web/campaign_learn_test.mjs --headless --skip-build
+node web/train_worker_webgpu_test.mjs --headless --skip-build
 ```
 
+The Tactical WebGPU integration test requires a hardware WebGPU adapter.
 Set `SWARM_WORKSPACE_ARTIFACTS` to capture desktop, tablet, and phone
 views of a live campaign with independent contributors.
 
