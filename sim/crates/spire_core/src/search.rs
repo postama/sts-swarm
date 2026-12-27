@@ -1,10 +1,9 @@
-//! Single-player PUCT MCTS search over public observation keys, matching
-//! `SpireML.Tactical.Search` (`ml/portable/tactical/search.ex`).
+//! Single-player PUCT MCTS search over public observation keys.
 //!
 //! Each simulation samples one hidden deck/discard/potion order and one engine
 //! chance stream via [`crate::belief`]. Different outcomes of an action reach
 //! different public observation nodes; tree nodes are keyed strictly by
-//! [`crate::model_observation::ObservationKey`] (never hidden state or RNG).
+//! [`CombatObsKey`] (never hidden state or RNG).
 
 use std::collections::HashMap;
 
@@ -14,8 +13,8 @@ use crate::belief;
 use crate::catalog::Potion;
 use crate::features::prepare_combat_fast_frame;
 use crate::model_observation::{
-    combat_obs_key, combat_obs_key_with_legal, CombatActionRef, CombatObsKey, HeldCardModifiers,
-    StaticObservationCache, TriggerMemo,
+    combat_obs_key, combat_obs_key_with_legal, observe_combat_with_cache, CombatActionRef,
+    CombatObsKey, HeldCardModifiers, StaticObservationCache, TriggerMemo,
 };
 use crate::nn::{FastInferenceContext, Prediction, Stw2Model};
 use crate::position::{self, ActionPreview, DirectPositionFrame, FrameOptions, PositionFrame};
@@ -195,16 +194,19 @@ where
     });
     let mut is_root = true;
     let mut direct_guide = |c: &Combat,
-                            _actions: &[CombatActionRef],
-                            _previews: &[ActionPreview]|
+                            actions: &[CombatActionRef],
+                            previews: &[ActionPreview]|
      -> Result<SearchGuideOutput, String> {
         if std::mem::take(&mut is_root) {
             if let Some(frame) = root_frame {
                 return guide(frame);
             }
         }
-        let frame = position::frame_with_cache(c, cache, config.frame_options)?;
-        guide(&frame)
+        guide(&PositionFrame {
+            observation: observe_combat_with_cache(c, cache)?,
+            actions: actions.to_vec(),
+            previews: previews.to_vec(),
+        })
     };
     run_search_direct(
         combat,
