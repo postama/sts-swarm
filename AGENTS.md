@@ -29,8 +29,3 @@ explain why an alternative was set aside.
 Commit frequently in small, atomic, verified commits—one logical change per
 commit. Routine commits for the requested work are already authorized; run
 `git add` and `git commit` as separate commands for saved command approvals.
-
-For catalog work, verify behavior against its source, add focused behavioral
-coverage, and follow the established workflow of separate commits for each
-shared behavior or catalog entity. Report what was verified and any remaining
-limitations.
