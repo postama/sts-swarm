@@ -426,7 +426,7 @@ impl Combat {
             return Err("combat can only start from setup phase".to_owned());
         }
         let mut trace = Vec::new();
-        if settle_mut(&mut self, &mut trace, Mode::Execute)?.is_some() {
+        if settle_mut(&mut self, &mut trace, Mode::Execute, None)?.is_some() {
             return Err("unexpected chance boundary during combat execution".to_owned());
         }
         Ok((self, trace))
@@ -547,6 +547,9 @@ impl Combat {
 
     /// Checks whether `action` is currently legal (`Spire.Combat.legal_action?/2`).
     pub fn is_legal_action(&self, action: &CombatAction) -> Result<bool, String> {
+        if self.decision_window() == DecisionWindow::Choice {
+            return Ok(Choices::is_legal(&self.state, action));
+        }
         match action {
             CombatAction::EndTurn => Ok(self.decision_window() == DecisionWindow::Play),
             CombatAction::Play(a) => Ok(self.decision_window() == DecisionWindow::Play
@@ -570,7 +573,7 @@ impl Combat {
         if act_mut(&mut self, action, Mode::Execute, &mut trace)?.is_some() {
             return Err("unexpected chance boundary during combat step".to_owned());
         }
-        if settle_mut(&mut self, &mut trace, Mode::Execute)?.is_some() {
+        if settle_mut(&mut self, &mut trace, Mode::Execute, None)?.is_some() {
             return Err("unexpected chance boundary during combat execution".to_owned());
         }
         Ok((self, trace))
@@ -581,7 +584,51 @@ impl Combat {
         if !self.is_legal_action(action)? {
             return Err("illegal combat action".to_owned());
         }
-        do_preview_transition(self, action)
+        do_preview_transition(self, action, None)
+    }
+
+    /// Previews through the next-turn pre-draw checkpoint when `turn` is the root turn.
+    /// The checkpoint is `CombatPhase::Draw` at `turn + 1`, after enemy turns, death arrivals,
+    /// regrowth, turn reset, power expiry, and `TurnStartBeforeDraw` reaction registration.
+    pub(crate) fn preview_turn_transition(
+        self,
+        action: &CombatAction,
+        turn: usize,
+    ) -> Result<CombatTransition, String> {
+        if !self.is_legal_action(action)? {
+            return Err("illegal combat action".to_owned());
+        }
+        do_preview_transition(self, action, Some(turn))
+    }
+
+    /// Executes a legal action through the same next-turn pre-draw checkpoint as preview.
+    pub(crate) fn step_turn_transition(
+        mut self,
+        action: &CombatAction,
+        turn: usize,
+    ) -> Result<Combat, String> {
+        if !self.is_legal_action(action)? {
+            return Err("illegal combat action".to_owned());
+        }
+        let mut trace = Vec::new();
+        if act_mut(&mut self, action, Mode::Execute, &mut trace)?.is_some() {
+            return Err("unexpected chance boundary during combat step".to_owned());
+        }
+        if settle_mut(&mut self, &mut trace, Mode::Execute, Some(turn))?.is_some() {
+            return Err("unexpected chance boundary during combat execution".to_owned());
+        }
+        Ok(self)
+    }
+
+    pub(crate) fn advance_turn_start(mut self) -> Result<Combat, String> {
+        if self.phase != CombatPhase::Draw {
+            return Err("combat must be at the draw phase".to_owned());
+        }
+        let mut trace = Vec::new();
+        if settle_mut(&mut self, &mut trace, Mode::Execute, None)?.is_some() {
+            return Err("unexpected chance boundary while advancing turn start".to_owned());
+        }
+        Ok(self)
     }
 
     /// Previews `action` if legal, returning `Ok(None)` otherwise (`Spire.Combat.preview_transition_if_legal/2`).
@@ -590,7 +637,7 @@ impl Combat {
         action: &CombatAction,
     ) -> Result<Option<CombatTransition>, String> {
         if self.is_legal_action(action)? {
-            Ok(Some(do_preview_transition(self, action)?))
+            Ok(Some(do_preview_transition(self, action, None)?))
         } else {
             Ok(None)
         }
@@ -616,7 +663,7 @@ impl Combat {
         if apply_transition_result(&mut self, result, &mut trace)?.is_some() {
             return Err("unexpected chance boundary during resume_run_item".to_owned());
         }
-        if settle_mut(&mut self, &mut trace, Mode::Execute)?.is_some() {
+        if settle_mut(&mut self, &mut trace, Mode::Execute, None)?.is_some() {
             return Err("unexpected chance boundary during combat execution".to_owned());
         }
         Ok((self, trace))
@@ -651,11 +698,12 @@ fn validate_hp_loss_guards(state: &State) -> Result<(), String> {
 fn do_preview_transition(
     mut combat: Combat,
     action: &CombatAction,
+    stop_after_turn: Option<usize>,
 ) -> Result<CombatTransition, String> {
     let mut trace = Vec::new();
     let blocked = match act_mut(&mut combat, action, Mode::Preview, &mut trace)? {
         Some(blocked_effect) => Some(blocked_effect),
-        None => settle_mut(&mut combat, &mut trace, Mode::Preview)?,
+        None => settle_mut(&mut combat, &mut trace, Mode::Preview, stop_after_turn)?,
     };
 
     if let Some(blocked_effect) = blocked {
@@ -1140,11 +1188,15 @@ fn run_mode_inner(
     }
 }
 
+/// `stop_after_turn` stops at the next-turn pre-draw checkpoint (`Draw`, root turn + 1),
+/// after enemy turns, death arrivals, regrowth, turn reset, power expiry, and
+/// `TurnStartBeforeDraw` reaction registration.
 #[inline(never)]
 fn settle_mut(
     combat: &mut Combat,
     trace: &mut Vec<TraceEvent>,
     mode: Mode,
+    stop_after_turn: Option<usize>,
 ) -> Result<Option<BlockedEffect>, String> {
     loop {
         sync_summons_mut(combat)?;
@@ -1169,6 +1221,9 @@ fn settle_mut(
             && combat.state.reaction_continuations.is_empty()
         {
             finish_terminal_mut(combat, CombatPhase::Won)?;
+            return Ok(None);
+        }
+        if stop_after_turn.is_some_and(|turn| combat.turn > turn) {
             return Ok(None);
         }
         if combat.state.pending_choice.is_some() {
@@ -2292,7 +2347,7 @@ fn sync_intent_jumps_mut(combat: &mut Combat) -> Result<bool, String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::ast::{
         ChooseOption, Condition, DieControl, EnemyRecovery, HitTargets, Program, RunItemHandoff,
@@ -2303,7 +2358,7 @@ mod tests {
     use crate::state::Zones;
     use crate::types::{Action, Actor, ChooseEnemyTarget, EnemySelectionKind, EnemyTrackSelection};
 
-    fn bg_catalog() -> &'static BoardGameCatalog {
+    pub(crate) fn bg_catalog() -> &'static BoardGameCatalog {
         static BG: std::sync::OnceLock<BoardGameCatalog> = std::sync::OnceLock::new();
         BG.get_or_init(|| {
             BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
@@ -2311,7 +2366,11 @@ mod tests {
         })
     }
 
-    fn catalog_play_combat(hand: &[&str], draw: &[&str], enemies: &[(&str, i64, usize)]) -> Combat {
+    pub(crate) fn catalog_play_combat(
+        hand: &[&str],
+        draw: &[&str],
+        enemies: &[(&str, i64, usize)],
+    ) -> Combat {
         let cards = hand.iter().chain(draw).map(|&key| &bg_catalog().cards[key]);
         let catalog = Catalog::new(
             cards.clone().cloned().collect(),
@@ -2593,7 +2652,8 @@ mod tests {
         // Preview from Setup before shuffle exposes shuffle chance
         let mut preview_combat = combat.clone();
         let mut preview_trace = Vec::new();
-        let preview = settle_mut(&mut preview_combat, &mut preview_trace, Mode::Preview).unwrap();
+        let preview =
+            settle_mut(&mut preview_combat, &mut preview_trace, Mode::Preview, None).unwrap();
         assert!(matches!(
             preview,
             Some(BlockedEffect { ref op, .. }) if op == "shuffle"

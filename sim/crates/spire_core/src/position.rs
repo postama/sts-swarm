@@ -324,34 +324,58 @@ pub(crate) fn commits_die_lock(combat: &Combat, action: &CombatAction) -> bool {
     }
 }
 
-fn preview_action(
+pub(crate) fn preview_action_transition(
     combat: &Combat,
     action: &CombatAction,
-) -> Result<(Consequence, CombatTransition), String> {
+    stop_after_turn: Option<usize>,
+) -> Result<(CombatTransition, usize), String> {
+    let preview = |combat: Combat| match stop_after_turn {
+        Some(turn) => combat.preview_turn_transition(action, turn),
+        None => combat.preview_transition(action),
+    };
     if !commits_die_lock(combat, action) {
-        return Consequence::preview_with_transition(combat, action);
+        return Ok((preview(combat.clone())?, 1));
     }
-    let first = combat.clone().preview_transition(action)?;
+    let first = preview(combat.clone())?;
     let CombatTransition::Resolved {
         combat: mid,
-        trace: mut combined_trace,
+        trace: first_trace,
     } = first
     else {
-        let consequence = Consequence::from_transition(combat, &first, action)?;
-        return Ok((consequence, first));
+        return Ok((first, 1));
     };
-    let mut second = mid.preview_transition(&CombatAction::LockDie)?;
+    let mut second = match stop_after_turn {
+        Some(turn) => mid.preview_turn_transition(&CombatAction::LockDie, turn)?,
+        None => mid.preview_transition(&CombatAction::LockDie)?,
+    };
     match &mut second {
         CombatTransition::Resolved { trace, .. }
         | CombatTransition::RequiresChoice { trace, .. }
         | CombatTransition::RequiresRunChoice { trace, .. }
         | CombatTransition::RequiresChance { trace, .. } => {
-            combined_trace.append(trace);
-            *trace = combined_trace;
+            let mut combined = first_trace;
+            combined.append(trace);
+            *trace = combined;
         }
     }
-    let consequence = Consequence::from_transition(combat, &second, action)?;
-    Ok((consequence, second))
+    Ok((second, 2))
+}
+
+pub(crate) fn preview_turn_action(
+    combat: &Combat,
+    action: &CombatAction,
+    turn: usize,
+) -> Result<(CombatTransition, usize), String> {
+    preview_action_transition(combat, action, Some(turn))
+}
+
+fn preview_action(
+    combat: &Combat,
+    action: &CombatAction,
+) -> Result<(Consequence, CombatTransition), String> {
+    let (transition, _) = preview_action_transition(combat, action, None)?;
+    let consequence = Consequence::from_transition(combat, &transition, action)?;
+    Ok((consequence, transition))
 }
 
 /// Steps an owned `Combat` forward using a resolved engine `CombatAction`,
@@ -383,6 +407,23 @@ pub fn step_owned_with_cache(
 ) -> Result<Combat, String> {
     let action = engine_combat_action_with_cache(&combat, reference, cache)?;
     step_engine_action(combat, &action)
+}
+
+/// Steps an owned combat reference through the next-turn pre-draw checkpoint.
+pub(crate) fn step_turn_owned_with_cache(
+    combat: Combat,
+    reference: &CombatActionRef,
+    turn: usize,
+    cache: &StaticObservationCache,
+) -> Result<Combat, String> {
+    let action = engine_combat_action_with_cache(&combat, reference, cache)?;
+    let auto_lock = commits_die_lock(&combat, &action);
+    let next = combat.step_turn_transition(&action, turn)?;
+    if auto_lock {
+        next.step_turn_transition(&CombatAction::LockDie, turn)
+    } else {
+        Ok(next)
+    }
 }
 
 /// HP lost by passing (`:end_turn`) and discarding in public reference order

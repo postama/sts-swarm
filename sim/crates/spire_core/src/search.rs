@@ -6,6 +6,8 @@
 //! [`CombatObsKey`] (never hidden state or RNG).
 
 #[cfg(test)]
+use crate::ast::CardRef;
+#[cfg(test)]
 use crate::features::prepare_combat_fast_frame;
 #[cfg(test)]
 use crate::model_observation::observe_combat_with_cache;
@@ -15,7 +17,6 @@ use crate::nn::{FastInferenceContext, Stw2Model};
 use crate::position::PositionFrame;
 use std::collections::HashMap;
 
-use crate::ast::CardRef;
 use crate::baseline;
 use crate::belief;
 use crate::catalog::Potion;
@@ -540,13 +541,13 @@ enum ActionGroup<'a> {
     Potion(&'static str, usize),
 }
 
-struct ActionGroups {
-    representatives: Vec<usize>,
+pub(crate) struct ActionGroups {
+    pub(crate) representatives: Vec<usize>,
     group_indices: Vec<usize>,
 }
 
 impl ActionGroups {
-    fn new(
+    pub(crate) fn new(
         combat: &Combat,
         actions: &[CombatActionRef],
         bottled: &[String],
@@ -561,42 +562,35 @@ impl ActionGroups {
         }
         let state = &combat.state;
         let zones = state.zones(&combat.player)?;
-        let card_group =
-            |copy| {
-                let singleton = CardGroup::Copy(copy);
-                let zone = crate::state::Zones::ALL_ZONES.into_iter().find(|z| {
-                    zones
-                        .zone(z)
-                        .is_ok_and(|pile| pile.iter().any(|c| c == copy))
-                });
-                if zone.is_none()
+        let card_group = |copy| {
+            let singleton = CardGroup::Copy(copy);
+            let zone = crate::state::Zones::ALL_ZONES.into_iter().find(|z| {
+                zones
+                    .zone(z)
+                    .is_ok_and(|pile| pile.iter().any(|c| c == copy))
+            });
+            if zone.is_none()
                 || matches!(zone, Some("playing" | "scry"))
                 || (zone == Some("draw") && !zones.known_draw.iter().any(|c| c == copy))
-                || zones.known_top.iter().any(|c| c == copy)
                 || bottled.iter().any(|c| c == copy)
-                || state.card_attachments.contains_key(copy)
-                || state.card_play_snapshots.contains_key(copy)
-                || state.card_copies.contains_key(copy)
-                || state.card_copies.values().any(|e| e.source.as_deref() == Some(copy))
-                || state.card_history.iter().any(|e| e.source.as_deref() == Some(copy))
-                || state.hp_loss_guards.values().flatten().any(|e| e.card == copy)
-                || state.reactions.triggers.values().any(
-                    |trigger| matches!(&trigger.card, Some(CardRef::Copy(bound)) if bound == copy),
+                || crate::card_play::CardMoveOps::copy_has_special_binding(
+                    state,
+                    Some(&combat.catalog),
+                    Some(&combat.enemy_rules),
+                    zones,
+                    copy,
                 )
-                || state.play_stack.iter().any(|e| e.copy.as_deref() == Some(copy))
-                || state.pending_choice.as_ref().and_then(|p| p.completion.as_ref())
-                    .is_some_and(|c| c.copy == copy)
             {
                 return Ok::<_, String>(singleton);
             }
-                let card = combat.catalog.card_in_state(state, copy)?;
-                Ok(CardGroup::Equivalent(
-                    cache.cached_card(card)?.id,
-                    zone.expect("copy has a public zone"),
-                    zones.discard.last().is_some_and(|c| c == copy),
-                    HeldCardModifiers::new(combat, zones, copy),
-                ))
-            };
+            let card = combat.catalog.card_in_state(state, copy)?;
+            Ok(CardGroup::Equivalent(
+                cache.cached_card(card)?.id,
+                zone.expect("copy has a public zone"),
+                zones.discard.last().is_some_and(|c| c == copy),
+                HeldCardModifiers::new(combat, zones, copy),
+            ))
+        };
 
         let choice_order: HashMap<_, _> = state
             .pending_choice
@@ -751,7 +745,7 @@ fn outcome_value(combat: &Combat) -> Result<[f64; 2], String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::catalog::BoardGameCatalog;
     use crate::model_observation::combat_obs_key;
@@ -978,7 +972,7 @@ mod tests {
         );
     }
 
-    fn load_board_game_catalog() -> BoardGameCatalog {
+    pub(crate) fn load_board_game_catalog() -> BoardGameCatalog {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap()
@@ -992,7 +986,7 @@ mod tests {
 
     /// Builds a started Courier combat modeled on
     /// `run_items.rs::combat_item_courier_handoff_roundtrip_with_full_potion_belt`.
-    fn courier_combat_fixture(
+    pub(crate) fn courier_combat_fixture(
         cat: &BoardGameCatalog,
         deck_keys: &[&str],
         player_hp: i64,

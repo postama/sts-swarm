@@ -25,14 +25,14 @@ use crate::rng::Rng;
 use crate::state::State;
 use crate::types::{Actor, ActorRole, Die, Outcome, PlayStackEntry, RuntimeRule, Status};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct DieOutcome {
     pub face: i64,
     pub weight: i64,
     pub total_weight: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct PoisonAllocation {
     pub pool_remaining: i64,
     pub amount_per_target: i64,
@@ -40,7 +40,7 @@ pub struct PoisonAllocation {
 }
 
 /// Blocked chance/random effect returned during preview (`{:chance, state, trace, blocked_effect}`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 pub struct BlockedEffect {
     pub op: String,
     pub target: Option<String>,

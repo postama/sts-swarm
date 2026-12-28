@@ -6,15 +6,16 @@
 
 #[cfg(test)]
 use crate::resolver::PreviewResult;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::ast::{
     Autoplay, CardAttachment, CardCopy, CardCost, CardCostGrant, CardCostSpec, CardEconomy,
     CardFilter, CardHistory, CardMove, CardPlayRule, CardPlayRuleConsume, CardPlayRuleCost,
-    CardRef, CardReplay, CardRetention, CardSupply, ChooseEnemy, Condition, Effect, EffectTarget,
-    FinishCard, HistoryCopy, Program, Quantity, QuantityExpr, Rule, Target, Trigger,
+    CardRef, CardReplay, CardRetention, CardSupply, ChooseEnemy, ChooseOption, ChoosePlayer,
+    Condition, DefeatBonus, Deferred, DieAbilityCopy, DrawBranch, Effect, EffectTarget, FinishCard,
+    HistoryCopy, Program, Quantity, QuantityExpr, Rule, Target, Trigger, VirtualAttack,
 };
-use crate::catalog::{Card, Catalog, Power};
+use crate::catalog::{Card, Catalog, EnemyPattern, Potion, Power, ResetRetention};
 use crate::eval::{
     bind_condition_play, bind_condition_targets, bind_quantity_play, bind_quantity_targets,
     eval_card_filter, eval_condition, eval_quantity, resolve_card_copy, resolve_target_id,
@@ -520,15 +521,623 @@ impl CardRetentionOps {
 pub struct CardMoveOps;
 
 impl CardMoveOps {
-    pub fn uncertain(state: &State, move_rule: &CardMove) -> Result<bool, String> {
-        if move_rule.from != "draw" {
-            return Ok(false);
+    fn card_ref_is_copy(r: &CardRef, copy: &str) -> bool {
+        matches!(r, CardRef::Copy(id) if id == copy)
+    }
+
+    fn quantity_references_copy(q: &Quantity, copy: &str) -> bool {
+        match &q.expression {
+            QuantityExpr::As(inner) | QuantityExpr::Scale(inner, _) => {
+                Self::quantity_references_copy(inner, copy)
+            }
+            QuantityExpr::Add(a, b)
+            | QuantityExpr::Subtract(a, b)
+            | QuantityExpr::Multiply(a, b) => {
+                Self::quantity_references_copy(a, copy) || Self::quantity_references_copy(b, copy)
+            }
+            QuantityExpr::Conditional(condition, yes, no) => {
+                Self::condition_references_copy(condition, copy)
+                    || Self::quantity_references_copy(yes, copy)
+                    || Self::quantity_references_copy(no, copy)
+            }
+            QuantityExpr::Literal(_)
+            | QuantityExpr::Resource(_, _)
+            | QuantityExpr::EventAmount
+            | QuantityExpr::Saved
+            | QuantityExpr::SelectionCount
+            | QuantityExpr::TurnStat(_, _)
+            | QuantityExpr::CombatStat(_, _)
+            | QuantityExpr::Shared(_)
+            | QuantityExpr::IntendedHits(_)
+            | QuantityExpr::LivingSummons(_)
+            | QuantityExpr::PlayedCard(_)
+            | QuantityExpr::Power(_)
+            | QuantityExpr::CardBonus(_, _, _)
+            | QuantityExpr::CardCount(_, _, _) => false,
         }
+    }
+
+    fn condition_references_copy(c: &Condition, copy: &str) -> bool {
+        match c {
+            Condition::Eq(a, b)
+            | Condition::Lt(a, b)
+            | Condition::Lte(a, b)
+            | Condition::Gt(a, b)
+            | Condition::Gte(a, b) => {
+                Self::quantity_references_copy(a, copy) || Self::quantity_references_copy(b, copy)
+            }
+            Condition::HistoryMatch(_, cost, card) => {
+                Self::quantity_references_copy(cost, copy)
+                    || card
+                        .as_ref()
+                        .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+            }
+            Condition::CardIn(_, r, _) | Condition::CardRetentionGranted(_, r) => {
+                Self::card_ref_is_copy(r, copy)
+            }
+            Condition::All(items) | Condition::Any(items) => items
+                .iter()
+                .any(|item| Self::condition_references_copy(item, copy)),
+            Condition::Not(inner) => Self::condition_references_copy(inner, copy),
+            Condition::DieRolled | Condition::DefeatedAlly(_) | Condition::StanceIs(_, _) => false,
+        }
+    }
+
+    fn runtime_rule_references_copy(r: &RuntimeRule, copy: &str) -> bool {
+        match r {
+            RuntimeRule::Ast(rule) => Self::rule_references_copy(rule, copy),
+            RuntimeRule::CardCopy(rule) => {
+                rule.source
+                    .as_ref()
+                    .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+                    || rule
+                        .copy
+                        .as_ref()
+                        .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+                    || rule
+                        .x_energy
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+                    || rule
+                        .retained_last_turn
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
+            RuntimeRule::CardHistory(rule) => Self::card_ref_is_copy(&rule.card, copy),
+            RuntimeRule::CardReplay(rule) => {
+                Self::card_ref_is_copy(&rule.card, copy)
+                    || Self::runtime_rule_references_copy(&rule.body, copy)
+            }
+            RuntimeRule::FinishScry(rule) => {
+                rule.cards.iter().any(|r| Self::card_ref_is_copy(r, copy))
+            }
+            RuntimeRule::FinishCard(rule) => Self::card_ref_is_copy(&rule.card, copy),
+            RuntimeRule::Poison(_) => false,
+        }
+    }
+
+    fn rule_references_copy(r: &Rule, copy: &str) -> bool {
+        match r {
+            Rule::Program(program) => match program {
+                Program::Sequence(rules) => {
+                    rules.iter().any(|r| Self::rule_references_copy(r, copy))
+                }
+                Program::Conditional { condition, yes, no } => {
+                    Self::condition_references_copy(condition, copy)
+                        || Self::rule_references_copy(yes, copy)
+                        || Self::rule_references_copy(no, copy)
+                }
+                Program::EachEnemy { body, .. } => Self::rule_references_copy(body, copy),
+                Program::Repeat { count, body } => {
+                    Self::quantity_references_copy(count, copy)
+                        || Self::rule_references_copy(body, copy)
+                }
+                Program::Snapshot { quantity, body } => {
+                    Self::quantity_references_copy(quantity, copy)
+                        || Self::rule_references_copy(body, copy)
+                }
+                Program::Hits { amounts, count, .. } => {
+                    amounts
+                        .iter()
+                        .any(|q| Self::quantity_references_copy(q, copy))
+                        || Self::quantity_references_copy(count, copy)
+                }
+                Program::TransferAll { .. } | Program::ReactionCheckpoint => false,
+            },
+            Rule::Effect(rule) => Self::quantity_references_copy(&rule.amount, copy),
+            Rule::Autoplay(rule) => {
+                Self::card_ref_is_copy(&rule.card, copy)
+                    || rule
+                        .body
+                        .as_ref()
+                        .is_some_and(|r| Self::rule_references_copy(r, copy))
+            }
+            Rule::CardAttachment(rule) => {
+                Self::card_ref_is_copy(&rule.card, copy)
+                    || rule
+                        .damage
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+                    || rule
+                        .power
+                        .as_ref()
+                        .is_some_and(|p| Self::power_references_copy(p, copy))
+            }
+            Rule::CardCostGrant(rule) => {
+                rule.card
+                    .as_ref()
+                    .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+                    || rule
+                        .amount
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
+            Rule::CardEconomy(rule) => {
+                rule.card
+                    .as_ref()
+                    .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+                    || rule
+                        .body
+                        .as_ref()
+                        .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || rule
+                        .otherwise
+                        .as_ref()
+                        .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || rule
+                        .cost
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
+            Rule::CardMove(rule) => Self::card_ref_is_copy(&rule.card, copy),
+            Rule::CardRetention(rule) => Self::card_ref_is_copy(&rule.card, copy),
+            Rule::CardSupply(rule) => {
+                Self::card_references_copy(&rule.template, copy)
+                    || Self::quantity_references_copy(&rule.count, copy)
+            }
+            Rule::ChooseCards(rule) => {
+                Self::condition_references_copy(&rule.condition, copy)
+                    || Self::quantity_references_copy(&rule.minimum, copy)
+                    || Self::quantity_references_copy(&rule.maximum, copy)
+                    || Self::rule_references_copy(&rule.body, copy)
+                    || rule
+                        .after_selection
+                        .as_ref()
+                        .is_some_and(|r| Self::rule_references_copy(r, copy))
+            }
+            Rule::ChooseEnemy(rule) => {
+                Self::rule_references_copy(&rule.body, copy)
+                    || Self::rule_references_copy(&rule.if_none, copy)
+            }
+            Rule::ChooseOption(ChooseOption { options, .. }) => {
+                options.iter().any(|r| Self::rule_references_copy(r, copy))
+            }
+            Rule::ChoosePlayer(ChoosePlayer { body, .. }) => Self::rule_references_copy(body, copy),
+            Rule::DefeatBonus(DefeatBonus {
+                hit,
+                condition,
+                bonus,
+            }) => {
+                Self::rule_references_copy(hit, copy)
+                    || Self::condition_references_copy(condition, copy)
+                    || Self::rule_references_copy(bonus, copy)
+            }
+            Rule::Deferred(Deferred { trigger }) => Self::trigger_references_copy(trigger, copy),
+            Rule::DieAbilityCopy(DieAbilityCopy { fallback, .. }) => {
+                Self::rule_references_copy(fallback, copy)
+            }
+            Rule::DrawBranch(DrawBranch {
+                matched, unmatched, ..
+            }) => {
+                Self::rule_references_copy(matched, copy)
+                    || Self::rule_references_copy(unmatched, copy)
+            }
+            Rule::DrawAndPlay(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::HistoryCopy(rule) => Self::quantity_references_copy(&rule.cost, copy),
+            Rule::HpLossGuard(rule) => {
+                Self::card_ref_is_copy(&rule.card, copy)
+                    || Self::quantity_references_copy(&rule.count, copy)
+            }
+            Rule::Orbs(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::PotionReward(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::PowerChange(rule) => {
+                Self::power_references_copy(&rule.power, copy)
+                    || Self::quantity_references_copy(&rule.amount, copy)
+            }
+            Rule::RunItemEffect(rule) => rule
+                .amount
+                .as_ref()
+                .is_some_and(|q| Self::quantity_references_copy(q, copy)),
+            Rule::RunItemHandoff(rule) => rule
+                .effect
+                .amount
+                .as_ref()
+                .is_some_and(|q| Self::quantity_references_copy(q, copy)),
+            Rule::Scry(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::SelectedHits(rule) => rule
+                .amounts
+                .iter()
+                .any(|q| Self::quantity_references_copy(q, copy)),
+            Rule::Shivs(rule) => {
+                rule.count
+                    .as_ref()
+                    .is_some_and(|q| Self::quantity_references_copy(q, copy))
+                    || rule
+                        .bonus_damage
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
+            Rule::Summon(rule) => {
+                rule.on_arrival
+                    .as_ref()
+                    .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || Self::quantity_references_copy(&rule.count, copy)
+                    || rule
+                        .roster
+                        .iter()
+                        .any(|def| Self::enemy_pattern_references_copy(&def.pattern, copy))
+            }
+            Rule::TimedPower(rule) => {
+                Self::power_references_copy(&rule.power, copy)
+                    || rule
+                        .expiry
+                        .as_ref()
+                        .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || Self::quantity_references_copy(&rule.remaining, copy)
+            }
+            Rule::VirtualAttack(VirtualAttack { body, history, .. }) => {
+                Self::rule_references_copy(body, copy)
+                    || history
+                        .as_ref()
+                        .is_some_and(|card| Self::card_references_copy(card, copy))
+            }
+            Rule::Runtime(inner) => Self::runtime_rule_references_copy(inner, copy),
+            Rule::DrawControl(_)
+            | Rule::EnemyEscape(_)
+            | Rule::Shuffle(_)
+            | Rule::StanceChange(_) => false,
+        }
+    }
+
+    fn card_cost_references_copy(cost: &CardCostSpec, copy: &str) -> bool {
+        match cost {
+            CardCostSpec::Fixed(q) => Self::quantity_references_copy(q, copy),
+            CardCostSpec::XCost(x) => {
+                Self::quantity_references_copy(&x.minimum, copy)
+                    || x.forced
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
+        }
+    }
+
+    fn card_references_copy(card: &Card, copy: &str) -> bool {
+        Self::card_cost_references_copy(&card.cost, copy)
+            || card
+                .printed_cost
+                .as_ref()
+                .is_some_and(|cost| Self::card_cost_references_copy(cost, copy))
+            || Self::rule_references_copy(&card.body, copy)
+            || card
+                .upgrade
+                .as_ref()
+                .is_some_and(|c| Self::card_references_copy(c, copy))
+            || card
+                .on_scry_discard
+                .as_ref()
+                .is_some_and(|r| Self::rule_references_copy(r, copy))
+            || card
+                .on_draw
+                .as_ref()
+                .is_some_and(|r| Self::rule_references_copy(r, copy))
+            || card
+                .on_master_deck_remove
+                .as_ref()
+                .is_some_and(|r| Self::rule_references_copy(r, copy))
+            || Self::condition_references_copy(&card.play_condition, copy)
+            || card
+                .intrinsic
+                .iter()
+                .any(|t| Self::trigger_references_copy(t, copy))
+    }
+
+    fn enemy_pattern_references_copy(pattern: &EnemyPattern, copy: &str) -> bool {
+        Self::rule_references_copy(&pattern.setup, copy)
+            || pattern.script.iter().chain(&pattern.die_moves).any(|mv| {
+                Self::rule_references_copy(&mv.body, copy)
+                    || Self::rule_references_copy(&mv.intent, copy)
+                    || mv
+                        .facing
+                        .as_ref()
+                        .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || mv
+                        .sleep_until
+                        .as_ref()
+                        .is_some_and(|c| Self::condition_references_copy(c, copy))
+                    || mv
+                        .branches
+                        .iter()
+                        .any(|branch| Self::condition_references_copy(&branch.items.0, copy))
+            })
+    }
+
+    fn potion_references_copy(potion: &Potion, copy: &str) -> bool {
+        potion
+            .body
+            .as_ref()
+            .is_some_and(|r| Self::rule_references_copy(r, copy))
+            || potion
+                .lethal_revival
+                .as_ref()
+                .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || potion
+                .die_control
+                .as_ref()
+                .is_some_and(|dc| Self::condition_references_copy(&dc.condition, copy))
+            || potion
+                .price
+                .as_ref()
+                .is_some_and(|q| Self::quantity_references_copy(q, copy))
+    }
+
+    fn power_references_copy(power: &Power, copy: &str) -> bool {
+        power.triggers.iter()
+            .any(|t| Self::trigger_references_copy(t, copy))
+            || power.card_rules.iter().any(|r| {
+                matches!(&r.cost, CardPlayRuleCost::Quantity(q) if Self::quantity_references_copy(q, copy))
+            })
+            || power.card_bonuses.iter().any(|b| Self::quantity_references_copy(&b.amount, copy))
+            || power.hit_bonuses.iter().any(|b| {
+                Self::condition_references_copy(&b.condition, copy)
+                    || Self::quantity_references_copy(&b.amount, copy)
+            })
+            || power.orb_modifiers.iter().any(|m| {
+                m.amount.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            })
+            || power.card_block_bonus.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.hp_loss_cap.as_ref().is_some_and(|cap| Self::quantity_references_copy(&cap.limit, copy))
+            || power.hp_floor.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.incoming_hit_cap.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.outgoing_damage_cap.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.incoming_hit_bonus.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.block_after_damage.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.reset_retention.iter().any(|r| matches!(r, ResetRetention::Quantity(q) if Self::quantity_references_copy(q, copy)))
+            || power.turn_bonuses.iter().any(|q| Self::quantity_references_copy(q, copy))
+            || power.lethal_revival.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.enemy_recovery.as_ref().is_some_and(|r| {
+                Self::quantity_references_copy(&r.heal, copy)
+                    || r.strength.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            })
+            || power.regrowth.as_ref().is_some_and(|r| Self::quantity_references_copy(&r.hp, copy))
+            || power.escape_gold_cost.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.attack_retaliation.as_ref().is_some_and(|r| Self::quantity_references_copy(&r.damage, copy))
+            || power
+                .active
+                .as_ref()
+                .is_some_and(|t| Self::trigger_references_copy(t, copy))
+            || power
+                .expiry
+                .as_ref()
+                .is_some_and(|r| Self::rule_references_copy(r, copy))
+            || power
+                .death_arrival
+                .iter()
+                .any(|r| Self::rule_references_copy(r, copy))
+    }
+
+    fn trigger_references_copy(t: &Trigger, copy: &str) -> bool {
+        t.card
+            .as_ref()
+            .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+            || Self::condition_references_copy(&t.condition, copy)
+            || Self::condition_references_copy(&t.resolution_condition, copy)
+            || Self::rule_references_copy(&t.body, copy)
+    }
+
+    pub(crate) fn copy_has_special_binding(
+        state: &State,
+        catalog: Option<&Catalog>,
+        enemy_rules: Option<&BTreeMap<String, EnemyPattern>>,
+        zones: &Zones,
+        copy: &str,
+    ) -> bool {
+        zones.known_top.iter().any(|c| c == copy)
+            || state.card_attachments.contains_key(copy)
+            || state.card_play_snapshots.contains_key(copy)
+            || state
+                .card_play_snapshots
+                .values()
+                .any(|s| Self::card_references_copy(&s.card, copy))
+            || state.card_copies.contains_key(copy)
+            || state
+                .card_copies
+                .values()
+                .any(|e| e.source.as_deref() == Some(copy))
+            || state.card_history.iter().any(|e| {
+                e.source.as_deref() == Some(copy) || Self::card_references_copy(&e.card, copy)
+            })
+            || state
+                .hp_loss_guards
+                .values()
+                .flatten()
+                .any(|e| e.card == copy)
+            || state
+                .reactions
+                .triggers
+                .values()
+                .any(|t| Self::trigger_references_copy(t, copy))
+            || state.reactions.pending.iter().any(|p| {
+                Self::runtime_rule_references_copy(&p.body, copy)
+                    || Self::condition_references_copy(&p.condition, copy)
+            })
+            || state
+                .reaction_continuations
+                .iter()
+                .any(|c| Self::runtime_rule_references_copy(&c.body, copy))
+            || state.pending_choice.as_ref().is_some_and(|p| {
+                Self::runtime_rule_references_copy(&p.spec, copy)
+                    || p.continuation
+                        .iter()
+                        .any(|r| Self::runtime_rule_references_copy(r, copy))
+            })
+            || state
+                .death_arrivals
+                .values()
+                .flatten()
+                .any(|r| Self::runtime_rule_references_copy(r, copy))
+            || state
+                .powers
+                .values()
+                .flat_map(|m| m.values())
+                .any(|p| Self::power_references_copy(&p.definition, copy))
+            || state
+                .die_controls
+                .values()
+                .any(|dc| Self::condition_references_copy(&dc.condition, copy))
+            || state
+                .regrowing
+                .values()
+                .any(|p| Self::power_references_copy(p, copy))
+            || state
+                .play_stack
+                .iter()
+                .any(|e| e.copy.as_deref() == Some(copy))
+            || state
+                .pending_choice
+                .as_ref()
+                .and_then(|p| p.completion.as_ref())
+                .is_some_and(|c| c.copy == copy || Self::card_references_copy(&c.card, copy))
+            || state
+                .potions
+                .values()
+                .flat_map(|inv| &inv.items)
+                .chain(state.potion_offers.values().flatten())
+                .any(|p| Self::potion_references_copy(p, copy))
+            || state
+                .enemy_intents
+                .values()
+                .any(|r| Self::runtime_rule_references_copy(r, copy))
+            || state
+                .enemy_die_intents
+                .values()
+                .flatten()
+                .any(|d| Self::runtime_rule_references_copy(&d.body, copy))
+            || state
+                .summons
+                .values()
+                .any(|s| Self::enemy_pattern_references_copy(&s.definition.pattern, copy))
+            || enemy_rules.is_some_and(|rules| {
+                rules
+                    .values()
+                    .any(|p| Self::enemy_pattern_references_copy(p, copy))
+            })
+            || catalog.is_some_and(|cat| {
+                zones
+                    .hand
+                    .iter()
+                    .chain(&zones.discard)
+                    .chain(&zones.exhaust)
+                    .chain(&zones.supply)
+                    .chain(&zones.playing)
+                    .chain(&zones.powers)
+                    .chain(&zones.scry)
+                    .chain(&zones.attached)
+                    .chain(&zones.known_top)
+                    .chain(&zones.known_draw)
+                    .any(|visible_copy| {
+                        cat.card_in_state(state, visible_copy)
+                            .ok()
+                            .is_some_and(|card| Self::card_references_copy(card, copy))
+                    })
+            })
+    }
+
+    pub(crate) fn sort_unordered_copies(
+        state: &State,
+        catalog: Option<&Catalog>,
+        owner: &str,
+        copies: &mut Vec<String>,
+    ) -> Result<(), String> {
+        let Some(cat) = catalog else {
+            copies.sort();
+            return Ok(());
+        };
+        let zones = state.zones(owner)?;
+        let mut keyed = copies
+            .iter()
+            .map(|copy| {
+                Ok((
+                    cat.card_in_state(state, copy)?.key.clone(),
+                    Self::copy_has_special_binding(state, Some(cat), None, zones, copy),
+                    zones.discard.last().is_some_and(|c| c == copy),
+                    zones.retained.iter().any(|c| c == copy),
+                    zones.retain_grants.iter().any(|c| c == copy),
+                    zones.free_grants.iter().any(|c| c == copy),
+                    zones.cost_discounts.get(copy).copied().unwrap_or(0),
+                    copy.clone(),
+                ))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        keyed.sort();
+        copies.clear();
+        copies.extend(keyed.into_iter().map(|(_, _, _, _, _, _, _, copy)| copy));
+        Ok(())
+    }
+
+    pub(crate) fn batch_exposes_concealed_discard(
+        state: &State,
+        moves: &[CardMove],
+    ) -> Result<bool, String> {
+        let mut by_owner: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for move_rule in moves.iter().filter(|move_rule| move_rule.from == "discard") {
+            let owner = resolve_target_id(&move_rule.owner)?;
+            let copy = resolve_card_copy(&move_rule.card)?;
+            by_owner.entry(owner).or_default().push(copy);
+        }
+        for (owner, copies) in by_owner {
+            if Self::exposes_concealed_discard(state.zones(owner)?, &copies) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// True when removing copies from discard exposes concealed order underneath.
+    pub(crate) fn exposes_concealed_discard(zones: &Zones, moved_copies: &[&str]) -> bool {
+        let top_moved = zones
+            .discard
+            .last()
+            .is_some_and(|top| moved_copies.contains(&top.as_str()));
+        top_moved
+            && zones
+                .discard
+                .iter()
+                .filter(|card| !moved_copies.contains(&card.as_str()))
+                .count()
+                >= 2
+    }
+
+    fn uncertain_zone_copy(
+        state: &State,
+        owner: &str,
+        from: &str,
+        copy: &str,
+    ) -> Result<bool, String> {
+        let zones = state.zones(owner)?;
+        Ok(match from {
+            "discard" => Self::exposes_concealed_discard(zones, &[copy]),
+            "draw" => {
+                !zones.known_top.iter().any(|c| c == copy)
+                    && !zones.known_draw.iter().any(|c| c == copy)
+            }
+            _ => false,
+        })
+    }
+
+    pub fn uncertain(state: &State, move_rule: &CardMove) -> Result<bool, String> {
         let owner = resolve_target_id(&move_rule.owner)?;
         let copy = resolve_card_copy(&move_rule.card)?;
-        let zones = state.zones(owner)?;
-        Ok(!zones.known_top.iter().any(|c| c == copy)
-            && !zones.known_draw.iter().any(|c| c == copy))
+        Self::uncertain_zone_copy(state, owner, &move_rule.from, copy)
     }
 
     pub fn resolve(
@@ -2080,14 +2689,9 @@ pub struct AutoplayOps;
 
 impl AutoplayOps {
     pub fn uncertain(state: &State, rule: &Autoplay) -> Result<bool, String> {
-        if rule.from != "draw" {
-            return Ok(false);
-        }
         let owner = resolve_target_id(&rule.owner)?;
         let copy = resolve_card_copy(&rule.card)?;
-        let zones = state.zones(owner)?;
-        Ok(!zones.known_top.iter().any(|c| c == copy)
-            && !zones.known_draw.iter().any(|c| c == copy))
+        CardMoveOps::uncertain_zone_copy(state, owner, &rule.from, copy)
     }
 
     pub fn execute(
@@ -2913,7 +3517,10 @@ impl CardEconomyOps {
                     .ok_or_else(|| "recover_discard_cost missing cost".to_owned())?;
                 let threshold = eval_quantity(cost_q, &state, Some(cat), host)?;
                 let mut moves = Vec::new();
-                for copy in &state.zones(owner)?.discard {
+                let discard = state.zones(owner)?.discard.clone();
+                let mut discard = discard;
+                CardMoveOps::sort_unordered_copies(&state, Some(cat), owner, &mut discard)?;
+                for copy in &discard {
                     if Self::current_cost(&state, owner, copy, cat, host)?
                         == CardCostResult::Fixed(threshold)
                     {
@@ -3069,6 +3676,24 @@ mod tests {
         z.draw = vec!["dz1".to_owned()];
         state.put_zones("p", z).unwrap();
         (state, catalog, bg)
+    }
+
+    #[test]
+    fn batch_discard_guard_uses_bound_move_source_and_owner() {
+        let (mut state, _, _) = test_state_with_catalog();
+        state.zones.get_mut("p").unwrap().discard = vec![
+            "concealed_a".to_owned(),
+            "concealed_b".to_owned(),
+            "fixed_top".to_owned(),
+        ];
+        let moves = vec![CardMove {
+            owner: Target::Id("p".to_owned()),
+            card: CardRef::Copy("fixed_top".to_owned()),
+            from: "discard".to_owned(),
+            to: "exhaust".to_owned(),
+            reason: "test".to_owned(),
+        }];
+        assert!(CardMoveOps::batch_exposes_concealed_discard(&state, &moves).unwrap());
     }
 
     #[test]
