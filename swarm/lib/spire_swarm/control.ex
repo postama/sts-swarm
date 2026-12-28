@@ -76,8 +76,13 @@ defmodule SpireSwarm.Control do
     end
   end
 
-  def handle_call(["apply_message", message, now_ms], _from, state) do
-    case Replica.apply_message(state.replica, message, now_ms) do
+  def handle_call(["apply_message", message, now_ms], from, state) do
+    handle_call(["apply_message", message, now_ms, "live"], from, state)
+  end
+
+  def handle_call(["apply_message", message, now_ms, source], _from, state)
+      when source in ["live", "durable", "restore"] do
+    case Replica.apply_message(state.replica, message, now_ms, source) do
       {:ok, outcome} ->
         {:reply, %{"ok" => true, "outcome" => Atom.to_string(outcome)}, state}
 
@@ -188,22 +193,8 @@ defmodule SpireSwarm.Control do
       {:mesh_state, snap} ->
         Transport.send_event(%{"event" => "mesh_state", "state" => snap})
 
-      {:mesh_sync_chunk, remote_id, messages} ->
-        Transport.send_event(%{
-          "event" => "mesh_sync_chunk",
-          "remote_id" => remote_id,
-          "messages" => Enum.map(messages, fn {msg, _ts} -> msg end)
-        })
-
-      {:mesh_sync_batch, remote_id, messages} ->
-        Transport.send_event(%{
-          "event" => "mesh_sync_batch",
-          "remote_id" => remote_id,
-          "messages" => Enum.map(messages, fn {msg, _ts} -> msg end)
-        })
-
-      {:mesh_replica_applied, message} ->
-        Transport.send_event(%{"event" => "mesh_applied", "message" => message})
+      {:mesh_sync_batch, remote_id} ->
+        Transport.send_event(%{"event" => "mesh_sync_batch", "remote_id" => remote_id})
 
       {:mesh_peer_ready, remote_id} ->
         Transport.send_event(%{"event" => "mesh_peer_ready", "remote_id" => remote_id})

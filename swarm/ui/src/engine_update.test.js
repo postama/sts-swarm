@@ -176,7 +176,7 @@ for (const eventFirst of [true, false]) {
       count: 2, peerId: "worker", controlVm, expectedEngineVersion: current,
       runs: new Map([["series:1", run]]), room: () => mesh,
       localStore: { async putBlob() { events.push("persist blob"); return digest; } },
-      async acceptResult() { events.push("persist result"); },
+      async flushResults() { events.push("persist result"); },
       onChange: () => update.maybeFinishDrain(), onError: assert.ifError,
       loadExperience: async () => ({ TacticalExperience: class {
         async attest() { return { engineVersion: current, wasmSha256: digest }; }

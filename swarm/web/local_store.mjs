@@ -116,16 +116,17 @@ export class LocalStore {
     return this.#write(async () => {
       const latest = new Map();
       for (const message of messages) {
-        const { type, chunk_index, revision, id, manifest_id } = message;
+        const { type, chunk_index, id, manifest_id } = message;
+        const revision = message.revision ?? message.reissue_revision ?? 0;
         if (!tierOne.has(type)) throw new Error("Invalid cached swarm record type");
         const key = [...this.#scope, type, id ?? manifest_id, chunk_index ?? 0];
         const identity = JSON.stringify(key);
         const prior = latest.get(identity);
-        if (!prior || revision > prior.message.revision) latest.set(identity, { key, message });
+        if (!prior || revision > prior.revision) latest.set(identity, { key, message, revision });
       }
-      const entries = await Promise.all([...latest.values()].map(async ({ key, message }) => {
+      const entries = await Promise.all([...latest.values()].map(async ({ key, message, revision }) => {
         const bytes = encoder.encode(encode(message));
-        return { key, scope: this.#scope, revision: message.revision, bytes, hash: await sha256(bytes) };
+        return { key, scope: this.#scope, revision, bytes, hash: await sha256(bytes) };
       }));
       const db = await this.#open();
       const transaction = db.transaction("tier1", "readwrite");
@@ -133,7 +134,7 @@ export class LocalStore {
       for (const entry of entries) {
         const prior = records.get(entry.key);
         prior.onsuccess = () => {
-          if (!prior.result || entry.revision > prior.result.revision) records.put(entry);
+          if (!prior.result || entry.revision > (prior.result.revision ?? 0)) records.put(entry);
         };
       }
       await committed(transaction);

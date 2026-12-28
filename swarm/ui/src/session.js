@@ -36,38 +36,22 @@ export const initialSettings = {
 };
 
 function makeRunView(manifest, observedLive) {
-  const leases = new Map();
-  const results = new Map();
-  const state = {
-    manifest,
-    lifecycle: { status: "active", revision: 0 },
-    training: undefined,
-    results,
-    leases: (now) => [...leases.values()].filter((claim) => claim.expires_at > now),
-    claim: (message, now) => {
-      const expires_at = now + message.ttl_ms;
-      const reissued = state.lifecycle.reissue_chunks?.includes(message.chunk_index);
-      if (state.lifecycle.status !== "active" || (results.has(message.chunk_index) && !reissued) ||
-          expires_at <= (leases.get(message.chunk_index)?.expires_at ?? -Infinity)) return false;
-      leases.set(message.chunk_index, { ...message, expires_at });
-      return true;
-    },
-    acceptResult: (message) => {
-      if (results.has(message.chunk_index)) return "duplicate";
-      results.set(message.chunk_index, message);
-      leases.delete(message.chunk_index);
-      return "accepted";
-    },
-  };
   return {
-    state, start: performance.now(), observedLive, executed: [], duplicates: 0, claimsIssued: 0,
+    state: { manifest, results: new Map(), leases: [], reissueChunks: [] },
+    start: performance.now(), observedLive, executed: [], duplicates: 0, claimsIssued: 0,
     locallyRecovered: new Set(),
   };
 }
 
+function lifecycleView(state) {
+  return state.lifecycle.reissue_chunks
+    ? { ...state.lifecycle, reissue_chunks: state.reissueChunks }
+    : state.lifecycle;
+}
+
 function needsModelBytes(run) {
   return run.state.lifecycle.status !== "canceled" &&
-    (run.end == null || (run.state.lifecycle.reissue_chunks?.length > 0) ||
+    (run.end == null || (run.state.reissueChunks.length > 0) ||
       (run.state.manifest.phase === "train" && !run.state.training));
 }
 
@@ -123,6 +107,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   let observerTickInFlight = false;
   const stoppedMessage = "The swarm runtime stopped. Reload to reconnect.";
   let unsubscribeSession;
+  let projectionWork = Promise.resolve();
   let replay;
   let replays = Promise.resolve();
   const replaySession = new AbortController();
@@ -173,6 +158,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       isClosed: () => closed || Boolean(controlFailure),
       async flushBeforeReload() {
         await controllerMutationQueue;
+        await projectionWork;
         await mesh?.enqueue(() => {}, { notify: false });
         await mesh?.flush();
       },
@@ -254,7 +240,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     const observedAt = Date.now();
     for (const entry of runs.values()) {
       if (entry.state.lifecycle.status === "active") {
-        const leases = entry.state.leases(observedAt);
+        const leases = entry.state.leases.filter(({ expires_at }) => expires_at > observedAt);
         leasesByManifest.set(entry.state.manifest.id, leases.length);
         leaseCount += leases.length;
         for (const { peer_id } of leases) leasesByPeer[peer_id] = (leasesByPeer[peer_id] ?? 0) + 1;
@@ -300,13 +286,13 @@ export function createSession(onChange, { mode = "app" } = {}) {
       finalConflicts: Object.fromEntries(finalConflicts),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
         observedLive, start, end, claimsIssued }) => ({
-        manifest: state.manifest, lifecycle: state.lifecycle, results: [...state.results.values()],
+        manifest: state.manifest, lifecycle: lifecycleView(state), results: [...state.results.values()],
         leaseCount: leasesByManifest.get(state.manifest.id) ?? 0,
         training: state.training, modelReady: Boolean(modelBytes), trainingError, claimsIssued,
         elapsedSeconds: observedLive ? ((end ?? now) - start) / 1000 : null,
       })),
-      manifest: run?.state.manifest, lifecycle: run?.state.lifecycle, results, byPeer, seconds,
-      leases: run?.state.leases(observedAt) ?? [], localStorageStatus, clearingCache,
+      manifest: run?.state.manifest, lifecycle: run && lifecycleView(run.state), results, byPeer, seconds,
+      leases: run?.state.leases.filter(({ expires_at }) => expires_at > observedAt) ?? [], localStorageStatus, clearingCache,
       canClearCache: canClearLocalCache(),
       locallyRecoveredChunks: [...(run?.locallyRecovered ?? [])],
       locallyExecuted: run?.executed.length ?? 0, executedChunks: run?.executed ?? [],
@@ -349,7 +335,9 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   function handleOtpSessionEvent(payload) {
     if (closed || controlFailure || !payload || typeof payload !== "object") return;
-    if (payload.event === "session_prune_blobs") {
+    if (payload.event === "replica_changes") {
+      if (!clearingCache) projectReplicaChanges(payload);
+    } else if (payload.event === "session_prune_blobs") {
       void handlePruneBlobs(payload.digests ?? []);
     } else if (payload.event === "session_prefetch") {
       void handlePrefetch(payload.digest);
@@ -417,7 +405,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
         return;
       }
-      const current = run.state.lifecycle.reissue_chunks ?? [];
+      const current = run.state.reissueChunks;
       const nextChunks = [...new Set([...current, chunkIndex])].sort((a, b) => a - b);
       const nextRevision = run.state.lifecycle.revision + 1;
       const body = {
@@ -474,94 +462,50 @@ export function createSession(onChange, { mode = "app" } = {}) {
     }
   }
 
-  function accept(run, message) {
-    if (run.state.acceptResult(message) === "duplicate") {
-      run.duplicates++;
-      return false;
-    }
-    if (run.state.results.size === run.state.manifest.chunk_count) run.end = performance.now();
-    return true;
-  }
+  function projectReplicaChanges({ changes, source, remote_id: remoteId }) {
+    const observedLive = source !== "restore" && source !== "sync";
+    const messages = [];
+    const manifests = new Set();
+    const records = [];
 
-  async function apply(message, source, cache, receivedAt = Date.now()) {
-    const observedLive = source !== "local" && !mesh?.applyingSync;
-    if (source !== "otp") {
-      const res = await controlVm.controlCall(["apply_message", message, receivedAt]);
-      if (!res?.ok) throw new Error(res?.error ?? "invalid_message");
-      if (res.outcome === "ignored") return false;
-      if (res.outcome === "duplicate") {
-        if (message.type === "result") {
-          const run = runs.get(message.manifest_id);
-          if (run) run.duplicates++;
-        }
-        return false;
+    for (const change of changes) {
+      const { message, duplicate, lifecycle, leases, reissue_chunks: reissueChunks } = change;
+      const id = message.id ?? message.manifest_id;
+      if (duplicate) {
+        const run = runs.get(id);
+        run.duplicates++;
+        if (run.waitingForExperience === message.digest) records.push([message, change.received_at]);
+        continue;
       }
-    }
 
-    if (message.type === "manifest") {
-      if (runs.has(message.id)) return false;
-      const run = makeRunView(message, observedLive);
-      runs.set(message.id, run);
-      offeredBlobs.add(message.model_revision);
-      selectedId ??= message.id;
-      await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
-      if (source !== "local" && source !== "durable") await remember(message, run, cache);
-      return true;
-    }
+      if (message.type === "manifest") {
+        runs.set(id, makeRunView(message, observedLive));
+        offeredBlobs.add(message.model_revision);
+        selectedId ??= id;
+      }
+      const run = runs.get(id);
+      const { state } = run;
+      if (lifecycle) state.lifecycle = lifecycle;
+      if (leases) state.leases = leases;
+      if (reissueChunks) state.reissueChunks = reissueChunks;
 
-    const run = runs.get(message.manifest_id);
-    if (!run) return false;
-    if (message.type === "claim") return run.state.claim(message, receivedAt);
-
-    let applied = false;
-    if (message.type === "lifecycle") {
-      if (message.revision > run.state.lifecycle.revision) {
-        run.state.lifecycle = message;
-        applied = true;
+      if (message.type === "claim") {
+        if (source === "scheduler") run.claimsIssued++;
+        continue;
       }
-    } else if (message.type === "training") {
-      if (!run.state.training) {
-        run.state.training = message;
-        if (Array.isArray(run.state.lifecycle.reissue_chunks) && run.state.lifecycle.reissue_chunks.length > 0) {
-          run.state.lifecycle = {
-            ...run.state.lifecycle,
-            reissue_chunks: [],
-          };
-        }
-        applied = true;
+      if (message.type === "result") {
+        state.results.set(message.chunk_index, message);
+        if (change.all_results) run.end ??= performance.now();
+        offeredBlobs.add(message.digest);
+        if (!observedLive) run.observedLive = false;
+        if (source === "restore") run.locallyRecovered.add(message.chunk_index);
       }
-    } else {
-      const wasReissued = run.state.lifecycle.reissue_chunks?.includes(message.chunk_index);
-      applied = accept(run, message);
-      if (applied || source !== "local") offeredBlobs.add(message.digest);
-      if (applied && wasReissued && Array.isArray(run.state.lifecycle.reissue_chunks)) {
-        run.state.lifecycle = {
-          ...run.state.lifecycle,
-          reissue_chunks: run.state.lifecycle.reissue_chunks.filter((idx) => idx !== message.chunk_index),
-        };
-      }
-      if (!applied && source !== "local" && (wasReissued || run.waitingForExperience === message.digest)) {
-        if (wasReissued && Array.isArray(run.state.lifecycle.reissue_chunks)) {
-          run.state.lifecycle = {
-            ...run.state.lifecycle,
-            reissue_chunks: run.state.lifecycle.reissue_chunks.filter((idx) => idx !== message.chunk_index),
-          };
-        }
-        await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
-      }
-    }
-
-    if (applied) {
-      if (!needsModelBytes(run)) {
-        run.modelBytes = undefined;
-        void controlVm.cast(sessionTarget, ["mark_model_loaded", run.state.manifest.id, false]);
-      }
-      if (message.type === "result" && !observedLive) run.observedLive = false;
       if (message.type === "training") {
+        state.training = message;
         run.advanceStatus = undefined;
         run.waitingForExperience = undefined;
         run.trainingError = undefined;
-        const { series_id: series, round, width, heads, layers } = run.state.manifest;
+        const { series_id: series, round, width, heads, layers } = state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
         const candidate = {
           digest, step, series, round, width, heads, layers, strategicStep: message.strategic_optimizer_steps,
@@ -571,23 +515,42 @@ export function createSession(onChange, { mode = "app" } = {}) {
         offeredBlobs.add(message.analytics_revision);
         if (!previous || newestFirst(candidate, previous) < 0) learnedModels.set(digest, candidate);
       }
-      await controlVm.call(sessionTarget, ["record_message", message, peerId, receivedAt]);
-      if (source !== "local" && source !== "durable") await remember(message, run, cache);
+      if (run.modelBytes && !needsModelBytes(run)) {
+        run.modelBytes = undefined;
+        void controlVm.cast(sessionTarget, ["mark_model_loaded", id, false]);
+      }
+
+      records.push([message, change.received_at]);
+      if (source === "restore") {
+        if (message.type === "manifest") cachedManifests.add(id);
+      } else if (source !== "durable") {
+        if (message.type !== "manifest" && !cachedManifests.has(id) && !manifests.has(id)) {
+          messages.push(state.manifest);
+          if (message.type !== "lifecycle" && state.lifecycle.revision > 0) messages.push(state.lifecycle);
+        }
+        manifests.add(id);
+        messages.push(message);
+      }
     }
-    return applied;
+
+    if (records.length) {
+      projectionWork = projectionWork.then(() =>
+        controlVm?.call(sessionTarget, ["record_messages", records, peerId])
+      ).catch((reason) => {
+        error = reason.message;
+        notify();
+      });
+    }
+    if (source === "sync" && mesh) mesh.cacheSync(remoteId, messages);
+    else if (messages.length) projectionWork = projectionWork.then(() => persistCached(messages));
+    if (source !== "restore") notify();
   }
 
-  async function remember(message, { state }, cache) {
-    const messages = cache?.messages ?? [];
-    const id = state.manifest.id;
-    if (message.type !== "manifest" && !cachedManifests.has(id) && !cache?.manifests.has(id)) {
-      messages.push(state.manifest);
-      cache?.manifests.add(id);
-      if (message.type === "result" && state.lifecycle.revision > 0) messages.push(state.lifecycle);
-    }
-    if (message.type === "manifest") cache?.manifests.add(id);
-    messages.push(message);
-    if (!cache) await persistCached(messages);
+  async function apply(message, source = "live") {
+    const res = await controlVm.controlCall(["apply_message", message, Date.now(), source]);
+    if (!res?.ok) throw new Error(res?.error ?? "invalid_message");
+    await projectionWork;
+    return res.outcome === "applied" || res.outcome === "reissued";
   }
 
   async function persistCached(messages) {
@@ -615,30 +578,29 @@ export function createSession(onChange, { mode = "app" } = {}) {
     try {
       replay?.close();
       replay = undefined;
-      await mesh.enqueue(async () => {
-        peerBlobs.close();
-        latestRequest = undefined;
-        nextLatestAt = 0;
-        latestCached.clear();
-        runs.clear();
-        learnedModels.clear();
-        finalPanels.clear();
-        finalConflicts.clear();
-        offeredBlobs.clear();
-        prefetchOutcome = undefined;
-        selectedId = undefined;
-        await localStore.clear();
-        cachedManifests.clear();
-        if (controlVm && authority && engineVersion) {
-          await controlVm.controlCall(["configure_replica", authority.room, authority.publicHex, engineVersion]);
-          await controlVm.call(sessionTarget, ["reset"]);
-        }
-        localStorageStatus = "Browser cache cleared.";
-      });
+      await drainMesh();
+      await projectionWork;
+      peerBlobs.close();
+      latestRequest = undefined;
+      nextLatestAt = 0;
+      latestCached.clear();
+      runs.clear();
+      learnedModels.clear();
+      finalPanels.clear();
+      finalConflicts.clear();
+      offeredBlobs.clear();
+      prefetchOutcome = undefined;
+      selectedId = undefined;
+      await localStore.clear();
+      cachedManifests.clear();
+      if (controlVm && authority && engineVersion) {
+        await controlVm.controlCall(["configure_replica", authority.room, authority.publicHex, engineVersion]);
+        await controlVm.call(sessionTarget, ["reset"]);
+      }
+      localStorageStatus = "Browser cache cleared.";
     } catch (reason) {
       localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
     } finally {
-      await drainMesh();
       peerBlobs = createPeerBlobs();
       clearingCache = false;
       if (!closed) openMesh();
@@ -646,15 +608,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   async function restore(messages) {
-    const ordered = [...messages.filter(({ type }) => type === "manifest"),
-      ...messages.filter(({ type }) => type !== "manifest")];
+    const order = { manifest: 0, lifecycle: 1, result: 2, training: 3 };
+    const ordered = messages.toSorted((left, right) => order[left.type] - order[right.type]);
     for (const message of ordered) {
-      const run = runs.get(message.manifest_id);
-      if (message.type !== "manifest" && !run) continue;
       try {
-        await apply(message, "local");
-        if (message.type === "manifest") cachedManifests.add(message.id);
-        if (message.type === "result") run.locallyRecovered.add(message.chunk_index);
+        await apply(message, "restore");
       } catch (reason) {
         console.warn("Rejected cached swarm message", reason);
       }
@@ -674,7 +632,6 @@ export function createSession(onChange, { mode = "app" } = {}) {
     if (closed || controlFailure) return;
     mesh = new OtpMesh({
       ...settings, controlVm,
-      apply: (message, cache, receivedAt) => !clearingCache && !controlFailure && apply(message, "otp", cache, receivedAt),
       persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
@@ -997,9 +954,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         controlVm,
         localStore,
         expectedEngineVersion: loadedVersion,
-        acceptResult: (message) => mesh?.enqueue(async () => {
-          if (!clearingCache) await apply(message, "otp");
-        }),
+        flushResults: () => projectionWork,
         onChange: notify,
         onError: (reason) => { void stop().then(() => { error = reason.message; notify(); }); },
       });
@@ -1562,7 +1517,7 @@ function recordMatchesBody(record, type, body) {
     if (series.some(({ state }) => state.lifecycle.status === "canceled")) {
       throw new Error("This series was canceled.");
     }
-    if (series.some(({ state }) => Array.isArray(state.lifecycle.reissue_chunks) && state.lifecycle.reissue_chunks.length > 0)) {
+    if (series.some(({ state }) => state.reissueChunks.length > 0)) {
       throw new Error("Wait for reissued chunks in this series to finish.");
     }
     const training = series.filter(({ state }) => state.manifest.phase === "train")
@@ -1573,7 +1528,7 @@ function recordMatchesBody(record, type, body) {
       const evalRun = eval_runs ? runs.get(evalId(seriesId, round)) : null;
       return round !== index + 1 || end == null || !state.training ||
         (eval_runs && (!evalRun || evalRun.end == null ||
-          (Array.isArray(evalRun.state.lifecycle.reissue_chunks) && evalRun.state.lifecycle.reissue_chunks.length > 0)));
+          (evalRun.state.reissueChunks.length > 0)));
     }) || series.some(({ end }) => end == null)) {
       throw new Error("Wait for this series to finish training and evaluation.");
     }

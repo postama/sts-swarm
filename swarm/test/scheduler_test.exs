@@ -231,6 +231,18 @@ defmodule SpireSwarm.SchedulerTest do
              )
 
     assert_receive {:broadcast, %{"type" => "result", "chunk_index" => 0}}
+
+    assert {:ok, %{broadcasted: false, busy_count: 1}} =
+             Scheduler.complete_slot(
+               sched,
+               0,
+               "s1:1",
+               0,
+               String.duplicate("d", 64),
+               sample_summary()
+             )
+
+    refute_receive {:broadcast, %{"type" => "result", "chunk_index" => 0}}, 0
     Scheduler.fail_slot(sched, 1, "s1:1", 1, :timeout)
     Scheduler.wake(sched)
     assert %{draining: true, busy_count: 0} = Scheduler.status(sched)
