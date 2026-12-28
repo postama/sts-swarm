@@ -1,9 +1,10 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { pairedEvaluationReport, pairedReportMarkdown } from "../ui/src/evaluation_pairs.js";
-import { finalEvalId, pinAuthority, verifyAdmin } from "./protocol.mjs";
+import { pinAuthority, verifyAdmin } from "./protocol.mjs";
 import { reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -76,6 +77,12 @@ async function verify(devtools, browser, origin) {
   const init = `(${trackIndexedDbWrites.toString()})()`;
   const admin = await devtools.open(`${origin}/?room=${room}&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
+  const clickWhenReady = (tab, selector, label) => waitFor(() => evaluate(tab, `(() => {
+    const button = document.querySelector(${JSON.stringify(selector)});
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`), label);
   const setInput = (selector, value) => evaluate(admin, `(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
     el.value = ${JSON.stringify(String(value))};
@@ -138,25 +145,27 @@ async function verify(devtools, browser, origin) {
     .filter(({ manifest }) => manifest.phase === "train")
     .sort((a, b) => a.manifest.round - b.manifest.round);
   const seriesId = trainRuns[0].manifest.series_id;
+  const baselineId = await otpControlVm.controlCall(["format_id", "final_eval", seriesId, "baseline"]);
+  const candidateId = await otpControlVm.controlCall(["format_id", "final_eval", seriesId, "candidate"]);
   const baselineRev = trainRuns[0].training.model_revision;
   const candidateRev = trainRuns[1].training.model_revision;
   const authority = await pinAuthority(room, trainedState.publicKey);
 
   // Open Final panel modal and verify overlapping seed range is rejected.
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#final-panel-modal[open]")'), "final panel modal opens");
 
   await setInput("#final-start-seed", 1000001);
   await setInput("#final-eval-runs", 4);
-  assert.equal(await evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage'), "overlap");
+  await waitFor(() => evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage === "overlap"'), "OTP reports final panel seed overlap");
   assert.equal(await evaluate(admin, 'document.querySelector("#reserve-final-panel").disabled'), true);
 
   // Reserve a disjoint final panel on seeds 105..108 (right after training 101..104, disjoint from dev 1000000..1000001).
   await setInput("#final-start-seed", 105);
   await setInput("#final-eval-runs", 4);
   await setInput("#final-simulations", 1);
-  assert.equal(await evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage'), "disjoint");
-  await evaluate(admin, 'document.querySelector("#reserve-final-panel").click()');
+  await waitFor(() => evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage === "disjoint"'), "OTP reports disjoint final panel seeds");
+  await clickWhenReady(admin, "#reserve-final-panel", "reservation form is ready");
 
   await waitFor(async () => {
     const [status] = await reports(devtools, [admin]);
@@ -190,17 +199,17 @@ async function verify(devtools, browser, origin) {
   );
 
   // Re-open modal, select baseline (R1) and candidate (R2), freeze and schedule final comparison.
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#start-final-comparison")'), "freeze form visible");
   await setInput("#final-baseline", baselineRev);
   await setInput("#final-candidate", candidateRev);
-  assert.equal(await evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage'), "disjoint");
-  await evaluate(admin, 'document.querySelector("#start-final-comparison").click()');
+  await waitFor(() => evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage === "disjoint"'), "OTP reports compatible comparison coverage");
+  await clickWhenReady(admin, "#start-final-comparison", "comparison form is ready");
 
   const finalState = await waitFor(async () => {
     const [status] = await reports(devtools, [admin]);
-    const base = status.experiments.find(({ manifest }) => manifest.id === finalEvalId(seriesId, "baseline"));
-    const cand = status.experiments.find(({ manifest }) => manifest.id === finalEvalId(seriesId, "candidate"));
+    const base = status.experiments.find(({ manifest }) => manifest.id === baselineId);
+    const cand = status.experiments.find(({ manifest }) => manifest.id === candidateId);
     if (!base || !cand) return false;
     if (base.results.length !== 4 || cand.results.length !== 4) return false;
     return { status, base, cand };
@@ -216,8 +225,8 @@ async function verify(devtools, browser, origin) {
 
   // Verify both final manifests have identical settings and valid signatures.
   const { base, cand } = finalState;
-  await verifyAdmin(base.manifest, authority);
-  await verifyAdmin(cand.manifest, authority);
+  await verifyAdmin(otpControlVm, base.manifest, authority);
+  await verifyAdmin(otpControlVm, cand.manifest, authority);
   assert.equal(base.manifest.model_revision, baselineRev);
   assert.equal(cand.manifest.model_revision, candidateRev);
   assert.equal(base.manifest.eval_panel, "final");
@@ -259,12 +268,12 @@ async function verify(devtools, browser, origin) {
     const [status] = await reports(devtools, [admin]);
     return status?.joined &&
       Boolean(status.finalPanels?.[seriesId]?.comparison) &&
-      status.experiments.some(({ manifest }) => manifest.id === finalEvalId(seriesId, "baseline")) &&
-      status.experiments.some(({ manifest }) => manifest.id === finalEvalId(seriesId, "candidate"));
+      status.experiments.some(({ manifest }) => manifest.id === baselineId) &&
+      status.experiments.some(({ manifest }) => manifest.id === candidateId);
   }, "reload restores frozen final comparison and results");
 
   // Open Final panel modal after reload: verify no reservation or checkpoint selection controls exist (cannot overwrite).
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#final-panel-modal[open]")'), "final modal opens after reload");
   assert.equal(await evaluate(admin, 'document.querySelector("#reserve-final-panel")'), null);
   assert.equal(await evaluate(admin, 'document.querySelector("#start-final-comparison")'), null);
@@ -274,6 +283,7 @@ async function verify(devtools, browser, origin) {
   assert.equal(await evaluate(admin, 'document.querySelector("[data-frozen-candidate]")?.dataset.frozenCandidate'), candidateRev);
 
   // Reproduce the final report after reload and assert bit-for-bit equality.
+  await waitFor(() => evaluate(admin, '!!document.querySelector("#export-final-report")'), "reloaded final report is ready");
   const reloadedExport = await captureJsonExport(evaluate, admin, "#export-final-report");
   assert.deepEqual(reloadedExport, initialExport);
 
@@ -288,7 +298,7 @@ async function verify(devtools, browser, origin) {
     const deleted = await evaluate(tab, `(async () => {
       const status = swarmStatus();
       const db = await new Promise((resolve, reject) => {
-        const req = indexedDB.open("spire-swarm", 4);
+        const req = indexedDB.open("spire-swarm");
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve(req.result);
       });
@@ -319,8 +329,8 @@ async function verify(devtools, browser, origin) {
   };
 
   // Case A: Reload immediately after freeze is persisted (neither final manifest in tier1).
-  await deleteTier1Manifest(admin, finalEvalId(seriesId, "baseline"));
-  await deleteTier1Manifest(admin, finalEvalId(seriesId, "candidate"));
+  await deleteTier1Manifest(admin, baselineId);
+  await deleteTier1Manifest(admin, candidateId);
   await devtools.call("Page.reload", {}, admin.sessionId);
   await waitFor(
     () => evaluate(admin, 'typeof window.swarmStatus === "function"').catch(() => false),
@@ -328,8 +338,8 @@ async function verify(devtools, browser, origin) {
   );
   const recoveredFromFreezeOnly = await waitFor(async () => {
     const [status] = await reports(devtools, [admin]);
-    const bases = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "baseline"));
-    const cands = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "candidate"));
+    const bases = status.experiments.filter(({ manifest }) => manifest.id === baselineId);
+    const cands = status.experiments.filter(({ manifest }) => manifest.id === candidateId);
     if (bases.length !== 1 || cands.length !== 1) return false;
     return { base: bases[0].manifest, cand: cands[0].manifest };
   }, "reload after freeze-only publishes both final manifests");
@@ -340,7 +350,7 @@ async function verify(devtools, browser, origin) {
 
   // Case B: Reload after only baseline is published (candidate missing from tier1).
   const baselineCreatedBefore = recoveredFromFreezeOnly.base.created_at;
-  await deleteTier1Manifest(admin, finalEvalId(seriesId, "candidate"));
+  await deleteTier1Manifest(admin, candidateId);
   await devtools.call("Page.reload", {}, admin.sessionId);
   await waitFor(
     () => evaluate(admin, 'typeof window.swarmStatus === "function"').catch(() => false),
@@ -348,8 +358,8 @@ async function verify(devtools, browser, origin) {
   );
   const recoveredFromBaselineOnly = await waitFor(async () => {
     const [status] = await reports(devtools, [admin]);
-    const bases = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "baseline"));
-    const cands = status.experiments.filter(({ manifest }) => manifest.id === finalEvalId(seriesId, "candidate"));
+    const bases = status.experiments.filter(({ manifest }) => manifest.id === baselineId);
+    const cands = status.experiments.filter(({ manifest }) => manifest.id === candidateId);
     if (bases.length !== 1 || cands.length !== 1) return false;
     return { base: bases[0].manifest, cand: cands[0].manifest };
   }, "reload after baseline-only publishes missing candidate manifest");
@@ -362,12 +372,12 @@ async function verify(devtools, browser, origin) {
   // --- Concurrent admin tab freeze race + stale reservation edit ---
   // Reset final_panels and final manifests for this series to an unfrozen reservation, then race two admin tabs.
   const initialFreshRev = trainRuns[0].manifest.model_revision;
-  await deleteTier1Manifest(admin, finalEvalId(seriesId, "baseline"));
-  await deleteTier1Manifest(admin, finalEvalId(seriesId, "candidate"));
+  await deleteTier1Manifest(admin, baselineId);
+  await deleteTier1Manifest(admin, candidateId);
   await evaluate(admin, `(async () => {
     const status = swarmStatus();
     const db = await new Promise((resolve, reject) => {
-      const req = indexedDB.open("spire-swarm", 4);
+      const req = indexedDB.open("spire-swarm");
       req.onerror = () => reject(req.error);
       req.onsuccess = () => resolve(req.result);
     });
@@ -392,12 +402,12 @@ async function verify(devtools, browser, origin) {
   await waitFor(async () => (await reports(devtools, [admin]))[0]?.joined, "tab A joins room");
 
   // Reserve an unfrozen final panel in tab A.
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#reserve-final-panel")'), "tab A reserve form opens");
   await setInput("#final-start-seed", 300);
   await setInput("#final-eval-runs", 2);
   await setInput("#final-simulations", 1);
-  await evaluate(admin, 'document.querySelector("#reserve-final-panel").click()');
+  await clickWhenReady(admin, "#reserve-final-panel", "reservation form is ready");
   await waitFor(async () => Boolean((await reports(devtools, [admin]))[0]?.finalPanels?.[seriesId]?.panel), "tab A reserves panel");
 
   const tabB = await devtools.open(adminUrl);
@@ -448,6 +458,9 @@ async function verify(devtools, browser, origin) {
     c.dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
 
+  await Promise.all([admin, tabB].map((tab) =>
+    waitFor(() => evaluate(tab, '!!document.querySelector("#start-final-comparison:enabled")'), "OTP validates the selected checkpoints"),
+  ));
   // Trigger both freezes concurrently!
   await Promise.all([
     evaluate(admin, 'document.querySelector("#start-final-comparison").click()'),

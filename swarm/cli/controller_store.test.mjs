@@ -335,6 +335,7 @@ test("ControllerStore persists intents atomically, enforces idempotency/conflict
     const first = await store.recordIntent({
       requestId: "req-1",
       seriesId: "series-1",
+      manifestId: "series-1:1",
       normalizedRequest: reqConfig,
       requestHash: hash,
       reservation: { rounds: 1, runsPerRound: 1, evalRuns: 1, plannedRunsPerRound: 2, totalRuns: 2, simulations: 1 },

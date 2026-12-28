@@ -1,3 +1,4 @@
+import { otpControlVm, otpEvalId, otpWireMessage } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
@@ -13,7 +14,7 @@ import { attachRelay } from "../signaling/local.mjs";
 import { roomName } from "../signaling/room.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { evalId, signAdmin, wireMessage } from "./protocol.mjs";
+import { signAdmin } from "./protocol.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
 
 const { values: options } = parseArgs({
@@ -120,9 +121,9 @@ async function openPublisher(devtools, origin, room, pin, engineVersion, validIn
 async function buildExtraRoundMessages(fixture, room, engineVersion) {
   const { type: _t, protocol_version: _pv, room: _r, signature: _s, ...fields } = fixture.eval2.manifest;
   const floorsList = [9, 10, 7, 11, 8, 9, 10];
-  const manifest = await signAdmin("manifest", {
+  const manifest = await signAdmin(otpControlVm, "manifest", {
     ...fields,
-    id: evalId(fields.series_id, 3),
+    id: await otpEvalId(fields.series_id, 3),
     round: 3,
     phase: "eval",
     start_seed: 1_000_000,
@@ -131,7 +132,7 @@ async function buildExtraRoundMessages(fixture, room, engineVersion) {
     created_at: 1_700_000_009_000,
     engine_version: engineVersion,
   }, room, fixture.keys.privateKey);
-  const results = floorsList.map((total_floors, chunk_index) => wireMessage("result", {
+  const results = await Promise.all(floorsList.map((total_floors, chunk_index) => otpWireMessage("result", {
     manifest_id: manifest.id,
     chunk_index,
     peer_id: "fixture-peer",
@@ -141,7 +142,7 @@ async function buildExtraRoundMessages(fixture, room, engineVersion) {
       act_ii: 1, act_iii: 0, total_floors, combats: total_floors, combat_wins: total_floors - 1,
       combat_hp: total_floors * 8, combat_deck_size: total_floors * 11, card_claims: total_floors, card_skips: 1,
     },
-  }));
+  })));
   return [manifest, ...results];
 }
 

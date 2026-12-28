@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -10,7 +11,7 @@ import { attachRelay } from "../signaling/local.mjs";
 import { roomName } from "../signaling/room.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { encode, signAdmin } from "./protocol.mjs";
+import { signAdmin } from "./protocol.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
 
 const { values: options } = parseArgs({
@@ -492,7 +493,7 @@ try {
       const s = await devtools.evaluate(dashTab.sessionId, "swarmStatus()");
       return s.experiments.find((e) => e.manifest.id === splitEval1Id)?.manifest ?? null;
     }, "dashboard observes split:1:eval manifest", 20_000);
-    const reissueLifecycle = await signAdmin("lifecycle", {
+    const reissueLifecycle = await signAdmin(otpControlVm, "lifecycle", {
       manifest_id: splitEval1Id,
       status: "active",
       revision: 1,
@@ -692,7 +693,7 @@ try {
   assert.equal(ctrlRestart.code, 0, `controller restart failed: ${ctrlRestart.stdout} ${ctrlRestart.stderr}`);
   assert.equal(ctrlRestart.json.controller.authorizedSeries.length, 3);
 
-  // Find the 2-round series (evalStartSeed=102) and verify +1 extend fails with INVALID_SEED_RANGE.
+  // Find the 2-round series (evalStartSeed=102) and verify +1 extend fails in OTP launch validation.
   const listRes = await runSpire(["experiments", "list", "--state-dir", ctrlStateDir, "--json"]);
   const evalSeries = listRes.json.series.find((s) => s.label === "lifecycle-02c");
   assert.ok(evalSeries);
@@ -701,7 +702,7 @@ try {
     "--state-dir", ctrlStateDir, "--json",
   ]);
   assert.equal(badSeedExt.code, 1);
-  assert.equal(badSeedExt.json?.error?.code, "INVALID_SEED_RANGE", `expected INVALID_SEED_RANGE, got ${badSeedExt.stdout}`);
+  assert.equal(badSeedExt.json?.error?.code, "INVALID_EXTENSION", `expected INVALID_EXTENSION, got ${badSeedExt.stdout}`);
 
   // Verify completed round 2 is answered with cached_offline when relay is stopped!
   await stopServer(service);

@@ -1,10 +1,8 @@
 <script>
   import { onMount, tick } from "svelte";
-  import { maxSeriesRounds } from "../../web/protocol.mjs";
   import { defaultArchitecture } from "../../web/tactical_schema.mjs";
   import CharacterMark from "./CharacterMark.svelte";
   import { characterBadges } from "./entity_meta.js";
-  import { heldOutSeedCoverage, launchIssue, launchWorkload } from "./experiment_launch.js";
   import { short } from "./metrics.js";
 
   let { report, session, canLaunch, launched } = $props();
@@ -34,14 +32,36 @@
       ? (starting === "latest" ? models[0] : models.find(({ digest }) => digest === starting))
       : undefined,
   );
-  let workload = $derived(launchWorkload(rounds, runs, evalRuns));
-  let coverage = $derived(heldOutSeedCoverage({
-    start_seed: startSeed, chunk_count: runs, rounds, eval_runs: evalRuns, eval_start_seed: evalStartSeed,
-    launch_mode: launchMode, parent_model_revision: revision?.digest,
-  }, report.experiments));
+  let workload = $derived(
+    [rounds, runs, evalRuns].every(Number.isSafeInteger) && rounds > 0 && runs > 0 && evalRuns >= 0
+      ? { training: rounds * runs, heldOut: rounds * evalRuns, total: rounds * (runs + evalRuns) }
+      : undefined,
+  );
+  let coverage = $state({ status: "checking" });
   let issue = $state();
   let submitting = $state(false);
   const number = new Intl.NumberFormat();
+  const maxSeriesRounds = $derived(report.protocol?.maxSeriesRounds ?? 200);
+
+  $effect(() => {
+    const config = {
+      start_seed: startSeed,
+      chunk_count: runs,
+      rounds,
+      eval_runs: evalRuns,
+      eval_start_seed: evalStartSeed,
+      launch_mode: launchMode,
+      parent_model_revision: revision?.digest,
+    };
+    let current = true;
+    coverage = { status: "checking" };
+    void session.heldOutSeedCoverage(config).then((value) => {
+      if (current) coverage = value;
+    }).catch(() => {
+      if (current) coverage = { status: "unknown" };
+    });
+    return () => { current = false; };
+  });
 
   function sizeToViewport() {
     const viewport = window.visualViewport;
@@ -109,7 +129,7 @@
       heads: revision?.heads ?? numeric("heads"), eval_runs: numeric("eval_runs"),
       eval_start_seed: numeric("eval_start_seed"), ...(label ? { label } : {}),
     };
-    const problem = launchIssue(config, report.experiments);
+    const problem = await session.validateLaunch(config);
     if (problem) {
       await showIssue(form.querySelector(`#${problem[0]}`), problem[1]);
       return;

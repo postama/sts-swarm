@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -6,7 +7,7 @@ import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { exportCheckpointArchive, verifyCheckpointArchive } from "./checkpoint_archive.mjs";
-import { signAdmin, wireMessage } from "./protocol.mjs";
+import { signAdmin } from "./protocol.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
 let wasmReady = false;
@@ -33,7 +34,7 @@ test("exports, loads, and verifies a trained checkpoint archive with Adam state,
   const startModelBytes = new Uint8Array(startModel);
   const startRevision = await sha256(startModelBytes);
 
-  const manifest = await signAdmin("manifest", {
+  const manifest = await signAdmin(otpControlVm, "manifest", {
     id: "archive-test:1",
     series_id: "archive-test",
     round: 1,
@@ -73,13 +74,15 @@ test("exports, loads, and verifies a trained checkpoint archive with Adam state,
     gzipSync(Buffer.from(raw, "utf8")).toString("base64"),
   );
   const expDigest = await sha256(expBytes);
-  const result = wireMessage("result", {
+  const result = {
+    type: "result",
+    protocol_version: 3,
     manifest_id: manifest.id,
     chunk_index: 0,
     peer_id: "worker-1",
     digest: expDigest,
     summary,
-  });
+  };
 
   // Train one round through train_worker.mjs.
   let listener;
@@ -106,7 +109,7 @@ test("exports, loads, and verifies a trained checkpoint archive with Adam state,
   const trainedBytes = new Uint8Array(trained.bytes);
   const analyticsBytes = new Uint8Array(trained.analyticsBytes);
   const { bytes: _b, analyticsBytes: _a, ...reportFields } = trained;
-  const training = await signAdmin("training", {
+  const training = await signAdmin(otpControlVm, "training", {
     manifest_id: manifest.id,
     model_revision: await sha256(trainedBytes),
     analytics_revision: await sha256(analyticsBytes),

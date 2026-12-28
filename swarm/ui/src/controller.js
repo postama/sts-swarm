@@ -1,5 +1,4 @@
 import { validRoom } from "../../web/protocol.mjs";
-import { buildLaunchPreview } from "./experiment_launch.js";
 import {
   deriveObserverConnectionState,
   deriveObserverCoverage,
@@ -29,6 +28,8 @@ export const controllerMethods = Object.freeze([
   "queryRoundReplay",
   "queryRoundsAnalyze",
   "queryExperimentPreview",
+  "validateLaunchConfig",
+  "formatManifestId",
   "loadAnalytics",
   "setAuthorizedSeries",
   "setPausedSeries",
@@ -378,41 +379,46 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     return plainCopy({ status: controllerStatus, ...result });
   }
 
-  function queryExperimentPreview(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const revisions = snap.learnedModels ?? [];
-    const learnedModels = new Map(revisions.map((rev) => [rev.digest, rev]));
+  async function queryExperimentPreview(options = {}) {
+    const { status: controllerStatus } = requireInitializedSnapshot();
     try {
-      const preview = buildLaunchPreview({
+      const preview = await session.previewLaunch({
         config: options?.config,
-        revisions,
-        learnedModels,
-        experiments: snap.experiments ?? [],
         scheduleLimit: options?.scheduleLimit,
-        observation: {
+        ...(options?.configFormat ? { configFormat: options.configFormat } : {}),
+        observation: options?.observation ?? {
           replicaState: controllerStatus.replica?.state,
           connectionState: controllerStatus.connection?.state,
           applyingSync: Boolean(controllerStatus.connection?.applyingSync),
         },
       });
-      return plainCopy({
-        status: controllerStatus,
-        ok: true,
-        report: { preview },
-      });
+      return plainCopy({ status: controllerStatus, ok: true, report: { preview } });
     } catch (reason) {
-      const field = reason?.field ?? null;
-      const code = reason?.code ?? "INVALID_LAUNCH_PROPOSAL";
-      const message = sanitizeObserverMessage(reason?.message ?? "Launch proposal is invalid.");
-      return plainCopy({
-        status: controllerStatus,
-        ok: false,
-        error: {
-          code,
-          message,
-          details: field ? { issues: [{ field, code, message }] } : undefined,
-        },
-      });
+      return plainCopy({ status: controllerStatus, ok: false, error: {
+        field: reason?.field ?? null,
+        code: reason?.code ?? "INVALID_LAUNCH_PROPOSAL",
+        message: sanitizeObserverMessage(reason?.message ?? "Launch proposal is invalid."),
+        details: reason?.details,
+      } });
+    }
+  }
+
+  function formatManifestId({ seriesId, round }) {
+    requireInitializedSnapshot();
+    return session.formatManifestId(seriesId, round);
+  }
+
+  async function validateLaunchConfig(options = {}) {
+    const { status: controllerStatus } = requireInitializedSnapshot();
+    try {
+      const result = await session.validateLaunchConfig(options?.config, options?.seriesId);
+      return plainCopy({ status: controllerStatus, ok: true, ...result });
+    } catch (reason) {
+      return plainCopy({ status: controllerStatus, ok: false, error: {
+        code: reason?.code ?? "INVALID_LAUNCH_CONFIG",
+        message: sanitizeObserverMessage(reason?.message ?? "Launch config is invalid."),
+        details: reason?.details,
+      } });
     }
   }
 
@@ -646,6 +652,8 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     queryRoundReplay,
     queryRoundsAnalyze,
     queryExperimentPreview,
+    validateLaunchConfig,
+    formatManifestId,
     loadAnalytics,
     setAuthorizedSeries,
     setPausedSeries,

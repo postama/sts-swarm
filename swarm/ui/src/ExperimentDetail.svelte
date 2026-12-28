@@ -17,6 +17,7 @@
   let ordered = $derived(run.results.toSorted((a, b) => a.chunk_index - b.chunk_index));
   let exportContext = $derived({
     experiments: report.experiments,
+    heldOutCoverage: report.heldOutCoverage,
     runtime: { engineVersion: report.engineVersion, rustWasmSha256: report.rustWasmSha256 },
   });
   let provenance = $derived(buildProvenance(manifest, exportContext));

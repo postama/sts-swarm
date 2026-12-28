@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -460,7 +461,7 @@ try {
     const corruptDigest = await crypto.subtle.digest("SHA-256", corruptBytes)
       .then((buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join(""));
     const { signAdmin } = await import("./protocol.mjs");
-    const corruptManifest = await signAdmin("manifest", {
+    const corruptManifest = await signAdmin(otpControlVm, "manifest", {
       id: "corrupt-ckpt-series:1",
       series_id: "corrupt-ckpt-series",
       round: 1,
@@ -486,7 +487,7 @@ try {
       optimizer_state: "fresh",
       init_seed: 1,
     }, room, fixture.keys.privateKey);
-    const corruptTraining = await signAdmin("training", {
+    const corruptTraining = await signAdmin(otpControlVm, "training", {
       manifest_id: "corrupt-ckpt-series:1",
       model_revision: corruptDigest,
       analytics_revision: "b".repeat(64),

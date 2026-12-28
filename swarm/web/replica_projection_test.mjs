@@ -1,10 +1,11 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { signAdmin, wireMessage } from "./protocol.mjs";
+import { signAdmin } from "./protocol.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
 
 const { values: options } = parseArgs({
@@ -25,12 +26,12 @@ const { engine_version: engineVersion } = JSON.parse(assets.get("/engine-version
 const { keys, pin, train5: manifest, train5Results: results, training5: report } =
   await buildSignedFixture(room, engineVersion, { includeTrainResults: true });
 const id = manifest.id;
-const reissue = (revision, chunk_index) => signAdmin("lifecycle", {
+const reissue = (revision, chunk_index) => signAdmin(otpControlVm, "lifecycle", {
   manifest_id: id, status: "active", revision, reissue_chunks: [chunk_index],
 }, room, keys.privateKey);
-const claim = (chunk_index) => wireMessage("claim", {
+const claim = (chunk_index) => otpControlVm.controlCall(["wire_message", "claim", {
   manifest_id: id, chunk_index, peer_id: "fixture", ttl_ms: 15_000,
-});
+}]).then(({ message }) => message);
 const first = await reissue(1, 0);
 const second = await reissue(2, 1);
 const recomputed = { ...results[0], peer_id: "fixture", reissue_revision: 1 };
@@ -113,7 +114,7 @@ try {
     }, "restored OTP replica supplies catch-up");
     await waitFor(async () => (await snapshot())?.connected === 1, "reconnected peer");
 
-    await broadcast(manifest, first, results[0], claim(0));
+    await broadcast(manifest, first, results[0], await claim(0));
     const reclaimed = await waitFor(async () => {
       const state = await snapshot();
       return state?.duplicates === 1 && state.leases.length === 1 ? state : null;
@@ -131,7 +132,7 @@ try {
     assert.deepEqual(cleared.leases, []);
     assert.deepEqual(cleared.results, [recomputed, results[1]]);
 
-    await broadcast(second, claim(1), report, report);
+    await broadcast(second, await claim(1), report, report);
     const trained = await waitFor(async () => {
       const state = await snapshot();
       return state?.experiments[0]?.training ? state : null;

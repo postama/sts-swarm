@@ -43,6 +43,19 @@ defmodule SpireSwarm.ProtocolTest do
     )
   end
 
+  test "prepares canonical admin payloads and exposes protocol constants" do
+    assert Protocol.constants()["campaign_characters"] == Protocol.campaign_characters()
+    assert Protocol.constants()["protocol_version"] == Protocol.protocol_version()
+    assert Protocol.constants()["gradient_batch_ms"] == Protocol.gradient_batch_ms()
+
+    {:ok, %{message: message, payload: payload}} =
+      Protocol.prepare_admin("manifest", train_body(), @room, 123)
+
+    assert message["created_at"] == 123
+    assert payload == Protocol.canonical_payload(message)
+    assert {:error, :invalid_admin_message} = Protocol.prepare_admin("hello", %{}, @room, 123)
+  end
+
   test "learned manifests validate signed settings and the entire training seed span" do
     {authority, priv} = generate_keypair()
 

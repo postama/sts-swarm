@@ -9,7 +9,7 @@ import {
   SpireError,
 } from "./config.mjs";
 import { validateRequestId } from "./controller_store.mjs";
-import { validateLaunchConfigObject } from "./launch_config.mjs";
+import { assertLaunchConfigObject } from "./launch_config.mjs";
 import { buildErrorResponse } from "./status.mjs";
 import {
   MAX_BEHAVIOR_ROUND_SPAN,
@@ -184,7 +184,7 @@ export function validateIpcParams(action, rawParams) {
       throw new SpireError("BAD_REQUEST", "experiments.preview requires a params object.");
     }
     assertAllowedKeys(rawParams, ["config", "scheduleLimit"], "experiments.preview params");
-    const config = validateLaunchConfigObject(rawParams.config);
+    const config = assertLaunchConfigObject(rawParams.config);
     const params = { config };
     if (rawParams.scheduleLimit !== undefined && rawParams.scheduleLimit !== null) {
       params.scheduleLimit = validateIntRange(rawParams.scheduleLimit, "scheduleLimit", 1, 50);
@@ -198,7 +198,7 @@ export function validateIpcParams(action, rawParams) {
     }
     assertAllowedKeys(rawParams, ["config", "requestId"], "experiments.launch params");
     const requestId = validateRequestId(rawParams.requestId);
-    const config = validateLaunchConfigObject(rawParams.config);
+    const config = assertLaunchConfigObject(rawParams.config);
     return { config, requestId };
   }
 
@@ -592,7 +592,7 @@ export function validateIpcParams(action, rawParams) {
       params.consumerId = rawParams.consumerId.trim();
     }
     if (rawParams.launchConfig !== undefined && rawParams.launchConfig !== null) {
-      params.launchConfig = validateLaunchConfigObject(rawParams.launchConfig);
+      params.launchConfig = assertLaunchConfigObject(rawParams.launchConfig);
     }
     if (actionName === "launch" && !params.launchConfig) {
       throw new SpireError("BAD_REQUEST", "events.decide with action 'launch' requires launchConfig.");

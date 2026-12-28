@@ -1,5 +1,3 @@
-import { evalId } from "../web/protocol.mjs";
-
 export const BUDGET_CAVEATS = Object.freeze({
   plannedSlotsExcludeRetries:
     "Planned seed slots bound scheduled training and evaluation runs only; they do not count actual executions repeated by lease expiration or recovery.",
@@ -31,7 +29,6 @@ export function isSeriesCompleteInReplica(seriesId, replicaExperiments = []) {
     return false;
   }
 
-  const byId = new Map(entries.map((entry) => [entry.manifest.id, entry]));
   const trainEntries = entries
     .filter((entry) => entry.manifest.phase === "train")
     .sort((a, b) => a.manifest.round - b.manifest.round);
@@ -51,7 +48,7 @@ export function isSeriesCompleteInReplica(seriesId, replicaExperiments = []) {
     if (!isManifestCompleteInReplica(entry)) return false;
     if (!entry.training) return false;
     if (m.eval_runs > 0) {
-      const evalEntry = byId.get(evalId(seriesId, m.round));
+      const evalEntry = entries.find(({ manifest }) => manifest.phase === "eval" && manifest.round === m.round);
       if (!evalEntry) return false;
       if (evalEntry.lifecycle?.status === "canceled") continue;
       if (!isManifestCompleteInReplica(evalEntry)) return false;

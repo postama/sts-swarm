@@ -6,10 +6,6 @@
     pairedReportJson, pairedReportMarkdown,
   } from "./evaluation_pairs.js";
   import { downloadJson } from "./experiment_export.js";
-  import {
-    compatibleFinalCheckpoints, finalPanelConflict, finalPanelCoverage, finalPanelIssue,
-    suggestedFinalStartSeed,
-  } from "./experiment_launch.js";
   import { runProgress, runStatus, short, statusTone } from "./metrics.js";
 
   let { series, report, session, openFinalPaired, close } = $props();
@@ -24,9 +20,12 @@
   const candidateEntry = $derived(series.finalEvaluations?.candidate ?? null);
   const hasFinalManifests = $derived(Boolean(baselineEntry || candidateEntry));
   const frozen = $derived(Boolean(comparison || hasFinalManifests));
-  const checkpoints = $derived(compatibleFinalCheckpoints(series.manifest, report.experiments, report.learnedModels));
+  let checkpoints = $state([]);
+  let inspecting = $state(true);
+  let liveCoverage = $state({ status: "checking", ancestryComplete: false });
+  let liveIssue = $state(null);
 
-  let startSeed = $state(untrack(() => suggestedFinalStartSeed(series.id, series.manifest.eval_runs || 8, report.experiments)));
+  let startSeed = $state(untrack(() => 2_000_000));
   let evalRuns = $state(untrack(() => series.manifest.eval_runs || 8));
   let simulations = $state(untrack(() => series.manifest.simulations ?? 4));
   let character = $state(untrack(() => series.manifest.character ?? "all"));
@@ -56,16 +55,37 @@
     ascension: baselineEntry.manifest.ascension,
   } : null));
 
-  const liveCoverage = $derived(
-    record && !frozen
-      ? finalPanelCoverage(series.id, record.panel, report.experiments, {
-        baseline: baselineRevision || undefined,
-        candidate: candidateRevision || undefined,
-      })
-      : !record
-        ? finalPanelCoverage(series.id, draftPanel, report.experiments)
-        : null,
-  );
+  $effect(() => {
+    const panel = record?.panel ?? draftPanel;
+    const options = {
+      panel,
+      checkpoints: { baseline: baselineRevision || undefined, candidate: candidateRevision || undefined },
+      record,
+    };
+    let current = true;
+    inspecting = true;
+    liveCoverage = { status: "checking", ancestryComplete: false };
+    void session.inspectFinalPanel(series.id, options).then((result) => {
+      if (!current) return;
+      checkpoints = result.checkpoints ?? [];
+      if (!baselineRevision && checkpoints.length) baselineRevision = checkpoints[0].model_revision;
+      if (!candidateRevision && checkpoints.length > 1) candidateRevision = checkpoints.at(-1).model_revision;
+      if (!record && !startSeedInitialized) {
+        startSeed = result.suggestedStartSeed;
+        startSeedInitialized = true;
+      }
+      liveCoverage = result.coverage;
+      liveIssue = result.issue;
+      inspecting = false;
+    }).catch(() => {
+      if (current) {
+        liveCoverage = { status: "unknown", ancestryComplete: false };
+        inspecting = false;
+      }
+    });
+    return () => { current = false; };
+  });
+  let startSeedInitialized = false;
 
   const ancestryStatus = $derived(
     comparison?.ancestry?.status ?? (frozen ? "unknown" : liveCoverage?.status ?? "unknown"),
@@ -74,9 +94,7 @@
     comparison?.ancestry?.complete ?? (frozen ? false : liveCoverage?.ancestryComplete ?? false),
   );
 
-  const conflictError = $derived(
-    finalPanelConflict(record, baselineEntry, candidateEntry) ?? report.finalConflicts?.[series.id] ?? null,
-  );
+  const conflictError = $derived(report.finalConflicts?.[series.id] ?? null);
   const finalReady = $derived(Boolean(
     !conflictError && baselineEntry && candidateEntry && compatibleEvaluations(baselineEntry, candidateEntry),
   ));
@@ -95,7 +113,7 @@
     event.preventDefault();
     if (submitting || frozen) return;
     formError = "";
-    const problem = finalPanelIssue(series.id, draftPanel, report.experiments);
+    const problem = liveIssue;
     if (problem) {
       formError = problem[1];
       return;
@@ -188,7 +206,7 @@
         <label>Ascension
           <input id="final-ascension" type="number" min="0" max="13" bind:value={ascension} required />
         </label>
-        <div class="coverage-box col-span-full" data-final-coverage={liveCoverage?.status}>
+        <div class="coverage-box col-span-full" data-final-coverage={inspecting ? "checking" : liveCoverage?.status}>
           {#if liveCoverage?.status === "disjoint"}
             <span class="badge emerald">Disjoint</span>
             <span>Seeds {draftPanel.start_seed}–{draftPanel.start_seed + draftPanel.eval_runs - 1} are disjoint from the development panel and all known training ranges.</span>
@@ -197,11 +215,11 @@
             <span>No known overlap, but checkpoint ancestry is incomplete. Known training and development ranges are still enforced.</span>
           {:else if liveCoverage?.status === "overlap"}
             <span class="badge rose">Overlap</span>
-            <span>{finalPanelIssue(series.id, draftPanel, report.experiments)?.[1]}</span>
+            <span>{liveIssue?.[1]}</span>
           {/if}
         </div>
         <div class="col-span-full flex justify-end gap-2">
-          <button id="reserve-final-panel" class="primary" disabled={submitting || !report.canSign || liveCoverage?.status === "overlap"}>
+          <button id="reserve-final-panel" class="primary" disabled={submitting || inspecting || !report.canSign || liveCoverage?.status === "overlap"}>
             {submitting ? "Reserving…" : "Reserve final panel"}
           </button>
         </div>
@@ -253,7 +271,7 @@
             </label>
             {#if liveCoverage?.status === "overlap"}
               <p class="notice error col-span-full" role="alert">
-                {finalPanelIssue(series.id, record.panel, report.experiments, { baseline: baselineRevision, candidate: candidateRevision })?.[1]}
+                {liveIssue?.[1]}
               </p>
             {:else if liveCoverage?.status === "unknown"}
               <p class="muted text-xs col-span-full" role="status">
@@ -262,7 +280,7 @@
             {/if}
             <div class="col-span-full flex justify-end gap-2">
               <button id="start-final-comparison" class="primary"
-                disabled={submitting || !report.canSign || !baselineRevision || !candidateRevision || baselineRevision === candidateRevision || liveCoverage?.status === "overlap"}>
+                disabled={submitting || inspecting || !report.canSign || !baselineRevision || !candidateRevision || baselineRevision === candidateRevision || liveCoverage?.status === "overlap"}>
                 {submitting ? "Freezing & scheduling…" : "Freeze checkpoints & run final comparison"}
               </button>
             </div>

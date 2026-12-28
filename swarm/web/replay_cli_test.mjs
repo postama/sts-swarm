@@ -1,3 +1,4 @@
+import { otpControlVm, otpEvalId, otpRoundId, otpWireMessage } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -15,7 +16,7 @@ import { addCampaignAnalytics, encodeCampaignExperience, encodeCampaignRollup } 
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { evalId, roundId, signAdmin, toHex, wireMessage } from "./protocol.mjs";
+import { signAdmin, toHex } from "./protocol.mjs";
 import initWasm, { playback_campaign, run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
 const { values: options } = parseArgs({
@@ -171,11 +172,11 @@ async function buildRealReplayFixture(room, engineVersion) {
   const train1Ep = await generateRealEpisode(100, model1Bytes, { evaluation: false });
 
   // Build Round 1 train + training report + eval
-  const train1Manifest = await signAdmin("manifest", {
+  const train1Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
-    id: roundId(seriesId, 1),
+    id: await otpRoundId(seriesId, 1),
     round: 1,
     rounds: 2,
     phase: "train",
@@ -185,7 +186,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     created_at: 1_700_000_001_000,
   }, room, keys.privateKey);
   const train1Blob = await packEpisodeBlob(train1Manifest, 0, train1Ep.episodeBase64);
-  const train1Result = wireMessage("result", {
+  const train1Result = await otpWireMessage("result", {
     manifest_id: train1Manifest.id,
     chunk_index: 0,
     peer_id: "fixture-pub",
@@ -193,7 +194,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     summary: train1Ep.summary,
   });
   blobs.push(train1Blob);
-  const train1Report = await signAdmin("training", {
+  const train1Report = await signAdmin(otpControlVm, "training", {
     manifest_id: train1Manifest.id,
     model_revision: model2Digest,
     initial_loss: 1.3,
@@ -208,11 +209,11 @@ async function buildRealReplayFixture(room, engineVersion) {
     analytics_revision: rollupDigest,
   }, room, keys.privateKey);
 
-  const eval1Manifest = await signAdmin("manifest", {
+  const eval1Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
-    id: evalId(seriesId, 1),
+    id: await otpEvalId(seriesId, 1),
     round: 1,
     rounds: 2,
     phase: "eval",
@@ -227,7 +228,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     const blob = await packEpisodeBlob(eval1Manifest, chunk_index, ep.episodeBase64);
     ep.digest = blob.digest;
     blobs.push(blob);
-    eval1Results.push(wireMessage("result", {
+    eval1Results.push(await otpWireMessage("result", {
       manifest_id: eval1Manifest.id,
       chunk_index,
       peer_id: "fixture-pub",
@@ -237,11 +238,11 @@ async function buildRealReplayFixture(room, engineVersion) {
   }
 
   // Round 2 train + training report + eval
-  const train2Manifest = await signAdmin("manifest", {
+  const train2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
-    id: roundId(seriesId, 2),
+    id: await otpRoundId(seriesId, 2),
     round: 2,
     rounds: 2,
     phase: "train",
@@ -250,14 +251,14 @@ async function buildRealReplayFixture(room, engineVersion) {
     model_revision: model2Digest,
     created_at: 1_700_000_003_000,
   }, room, keys.privateKey);
-  const train2Result = wireMessage("result", {
+  const train2Result = await otpWireMessage("result", {
     manifest_id: train2Manifest.id,
     chunk_index: 0,
     peer_id: "fixture-pub",
     digest: train1Blob.digest,
     summary: train1Ep.summary,
   });
-  const train2Report = await signAdmin("training", {
+  const train2Report = await signAdmin(otpControlVm, "training", {
     manifest_id: train2Manifest.id,
     model_revision: model2Digest,
     initial_loss: 1.1,
@@ -272,11 +273,11 @@ async function buildRealReplayFixture(room, engineVersion) {
     analytics_revision: rollupDigest,
   }, room, keys.privateKey);
 
-  const eval2Manifest = await signAdmin("manifest", {
+  const eval2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
-    id: evalId(seriesId, 2),
+    id: await otpEvalId(seriesId, 2),
     round: 2,
     rounds: 2,
     phase: "eval",
@@ -291,7 +292,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     const blob = await packEpisodeBlob(eval2Manifest, chunk_index, ep.episodeBase64);
     ep.digest = blob.digest;
     blobs.push(blob);
-    eval2Results.push(wireMessage("result", {
+    eval2Results.push(await otpWireMessage("result", {
       manifest_id: eval2Manifest.id,
       chunk_index,
       peer_id: "fixture-pub",
@@ -325,9 +326,9 @@ async function buildRealReplayFixture(room, engineVersion) {
     rounds: 5,
   };
   for (let r = 1; r <= 5; r++) {
-    const tm = await signAdmin("manifest", {
+    const tm = await signAdmin(otpControlVm, "manifest", {
       ...edgeCommon,
-      id: roundId(edgeSeriesId, r),
+      id: await otpRoundId(edgeSeriesId, r),
       round: r,
       phase: "train",
       start_seed: 200 + r - 1,
@@ -338,14 +339,14 @@ async function buildRealReplayFixture(room, engineVersion) {
     const trDigest = r === 1
       ? "f".repeat(64) // R1 train recording will be pruned outside retention window
       : train1Blob.digest;
-    const tr = wireMessage("result", {
+    const tr = await otpWireMessage("result", {
       manifest_id: tm.id,
       chunk_index: 0,
       peer_id: "fixture-pub",
       digest: trDigest,
       summary: train1Ep.summary,
     });
-    const trep = await signAdmin("training", {
+    const trep = await signAdmin(otpControlVm, "training", {
       manifest_id: tm.id,
       model_revision: model2Digest,
       initial_loss: 1.2,
@@ -367,9 +368,9 @@ async function buildRealReplayFixture(room, engineVersion) {
   const edgeEp2000R5 = await generateRealEpisode(2000, model2Bytes, { evaluation: true });
   const edgeEp2001R5 = await generateRealEpisode(2001, model2Bytes, { evaluation: true });
 
-  const edgeEval2Manifest = await signAdmin("manifest", {
+  const edgeEval2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...edgeCommon,
-    id: evalId(edgeSeriesId, 4),
+    id: await otpEvalId(edgeSeriesId, 4),
     round: 4,
     phase: "eval",
     start_seed: 2000,
@@ -381,12 +382,12 @@ async function buildRealReplayFixture(room, engineVersion) {
   const edge2Blob1 = await packEpisodeBlob(edgeEval2Manifest, 1, edgeEp2001R4.episodeBase64);
   blobs.push(edge2Blob0, edge2Blob1);
   const edgeEval2Results = [
-    wireMessage("result", { manifest_id: edgeEval2Manifest.id, chunk_index: 0, peer_id: "fixture-pub", digest: edge2Blob0.digest, summary: edgeEp2000R4.summary }),
-    wireMessage("result", { manifest_id: edgeEval2Manifest.id, chunk_index: 1, peer_id: "fixture-pub", digest: edge2Blob1.digest, summary: edgeEp2001R4.summary }),
+    await otpWireMessage("result", { manifest_id: edgeEval2Manifest.id, chunk_index: 0, peer_id: "fixture-pub", digest: edge2Blob0.digest, summary: edgeEp2000R4.summary }),
+    await otpWireMessage("result", { manifest_id: edgeEval2Manifest.id, chunk_index: 1, peer_id: "fixture-pub", digest: edge2Blob1.digest, summary: edgeEp2001R4.summary }),
   ];
-  const edgeEval3Manifest = await signAdmin("manifest", {
+  const edgeEval3Manifest = await signAdmin(otpControlVm, "manifest", {
     ...edgeCommon,
-    id: evalId(edgeSeriesId, 5),
+    id: await otpEvalId(edgeSeriesId, 5),
     round: 5,
     phase: "eval",
     start_seed: 2000,
@@ -397,8 +398,8 @@ async function buildRealReplayFixture(room, engineVersion) {
   const edge3Blob0 = await packEpisodeBlob(edgeEval3Manifest, 0, edgeEp2000R5.episodeBase64);
   blobs.push(edge3Blob0);
   const edgeEval3Results = [
-    wireMessage("result", { manifest_id: edgeEval3Manifest.id, chunk_index: 0, peer_id: "fixture-pub", digest: edge3Blob0.digest, summary: edgeEp2000R5.summary }),
-    wireMessage("result", { manifest_id: edgeEval3Manifest.id, chunk_index: 1, peer_id: "fixture-pub", digest: corruptDigest, summary: edgeEp2001R5.summary }),
+    await otpWireMessage("result", { manifest_id: edgeEval3Manifest.id, chunk_index: 0, peer_id: "fixture-pub", digest: edge3Blob0.digest, summary: edgeEp2000R5.summary }),
+    await otpWireMessage("result", { manifest_id: edgeEval3Manifest.id, chunk_index: 1, peer_id: "fixture-pub", digest: corruptDigest, summary: edgeEp2001R5.summary }),
   ];
   messages.push(edgeEval2Manifest, ...edgeEval2Results, edgeEval3Manifest, ...edgeEval3Results);
 

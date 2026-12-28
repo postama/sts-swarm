@@ -12,6 +12,7 @@ defmodule SpireSwarm.Control do
   use GenServer
 
   alias SpireSwarm.EngineVersion
+  alias SpireSwarm.Launch
   alias SpireSwarm.Mesh
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
@@ -53,7 +54,8 @@ defmodule SpireSwarm.Control do
      %{
        "engine_version" => EngineVersion.version(),
        "otp_release" => List.to_string(:erlang.system_info(:otp_release)),
-       "manifest_count" => Replica.manifest_count(state.replica)
+       "manifest_count" => Replica.manifest_count(state.replica),
+       "protocol" => Protocol.constants()
      }, state}
   end
 
@@ -111,6 +113,161 @@ defmodule SpireSwarm.Control do
 
   def handle_call(["available", manifest_id, chunk_index, now_ms], _from, state) do
     {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
+  end
+
+  def handle_call(["inspect_final_panel", series, opts], _from, state),
+    do: {:reply, Launch.inspect_final_panel(series, opts, launch_runs(state.replica)), state}
+
+  def handle_call(["validate_final_panel_reservation", series, panel], _from, state),
+    do:
+      {:reply, Launch.validate_final_panel_reservation(series, panel, launch_runs(state.replica)),
+       state}
+
+  def handle_call(
+        ["prepare_final_comparison", series, panel, baseline, candidate, engine],
+        _from,
+        state
+      ),
+      do:
+        {:reply,
+         Launch.prepare_final_comparison(
+           series,
+           panel,
+           baseline,
+           candidate,
+           engine,
+           launch_runs(state.replica)
+         ), state}
+
+  def handle_call(["plan_final_reconciliation", record, engine], _from, state),
+    do:
+      {:reply, Launch.plan_final_reconciliation(record, launch_runs(state.replica), engine),
+       state}
+
+  def handle_call(["final_panel_conflicts", panels], _from, state),
+    do: {:reply, Launch.final_panel_conflicts(panels, launch_runs(state.replica)), state}
+
+  def handle_call(
+        ["prepare_extension", series_id, extra_rounds, reserved_panel, opts],
+        _from,
+        state
+      ) do
+    reply =
+      case Launch.prepare_extension(
+             series_id,
+             extra_rounds,
+             reserved_panel,
+             launch_runs(state.replica),
+             opts
+           ) do
+        {:ok, manifest} -> %{"ok" => true, "manifest" => manifest}
+        {:error, error} -> %{"ok" => false, "error" => error}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["preview_launch", opts], _from, state) do
+    opts = Map.put(opts, "experiments", launch_runs(state.replica))
+
+    reply =
+      case Launch.build_launch_preview(opts) do
+        {:ok, preview} -> %{"ok" => true, "preview" => preview}
+        {:error, error} -> %{"ok" => false, "error" => error}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["resolve_launch_proposal", opts], _from, state) do
+    opts = Map.put(opts, "experiments", launch_runs(state.replica))
+
+    reply =
+      case Launch.resolve_launch_proposal(opts) do
+        {:ok, proposal} -> %{"ok" => true, "proposal" => proposal}
+        {:error, error} -> %{"ok" => false, "error" => error}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["held_out_seed_coverage", config], _from, state) do
+    {:reply, Launch.held_out_seed_coverage(config, launch_runs(state.replica)), state}
+  end
+
+  def handle_call(["series_held_out_coverage"], _from, state) do
+    {:reply, Launch.series_held_out_coverage(launch_runs(state.replica)), state}
+  end
+
+  def handle_call(["validate_launch", config], _from, state) do
+    result = Launch.launch_issue(config, launch_runs(state.replica))
+
+    {:reply,
+     if(result,
+       do: %{"ok" => false, "field" => elem(result, 0), "message" => elem(result, 1)},
+       else: %{"ok" => true}
+     ), state}
+  end
+
+  def handle_call(["validate_launch_config", raw], _from, state) do
+    reply = launch_config_reply(raw, nil)
+    {:reply, reply, state}
+  end
+
+  def handle_call(["validate_launch_config", raw, series_id], _from, state) do
+    reply = launch_config_reply(raw, series_id)
+    {:reply, reply, state}
+  end
+
+  def handle_call(["wire_message", type, body], _from, state) do
+    reply =
+      case Protocol.wire_message(type, body) do
+        {:ok, message} -> %{"ok" => true, "message" => message}
+        {:error, reason} -> %{"ok" => false, "error" => Atom.to_string(reason)}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["prepare_admin", type, body, room], _from, state) do
+    handle_call(["prepare_admin", type, body, room, nil], self(), state)
+  end
+
+  def handle_call(["prepare_admin", type, body, room, now_ms], _from, state) do
+    reply =
+      case Protocol.prepare_admin(type, body, room, now_ms) do
+        {:ok, %{message: message, payload: payload}} ->
+          %{"ok" => true, "message" => message, "payload" => payload}
+
+        {:error, reason} ->
+          %{"ok" => false, "error" => Atom.to_string(reason)}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["verify_admin", message, room, public_hex], _from, state) do
+    reply =
+      with {:ok, authority} <- Protocol.pin_authority(room, public_hex),
+           :ok <- Protocol.verify_admin(message, authority) do
+        %{"ok" => true}
+      else
+        {:error, reason} -> %{"ok" => false, "error" => Atom.to_string(reason)}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["format_id", "round", series_id, round], _from, state) do
+    {:reply, Protocol.round_id(series_id, round), state}
+  end
+
+  def handle_call(["format_id", "eval", series_id, round], _from, state) do
+    {:reply, Protocol.eval_id(series_id, round), state}
+  end
+
+  def handle_call(["format_id", "final_eval", series_id, role], _from, state) do
+    {:reply, Protocol.final_eval_id(series_id, role), state}
   end
 
   def handle_call(["validate", message], _from, state) do
@@ -375,5 +532,32 @@ defmodule SpireSwarm.Control do
       "memory" => memory,
       "top_processes" => top_processes
     }
+  end
+
+  defp launch_runs(replica) do
+    replica
+    |> Replica.list_manifest_summaries()
+    |> Enum.map(fn entry ->
+      Map.new(entry, fn {key, value} -> {Atom.to_string(key), value} end)
+    end)
+  end
+
+  defp launch_config_reply(raw, series_id) do
+    case Launch.validate_cli_launch_config(raw) do
+      {:ok, normalized, manifest} ->
+        result = %{"ok" => true, "normalizedConfig" => normalized, "manifestConfig" => manifest}
+
+        if is_binary(series_id),
+          do: Map.put(result, "manifestId", Protocol.round_id(series_id, 1)),
+          else: result
+
+      {:error, error} ->
+        %{
+          "ok" => false,
+          "error" => error["code"],
+          "message" => error["message"],
+          "details" => error["details"]
+        }
+    end
   end
 end

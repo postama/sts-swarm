@@ -1,4 +1,5 @@
-import { evalId, finalEvalId, roundId, signAdmin, toHex, wireMessage } from "./protocol.mjs";
+import { otpControlVm, otpEvalId, otpFinalEvalId, otpRoundId, otpWireMessage } from "./otp_bridge.mjs";
+import { signAdmin, toHex } from "./protocol.mjs";
 
 function makeChunkSummary(total_floors, isCapped) {
   return {
@@ -50,9 +51,9 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
 
   const makeEval = async (round, floors, cappedIndices, modelRevision) => {
     const capped = new Set(cappedIndices);
-    const manifest = await signAdmin("manifest", {
+    const manifest = await signAdmin(otpControlVm, "manifest", {
       ...baseManifest,
-      id: evalId(seriesId, round),
+      id: await otpEvalId(seriesId, round),
       round,
       phase: "eval",
       start_seed: 1_000_000,
@@ -60,13 +61,13 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
       model_revision: modelRevision,
       created_at: 1_700_000_000_000 + round * 1000,
     }, room, keys.privateKey);
-    const results = floors.map((total_floors, chunk_index) => wireMessage("result", {
+    const results = await Promise.all(floors.map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: manifest.id,
       chunk_index,
       peer_id: "fixture-peer",
       digest: `${round}${String(chunk_index).padStart(63, "0")}`,
       summary: makeChunkSummary(total_floors, capped.has(chunk_index)),
-    }));
+    })));
     return { manifest, results };
   };
 
@@ -79,9 +80,9 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
   const eval2 = await makeEval(2, [8, 6, 3, 10, 7, 7, 9], [], "2".repeat(64));
   // Add a signed Round 5 training manifest + training report so Rounds 1 & 2 age out of the 3-round replay window.
   // Round 5 has eval_runs: 7 and no eval manifest, so when train5 results are present a normal signer would auto-advance.
-  const train5 = await signAdmin("manifest", {
+  const train5 = await signAdmin(otpControlVm, "manifest", {
     ...baseManifest,
-    id: roundId(seriesId, 5),
+    id: await otpRoundId(seriesId, 5),
     round: 5,
     phase: "train",
     start_seed: 109,
@@ -90,15 +91,15 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
     created_at: 1_700_000_005_000,
   }, room, keys.privateKey);
   const train5Results = includeTrainResults
-    ? [6, 7].map((total_floors, chunk_index) => wireMessage("result", {
+    ? await Promise.all([6, 7].map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: train5.id,
       chunk_index,
       peer_id: "fixture-peer",
       digest: `5${String(chunk_index).padStart(63, "0")}`,
       summary: makeChunkSummary(total_floors, false),
-    }))
+    })))
     : [];
-  const training5 = await signAdmin("training", {
+  const training5 = await signAdmin(otpControlVm, "training", {
     manifest_id: train5.id,
     model_revision: "5".repeat(64),
     initial_loss: 1.5,
@@ -142,15 +143,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
  *   can receive a new Round 2 on reconnect to verify live list-order updates.
  */
 async function signFixtureAdmin(type, body, room, privateKey) {
-  const draft = wireMessage(type, { ...body, room, signature: "0".repeat(128) });
-  const { signature: _sig, ...unsigned } = draft;
-  const ordered = Object.fromEntries(Object.keys(unsigned).sort().map((key) => [key, unsigned[key]]));
-  const sig = await crypto.subtle.sign(
-    "Ed25519",
-    privateKey,
-    new TextEncoder().encode(JSON.stringify(ordered)),
-  );
-  return { ...draft, signature: toHex(sig) };
+  return signAdmin(otpControlVm, type, body, room, privateKey);
 }
 
 export async function buildThreeSeriesFixture(room, engineVersion) {
@@ -181,7 +174,7 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
     const manifest = await signFixtureAdmin("manifest", {
       ...common,
       series_id: seriesId,
-      id: roundId(seriesId, round),
+      id: await otpRoundId(seriesId, round),
       round,
       rounds: opts.rounds,
       phase: "train",
@@ -200,13 +193,13 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
       ...(opts.optimizerState ? { optimizer_state: opts.optimizerState } : {}),
     }, room, keys.privateKey);
 
-    const results = (opts.floors ?? [5, 6]).map((total_floors, chunk_index) => wireMessage("result", {
+    const results = await Promise.all((opts.floors ?? [5, 6]).map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: manifest.id,
       chunk_index,
       peer_id: "fixture-peer",
       digest: `a${String(round).padStart(2, "0")}${String(chunk_index).padStart(61, "0")}`,
       summary: makeChunkSummary(total_floors, false),
-    }));
+    })));
 
     const training = opts.completedAt != null
       ? await signFixtureAdmin("training", {
@@ -234,7 +227,7 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
     const manifest = await signFixtureAdmin("manifest", {
       ...common,
       series_id: seriesId,
-      id: isFinal ? finalEvalId(seriesId, opts.evalRole) : evalId(seriesId, round),
+      id: await (isFinal ? otpFinalEvalId(seriesId, opts.evalRole) : otpEvalId(seriesId, round)),
       round,
       rounds: opts.rounds,
       phase: "eval",
@@ -248,13 +241,13 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
       ...(isFinal ? { eval_panel: "final", eval_role: opts.evalRole } : {}),
     }, room, keys.privateKey);
 
-    const results = floors.map((total_floors, chunk_index) => wireMessage("result", {
+    const results = await Promise.all(floors.map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: manifest.id,
       chunk_index,
       peer_id: "fixture-peer",
       digest: `${String(round).padStart(2, "0")}${String(chunk_index).padStart(62, "0")}`,
       summary: makeChunkSummary(total_floors, capped.has(chunk_index)),
-    }));
+    })));
 
     return { manifest, results, messages: [manifest, ...results] };
   };

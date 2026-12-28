@@ -49,8 +49,10 @@ defmodule SpireSwarm.ControlTest do
     assert GenServer.call(:spire_swarm_control, :ping) == :pong
     assert GenServer.call(:spire_swarm_control, :engine_version) == EngineVersion.version()
 
-    assert %{"engine_version" => _, "otp_release" => _} =
+    assert %{"engine_version" => _, "otp_release" => _, "protocol" => protocol} =
              GenServer.call(:spire_swarm_control, :status)
+
+    assert protocol == Protocol.constants()
   end
 
   test "control process bridges replica configuration, message apply, and inventory/delta" do
@@ -105,6 +107,144 @@ defmodule SpireSwarm.ControlTest do
     assert %{"ok" => true, "messages" => [^manifest]} =
              GenServer.call(ctrl, ["delta", empty_sync])
 
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
+  test "control bridges protocol preparation, verification, and ID formatting" do
+    {:ok, ctrl} = Control.start_link(name: nil)
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    public_hex = Base.encode16(pub, case: :lower)
+    body = %{"manifest_id" => "series:1", "status" => "paused", "revision" => 1}
+
+    assert %{"ok" => true, "message" => message, "payload" => payload} =
+             GenServer.call(ctrl, ["prepare_admin", "lifecycle", body, "main", 123])
+
+    assert payload == Protocol.canonical_payload(message)
+
+    {:ok, signed} = Protocol.sign_admin("lifecycle", body, "main", priv, 123)
+    assert %{"ok" => true} = GenServer.call(ctrl, ["verify_admin", signed, "main", public_hex])
+    assert GenServer.call(ctrl, ["format_id", "round", "series", 2]) == "series:2"
+    assert GenServer.call(ctrl, ["format_id", "eval", "series", 2]) == "series:2:eval"
+
+    assert GenServer.call(ctrl, ["format_id", "final_eval", "series", "candidate"]) ==
+             "series:final:candidate"
+
+    GenServer.stop(ctrl)
+  end
+
+  test "control validates CLI config through Launch and formats the proposal id" do
+    {:ok, ctrl} = Control.start_link(name: nil)
+    raw = %{"launchMode" => "fresh", "initSeed" => 7}
+
+    assert %{
+             "ok" => true,
+             "normalizedConfig" => normalized,
+             "manifestConfig" => manifest,
+             "manifestId" => "series:1"
+           } =
+             GenServer.call(ctrl, ["validate_launch_config", raw, "series"])
+
+    assert normalized["initSeed"] == 7
+    assert manifest["init_seed"] == 7
+
+    assert %{
+             "ok" => false,
+             "error" => "INVALID_LAUNCH_CONFIG",
+             "details" => %{"issues" => [_ | _]}
+           } =
+             GenServer.call(ctrl, ["validate_launch_config", %{"bad" => true}])
+
+    GenServer.stop(ctrl)
+  end
+
+  test "control validates launch seed coverage through the live replica" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    config = %{
+      "launch_mode" => "fresh",
+      "init_seed" => 0,
+      "start_seed" => 100,
+      "chunk_count" => 10,
+      "rounds" => 2,
+      "round" => 1,
+      "eval_runs" => 4,
+      "eval_start_seed" => 1_000,
+      "width" => 16,
+      "heads" => 2
+    }
+
+    assert GenServer.call(ctrl, ["held_out_seed_coverage", config]).status == "disjoint"
+    assert %{"ok" => true} = GenServer.call(ctrl, ["validate_launch", config])
+    assert %{} = GenServer.call(ctrl, ["series_held_out_coverage"])
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
+  test "control resolves launch proposals against replica checkpoints" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    config = %{
+      "launchMode" => "fresh",
+      "initSeed" => 3,
+      "rounds" => 1,
+      "runsPerRound" => 2,
+      "evalRuns" => 0
+    }
+
+    assert %{"ok" => true, "proposal" => proposal} =
+             GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => config}])
+
+    assert proposal.launchMode == "fresh"
+
+    assert %{"ok" => true, "preview" => preview} =
+             GenServer.call(ctrl, ["preview_launch", %{"config" => config}])
+
+    assert preview["valid"]
+
+    assert %{"ok" => false, "error" => %{"code" => "INVALID_LAUNCH_CONFIG"}} =
+             GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => %{"bad" => true}}])
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
+  test "control rejects extension of a series without completed training" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    assert %{"ok" => false, "error" => %{"code" => "SERIES_INCOMPLETE"}} =
+             GenServer.call(ctrl, ["prepare_extension", "missing", 1, nil, %{}])
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
+  test "control bridges final panel inspection, reservation, and reconciliation" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    panel = %{
+      "start_seed" => 2_000_000,
+      "eval_runs" => 4,
+      "simulations" => 4,
+      "character" => "all",
+      "ascension" => 0
+    }
+
+    inspected = GenServer.call(ctrl, ["inspect_final_panel", "missing", %{"panel" => panel}])
+    assert inspected["checkpoints"] == []
+    assert inspected["suggestedStartSeed"] == 2_000_000
+    assert inspected["coverage"].status == "unknown"
+
+    assert %{"ok" => false, "error" => "SERIES_INCOMPLETE"} =
+             GenServer.call(ctrl, ["validate_final_panel_reservation", "missing", panel])
+
+    assert %{status: "idle"} = GenServer.call(ctrl, ["plan_final_reconciliation", %{}, "engine"])
+    assert %{} = GenServer.call(ctrl, ["final_panel_conflicts", %{}])
     GenServer.stop(ctrl)
     GenServer.stop(replica)
   end

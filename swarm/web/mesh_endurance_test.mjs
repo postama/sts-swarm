@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
@@ -14,7 +15,7 @@ async function setup({ sender, pin, manifest, training }) {
   const { OtpMesh } = await import("/otp_mesh.mjs");
   const { roomSettings } = await import("/room_config.mjs");
   const { LocalStore } = await import("/local_store.mjs");
-  const { pinAuthority, wireMessage } = await import("/protocol.mjs");
+  const { pinAuthority } = await import("/protocol.mjs");
   const authority = await pinAuthority("endurance", pin);
   const cache = new LocalStore({ ...authority, engineVersion: manifest.engine_version });
   const controlVm = await bootControlVm();
@@ -32,14 +33,19 @@ async function setup({ sender, pin, manifest, training }) {
     return nativeTransaction.call(this, stores, mode);
   };
 
-  const claim = (ttl_ms) => wireMessage("claim", {
-    manifest_id: manifest.id, chunk_index: 1023, peer_id: "a", ttl_ms,
+  const wireMessage = async (type, body) => {
+    const { ok, message, error } = await controlVm.controlCall(["wire_message", type, body]);
+    if (!ok) throw new Error(error);
+    return message;
+  };
+  const claim = sender && await wireMessage("claim", {
+    manifest_id: manifest.id, chunk_index: 1023, peer_id: "a", ttl_ms: 12_000,
   });
   let settings = { url: location.origin.replace(/^http/, "ws") + "/rooms/endurance", getIceServers: async () => [] };
   if (sender) {
     await controlVm.controlCall(["apply_message", manifest, Date.now()], { timeoutMs: 15_000 });
     for (let chunk_index = 0; chunk_index < 1023; chunk_index++) {
-      const result = wireMessage("result", {
+      const result = await wireMessage("result", {
         manifest_id: manifest.id, chunk_index, peer_id: "a", digest: "a".repeat(64),
         summary: { count: 1, wins: 1, losses: 0, truncated: 0, hp: 1, decisions: 1, act_ii: 0, act_iii: 0,
           total_floors: 2, combats: 1, combat_wins: 1, combat_hp: 1, combat_deck_size: 10, card_claims: 0, card_skips: 0 },
@@ -56,9 +62,8 @@ async function setup({ sender, pin, manifest, training }) {
           offers++;
           if (offers === 1) skippedOffers++;
           if (offers === 2) {
-            const c = claim(12_000);
             const ts = Date.now() - 3000;
-            void controlVm.controlCall(["apply_message", c, ts]);
+            void controlVm.controlCall(["apply_message", claim, ts]);
           }
         }
         if (offers < 2) return;
@@ -128,13 +133,13 @@ async function setup({ sender, pin, manifest, training }) {
 
 const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
 const { publicHex: pin } = await pinAuthority("endurance", toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));
-const manifest = await signAdmin("manifest", {
+const manifest = await signAdmin(otpControlVm, "manifest", {
   id: "endurance:1", series_id: "endurance", round: 1, rounds: 1, phase: "train", workload: "campaign_self_play",
   start_seed: 1, chunk_size: 1, chunk_count: 1024, engine_version: "endurance", model_revision: "b".repeat(64),
   simulations: 1, ascension: 0, width: 8, heads: 1, layers: 1, learning_rate: 0.001, eval_runs: 0,
   character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
 }, "endurance", keys.privateKey);
-const training = await signAdmin("training", {
+const training = await signAdmin(otpControlVm, "training", {
   manifest_id: manifest.id, model_revision: "c".repeat(64), initial_loss: 1, epochs: [[1, 1], [1, 1], [1, 1]],
   examples: 1, optimizer_steps: 1, analytics_revision: "d".repeat(64),
   strategic_initial_loss: 0, strategic_epochs: [], strategic_examples: 0, strategic_optimizer_steps: 0,

@@ -1,7 +1,6 @@
 import { sha256 } from "./blobs.mjs";
 import { encodeCampaignRollup, readCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel } from "./campaign_model.mjs";
-import { validate } from "./protocol.mjs";
 
 const hex64 = /^[0-9a-f]{64}$/;
 
@@ -61,9 +60,11 @@ export async function exportCheckpointArchive({
   analyticsBytes = null,
   provenance,
   sampledReplay = null,
+  controlVm,
+  validateMessage,
 }) {
-  validate(manifest);
-  if (training) validate(training);
+  await validateProtocolMessage(manifest, { controlVm, validateMessage });
+  if (training) await validateProtocolMessage(training, { controlVm, validateMessage });
   const modelU8 = modelBytes instanceof Uint8Array ? modelBytes : new Uint8Array(modelBytes);
   const modelRevision = await sha256(modelU8);
   const expectedRevision = training ? training.model_revision : manifest.model_revision;
@@ -143,13 +144,13 @@ export async function exportCheckpointArchive({
   };
 }
 
-export async function verifyCheckpointArchive(archive, { verifyReplay = true } = {}) {
+export async function verifyCheckpointArchive(archive, { verifyReplay = true, controlVm, validateMessage } = {}) {
   if (!archive || archive.format !== "spire-checkpoint-archive" || archive.version !== 1) {
     throw new Error("Unsupported checkpoint archive format");
   }
   const { manifest, training, provenance, checkpoint, metrics, sampled_replay: replay } = archive;
-  validate(manifest);
-  if (training) validate(training);
+  await validateProtocolMessage(manifest, { controlVm, validateMessage });
+  if (training) await validateProtocolMessage(training, { controlVm, validateMessage });
 
   assertHex64(provenance?.engine_version, "provenance.engine_version");
   assertHex64(provenance?.rust_wasm_sha256, "provenance.rust_wasm_sha256");
@@ -222,4 +223,16 @@ export async function verifyCheckpointArchive(archive, { verifyReplay = true } =
     analytics: verifiedAnalytics,
     replay: verifiedReplay,
   };
+}
+
+async function validateProtocolMessage(message, { controlVm, validateMessage }) {
+  if (validateMessage) return validateMessage(message);
+  let vm = controlVm;
+  if (!vm && typeof process !== "undefined" && process.versions?.node) {
+    ({ otpControlVm: vm } = await import("./otp_bridge.mjs"));
+  }
+  if (!vm) throw new Error("OTP control VM is required to validate checkpoint protocol records");
+  const result = await vm.controlCall(["validate", message]);
+  if (!result?.ok) throw new Error(result?.error ?? "invalid_message");
+  return result.message;
 }

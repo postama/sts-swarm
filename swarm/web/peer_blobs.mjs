@@ -1,5 +1,5 @@
 import { sha256 } from "./blobs.mjs";
-import { blobPartBytes, encode, maxBlobParts, validate, wireMessage } from "./protocol.mjs";
+import { blobPartBytes, maxBlobParts, protocolVersion } from "./protocol.mjs";
 
 const transferTimeout = 60_000;
 const blobCoordinatorTarget = "spire_swarm_blob_coordinator";
@@ -32,7 +32,7 @@ export class PeerBlobs {
       let sent = false;
       try {
         if (peer) {
-          peer.channel.send(encode(wireMessage("blob_request", { digest })));
+          peer.channel.send(JSON.stringify({ type: "blob_request", protocol_version: protocolVersion, digest }));
           sent = true;
         }
       } catch {
@@ -142,7 +142,7 @@ export class PeerBlobs {
     if (this.#closed) return;
     // Blob frames bypass the OTP metadata decoder on the data channel.
     try {
-      validate(message);
+      if (!validBlobFrame(message)) return;
     } catch {
       return;
     }
@@ -229,7 +229,7 @@ export class PeerBlobs {
       }
       if (channel.readyState !== "open") return;
       const data = bytes.subarray(index * blobPartBytes, (index + 1) * blobPartBytes).toBase64();
-      channel.send(encode(wireMessage("blob_part", { digest, index, parts, data })));
+      channel.send(JSON.stringify({ type: "blob_part", protocol_version: protocolVersion, digest, index, parts, data }));
     }
   }
 
@@ -266,4 +266,14 @@ export class PeerBlobs {
     this.#transfers.clear();
     void this.controlVm.call(blobCoordinatorTarget, ["reset"]).catch(() => {});
   }
+}
+
+function validBlobFrame(message) {
+  if (!message || typeof message !== "object" || Array.isArray(message) || message.protocol_version !== protocolVersion) return false;
+  const keys = Object.keys(message).sort();
+  if (message.type === "blob_request") {
+    return keys.join(",") === "digest,protocol_version,type" && /^[0-9a-f]{64}$/.test(message.digest);
+  }
+  if (message.type !== "blob_part" || keys.join(",") !== "data,digest,index,parts,protocol_version,type") return false;
+  return /^[0-9a-f]{64}$/.test(message.digest) && Number.isInteger(message.parts) && message.parts > 0 && message.parts <= maxBlobParts && Number.isInteger(message.index) && message.index >= 0 && message.index < message.parts && typeof message.data === "string" && message.data.length > 0 && message.data.length <= blobPartBytes * 4 / 3;
 }

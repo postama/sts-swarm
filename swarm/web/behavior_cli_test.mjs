@@ -1,3 +1,4 @@
+import { otpControlVm, otpRoundId, otpWireMessage } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -12,7 +13,7 @@ import { sha256 } from "./blobs.mjs";
 import { addCampaignAnalytics, encodeCampaignRollup } from "./campaign_experience.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { roundId, signAdmin, toHex, wireMessage } from "./protocol.mjs";
+import { signAdmin, toHex } from "./protocol.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -129,11 +130,11 @@ async function buildBehaviorFixture(room, engineVersion) {
   const seriesCompleteEntries = [];
 
   async function addRound(seriesId, round, opts) {
-    const manifest = await signAdmin("manifest", {
+    const manifest = await signAdmin(otpControlVm, "manifest", {
       ...common,
       series_id: seriesId,
       label: opts.label,
-      id: roundId(seriesId, round),
+      id: await otpRoundId(seriesId, round),
       round,
       rounds: opts.rounds,
       phase: "train",
@@ -145,13 +146,13 @@ async function buildBehaviorFixture(room, engineVersion) {
     }, room, keys.privateKey);
     messages.push(manifest);
 
-    const results = opts.summaries.map((summary, chunk_index) => wireMessage("result", {
+    const results = await Promise.all(opts.summaries.map((summary, chunk_index) => otpWireMessage("result", {
       manifest_id: manifest.id,
       chunk_index,
       peer_id: "fixture-pub",
       digest: `${seriesId.slice(-1)}${String(round).padStart(2, "0")}${String(chunk_index).padStart(61, "0")}`.replace(/[^0-9a-f]/g, "a"),
       summary,
-    }));
+    })));
     messages.push(...results);
 
     let training = null;
@@ -168,7 +169,7 @@ async function buildBehaviorFixture(room, engineVersion) {
         analyticsRevision = await sha256(opts.rawInvalidBlobBytes);
         blobs.push({ digest: analyticsRevision, base64: opts.rawInvalidBlobBytes.toBase64() });
       }
-      training = await signAdmin("training", {
+      training = await signAdmin(otpControlVm, "training", {
         manifest_id: manifest.id,
         model_revision: `${round + 1}`.repeat(64),
         initial_loss: 1.4,

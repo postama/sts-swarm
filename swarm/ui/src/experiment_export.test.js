@@ -1,8 +1,8 @@
+import { otpControlVm } from "../../web/otp_bridge.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decode, encode, signAdmin } from "../../web/protocol.mjs";
+import { signAdmin } from "../../web/protocol.mjs";
 import { comparisonJson, comparisonMarkdown, experimentExport, experimentMarkdown } from "./experiment_export.js";
-import { prepareExtensionManifest } from "./experiment_launch.js";
 
 const run = {
   manifest: {
@@ -98,7 +98,7 @@ test("fresh and resumed exports survive persistence reload and series extension"
   const trainedParent = "2".repeat(64);
   const childAfterRound1 = "3".repeat(64);
 
-  const freshManifest = await signAdmin("manifest", {
+  const freshManifest = await signAdmin(otpControlVm, "manifest", {
     id: "fresh:1", series_id: "fresh", round: 1, rounds: 1, phase: "train",
     workload: "campaign_self_play", start_seed: 101, chunk_size: 1, chunk_count: 4,
     engine_version: engineVersion, model_revision: freshInitModel, simulations: 8,
@@ -108,7 +108,7 @@ test("fresh and resumed exports survive persistence reload and series extension"
     launch_mode: "fresh", optimizer_state: "fresh", init_seed: 777,
   }, "experiments", privateKey);
 
-  const resumedManifest = await signAdmin("manifest", {
+  const resumedManifest = await signAdmin(otpControlVm, "manifest", {
     id: "resumed:1", series_id: "resumed", round: 1, rounds: 1, phase: "train",
     workload: "campaign_self_play", start_seed: 201, chunk_size: 1, chunk_count: 4,
     engine_version: engineVersion, model_revision: trainedParent, simulations: 8,
@@ -120,33 +120,43 @@ test("fresh and resumed exports survive persistence reload and series extension"
 
   // Simulate persistence reload via wire encode/decode (same path LocalStore uses).
   const reloadedFresh = {
-    manifest: decode(encode(freshManifest)),
+    manifest: JSON.parse(JSON.stringify(freshManifest)),
     lifecycle: { status: "active", revision: 0 },
     results: [],
     training: { model_revision: trainedParent, epochs: [[0.5], [0.4]], strategic_epochs: [[0.2]] },
   };
   const reloadedResumed = {
-    manifest: decode(encode(resumedManifest)),
+    manifest: JSON.parse(JSON.stringify(resumedManifest)),
     lifecycle: { status: "active", revision: 0 },
     results: [],
     training: { model_revision: childAfterRound1, epochs: [[0.3], [0.2]], strategic_epochs: [[0.1]] },
   };
 
   // Extend the resumed series by 1 round after reload.
-  const extendedRaw = prepareExtensionManifest(
-    reloadedResumed.manifest, reloadedResumed.training, 1, [reloadedFresh, reloadedResumed],
-  );
-  const extendedSigned = await signAdmin("manifest", extendedRaw, "experiments", privateKey);
+  const extendedRaw = {
+    ...reloadedResumed.manifest,
+    id: "resumed:2",
+    round: 2,
+    rounds: 2,
+    start_seed: 205,
+    model_revision: childAfterRound1,
+  };
+  const extendedSigned = await signAdmin(otpControlVm, "manifest", extendedRaw, "experiments", privateKey);
   const reloadedExtended = {
-    manifest: decode(encode(extendedSigned)),
+    manifest: JSON.parse(JSON.stringify(extendedSigned)),
     lifecycle: { status: "active", revision: 0 },
     results: [],
   };
 
   const allExperiments = [reloadedFresh, reloadedResumed, reloadedExtended];
   const runtime = { engineVersion, rustWasmSha256 };
+  const heldOutCoverage = {
+    fresh: { status: "disjoint", ancestryComplete: true, ancestorRanges: [], overlaps: [], missing: [] },
+    resumed: { status: "disjoint", ancestryComplete: true, ancestorRanges: [{ seriesId: "fresh", upToRound: 1, start: 101, end: 104 }], overlaps: [], missing: [] },
+    extended: { status: "disjoint", ancestryComplete: true, ancestorRanges: [{ seriesId: "fresh", upToRound: 1, start: 101, end: 104 }], overlaps: [], missing: [] },
+  };
 
-  const freshExport = experimentExport(reloadedFresh, [], { experiments: allExperiments, runtime });
+  const freshExport = experimentExport(reloadedFresh, [], { experiments: allExperiments, runtime, heldOutCoverage });
   assert.equal(freshExport.provenance.launchMode, "fresh");
   assert.equal(freshExport.provenance.optimizerState, "fresh");
   assert.equal(freshExport.provenance.parentModelRevision, null);
@@ -159,7 +169,7 @@ test("fresh and resumed exports survive persistence reload and series extension"
   assert.equal(freshExport.provenance.engine.version, engineVersion);
   assert.equal(freshExport.provenance.engine.rustWasmSha256, rustWasmSha256);
 
-  const resumedExport = experimentExport(reloadedResumed, [], { experiments: allExperiments, runtime });
+  const resumedExport = experimentExport(reloadedResumed, [], { experiments: allExperiments, runtime, heldOutCoverage });
   assert.equal(resumedExport.provenance.launchMode, "resume");
   assert.equal(resumedExport.provenance.optimizerState, "restored");
   assert.equal(resumedExport.provenance.parentModelRevision, trainedParent);
@@ -170,7 +180,7 @@ test("fresh and resumed exports survive persistence reload and series extension"
     { seriesId: "fresh", upToRound: 1, start: 101, end: 104 },
   ]);
 
-  const extendedExport = experimentExport(reloadedExtended, [], { experiments: allExperiments, runtime });
+  const extendedExport = experimentExport(reloadedExtended, [], { experiments: allExperiments, runtime, heldOutCoverage });
   assert.equal(extendedExport.provenance.launchMode, "resume");
   assert.equal(extendedExport.provenance.optimizerState, "restored");
   assert.equal(extendedExport.provenance.parentModelRevision, trainedParent);

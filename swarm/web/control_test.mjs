@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,6 +9,7 @@ import { attachRelay } from "../signaling/local.mjs";
 import { convergenceData, shortExperiment } from "../ui/src/metrics.js";
 import { launchCampaign, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
+import { signAdmin } from "./protocol.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -52,7 +54,6 @@ function instrumentControl() {
 }
 
 async function holdLearnedChunk() {
-  const { maxLeaseMs } = await import("/protocol.mjs");
   const { TacticalExperience } = await import("/tactical_experience.mjs");
   const run = TacticalExperience.prototype.run;
   const held = Promise.withResolvers();
@@ -64,7 +65,7 @@ async function holdLearnedChunk() {
   };
   window.resumeLeaseTimer = async () => {
     const now = Date.now;
-    const future = now() + maxLeaseMs + 1;
+    const future = now() + swarmStatus().protocol.maxLeaseMs + 1;
     Date.now = () => future;
     try {
       const expired = swarmStatus().leases.length === 0;
@@ -103,15 +104,11 @@ async function instrumentWorker() {
       if (channel.readyState === "open") send.call(channel, JSON.stringify(message));
     }
   };
-  window.sendInvalidAdmin = async (type, body) => {
-    const { signAdmin } = await import("./protocol.mjs");
-    const room = new URLSearchParams(location.search).get("room");
-    const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
-    const message = await signAdmin(type, body, room, keys.privateKey);
-    window.sendAsWorker(message);
-    delete message.signature;
-    window.sendAsWorker(message);
-  };
+}
+
+async function wrongKeyAdminMessage(type, body, room) {
+  const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
+  return signAdmin(otpControlVm, type, body, room, keys.privateKey);
 }
 
 async function cacheRecords(version, records) {
@@ -279,15 +276,19 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
     document.querySelector(".launch-fields").scrollHeight > document.querySelector(".launch-fields").clientHeight`),
   "launch stays usable in a shortened mobile viewport");
   await devtools.setMobileViewport(main, true);
-  await evaluate(main, 'document.querySelector("#heads").value = 3');
+  await evaluate(main, 'document.querySelector("#heads").value = 3; document.querySelector("#heads").dispatchEvent(new Event("input", { bubbles: true }))');
   await click(main, "launch");
   assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /Heads must divide Width/);
   assert.equal(await evaluate(main, 'document.querySelector("#experiment details").open && document.activeElement.id === "heads"'), true);
   await evaluate(main, `
-    document.querySelector("#heads").value = 2;
-    document.querySelector("#eval-start-seed").value = 124;
+    for (const [id, value] of [["heads", 2], ["eval-start-seed", 124]]) {
+      const input = document.getElementById(id);
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   `);
   await click(main, "launch");
+  await waitFor(() => evaluate(main, 'document.querySelector("#experiment [role=alert]")?.textContent.includes("outside the training range")'), "OTP rejects overlapping held-out seeds");
   assert.match(await evaluate(main, 'document.querySelector("#experiment [role=alert]").textContent'), /outside the training range \(101–124\)/);
   assert.equal(await evaluate(main, 'window.swarmStatus().experiments.length'), 0);
   await evaluate(main, `for (const [id, value] of Object.entries({
@@ -627,7 +628,11 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
   const { type, protocol_version, room, signature, ...body } = queued.manifest;
   const candidate = { ...body, id: "unauthorized:1", series_id: "unauthorized" };
-  await evaluate(first, `window.sendInvalidAdmin("manifest", ${JSON.stringify(candidate)})`);
+  const wrongKeyManifest = await wrongKeyAdminMessage("manifest", candidate, "main");
+  const unsignedManifest = { ...wrongKeyManifest };
+  delete unsignedManifest.signature;
+  await evaluate(first, `window.sendAsWorker(${JSON.stringify(wrongKeyManifest)})`);
+  await evaluate(first, `window.sendAsWorker(${JSON.stringify(unsignedManifest)})`);
   await until([phone, second], "unsigned and wrong-key publications rejected", (snapshots) =>
     snapshots.every((report) => report.rejected >= 2 && report.manifest?.id === queued.manifest.id));
   for (const tab of [phone, second]) {
@@ -644,7 +649,11 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(running.workers, 0);
   for (const status of ["paused", "canceled"]) {
     const body = { manifest_id: running.manifest.id, status, revision: 1 };
-    await evaluate(first, `window.sendInvalidAdmin("lifecycle", ${JSON.stringify(body)})`);
+    const wrongKeyLifecycle = await wrongKeyAdminMessage("lifecycle", body, "main");
+    const unsignedLifecycle = { ...wrongKeyLifecycle };
+    delete unsignedLifecycle.signature;
+    await evaluate(first, `window.sendAsWorker(${JSON.stringify(wrongKeyLifecycle)})`);
+    await evaluate(first, `window.sendAsWorker(${JSON.stringify(unsignedLifecycle)})`);
   }
   await until([phone, second], "unsigned and wrong-key lifecycle commands rejected", (snapshots) =>
     snapshots.every(({ rejected, lifecycle }) => rejected >= 6 &&

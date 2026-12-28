@@ -1,6 +1,5 @@
 import { strategicSchema } from "../../web/strategic_schema.mjs";
 import { tacticalSchema } from "../../web/tactical_schema.mjs";
-import { heldOutSeedCoverage } from "./experiment_launch.js";
 
 export const unavailable = "unavailable";
 
@@ -11,7 +10,7 @@ function findSeriesTrainRuns(seriesId, experiments) {
     .sort((a, b) => a.manifest.round - b.manifest.round);
 }
 
-export function buildProvenance(manifest, { experiments = [], runtime = {} } = {}) {
+export function buildProvenance(manifest, { experiments = [], runtime = {}, heldOutCoverage = {} } = {}) {
   const trainRuns = findSeriesTrainRuns(manifest.series_id, experiments);
   const round1Manifest = manifest.phase === "train" && manifest.round === 1
     ? manifest
@@ -49,27 +48,9 @@ export function buildProvenance(manifest, { experiments = [], runtime = {} } = {
     ? null
     : (Number.isSafeInteger(manifest.eval_start_seed) ? manifest.eval_start_seed : unavailable);
 
-  let heldOutCoverage = {
+  const heldOut = heldOutCoverage?.[manifest.series_id] ?? {
     status: unavailable, ancestryComplete: false, ancestorRanges: [], overlaps: [], missing: [],
   };
-  if (latestTrainManifest &&
-      Number.isSafeInteger(latestTrainManifest.start_seed) &&
-      Number.isSafeInteger(latestTrainManifest.chunk_count) &&
-      Number.isSafeInteger(latestTrainManifest.rounds)) {
-    const coverage = heldOutSeedCoverage({
-      ...latestTrainManifest,
-      launch_mode: launchMode === unavailable ? undefined : launchMode,
-      parent_model_revision: typeof parentModelRevision === "string" && parentModelRevision !== unavailable
-        ? parentModelRevision : undefined,
-    }, experiments);
-    heldOutCoverage = {
-      status: coverage.status,
-      ancestryComplete: coverage.ancestryComplete,
-      ancestorRanges: coverage.ancestorRanges,
-      overlaps: coverage.overlaps,
-      missing: coverage.missing,
-    };
-  }
 
   const engineVersion = manifest.engine_version ?? unavailable;
   const runtimeMismatch = Boolean(
@@ -90,7 +71,7 @@ export function buildProvenance(manifest, { experiments = [], runtime = {} } = {
       evalStartSeed,
       evalRuns,
     },
-    heldOutCoverage,
+    heldOutCoverage: heldOut,
     character: manifest.character ?? unavailable,
     ascension: Number.isInteger(manifest.ascension) ? manifest.ascension : unavailable,
     search: {

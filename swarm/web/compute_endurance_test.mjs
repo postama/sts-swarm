@@ -1,3 +1,4 @@
+import { otpControlVm, otpWireMessage } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -5,7 +6,7 @@ import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { fromHex, signAdmin, wireMessage } from "./protocol.mjs";
+import { fromHex, signAdmin } from "./protocol.mjs";
 
 const { values: options } = parseArgs({
   options: { headless: { type: "boolean" }, "skip-build": { type: "boolean" }, chrome: { type: "string" } },
@@ -99,7 +100,7 @@ async function cacheContains(scope, hashes) {
 }
 
 function makeResult(manifest, digest, chunk_index = 0) {
-  return wireMessage("result", {
+  return otpWireMessage("result", {
     manifest_id: manifest.id, chunk_index, peer_id: "fixture", digest,
     summary: {
       count: 1, wins: 0, losses: 1, truncated: 0, hp: 0, decisions: 1, act_ii: 0, act_iii: 0,
@@ -125,7 +126,7 @@ async function scenario(devtools, origin) {
   await evaluate(peer, `(${installPeer})(${JSON.stringify(scope)})`);
   await waitFor(() => evaluate(peer, "fixture.ready()"), "fixture peer sync");
 
-  const signedManifest = (series_id, round, rounds, model, chunk_count = 1) => signAdmin("manifest", {
+  const signedManifest = (series_id, round, rounds, model, chunk_count = 1) => signAdmin(otpControlVm, "manifest", {
     id: `${series_id}:${round}`, series_id, round, rounds, phase: "train", workload: "campaign_self_play",
     start_seed: 100 + (round - 1) * chunk_count, chunk_size: 1, chunk_count, engine_version: scope.engineVersion, model_revision: hash(model),
     simulations: 1, ascension: 0, width: 8, heads: 1, layers: 1, learning_rate: 0.001, eval_runs: 0, character: "ironclad",
@@ -133,7 +134,7 @@ async function scenario(devtools, origin) {
   }, room, key);
   const blocked = await signedManifest("blocked", 1, 1, "blocked input");
   const history = await Promise.all([1, 2, 3, 4].map((r) => signedManifest("history", r, 4, `history model ${r - 1}`, r === 4 ? 2 : 1)));
-  const done = await Promise.all([1, 2, 3].map((r) => signAdmin("training", {
+  const done = await Promise.all([1, 2, 3].map((r) => signAdmin(otpControlVm, "training", {
     manifest_id: `history:${r}`, model_revision: hash(`history model ${r}`), analytics_revision: hash(`history analytics ${r}`),
     initial_loss: 1, epochs: [[1, 1], [1, 1], [1, 1]], examples: 1, optimizer_steps: 1,
     strategic_initial_loss: 1, strategic_epochs: [[1, 1], [1, 1], [1, 1]], strategic_examples: 1, strategic_optimizer_steps: 1,
@@ -155,16 +156,16 @@ async function scenario(devtools, origin) {
 
   const send = (messages) => evaluate(peer, `fixture.send(${JSON.stringify(messages)})`);
   const contains = (...texts) => evaluate(admin, `(${cacheContains})(${JSON.stringify(scope)}, ${JSON.stringify(texts.map(hash))})`);
-  await send([blocked, makeResult(blocked, hash("missing experience"))]);
+  await send([blocked, await makeResult(blocked, hash("missing experience"))]);
   await waitFor(async () => (await status()).trainingStatus?.includes("Waiting for experience"), "missing series enters backoff");
   assert.equal((await status()).experiments.find(({ manifest }) => manifest.id === blocked.id).modelReady, true);
-  await send([...history, ...done, ...history.map((manifest, i) => makeResult(manifest, hash(`history experience ${i + 1}`)))]);
+  await send([...history, ...done, ...await Promise.all(history.map((manifest, i) => makeResult(manifest, hash(`history experience ${i + 1}`))))]);
   await waitFor(async () => (await contains("history experience 1", "history experience 4")).every(Boolean),
     "admin eagerly cached experience before Round 4 completed");
   assert(!(await status()).experiments.some(({ manifest, training }) => manifest.id === "history:4" && training));
   assert.deepEqual(await contains("history model 0", "history analytics 1"), [true, true]);
 
-  await send([makeResult(history[3], hash("last history experience"), 1)]);
+  await send([await makeResult(history[3], hash("last history experience"), 1)]);
   const advanced = await waitFor(async () => {
     const snapshot = await status();
     return snapshot.experiments.find(({ manifest }) => manifest.id === "history:4")?.training && snapshot;
@@ -189,7 +190,7 @@ async function scenario(devtools, origin) {
   await send([canceled]);
   const canceledRun = async () => (await status()).experiments.find(({ manifest }) => manifest.id === canceled.id);
   await waitFor(async () => (await canceledRun())?.modelReady, "active round loads its input model");
-  await send([await signAdmin("lifecycle", { manifest_id: canceled.id, status: "canceled", revision: 1 }, room, key)]);
+  await send([await signAdmin(otpControlVm, "lifecycle", { manifest_id: canceled.id, status: "canceled", revision: 1 }, room, key)]);
   await waitFor(async () => (await canceledRun())?.lifecycle.status === "canceled", "canceled lifecycle applied");
   assert.equal((await canceledRun()).modelReady, false);
   return { pruned: ["old experience", "superseded model"], retained: ["replay window", "latest model", "all analytics"], concurrent: "both series trained" };

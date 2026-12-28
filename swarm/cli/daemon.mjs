@@ -10,7 +10,6 @@ import {
   statePaths,
   validateConfigObject,
 } from "./config.mjs";
-import { evalId, roundId } from "../web/protocol.mjs";
 import { DEFAULT_BEHAVIOR_TIMEOUT_MS } from "../ui/src/behavior_report.js";
 import {
   DEFAULT_ANALYZE_TIMEOUT_MS,
@@ -31,7 +30,6 @@ import {
   ControllerStore,
 } from "./controller_store.mjs";
 import { createIpcServer, probeDaemonSocket } from "./ipc.mjs";
-import { toManifestLaunchConfig } from "./launch_config.mjs";
 import { acquireLock } from "./lock.mjs";
 import {
   buildDaemonStatus,
@@ -115,7 +113,7 @@ function selectPauseTargets(seriesId, replicaExperiments) {
   if (isSeriesCompleteInReplica(seriesId, replicaExperiments)) {
     return { error: { code: "SERIES_ALREADY_COMPLETE", message: `Series '${seriesId}' has already completed all planned rounds and evaluations.` } };
   }
-  const byId = new Map(entries.map((entry) => [entry.manifest.id, entry]));
+  const phaseRounds = new Set(entries.map(({ manifest }) => `${manifest.phase}:${manifest.round}`));
   const targets = [];
   const coveredManifestIds = [];
 
@@ -127,8 +125,8 @@ function selectPauseTargets(seriesId, replicaExperiments) {
       eligible = !isManifestCompleteInReplica(entry);
     } else if (m.phase === "train") {
       const complete = isManifestCompleteInReplica(entry);
-      const needsEval = m.eval_runs > 0 && !byId.has(evalId(seriesId, m.round));
-      const needsNextRound = m.round < m.rounds && !byId.has(roundId(seriesId, m.round + 1));
+      const needsEval = m.eval_runs > 0 && !phaseRounds.has(`eval:${m.round}`);
+      const needsNextRound = m.round < m.rounds && !phaseRounds.has(`train:${m.round + 1}`);
       eligible = !complete || !entry.training || needsEval || needsNextRound;
     }
     if (!eligible) continue;
@@ -1153,10 +1151,23 @@ export async function runDaemon(runtimeConfigPath) {
     return formatLifecycleReceipt(currentStatusPayload(), publishedEntry, { idempotentReplay });
   }
 
-  async function executeSerializedLaunch({ config: launchConfig, requestId }) {
+  function launchConfigError(validation) {
+    return buildReportErrorResponse({
+      statusPayload: currentStatusPayload(),
+      code: validation?.error?.code ?? "INVALID_LAUNCH_CONFIG",
+      message: validation?.error?.message ?? "Launch config is invalid.",
+      details: validation?.error?.details,
+    });
+  }
+
+  async function executeSerializedLaunch({ config: launchConfig, requestId }, validated) {
     const prereqError = checkControllerMutationPrereqs("launch experiments");
     if (prereqError) return prereqError;
 
+    const validation = validated ?? await evaluateController("validateLaunchConfig", { config: launchConfig });
+    if (!validation?.ok) return launchConfigError(validation);
+    launchConfig = validation.normalizedConfig;
+    const manifestLaunchConfig = validation.manifestConfig;
     const requestHash = computeLaunchRequestHash(scope, launchConfig);
     const faultStage = await consumeTestFault();
     const existing = controllerStore.getRequest(requestId);
@@ -1192,7 +1203,6 @@ export async function runDaemon(runtimeConfigPath) {
     }
 
     // Revalidate proposal (seeds, overlaps, architecture, checkpoint presence) against live replica.
-    const manifestLaunchConfig = toManifestLaunchConfig(launchConfig);
     const previewRes = await evaluateController("queryExperimentPreview", {
       config: manifestLaunchConfig,
     });
@@ -1236,10 +1246,12 @@ export async function runDaemon(runtimeConfigPath) {
 
     // Persist durable intent & reservation BEFORE calling browser signing.
     const seriesId = existing?.seriesId ?? generateSeriesId(Date.now());
+    const manifestId = await evaluateController("formatManifestId", { seriesId, round: 1 });
     const intent = await persistControllerIntent(
       () => controllerStore.recordIntent({
         requestId,
         seriesId,
+        manifestId,
         normalizedRequest: launchConfig,
         requestHash,
         reservation: budget.reservation,
@@ -1438,7 +1450,7 @@ export async function runDaemon(runtimeConfigPath) {
     }
 
     const nextRound = lastManifest.round + 1;
-    const nextManifestId = roundId(seriesId, nextRound);
+    const nextManifestId = await evaluateController("formatManifestId", { seriesId, round: nextRound });
     const target = {
       manifestId: nextManifestId,
       baseRound: lastManifest.round,
@@ -1679,11 +1691,11 @@ export async function runDaemon(runtimeConfigPath) {
     return op;
   }
 
-  function handleLaunch(params) {
+  function handleLaunch(params, validated) {
     return enqueueMutation(
       params.requestId,
       computeLaunchRequestHash(scope, params.config),
-      () => executeSerializedLaunch(params),
+      () => executeSerializedLaunch(params, validated),
     );
   }
 
@@ -1844,6 +1856,7 @@ export async function runDaemon(runtimeConfigPath) {
       });
     }
 
+    let validation;
     if (params.action === "launch") {
       if (!isController || !controllerStore) {
         return buildReportErrorResponse({
@@ -1870,6 +1883,11 @@ export async function runDaemon(runtimeConfigPath) {
           details: { eventId: params.eventId, watchId: event.watchId, mode: watch?.mode ?? null },
         });
       }
+      const prereqError = checkControllerMutationPrereqs("launch experiments");
+      if (prereqError) return prereqError;
+      validation = await evaluateController("validateLaunchConfig", { config: params.launchConfig });
+      if (!validation?.ok) return launchConfigError(validation);
+      params = { ...params, launchConfig: validation.normalizedConfig };
       const budgetCheck = checkFollowUpLaunchBudget(params.launchConfig, watch.followUpBudget);
       if (!budgetCheck.allowed) {
         return buildReportErrorResponse({
@@ -1933,7 +1951,7 @@ export async function runDaemon(runtimeConfigPath) {
       launchRes = await handleLaunch({
         config: rec.decision.launchConfig,
         requestId: launchRequestId,
-      });
+      }, validation);
     } catch (error) {
       const errCode = error instanceof SpireError ? error.code : "UNCERTAIN_EXECUTION";
       const errMsg = error?.message ?? "Follow-up launch execution ended in an uncertain state.";
@@ -2086,8 +2104,9 @@ export async function runDaemon(runtimeConfigPath) {
       }
       if (action === "experiments.preview") {
         return await runObserverQuery("queryExperimentPreview", {
-          config: toManifestLaunchConfig(params.config),
+          config: params.config,
           ...(params.scheduleLimit !== undefined ? { scheduleLimit: params.scheduleLimit } : {}),
+          configFormat: "cli",
         });
       }
       if (action === "experiments.launch") {

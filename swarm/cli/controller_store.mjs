@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { chmod, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { dirname } from "node:path";
-import { roundId } from "../web/protocol.mjs";
 import { SpireError } from "./config.mjs";
 
 export const CONTROLLER_STORE_VERSION = 1;
@@ -203,6 +202,7 @@ export class ControllerStore {
   async recordIntent({
     requestId,
     seriesId,
+    manifestId,
     normalizedRequest,
     requestHash,
     reservation,
@@ -225,7 +225,7 @@ export class ControllerStore {
       requestId,
       kind: "launch",
       seriesId,
-      manifestId: roundId(seriesId, 1),
+      manifestId,
       scope: this.scope,
       requestHash,
       normalizedRequest: structuredClone(normalizedRequest),
