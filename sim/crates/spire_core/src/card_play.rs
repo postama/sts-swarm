@@ -520,6 +520,72 @@ impl CardRetentionOps {
 pub struct CardMoveOps;
 
 impl CardMoveOps {
+    pub(crate) fn copy_has_special_binding(state: &State, zones: &Zones, copy: &str) -> bool {
+        zones.known_top.iter().any(|c| c == copy)
+            || state.card_attachments.contains_key(copy)
+            || state.card_play_snapshots.contains_key(copy)
+            || state.card_copies.contains_key(copy)
+            || state
+                .card_copies
+                .values()
+                .any(|e| e.source.as_deref() == Some(copy))
+            || state
+                .card_history
+                .iter()
+                .any(|e| e.source.as_deref() == Some(copy))
+            || state
+                .hp_loss_guards
+                .values()
+                .flatten()
+                .any(|e| e.card == copy)
+            || state
+                .reactions
+                .triggers
+                .values()
+                .any(|t| matches!(&t.card, Some(CardRef::Copy(bound)) if bound == copy))
+            || state
+                .play_stack
+                .iter()
+                .any(|e| e.copy.as_deref() == Some(copy))
+            || state
+                .pending_choice
+                .as_ref()
+                .and_then(|p| p.completion.as_ref())
+                .is_some_and(|c| c.copy == copy)
+    }
+
+    pub(crate) fn sort_unordered_copies(
+        state: &State,
+        catalog: Option<&Catalog>,
+        owner: &str,
+        copies: &mut Vec<String>,
+    ) -> Result<(), String> {
+        let Some(cat) = catalog else {
+            copies.sort();
+            return Ok(());
+        };
+        let zones = state.zones(owner)?;
+        let mut keyed = copies
+            .iter()
+            .map(|copy| {
+                Ok((
+                    cat.card_in_state(state, copy)?.key.clone(),
+                    Self::copy_has_special_binding(state, zones, copy),
+                    zones.discard.last().is_some_and(|c| c == copy),
+                    zones.retained.iter().any(|c| c == copy),
+                    zones.retain_grants.iter().any(|c| c == copy),
+                    zones.free_grants.iter().any(|c| c == copy),
+                    zones.cost_discounts.get(copy).copied().unwrap_or(0),
+                    copy.clone(),
+                ))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        keyed.sort();
+        copies.clear();
+        copies.extend(keyed.into_iter().map(|(_, _, _, _, _, _, _, copy)| copy));
+        Ok(())
+    }
+
     pub(crate) fn batch_exposes_concealed_discard(
         state: &State,
         moves: &[CardMove],
@@ -2954,12 +3020,8 @@ impl CardEconomyOps {
                 let threshold = eval_quantity(cost_q, &state, Some(cat), host)?;
                 let mut moves = Vec::new();
                 let discard = state.zones(owner)?.discard.clone();
-                let mut keyed = discard
-                    .into_iter()
-                    .map(|copy| Ok((cat.card_in_state(&state, &copy)?.key.clone(), copy)))
-                    .collect::<Result<Vec<_>, String>>()?;
-                keyed.sort();
-                let discard = keyed.into_iter().map(|(_, copy)| copy).collect::<Vec<_>>();
+                let mut discard = discard;
+                CardMoveOps::sort_unordered_copies(&state, Some(cat), owner, &mut discard)?;
                 for copy in &discard {
                     if Self::current_cost(&state, owner, copy, cat, host)?
                         == CardCostResult::Fixed(threshold)

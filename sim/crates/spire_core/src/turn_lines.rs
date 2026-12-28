@@ -1,6 +1,6 @@
 //! Deterministic, public-information enumeration of full-turn play lines.
 
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
@@ -212,6 +212,15 @@ struct Node {
     dedup_key: CombatObsKey,
 }
 
+struct DeferredCleanup {
+    depth: usize,
+    node: Node,
+    pairs: Vec<(CombatActionRef, crate::types::CombatAction)>,
+    representatives: Vec<usize>,
+    next: usize,
+    expanded: bool,
+}
+
 fn unique_action_pairs(
     combat: &Combat,
     cache: &StaticObservationCache,
@@ -350,204 +359,57 @@ pub fn enumerate_turn_lines(
         dedup_key: root_dedup_key,
     };
     let mut deferred_cleanup = Vec::new();
-    let mut frontier = if can_collapse_discard(combat, search.root_turn) {
-        deferred_cleanup.push((0, root_node));
-        Vec::new()
-    } else {
-        vec![root_node]
-    };
-    for _depth in 0..config.max_depth {
-        if frontier.is_empty() {
-            break;
-        }
-        let mut active = Vec::new();
-        for node in std::mem::take(&mut frontier) {
-            if can_collapse_discard(&node.combat, search.root_turn) {
-                deferred_cleanup.push((_depth, node));
-            } else {
-                active.push(node);
-            }
-        }
-        frontier = active;
-        if frontier.is_empty() {
-            continue;
-        }
-        let mut next = Vec::new();
-        let frontier_len = frontier.len();
-        for (node_index, node) in frontier.into_iter().enumerate() {
-            if search.stats.transitions >= config.max_transitions
-                || search.lines.len() >= config.max_lines
-            {
+    search.expand_active_layers(vec![root_node], 0, &mut deferred_cleanup)?;
+    let mut cleanup = VecDeque::new();
+    let mut ranked_cleanup = deferred_cleanup
+        .into_iter()
+        .enumerate()
+        .filter_map(|(index, entry)| {
+            if entry.depth >= config.max_depth {
                 search.stats.truncated = true;
-                break;
+                None
+            } else {
+                Some((index, entry))
             }
-            search.stats.states_expanded += 1;
-            if can_collapse_discard(&node.combat, search.root_turn) {
-                deferred_cleanup.push((_depth, node));
-                continue;
-            }
-            let remaining = config
-                .max_transitions
-                .saturating_sub(search.stats.transitions)
-                .max(1);
-            let (pairs, choice_truncated) = bounded_action_pairs(&node.combat, remaining, cache)?;
-            search.stats.truncated |= choice_truncated;
-            let refs: Vec<_> = pairs
-                .iter()
-                .map(|(reference, _)| reference.clone())
-                .collect();
-            let groups = ActionGroups::new(&node.combat, &refs, bottled, cache)?;
-            for (action_index, &ix) in groups.representatives.iter().enumerate() {
-                let (action_ref, action) = &pairs[ix];
-                let engine_steps = if position::commits_die_lock(&node.combat, action) {
-                    2
-                } else {
-                    1
-                };
-                if search.stats.transitions + engine_steps > config.max_transitions {
-                    search.stats.truncated = true;
-                    if search.stats.transitions >= config.max_transitions {
-                        break;
-                    }
-                    continue;
-                }
-                let mut path = node.actions.clone();
-                path.push(action_ref.clone());
-                let (transition, engine_steps) =
-                    position::preview_turn_action(&node.combat, action, search.root_turn)?;
-                search.stats.transitions += engine_steps;
-                search.route_transition(
-                    transition,
-                    path,
-                    &mut next,
-                    Some((node.dedup_key.clone(), action_ref.clone())),
-                )?;
-                if search.lines.len() >= config.max_lines {
-                    search.stats.truncated |= action_index + 1 < groups.representatives.len()
-                        || node_index + 1 < frontier_len
-                        || !next.is_empty();
-                    break;
-                }
-            }
-            if search.stats.transitions >= config.max_transitions
-                || search.lines.len() >= config.max_lines
-            {
-                search.stats.truncated |= node_index + 1 < frontier_len || !next.is_empty();
-                break;
-            }
-        }
-        if next.len() > config.beam_width {
-            let dropped = next.len() - config.beam_width;
-            let mut ranked: Vec<_> = next.drain(..).enumerate().collect();
-            ranked.sort_by(|(ai, a), (bi, b)| {
-                beam_priority(search.root, &b.combat)
-                    .total_cmp(&beam_priority(search.root, &a.combat))
-                    .then_with(|| ai.cmp(bi))
-            });
-            next = ranked.into_iter().map(|(_, node)| node).collect();
-            search.stats.beam_pruned += dropped;
-            search.stats.truncated = true;
-            next.truncate(config.beam_width);
-        }
-        frontier = next;
-        if (search.stats.transitions >= config.max_transitions
-            || search.lines.len() >= config.max_lines)
-            && !frontier.is_empty()
-        {
-            search.stats.truncated = true;
-            break;
-        }
-    }
-    if !frontier.is_empty() {
-        search.stats.truncated = true;
-    }
-    let mut ranked_cleanup = Vec::new();
-    for (index, (depth, node)) in deferred_cleanup.into_iter().enumerate() {
-        if depth >= config.max_depth {
-            search.stats.truncated = true;
-        } else {
-            ranked_cleanup.push((index, depth, node));
-        }
-    }
-    ranked_cleanup.sort_by(|(ai, _, a), (bi, _, b)| {
-        beam_priority(search.root, &b.combat)
-            .total_cmp(&beam_priority(search.root, &a.combat))
+        })
+        .collect::<Vec<_>>();
+    ranked_cleanup.sort_by(|(ai, a), (bi, b)| {
+        beam_priority(search.root, &b.node.combat)
+            .total_cmp(&beam_priority(search.root, &a.node.combat))
             .then_with(|| ai.cmp(bi))
     });
-    let mut cleanup = Vec::with_capacity(ranked_cleanup.len());
-    for (_, depth, node) in ranked_cleanup {
-        let pairs = unique_action_pairs(&node.combat, cache)?
-            .into_iter()
-            .filter(|(reference, _)| matches!(reference, CombatActionRef::Discard(_)))
-            .collect::<Vec<_>>();
-        if pairs.is_empty() {
-            return Err("discard window has no legal discard actions".to_owned());
-        }
-        let refs = pairs
-            .iter()
-            .map(|(reference, _)| reference.clone())
-            .collect::<Vec<_>>();
-        let representatives =
-            ActionGroups::new(&node.combat, &refs, bottled, cache)?.representatives;
-        search.stats.states_expanded += 1;
-        cleanup.push((depth, node, pairs, representatives));
-    }
-    let max_representatives = cleanup
-        .iter()
-        .map(|(_, _, _, reps)| reps.len())
-        .max()
-        .unwrap_or(0);
-    let mut post_cleanup = Vec::new();
-    for rep_offset in 0..max_representatives {
-        for (depth, node, pairs, representatives) in &cleanup {
-            if rep_offset >= representatives.len() {
-                continue;
-            }
-            if search.stats.transitions >= config.max_transitions
-                || search.lines.len() >= config.max_lines
-            {
-                search.stats.truncated = true;
-                break;
-            }
-            let mut routed = Vec::new();
-            search.collapse_discard_rep(node, pairs, representatives[rep_offset], &mut routed)?;
-            post_cleanup.extend(routed.into_iter().map(|node| (*depth + 1, node)));
-            if search.stats.transitions >= config.max_transitions
-                || search.lines.len() >= config.max_lines
-            {
-                if rep_offset + 1 < max_representatives
-                    || cleanup
-                        .iter()
-                        .any(|(_, _, _, reps)| reps.len() > rep_offset + 1)
-                {
-                    search.stats.truncated = true;
-                }
-                break;
-            }
+    cleanup.extend(ranked_cleanup.into_iter().map(|(_, entry)| entry));
+    while let Some(mut entry) = cleanup.pop_front() {
+        if entry.next >= entry.representatives.len() {
+            continue;
         }
         if search.stats.transitions >= config.max_transitions
             || search.lines.len() >= config.max_lines
         {
+            search.stats.truncated = true;
             break;
         }
-    }
-    let mut reaction_frontier = post_cleanup;
-    while !reaction_frontier.is_empty() {
-        let mut next_reactions = Vec::new();
-        for (depth, node) in reaction_frontier {
-            if depth >= config.max_depth {
+        if !entry.expanded {
+            search.stats.states_expanded += 1;
+            entry.expanded = true;
+        }
+        let rep_ix = entry.representatives[entry.next];
+        entry.next += 1;
+        let cleanup_depth = entry.depth;
+        let mut routed = Vec::new();
+        search.collapse_discard_rep(&entry.node, &entry.pairs, rep_ix, &mut routed)?;
+        if entry.next < entry.representatives.len() {
+            cleanup.push_back(entry);
+        }
+        if !routed.is_empty() {
+            if cleanup_depth + 1 >= config.max_depth {
                 search.stats.truncated = true;
-                continue;
-            }
-            search.expand_post_cleanup(node, depth, &mut next_reactions)?;
-            if search.stats.transitions >= config.max_transitions
-                || search.lines.len() >= config.max_lines
-            {
-                search.stats.truncated = true;
-                break;
+            } else {
+                let mut nested_cleanup = Vec::new();
+                search.expand_active_layers(routed, cleanup_depth + 1, &mut nested_cleanup)?;
+                cleanup.extend(nested_cleanup);
             }
         }
-        reaction_frontier = next_reactions;
     }
     Ok(TurnLineEnumeration {
         lines: search.lines,
@@ -579,6 +441,156 @@ struct TurnEnumerator<'a> {
 }
 
 impl TurnEnumerator<'_> {
+    fn prepare_cleanup(&self, depth: usize, node: Node) -> Result<DeferredCleanup, String> {
+        let pairs = unique_action_pairs(&node.combat, self.cache)?
+            .into_iter()
+            .filter(|(reference, _)| matches!(reference, CombatActionRef::Discard(_)))
+            .collect::<Vec<_>>();
+        if pairs.is_empty() {
+            return Err("discard window has no legal discard actions".to_owned());
+        }
+        let refs = pairs
+            .iter()
+            .map(|(reference, _)| reference.clone())
+            .collect::<Vec<_>>();
+        let representatives =
+            ActionGroups::new(&node.combat, &refs, self.bottled, self.cache)?.representatives;
+        Ok(DeferredCleanup {
+            depth,
+            node,
+            pairs,
+            representatives,
+            next: 0,
+            expanded: false,
+        })
+    }
+
+    fn expand_active_layers(
+        &mut self,
+        mut frontier: Vec<Node>,
+        start_depth: usize,
+        deferred_cleanup: &mut Vec<DeferredCleanup>,
+    ) -> Result<(), String> {
+        for depth in start_depth..self.config.max_depth {
+            if frontier.is_empty() {
+                break;
+            }
+            let mut active = Vec::new();
+            let mut discard_nodes = Vec::new();
+            for node in std::mem::take(&mut frontier) {
+                if can_collapse_discard(&node.combat, self.root_turn) {
+                    discard_nodes.push(node);
+                } else {
+                    active.push(node);
+                }
+            }
+            let mut next = Vec::new();
+            if self.lines.is_empty() && !discard_nodes.is_empty() {
+                let first = self.prepare_cleanup(depth, discard_nodes.remove(0))?;
+                let mut first = first;
+                if let Some(&rep_ix) = first.representatives.first() {
+                    self.stats.states_expanded += 1;
+                    first.expanded = true;
+                    first.next = 1;
+                    self.collapse_discard_rep(&first.node, &first.pairs, rep_ix, &mut next)?;
+                }
+                if first.next < first.representatives.len() {
+                    deferred_cleanup.push(first);
+                }
+                for node in discard_nodes {
+                    deferred_cleanup.push(self.prepare_cleanup(depth, node)?);
+                }
+            } else {
+                for node in discard_nodes {
+                    deferred_cleanup.push(self.prepare_cleanup(depth, node)?);
+                }
+            }
+            let active_len = active.len();
+            for (node_index, node) in active.into_iter().enumerate() {
+                if self.stats.transitions >= self.config.max_transitions
+                    || self.lines.len() >= self.config.max_lines
+                {
+                    self.stats.truncated = true;
+                    break;
+                }
+                self.stats.states_expanded += 1;
+                let remaining = self
+                    .config
+                    .max_transitions
+                    .saturating_sub(self.stats.transitions)
+                    .max(1);
+                let (pairs, choice_truncated) =
+                    bounded_action_pairs(&node.combat, remaining, self.cache)?;
+                self.stats.truncated |= choice_truncated;
+                let refs = pairs
+                    .iter()
+                    .map(|(reference, _)| reference.clone())
+                    .collect::<Vec<_>>();
+                let groups = ActionGroups::new(&node.combat, &refs, self.bottled, self.cache)?;
+                for (action_index, &ix) in groups.representatives.iter().enumerate() {
+                    if self.stats.transitions >= self.config.max_transitions
+                        || self.lines.len() >= self.config.max_lines
+                    {
+                        self.stats.truncated = true;
+                        break;
+                    }
+                    let (action_ref, action) = &pairs[ix];
+                    let engine_steps = if position::commits_die_lock(&node.combat, action) {
+                        2
+                    } else {
+                        1
+                    };
+                    if self.stats.transitions + engine_steps > self.config.max_transitions {
+                        self.stats.truncated = true;
+                        continue;
+                    }
+                    let mut path = node.actions.clone();
+                    path.push(action_ref.clone());
+                    let (transition, engine_steps) =
+                        position::preview_turn_action(&node.combat, action, self.root_turn)?;
+                    self.stats.transitions += engine_steps;
+                    self.route_transition(
+                        transition,
+                        path,
+                        &mut next,
+                        Some((node.dedup_key.clone(), action_ref.clone())),
+                    )?;
+                    if self.lines.len() >= self.config.max_lines {
+                        if action_index + 1 < groups.representatives.len()
+                            || node_index + 1 < active_len
+                            || !next.is_empty()
+                            || !deferred_cleanup.is_empty()
+                        {
+                            self.stats.truncated = true;
+                        }
+                        break;
+                    }
+                }
+            }
+            if next.len() > self.config.beam_width {
+                let dropped = next.len() - self.config.beam_width;
+                let mut ranked = next.drain(..).enumerate().collect::<Vec<_>>();
+                ranked.sort_by(|(ai, a), (bi, b)| {
+                    beam_priority(self.root, &b.combat)
+                        .total_cmp(&beam_priority(self.root, &a.combat))
+                        .then_with(|| ai.cmp(bi))
+                });
+                next = ranked
+                    .into_iter()
+                    .map(|(_, node)| node)
+                    .take(self.config.beam_width)
+                    .collect();
+                self.stats.beam_pruned += dropped;
+                self.stats.truncated = true;
+            }
+            frontier = next;
+        }
+        if !frontier.is_empty() {
+            self.stats.truncated = true;
+        }
+        Ok(())
+    }
+
     fn route_transition(
         &mut self,
         transition: CombatTransition,
@@ -715,65 +727,6 @@ impl TurnEnumerator<'_> {
                 path.last().map(|act| (node.dedup_key.clone(), act.clone())),
             )?;
             post_cleanup.extend(routed);
-        }
-        Ok(())
-    }
-
-    fn expand_post_cleanup(
-        &mut self,
-        node: Node,
-        depth: usize,
-        next: &mut Vec<(usize, Node)>,
-    ) -> Result<(), String> {
-        let limit = self
-            .config
-            .max_transitions
-            .saturating_sub(self.stats.transitions)
-            .max(1);
-        let (pairs, truncated) = bounded_action_pairs(&node.combat, limit, self.cache)?;
-        self.stats.truncated |= truncated;
-        let refs = pairs
-            .iter()
-            .map(|(reference, _)| reference.clone())
-            .collect::<Vec<_>>();
-        let groups = ActionGroups::new(&node.combat, &refs, self.bottled, self.cache)?;
-        self.stats.states_expanded += 1;
-        for ix in groups.representatives {
-            let (action_ref, action) = &pairs[ix];
-            let steps = if position::commits_die_lock(&node.combat, action) {
-                2
-            } else {
-                1
-            };
-            if self.stats.transitions + steps > self.config.max_transitions {
-                self.stats.truncated = true;
-                break;
-            }
-            let mut path = node.actions.clone();
-            path.push(action_ref.clone());
-            let (transition, actual_steps) =
-                position::preview_turn_action(&node.combat, action, self.root_turn)?;
-            self.stats.transitions += actual_steps;
-            let mut routed = Vec::new();
-            self.route_transition(
-                transition,
-                path,
-                &mut routed,
-                Some((node.dedup_key.clone(), action_ref.clone())),
-            )?;
-            for routed_node in routed {
-                if can_collapse_discard(&routed_node.combat, self.root_turn) {
-                    next.push((depth + 1, routed_node));
-                } else if routed_node.combat.turn == self.root_turn
-                    && !position::is_terminal(&routed_node.combat)
-                {
-                    if depth + 1 >= self.config.max_depth {
-                        self.stats.truncated = true;
-                    } else {
-                        next.push((depth + 1, routed_node));
-                    }
-                }
-            }
         }
         Ok(())
     }
@@ -984,6 +937,129 @@ mod tests {
     }
 
     #[test]
+    fn six_card_turn_has_complete_line_at_transition_cap_120() {
+        let catalog = bg_catalog().clone();
+        let combat = catalog_play_combat(
+            &[
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGBash",
+                "BGCleave",
+                "BGTwin Strike",
+                "BGBody Slam",
+            ],
+            &[],
+            &[("e", 20, 0)],
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_depth: 8,
+                beam_width: 128,
+                max_transitions: 120,
+                max_lines: 128,
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(!result.lines.is_empty(), "stats={:?}", result.stats);
+        assert!(
+            result
+                .lines
+                .iter()
+                .any(|line| line.boundary == TurnLineBoundary::TurnComplete),
+            "stats={:?}",
+            result.stats
+        );
+    }
+
+    #[test]
+    fn discard_cleanup_reactions_use_transition_caps_without_exact_fit_truncation() {
+        let (catalog, mut combat) = simple_combat(&["BGStrike_R", "BGDefend_R", "BGBash"]);
+        combat.state.actor_mut(&combat.player).unwrap().energy = 0;
+        let trigger = crate::events::simple_trigger(
+            EventType::EnemyTurnEnd,
+            crate::ast::RuntimeRule::Ast(crate::ast::Rule::Effect(crate::ast::Effect {
+                op: "gain_block".to_owned(),
+                target: crate::ast::EffectTarget::Target(Target::Id(combat.player.clone())),
+                amount: crate::ast::Quantity::literal("block", 1),
+                source: None,
+            })),
+            None,
+            None,
+        );
+        combat
+            .state
+            .reactions
+            .triggers
+            .insert("end_block".into(), trigger);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let small = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_transitions: 5,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(
+            small
+                .lines
+                .iter()
+                .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+                .count(),
+            1,
+            "stats={:?}",
+            small.stats
+        );
+        assert!(small.stats.truncated);
+        let exact = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_transitions: 13,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(
+            exact
+                .lines
+                .iter()
+                .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+                .count(),
+            3,
+            "stats={:?}",
+            exact.stats
+        );
+        assert_eq!(exact.stats.transitions, 13);
+        assert!(!exact.stats.truncated, "stats={:?}", exact.stats);
+
+        let limited = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_lines: 1,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(limited.lines.len(), 1);
+        assert_eq!(
+            limited.stats.transitions, 5,
+            "must not preview a second discard top: {:?}",
+            limited.stats
+        );
+        assert!(limited.stats.truncated);
+    }
+
+    #[test]
     fn sampled_turn_keeps_potion_order_across_draw_seam() {
         let catalog = load_board_game_catalog();
         let (mut combat, _) =
@@ -1119,6 +1195,75 @@ mod tests {
             .actions
             .iter()
             .any(|action| matches!(action, CombatActionRef::Play(play) if play.copy == "c3"))));
+    }
+
+    #[test]
+    fn special_same_key_copy_sorts_after_ordinary_copies_and_keeps_its_line() {
+        let catalog = load_board_game_catalog();
+        let (mut combat, _) = courier_combat_fixture(
+            &catalog,
+            &[
+                "BGSlice",
+                "BGSlice",
+                "BGSlice",
+                "BGConcentrate",
+                "BGStrike_R",
+                "BGDefend_R",
+            ],
+            10,
+            None,
+        );
+        let mut zones = combat.state.zones(&combat.player).unwrap().clone();
+        zones.hand = (1..=4).map(|ix| format!("c{ix}")).collect();
+        zones.draw = vec!["c5".into(), "c6".into()];
+        combat
+            .state
+            .put_zones(&combat.player.clone(), zones)
+            .unwrap();
+        let mut trigger = crate::events::simple_trigger(
+            EventType::CardMoved,
+            crate::ast::RuntimeRule::Ast(crate::ast::Rule::Effect(crate::ast::Effect {
+                op: "gain_block".to_owned(),
+                target: crate::ast::EffectTarget::Target(Target::Id(combat.player.clone())),
+                amount: crate::ast::Quantity::literal("block", 2),
+                source: None,
+            })),
+            None,
+            None,
+        );
+        trigger.card = Some(crate::ast::CardRef::Copy("c2".into()));
+        combat
+            .state
+            .reactions
+            .triggers
+            .insert("c2_move".into(), trigger);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let mut unordered = combat.state.zones(&combat.player).unwrap().hand.clone();
+        crate::card_play::CardMoveOps::sort_unordered_copies(
+            &combat.state,
+            Some(&combat.catalog),
+            &combat.player,
+            &mut unordered,
+        )
+        .unwrap();
+        assert_eq!(unordered, ["c4", "c1", "c3", "c2"]);
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(
+            result.lines.iter().any(|line| {
+                line.boundary == TurnLineBoundary::TurnComplete
+                    && line
+                        .combat
+                        .state
+                        .zones(&line.combat.player)
+                        .unwrap()
+                        .discard
+                        .last()
+                        .is_some_and(|copy| copy == "c2")
+            }),
+            "stats={:?}",
+            result.stats
+        );
     }
 
     #[test]

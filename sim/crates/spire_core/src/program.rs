@@ -1065,16 +1065,12 @@ fn exec_program_transfer_all(
     }
     let mut copies = zones.zone(from)?.clone();
     if matches!(from, "hand" | "discard" | "exhaust") {
-        if let Some(cat) = mode.catalog {
-            let mut keyed = copies
-                .into_iter()
-                .map(|copy| Ok((cat.card_in_state(state, &copy)?.key.clone(), copy)))
-                .collect::<Result<Vec<_>, String>>()?;
-            keyed.sort();
-            copies = keyed.into_iter().map(|(_, copy)| copy).collect();
-        } else {
-            copies.sort();
-        }
+        crate::card_play::CardMoveOps::sort_unordered_copies(
+            state,
+            mode.catalog,
+            owner_id,
+            &mut copies,
+        )?;
     }
     if from == "draw" {
         copies.reverse();
