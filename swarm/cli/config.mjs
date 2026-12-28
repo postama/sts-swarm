@@ -1,5 +1,5 @@
 import { webcrypto } from "node:crypto";
-import { lstatSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { lstatSync, readlinkSync, realpathSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
@@ -403,12 +403,4 @@ export async function loadConfigFile(configPath, stateDir) {
     throw new SpireError("INVALID_CONFIG", "Config file is not valid JSON.");
   }
   return validateConfigObject(parsed, { baseDir: dirname(absConfig), stateDir });
-}
-
-function isExistingDirectory(path) {
-  try {
-    return statSync(path).isDirectory();
-  } catch {
-    return false;
-  }
 }

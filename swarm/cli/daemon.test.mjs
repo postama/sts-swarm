@@ -14,11 +14,46 @@ import {
   validateConfigObject,
 } from "./config.mjs";
 import { createIpcServer, probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
+import { serveIpcStub } from "./test/ipc_stub.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, readLockFile, readLockSnapshot, safeUnlinkIfSameSnapshot } from "./lock.mjs";
 import { buildDaemonStatus, buildStoppedStatus } from "./status.mjs";
 
 const validPin = "a".repeat(64);
 const validEngine = "b".repeat(64);
+
+
+test("public IPC boundary enforces the allowlist and reporting/replay/analyze bounds", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "spire-ipc-contract-"));
+  const stub = await serveIpcStub(join(dir, "run", "d.sock"));
+  try {
+    const valid = await stub.request("rounds.replay", { seriesId: "s1", round: 1, seed: 100, phase: "eval" });
+    assert.deepEqual(valid, {
+      ok: true, action: "rounds.replay", version: 1,
+      params: { seriesId: "s1", round: 1, seed: 100, phase: "eval" },
+    });
+    for (const action of ["replica", "loadAnalytics", "keys.export", "experiments.cancel"]) {
+      const result = await stub.request(action);
+      assert.equal(result.ok, false);
+      assert.equal(result.error.code, "BAD_REQUEST");
+    }
+    for (const [action, params] of [
+      ["experiments.list", { limit: 101 }],
+      ["rounds.compare", { seriesId: "s1", baselineRound: 0, comparisonRound: 2 }],
+      ["rounds.replay", { seriesId: "s1", round: 1, seed: 100, phase: "final" }],
+      ["rounds.replay", { seriesId: "s1", round: 1, seed: 100, windowSize: 101 }],
+      ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 51 }],
+      ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleLimit: 26 }],
+      ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleOffset: 1 }],
+    ]) {
+      const result = await stub.request(action, params);
+      assert.equal(result.ok, false, `${action} ${JSON.stringify(params)}`);
+      assert.equal(result.error.code, "BAD_REQUEST");
+    }
+  } finally {
+    await stub.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 
 test("validateConfigObject enforces explicit scope and forbids inline invites", async () => {
   const dir = await mkdtemp(join(tmpdir(), "spire-cfg-"));

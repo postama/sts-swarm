@@ -9,6 +9,7 @@ import {
   validateFollowUpBudget,
   WatchStore,
 } from "./watch_store.mjs";
+import { serveIpcStub } from "./test/ipc_stub.mjs";
 
 const SCOPE_A = {
   origin: "http://127.0.0.1:8787",
@@ -16,6 +17,29 @@ const SCOPE_A = {
   admin: "a".repeat(64),
   engineVersion: "e".repeat(64),
 };
+
+test("public IPC boundary requires unattended opt-in and enforces watch bounds", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "spire-watch-ipc-"));
+  const stub = await serveIpcStub(join(dir, "run", "d.sock"));
+  const base = { seriesId: "s1", round: 1, mode: "unattended", followUpBudget: {
+    maxRounds: 2, maxRunsPerRound: 4, maxTotalRuns: 8, maxSimulations: 2,
+  } };
+  try {
+    const missingOptIn = await stub.request("watches.create", base);
+    assert.equal(missingOptIn.ok, false);
+    assert.equal(missingOptIn.error.code, "UNATTENDED_OPT_IN_REQUIRED");
+    const valid = await stub.request("watches.create", { ...base, unattendedOptIn: true });
+    assert.equal(valid.ok, true);
+    assert.equal(valid.action, "watches.create");
+    const invalidTimeout = await stub.request("watches.create", { ...base, mode: "interactive", timeoutMs: 1 });
+    assert.equal(invalidTimeout.ok, false);
+    assert.equal(invalidTimeout.error.code, "BAD_REQUEST");
+  } finally {
+    await stub.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 
 function makeProgressResponse({
   connectionState = "synced",
