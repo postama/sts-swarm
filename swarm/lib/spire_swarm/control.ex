@@ -115,6 +115,50 @@ defmodule SpireSwarm.Control do
     {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
   end
 
+  def handle_call(["held_out_seed_coverage", config], _from, state) do
+    {:reply, Launch.held_out_seed_coverage(config, launch_runs(state.replica)), state}
+  end
+
+  def handle_call(["series_held_out_coverage"], _from, state) do
+    coverage =
+      state.replica
+      |> Replica.list_manifests()
+      |> Enum.map(&Map.from_struct/1)
+      |> Enum.map(& &1.manifest)
+      |> Enum.filter(&(&1["phase"] == "train"))
+      |> Enum.reduce(%{}, fn manifest, acc ->
+        config =
+          Map.take(manifest, [
+            "start_seed",
+            "chunk_count",
+            "rounds",
+            "round",
+            "eval_runs",
+            "eval_start_seed",
+            "launch_mode",
+            "parent_model_revision"
+          ])
+
+        Map.put(
+          acc,
+          manifest["series_id"],
+          Launch.held_out_seed_coverage(config, launch_runs(state.replica))
+        )
+      end)
+
+    {:reply, coverage, state}
+  end
+
+  def handle_call(["validate_launch", config], _from, state) do
+    result = Launch.launch_issue(config, launch_runs(state.replica))
+
+    {:reply,
+     if(result,
+       do: %{"ok" => false, "field" => elem(result, 0), "message" => elem(result, 1)},
+       else: %{"ok" => true}
+     ), state}
+  end
+
   def handle_call(["validate_launch_config", raw], _from, state) do
     reply = launch_config_reply(raw, nil)
     {:reply, reply, state}
@@ -438,6 +482,15 @@ defmodule SpireSwarm.Control do
       "memory" => memory,
       "top_processes" => top_processes
     }
+  end
+
+  defp launch_runs(replica) do
+    replica
+    |> Replica.list_manifests()
+    |> Enum.map(fn entry ->
+      entry = Map.from_struct(entry)
+      %{"manifest" => entry.manifest, "training" => entry.training}
+    end)
   end
 
   defp launch_config_reply(raw, series_id) do

@@ -46,4 +46,41 @@ defmodule SpireSwarm.LaunchTest do
 
     assert Enum.map(issues, & &1["field"]) == ["a", "z", "heads"]
   end
+
+  test "computes held-out seed coverage against training ranges and checkpoint ancestry" do
+    config = %{
+      "launch_mode" => "fresh",
+      "init_seed" => 0,
+      "start_seed" => 100,
+      "chunk_count" => 10,
+      "rounds" => 2,
+      "round" => 1,
+      "eval_runs" => 4,
+      "eval_start_seed" => 1_000
+    }
+
+    assert Launch.held_out_seed_coverage(config).status == "disjoint"
+    assert Launch.held_out_seed_coverage(%{config | "eval_start_seed" => 105}).status == "overlap"
+
+    parent = String.duplicate("a", 64)
+
+    runs = [
+      %{
+        "manifest" => %{
+          "phase" => "train",
+          "series_id" => "old",
+          "round" => 1,
+          "start_seed" => 500,
+          "chunk_count" => 10,
+          "model_revision" => parent,
+          "launch_mode" => "fresh"
+        },
+        "training" => %{"model_revision" => String.duplicate("b", 64)}
+      }
+    ]
+
+    ancestry = Launch.collect_ancestor_training_ranges(String.duplicate("b", 64), runs)
+    assert ancestry.complete
+    assert [%{"seriesId" => "old", "start" => 500, "end" => 509}] = ancestry.ranges
+  end
 end

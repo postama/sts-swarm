@@ -158,6 +158,31 @@ defmodule SpireSwarm.ControlTest do
     GenServer.stop(ctrl)
   end
 
+  test "control validates launch seed coverage through the live replica" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    config = %{
+      "launch_mode" => "fresh",
+      "init_seed" => 0,
+      "start_seed" => 100,
+      "chunk_count" => 10,
+      "rounds" => 2,
+      "round" => 1,
+      "eval_runs" => 4,
+      "eval_start_seed" => 1_000,
+      "width" => 16,
+      "heads" => 2
+    }
+
+    assert GenServer.call(ctrl, ["held_out_seed_coverage", config]).status == "disjoint"
+    assert %{"ok" => true} = GenServer.call(ctrl, ["validate_launch", config])
+    assert %{} = GenServer.call(ctrl, ["series_held_out_coverage"])
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
   test "control process emits events through configured Transport" do
     {:ok, pid} = Control.start_link(name: nil)
     :ok = GenServer.cast(pid, {:emit, %{type: "ready"}})

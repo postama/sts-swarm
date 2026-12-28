@@ -157,6 +157,274 @@ defmodule SpireSwarm.Launch do
          }
        }}
 
+  def collect_ancestor_training_ranges(parent_revision, experiments) when is_list(experiments) do
+    if parent_revision in [nil, ""] do
+      %{ranges: [], complete: true, missing: []}
+    else
+      producers =
+        Enum.reduce(experiments, %{}, fn run, acc ->
+          m = run["manifest"] || %{}
+          produced = get_in(run, ["training", "model_revision"])
+
+          if m["phase"] == "train" and is_binary(produced),
+            do: Map.put_new(acc, produced, run),
+            else: acc
+        end)
+
+      fresh =
+        for run <- experiments,
+            m = run["manifest"] || %{},
+            m["phase"] == "train" and m["round"] == 1 and m["launch_mode"] == "fresh" and
+              is_binary(m["model_revision"]),
+            into: MapSet.new(),
+            do: m["model_revision"]
+
+      walk_ancestors(parent_revision, producers, fresh, MapSet.new(), %{}, [], true)
+    end
+  end
+
+  defp walk_ancestors(nil, _producers, _fresh, _visited, buckets, missing, complete),
+    do: finish_ranges(buckets, missing, complete)
+
+  defp walk_ancestors(revision, producers, fresh, visited, buckets, missing, complete) do
+    cond do
+      MapSet.member?(visited, revision) ->
+        finish_ranges(buckets, [%{"kind" => "cycle", "revision" => revision} | missing], false)
+
+      not Map.has_key?(producers, revision) and MapSet.member?(fresh, revision) ->
+        finish_ranges(buckets, missing, complete)
+
+      not Map.has_key?(producers, revision) ->
+        finish_ranges(
+          buckets,
+          [%{"kind" => "missing_checkpoint", "revision" => revision} | missing],
+          false
+        )
+
+      true ->
+        run = Map.fetch!(producers, revision)
+        m = run["manifest"]
+        series = m["series_id"]
+        round = m["round"]
+        range = training_range(m)
+        bucket = Map.get(buckets, series, %{up_to_round: round, ranges: []})
+
+        bucket = %{
+          bucket
+          | up_to_round: max(bucket.up_to_round, round),
+            ranges: if(range, do: [range | bucket.ranges], else: bucket.ranges)
+        }
+
+        buckets = Map.put(buckets, series, bucket)
+        visited = MapSet.put(visited, revision)
+
+        cond do
+          round > 1 and is_binary(m["model_revision"]) ->
+            walk_ancestors(
+              m["model_revision"],
+              producers,
+              fresh,
+              visited,
+              buckets,
+              missing,
+              complete
+            )
+
+          round > 1 ->
+            finish_ranges(
+              buckets,
+              [%{"kind" => "missing_checkpoint", "revision" => nil} | missing],
+              false
+            )
+
+          m["launch_mode"] == "fresh" ->
+            finish_ranges(buckets, missing, complete)
+
+          m["launch_mode"] == "resume" and is_binary(m["parent_model_revision"]) ->
+            if m["model_revision"] && m["model_revision"] != m["parent_model_revision"],
+              do:
+                finish_ranges(
+                  buckets,
+                  [
+                    %{"kind" => "missing_checkpoint", "revision" => m["model_revision"]} | missing
+                  ],
+                  false
+                ),
+              else:
+                walk_ancestors(
+                  m["parent_model_revision"],
+                  producers,
+                  fresh,
+                  visited,
+                  buckets,
+                  missing,
+                  complete
+                )
+
+          true ->
+            finish_ranges(
+              buckets,
+              [%{"kind" => "historical_ancestor", "seriesId" => series} | missing],
+              false
+            )
+        end
+    end
+  end
+
+  defp finish_ranges(buckets, missing, complete) do
+    ranges =
+      Enum.flat_map(buckets, fn {series, bucket} ->
+        merge_ranges(bucket.ranges)
+        |> Enum.map(&Map.merge(&1, %{"seriesId" => series, "upToRound" => bucket.up_to_round}))
+      end)
+
+    %{ranges: ranges, complete: complete, missing: Enum.reverse(missing)}
+  end
+
+  def held_out_seed_coverage(config, experiments \\ []) do
+    round = config["round"] || 1
+    own_start = config["start_seed"] - config["chunk_count"] * (round - 1)
+    own_end = own_start + config["chunk_count"] * config["rounds"] - 1
+
+    own =
+      if safe_range?(own_start, own_end), do: %{"start" => own_start, "end" => own_end}, else: nil
+
+    ancestry =
+      if config["launch_mode"] == "resume" or config["parent_model_revision"],
+        do: collect_ancestor_training_ranges(config["parent_model_revision"], experiments),
+        else: %{
+          ranges: [],
+          complete: config["launch_mode"] == "fresh",
+          missing:
+            if(config["launch_mode"] == "fresh", do: [], else: [%{"kind" => "historical_launch"}])
+        }
+
+    eval_runs = config["eval_runs"] || 0
+    eval_start = config["eval_start_seed"]
+    eval_end = eval_start + eval_runs - 1
+
+    eval =
+      if eval_runs > 0 and safe_range?(eval_start, eval_end),
+        do: %{"start" => eval_start, "end" => eval_end},
+        else: nil
+
+    overlaps =
+      if eval do
+        own_overlap =
+          if own && overlap?(eval, own),
+            do: [%{"source" => "self", "start" => own["start"], "end" => own["end"]}],
+            else: []
+
+        ancestor_overlaps =
+          for range <- ancestry.ranges,
+              overlap?(eval, range),
+              do: Map.put(range, "source", "ancestor")
+
+        own_overlap ++ ancestor_overlaps
+      else
+        []
+      end
+
+    status =
+      cond do
+        eval_runs == 0 -> "disabled"
+        overlaps != [] -> "overlap"
+        ancestry.complete -> "disjoint"
+        true -> "unknown"
+      end
+
+    %{
+      status: status,
+      ownRange: own,
+      evalRange: eval,
+      overlaps: overlaps,
+      ancestorRanges: ancestry.ranges,
+      ancestryComplete: ancestry.complete,
+      missing: ancestry.missing
+    }
+  end
+
+  def launch_issue(config, experiments \\ []) do
+    cond do
+      config["launch_mode"] == "fresh" and
+          (not is_integer(config["init_seed"]) or config["init_seed"] < 0) ->
+        {"init-seed", "Enter a non-negative whole number for the initialization seed."}
+
+      config["launch_mode"] == "resume" and not config["parent_model_revision"] ->
+        {"starting", "Choose a learned checkpoint to resume."}
+
+      not safe_range?(
+        config["start_seed"] - config["chunk_count"] * ((config["round"] || 1) - 1),
+        config["start_seed"] - config["chunk_count"] * ((config["round"] || 1) - 1) +
+          config["chunk_count"] * config["rounds"] - 1
+      ) ->
+        {"seed",
+         "Lower the training start seed, runs per round, or number of rounds so every seed is in range."}
+
+      rem(config["width"], config["heads"]) != 0 ->
+        {"heads", "Heads must divide Width evenly."}
+
+      config["eval_runs"] > 0 and
+          not safe_range?(
+            config["eval_start_seed"],
+            config["eval_start_seed"] + config["eval_runs"] - 1
+          ) ->
+        {"eval-start-seed",
+         "Lower the evaluation start seed or run count so every seed is in range."}
+
+      config["eval_runs"] > 0 and
+          held_out_seed_coverage(Map.put_new(config, "launch_mode", "fresh"), experiments).status ==
+            "overlap" ->
+        eval_overlap_issue(config, experiments)
+
+      true ->
+        nil
+    end
+  end
+
+  defp eval_overlap_issue(config, experiments) do
+    overlap = held_out_seed_coverage(config, experiments).overlaps |> hd()
+
+    if overlap["source"] == "self",
+      do:
+        {"eval-start-seed",
+         "Evaluation seeds must be outside the training range (#{overlap["start"]}–#{overlap["end"]})."},
+      else:
+        {"eval-start-seed",
+         "Evaluation seeds overlap ancestor training seeds (#{overlap["start"]}–#{overlap["end"]} from #{overlap["seriesId"]})."}
+  end
+
+  defp training_range(m) do
+    start = m["start_seed"]
+    count = m["chunk_count"]
+    end_seed = start + count - 1
+    if safe_range?(start, end_seed), do: %{"start" => start, "end" => end_seed}, else: nil
+  end
+
+  defp safe_range?(start, ending),
+    do:
+      is_integer(start) and start >= 0 and start <= 9_007_199_254_740_991 and is_integer(ending) and
+        ending >= start and ending <= 9_007_199_254_740_991
+
+  defp overlap?(a, b), do: a["start"] <= b["end"] and a["end"] >= b["start"]
+
+  defp merge_ranges(ranges) do
+    ranges
+    |> Enum.sort_by(& &1["start"])
+    |> Enum.reduce([], fn range, acc ->
+      case acc do
+        [%{"end" => ending} = prev | rest] ->
+          if range["start"] <= ending + 1,
+            do: [%{prev | "end" => max(ending, range["end"])} | rest],
+            else: [range | acc]
+
+        _ ->
+          [range | acc]
+      end
+    end)
+    |> Enum.reverse()
+  end
+
   defp issue(field, code, message), do: %{"field" => field, "code" => code, "message" => message}
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
