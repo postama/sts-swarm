@@ -209,6 +209,17 @@ defmodule SpireSwarm.ControlTest do
     GenServer.stop(replica)
   end
 
+  test "control rejects extension of a series without completed training" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    assert {:error, %{"code" => "SERIES_INCOMPLETE"}} =
+             GenServer.call(ctrl, ["prepare_extension", "missing", 1, nil, %{}])
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
   test "control process emits events through configured Transport" do
     {:ok, pid} = Control.start_link(name: nil)
     :ok = GenServer.cast(pid, {:emit, %{type: "ready"}})

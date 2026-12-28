@@ -115,6 +115,21 @@ defmodule SpireSwarm.Control do
     {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
   end
 
+  def handle_call(
+        ["prepare_extension", series_id, extra_rounds, reserved_panel, opts],
+        _from,
+        state
+      ) do
+    {:reply,
+     Launch.prepare_extension(
+       series_id,
+       extra_rounds,
+       reserved_panel,
+       launch_runs(state.replica),
+       opts
+     ), state}
+  end
+
   def handle_call(["preview_launch", opts], _from, state) do
     opts = Map.put(opts, "experiments", launch_runs(state.replica))
     {:reply, Launch.build_launch_preview(opts), state}
@@ -499,7 +514,13 @@ defmodule SpireSwarm.Control do
     |> Replica.list_manifests()
     |> Enum.map(fn entry ->
       entry = Map.from_struct(entry)
-      %{"manifest" => entry.manifest, "training" => entry.training}
+
+      %{
+        "manifest" => entry.manifest,
+        "training" => entry.training,
+        "lifecycle" => entry.lifecycle,
+        "result_count" => entry.result_count
+      }
     end)
   end
 

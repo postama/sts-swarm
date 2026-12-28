@@ -205,6 +205,126 @@ defmodule SpireSwarm.Launch do
     end
   end
 
+  def prepare_extension(series_id, extra_rounds, reserved_panel, experiments, opts \\ %{}) do
+    entries =
+      Enum.filter(
+        experiments,
+        &((&1["manifest"] || %{})["series_id"] == series_id and
+            (&1["manifest"] || %{})["phase"] == "train")
+      )
+
+    latest = Enum.max_by(entries, &get_in(&1, ["manifest", "round"]), fn -> nil end)
+
+    cond do
+      is_nil(latest) ->
+        {:error,
+         %{"code" => "SERIES_INCOMPLETE", "message" => "Series has no training manifest."}}
+
+      latest["lifecycle"] && latest["lifecycle"]["status"] == "canceled" ->
+        {:error,
+         %{"code" => "SERIES_CANCELED", "message" => "Canceled series cannot be extended."}}
+
+      latest["lifecycle"] && latest["lifecycle"]["status"] != "active" ->
+        {:error, %{"code" => "SERIES_INCOMPLETE", "message" => "Series is not active."}}
+
+      latest["result_count"] != latest["manifest"]["chunk_count"] or not latest["training"] ->
+        {:error,
+         %{"code" => "SERIES_INCOMPLETE", "message" => "Latest round has not completed training."}}
+
+      is_integer(opts["expectedBaseRound"]) and
+          opts["expectedBaseRound"] != latest["manifest"]["round"] ->
+        {:error,
+         %{
+           "code" => "SERIES_STATE_CHANGED",
+           "message" => "Series changed while extension was being prepared."
+         }}
+
+      not is_integer(extra_rounds) or extra_rounds < 1 ->
+        {:error,
+         %{"code" => "INVALID_EXTENSION", "message" => "Enter a positive whole number of rounds."}}
+
+      latest["manifest"]["round"] + extra_rounds > Protocol.max_series_rounds() ->
+        {:error,
+         %{
+           "code" => "INVALID_EXTENSION",
+           "message" => "A series can have at most #{Protocol.max_series_rounds()} rounds."
+         }}
+
+      true ->
+        m = latest["manifest"]
+        round = m["round"] + 1
+
+        next =
+          m
+          |> Map.drop(["type", "protocol_version", "room", "signature", "created_at"])
+          |> Map.merge(%{
+            "id" => Protocol.round_id(series_id, round),
+            "round" => round,
+            "rounds" => m["round"] + extra_rounds,
+            "start_seed" => m["start_seed"] + m["chunk_count"],
+            "model_revision" => latest["training"]["model_revision"]
+          })
+
+        first = next["start_seed"] - next["chunk_count"] * (round - 1)
+        last = first + next["chunk_count"] * next["rounds"] - 1
+
+        reserved =
+          if is_map(reserved_panel), do: reserved_panel["panel"] || reserved_panel, else: nil
+
+        reserved_overlap =
+          reserved && is_integer(reserved["start_seed"]) && is_integer(reserved["eval_runs"]) &&
+            reserved["eval_runs"] > 0 &&
+            first <= reserved["start_seed"] + reserved["eval_runs"] - 1 &&
+            last >= reserved["start_seed"]
+
+        final_overlap =
+          Enum.any?(experiments, fn run ->
+            p = run["manifest"] || %{}
+            start = p["eval_start_seed"] || p["start_seed"]
+            count = p["eval_runs"] || p["chunk_count"]
+
+            p["series_id"] == series_id and p["phase"] == "eval" and p["eval_panel"] == "final" and
+              is_integer(start) and is_integer(count) and count > 0 and first <= start + count - 1 and
+              last >= start
+          end)
+
+        cond do
+          reserved_overlap or final_overlap ->
+            {:error,
+             %{
+               "code" => "FINAL_PANEL_OVERLAP",
+               "message" =>
+                 "Extended training seeds (#{first}–#{last}) would overlap a protected final panel."
+             }}
+
+          launch_issue(next, experiments) ->
+            {field, message} = launch_issue(next, experiments)
+            {:error, %{"code" => "INVALID_EXTENSION", "field" => field, "message" => message}}
+
+          true ->
+            body =
+              Map.merge(next, %{
+                "room" => opts["room"] || m["room"],
+                "signature" => String.duplicate("0", 128),
+                "created_at" => opts["nowMs"] || System.system_time(:millisecond)
+              })
+
+            case Protocol.wire_message("manifest", body) do
+              {:ok, _} ->
+                {:ok, next}
+
+              {:error, _} ->
+                {:error,
+                 %{
+                   "code" => "INVALID_EXTENSION",
+                   "message" =>
+                     "The extended training seeds must stay in range and disjoint from the evaluation seeds."
+                 }}
+            end
+        end
+    end
+  end
+
   def build_launch_preview(opts) do
     opts = Map.put(opts, "strictResumeArchitecture", true)
 
