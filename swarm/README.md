@@ -9,7 +9,7 @@ coordinate via Elixir/OTP/Popcorn (`:spire_swarm`).
 
 ## Module Documentation
 
-- **[`web/README.md`](web/README.md)** — Web Workers, WASM campaign slicing,
+- **[`web/README.md`](web/README.md)** — Web Workers, `spire_wasm` campaign rollouts,
   WebRTC/IndexedDB protocol, `engine_version` isolation, `SWC2`/`STI2` models,
   WebGPU/CPU training, distributed gradient offload, benchmarks, and
   alternatives set aside.

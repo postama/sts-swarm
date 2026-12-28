@@ -20,7 +20,11 @@ defmodule SpireSwarm.EngineVersion do
   ]
   @globs Enum.map(@patterns, &Path.join(@root, &1))
   @paths Enum.flat_map(@globs, &Path.wildcard/1) |> Enum.sort()
-  for path <- @paths, do: @external_resource(path)
+  @generated_wasm_paths [
+    Path.join(@root, "swarm/web/rust_wasm/spire_wasm.js"),
+    Path.join(@root, "swarm/web/rust_wasm/spire_wasm_bg.wasm")
+  ]
+  for path <- Enum.uniq(@paths ++ @generated_wasm_paths), do: @external_resource(path)
 
   @wasm_path Path.join(@root, "swarm/web/rust_wasm/spire_wasm_bg.wasm")
 
