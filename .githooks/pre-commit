@@ -18,8 +18,9 @@ if [ -z "$staged" ]; then
   exit 0
 fi
 
-if printf '%s\n' "$staged" | grep -Eq '^sim/.*\.rs$'; then
+if printf '%s\n' "$staged" | grep -Eq '^sim/.*\.rs$|^sim/(crates/[^/]+/)?Cargo\.(toml|lock)$'; then
   cargo fmt --manifest-path "$repo_root/sim/Cargo.toml" --check
+  cargo clippy --manifest-path "$repo_root/sim/Cargo.toml" --workspace --lib -- -A clippy::all -D warnings
 fi
 
 if printf '%s\n' "$staged" | grep -Eq '^swarm/.*\.exs?$|^swarm/mix\.(exs|lock)$'; then

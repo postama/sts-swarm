@@ -59,9 +59,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-          components: rustfmt
+          components: rustfmt, clippy
       - name: Format check & Rust workspace tests
         run: |
           cargo fmt --manifest-path sim/Cargo.toml --check
+          cargo clippy --manifest-path sim/Cargo.toml --workspace --lib -- -A clippy::all -D warnings
+          cargo clippy --manifest-path sim/Cargo.toml --workspace --all-targets -- -A clippy::all -D warnings
           cargo test --manifest-path sim/Cargo.toml
           cargo check --manifest-path sim/Cargo.toml -p spire_wasm --target wasm32-unknown-unknown

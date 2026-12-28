@@ -47,6 +47,8 @@ fi
 
 if printf '%s' "$changed" | grep -Eq '^sim/'; then
   cargo fmt --manifest-path "$repo_root/sim/Cargo.toml" --check
+  cargo clippy --manifest-path "$repo_root/sim/Cargo.toml" --workspace --lib -- -A clippy::all -D warnings
+  cargo clippy --manifest-path "$repo_root/sim/Cargo.toml" --workspace --all-targets -- -A clippy::all -D warnings
   cargo test --manifest-path "$repo_root/sim/Cargo.toml"
   cargo check --manifest-path "$repo_root/sim/Cargo.toml" -p spire_wasm --target wasm32-unknown-unknown
 fi
