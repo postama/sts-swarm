@@ -195,10 +195,17 @@ pub fn enumerate_turn_lines(
             break;
         }
         let mut next = Vec::new();
-        for node in frontier {
+        let frontier_len = frontier.len();
+        for (node_index, node) in frontier.into_iter().enumerate() {
             search.stats.states_expanded += 1;
             if can_collapse_discard(&node.combat, search.root_turn) {
                 search.collapse_discard(node, Some(&mut next))?;
+                if search.stats.transitions >= config.max_transitions
+                    || search.lines.len() >= config.max_lines
+                {
+                    search.stats.truncated |= node_index + 1 < frontier_len || !next.is_empty();
+                    break;
+                }
                 continue;
             }
             let pairs = unique_action_pairs(&node.combat, cache)?;
@@ -209,7 +216,9 @@ pub fn enumerate_turn_lines(
             let groups = ActionGroups::new(&node.combat, &refs, bottled, cache)?;
             for (action_index, &ix) in groups.representatives.iter().enumerate() {
                 if search.stats.transitions >= config.max_transitions {
-                    search.stats.truncated = true;
+                    search.stats.truncated |= action_index + 1 < groups.representatives.len()
+                        || node_index + 1 < frontier_len
+                        || !next.is_empty();
                     break;
                 }
                 let (action_ref, action) = &pairs[ix];
@@ -220,18 +229,16 @@ pub fn enumerate_turn_lines(
                     position::preview_turn_action(&node.combat, action, search.root_turn)?;
                 search.route_transition(transition, path, Some(&mut next))?;
                 if search.lines.len() >= config.max_lines {
-                    search.stats.truncated |=
-                        action_index + 1 < groups.representatives.len() || !next.is_empty();
+                    search.stats.truncated |= action_index + 1 < groups.representatives.len()
+                        || node_index + 1 < frontier_len
+                        || !next.is_empty();
                     break;
                 }
             }
-            if search.stats.transitions >= config.max_transitions && !next.is_empty() {
-                search.stats.truncated = true;
-            }
-            if (search.stats.transitions >= config.max_transitions
-                || search.lines.len() >= config.max_lines)
-                && !next.is_empty()
+            if search.stats.transitions >= config.max_transitions
+                || search.lines.len() >= config.max_lines
             {
+                search.stats.truncated |= node_index + 1 < frontier_len || !next.is_empty();
                 break;
             }
         }
@@ -704,6 +711,58 @@ mod tests {
     }
 
     #[test]
+    fn doppelganger_preserves_copy_order_outcomes() {
+        let (catalog, mut combat) = simple_combat(&["BGStrike_R", "BGDefend_R", "BGDoppelganger"]);
+        combat.state.actor_mut(&combat.player).unwrap().energy = 4;
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        let played = |line: &TurnPlayLine| {
+            line.actions
+                .iter()
+                .filter_map(|action| match action {
+                    CombatActionRef::Play(play) => Some(play.copy.clone()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let strike_before_doppel = result
+            .lines
+            .iter()
+            .find(|line| played(line) == ["BGDefend_R", "BGStrike_R", "BGDoppelganger"])
+            .unwrap();
+        let doppel_before_strike = result
+            .lines
+            .iter()
+            .find(|line| played(line) == ["BGDefend_R", "BGDoppelganger", "BGStrike_R"])
+            .unwrap();
+        let enemy = &combat.enemy_order[0];
+        assert_ne!(
+            strike_before_doppel.combat.state.actor(enemy).unwrap().hp,
+            doppel_before_strike.combat.state.actor(enemy).unwrap().hp,
+        );
+    }
+
+    #[test]
+    fn discard_top_sensitive_lines_are_kept_distinct() {
+        let catalog = load_board_game_catalog();
+        let (mut combat, _) = courier_combat_fixture(&catalog, &["BGClaw", "BGStrike_R"], 10, None);
+        combat.state.actor_mut(&combat.player).unwrap().energy = 0;
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        let completes = result
+            .lines
+            .iter()
+            .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+            .count();
+        assert!(
+            completes >= 2,
+            "discard-top cost effect must preserve orderings"
+        );
+    }
+
+    #[test]
     fn order_sensitive_catalog_cards_are_detected() {
         let (catalog, combat) = simple_combat(&["BGDoppelganger", "BGClaw"]);
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
@@ -781,29 +840,42 @@ mod tests {
     }
 
     #[test]
-    fn concealed_draw_order_does_not_enter_chance_key() {
+    fn scry_is_chance_until_top_cards_are_known() {
         let catalog = bg_catalog().clone();
         let combat = catalog_play_combat(
-            &["BGPommel Strike"],
+            &["BGThirdEye"],
             &["BGDefend_R", "BGStrike_R"],
             &[("e", 20, 0)],
         );
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
-        let result =
+        let hidden =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
-        assert!(result
-            .lines
-            .iter()
-            .any(|line| matches!(line.boundary, TurnLineBoundary::Chance(_))));
-        let mut known = combat.clone();
+        assert!(hidden.lines.iter().any(|line| matches!(
+            &line.boundary,
+            TurnLineBoundary::Chance(effect) if effect.op == "scry"
+        )));
+
+        let mut known = combat;
         let piles = known.state.zones.get_mut("p").unwrap();
-        piles.known_top = vec![piles.draw.last().unwrap().clone()];
-        let known_result =
+        piles.known_top = piles.draw.iter().rev().cloned().collect();
+        let visible =
             enumerate_turn_lines(&known, &[], &TurnLineConfig::default(), &cache).unwrap();
-        assert!(!known_result
+        assert!(!visible.lines.iter().any(|line| matches!(
+            &line.boundary,
+            TurnLineBoundary::Chance(effect) if effect.op == "scry"
+        )));
+        let discard_sets: HashSet<Vec<String>> = visible
             .lines
             .iter()
-            .any(|line| matches!(line.boundary, TurnLineBoundary::Chance(_))));
+            .filter_map(|line| {
+                (line.boundary == TurnLineBoundary::TurnComplete)
+                    .then(|| line.combat.state.zones("p").unwrap().discard.clone())
+            })
+            .collect();
+        assert!(
+            discard_sets.len() > 1,
+            "known scry choices should remain distinct"
+        );
     }
 
     #[test]
@@ -916,17 +988,13 @@ mod tests {
                     _ => {}
                 }
             }
-            let potion_pool = catalog
-                .potions
-                .values()
-                .flat_map(|potion| std::iter::repeat_n(potion.clone(), 32))
-                .collect::<Vec<_>>();
-            let belief = crate::belief::prepare(&combat, Some(&potion_pool)).unwrap();
+            let potion_pool = crate::campaign_self_play::default_potion_pool(&catalog).unwrap();
             if let Some(line) = result
                 .lines
                 .iter()
                 .find(|line| line.boundary == TurnLineBoundary::TurnComplete)
             {
+                let belief = crate::belief::prepare(&line.combat, Some(&potion_pool)).unwrap();
                 let sampled = crate::belief::sample_prepared(
                     &line.combat,
                     &belief,
@@ -949,6 +1017,7 @@ mod tests {
                         .iter()
                         .any(|action| matches!(action, CombatActionRef::Play(_)))
             }) {
+                let belief = crate::belief::prepare(&combat, Some(&potion_pool)).unwrap();
                 let sampled = crate::belief::sample_prepared(
                     &combat,
                     &belief,
