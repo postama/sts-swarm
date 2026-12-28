@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+import { attachRelay } from "../signaling/local.mjs";
+import { waitFor, withChrome } from "./chrome.mjs";
+import { loadSwarmAssets, serve } from "./hosting.mjs";
+import { signAdmin, wireMessage } from "./protocol.mjs";
+import { buildSignedFixture } from "./signed_fixture.mjs";
+
+const { values: options } = parseArgs({
+  options: { headless: { type: "boolean" }, "skip-build": { type: "boolean" }, chrome: { type: "string" } },
+});
+if (!options.headless) throw new Error("Run with --headless");
+
+const assets = await loadSwarmAssets(options["skip-build"]);
+assets.set("/fixture.html", {
+  type: "text/html", raw: Buffer.from("<!doctype html><script>window.swarmStatus = () => ({})</script>"),
+});
+assets.set("/test-local-store.mjs", {
+  type: "text/javascript", raw: await readFile(new URL("./local_store.mjs", import.meta.url)),
+});
+
+const room = "replica-projection";
+const { engine_version: engineVersion } = JSON.parse(assets.get("/engine-version.json").raw);
+const { keys, pin, train5: manifest, train5Results: results, training5: report } =
+  await buildSignedFixture(room, engineVersion, { includeTrainResults: true });
+const id = manifest.id;
+const reissue = (revision, chunk_index) => signAdmin("lifecycle", {
+  manifest_id: id, status: "active", revision, reissue_chunks: [chunk_index],
+}, room, keys.privateKey);
+const claim = (chunk_index) => wireMessage("claim", {
+  manifest_id: id, chunk_index, peer_id: "fixture", ttl_ms: 15_000,
+});
+const first = await reissue(1, 0);
+const second = await reissue(2, 1);
+const recomputed = { ...results[0], peer_id: "fixture", reissue_revision: 1 };
+const { origin, relay, server } = await serve(assets, { attach: attachRelay });
+
+try {
+  await withChrome(options.chrome, async (devtools) => {
+    const { browserContextId } = await devtools.call("Target.createBrowserContext");
+    async function publisher(records) {
+      const tab = await devtools.open(`${origin}/fixture.html`, undefined, { browserContextId });
+      await devtools.evaluate(tab.sessionId, `(async () => {
+        const { bootControlVm } = await import("/control_vm.mjs");
+        const vm = window.fixtureVm = await bootControlVm();
+        await vm.controlCall(["configure_replica", ${JSON.stringify(room)}, ${JSON.stringify(pin)}, ${JSON.stringify(engineVersion)}]);
+        for (const message of ${JSON.stringify(records)}) {
+          const reply = await vm.controlCall(["apply_message", message, Date.now()]);
+          if (reply.outcome !== "applied") throw new Error(JSON.stringify(reply));
+        }
+        await vm.controlCall(["mesh_open", {
+          peer_id: "fixture", mesh_id: "fixture", url: ${JSON.stringify(origin.replace(/^http/, "ws") + "/rooms/" + room)},
+          hello: { peer_id: "fixture", runtime: "control_plane", engine_version: ${JSON.stringify(engineVersion)}, workers: 0 },
+        }]);
+      })()`);
+      return tab;
+    }
+    let sender = await publisher([manifest, ...results, first]);
+    const receiver = await devtools.open(`${origin}/?room=${room}&admin=${pin}`);
+    const read = (expression) => devtools.evaluate(receiver.sessionId, expression);
+    const snapshot = () => read("window.swarmStatus?.()");
+    const cached = () => read(`(async () => {
+      const { LocalStore } = await import("/test-local-store.mjs");
+      return new LocalStore(${JSON.stringify({ room, publicHex: pin, engineVersion })}).load();
+    })()`);
+    const broadcast = (...messages) => devtools.evaluate(sender.sessionId, `(async () => {
+      for (const message of ${JSON.stringify(messages)}) {
+        await fixtureVm.controlCast(["mesh_broadcast", message]);
+      }
+      await fixtureVm.controlCall(["mesh_flush"]);
+    })()`);
+
+    const synced = await waitFor(async () => {
+      const state = await snapshot();
+      return state?.sync?.receivedBatches && !state.applyingSync && state.manifest ? state : null;
+    }, "initial catch-up");
+    assert.deepEqual(synced.lifecycle.reissue_chunks, [0]);
+    assert.deepEqual(synced.results, results);
+    assert.equal((await cached()).length, 4);
+
+    await devtools.close(sender);
+    await devtools.call("Page.reload", {}, receiver.sessionId);
+    const restored = await waitFor(async () => {
+      const state = await snapshot();
+      return state?.locallyRecoveredChunks?.length === 2 ? state : null;
+    }, "offline IndexedDB restore");
+    assert.deepEqual(restored.lifecycle.reissue_chunks, [0]);
+    assert.deepEqual(restored.results, results);
+    assert.equal(restored.duplicates, 0);
+
+    sender = await publisher([]);
+    await waitFor(async () => {
+      const inventory = await devtools.evaluate(sender.sessionId, 'fixtureVm.controlCall(["inventory"])');
+      return inventory.manifests[id]?.revision === 1;
+    }, "restored OTP replica supplies catch-up");
+    await waitFor(async () => (await snapshot())?.connected === 1, "reconnected peer");
+
+    await broadcast(manifest, first, results[0], claim(0));
+    const reclaimed = await waitFor(async () => {
+      const state = await snapshot();
+      return state?.duplicates === 1 && state.leases.length === 1 ? state : null;
+    }, "duplicates counted once and reissued chunk claimed");
+    assert.equal(reclaimed.leases[0].chunk_index, 0);
+    assert.deepEqual(reclaimed.lifecycle.reissue_chunks, [0]);
+    assert.equal((await cached()).length, 4);
+
+    await broadcast(recomputed, recomputed);
+    const cleared = await waitFor(async () => {
+      const state = await snapshot();
+      return state?.duplicates === 2 ? state : null;
+    }, "one accepted recomputation and one duplicate");
+    assert.deepEqual(cleared.lifecycle.reissue_chunks, []);
+    assert.deepEqual(cleared.leases, []);
+    assert.deepEqual(cleared.results, [recomputed, results[1]]);
+
+    await broadcast(second, claim(1), report, report);
+    const trained = await waitFor(async () => {
+      const state = await snapshot();
+      return state?.experiments[0]?.training ? state : null;
+    }, "training clears pending reissues and leases");
+    assert.deepEqual(trained.lifecycle.reissue_chunks, []);
+    assert.deepEqual(trained.leases, []);
+    assert.equal(trained.learnedModels.length, 1);
+    await waitFor(async () => (await cached()).some((message) => message.type === "training"), "training persisted");
+
+    await devtools.close(sender);
+    await devtools.call("Page.reload", {}, receiver.sessionId);
+    const final = await waitFor(async () => {
+      const state = await snapshot();
+      return state?.experiments[0]?.training && state.locallyRecoveredChunks.length === 2 ? state : null;
+    }, "trained state restores from IndexedDB");
+    assert.deepEqual(final.results, [recomputed, results[1]]);
+    assert.deepEqual(final.lifecycle.reissue_chunks, []);
+    assert.deepEqual(final.experiments[0].training, report);
+    assert.equal((await cached()).length, 5);
+  });
+  console.log("Replica projection passed catch-up, duplicates, reissue, and IndexedDB reload in Chrome.");
+} finally {
+  for (const socket of relay.clients) socket.terminate();
+  relay.close();
+  server.closeAllConnections();
+  server.close();
+}

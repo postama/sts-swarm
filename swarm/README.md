@@ -71,6 +71,9 @@ that server running and run `npm run dev --prefix ui` in another terminal.
 Cross-origin isolation headers (`COOP: same-origin`, `COEP: require-corp`) are
 required for `SharedArrayBuffer` / Popcorn WASM workers.
 
+After building, run `node web/replica_projection_test.mjs --headless --skip-build`
+to verify catch-up, duplicate delivery, reissue, and IndexedDB recovery in Chrome.
+
 ## Deploy to Cloudflare Workers
 
 From `swarm/`:
@@ -159,6 +162,12 @@ unavailable).
   tokens, glare tie-breaking, and a 5-second reconcile loop, and active
   concurrent series share compute slots fairly (fewest busy slots +
   round-robin, prioritizing ready `eval` manifests).
+- **Replica and browser cache:** The OTP replica accepts experiment messages
+  and emits the resulting changes for the browser to display and persist.
+  Reload replays cached manifests, lifecycle records, results, and training
+  reports through the replica. Claims expire in memory. A recomputed result
+  carries its reissue lifecycle revision so catch-up and reload preserve open
+  reissues until the corresponding result or training report arrives.
 - **Endurance & blob pruning:** Failed self-play chunks retry once on a
   replacement worker before backing off without stopping the pool. Signed
   training reports prune experience blobs outside the replay window while
