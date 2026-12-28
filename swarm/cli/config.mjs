@@ -9,7 +9,7 @@ export const DAEMON_SCHEMA_VERSION = 1;
 export const MAX_IPC_REQUEST_BYTES = 16 * 1024;
 export const MAX_IPC_RESPONSE_BYTES = 256 * 1024;
 export const DEFAULT_IPC_TIMEOUT_MS = 30_000;
-export const MAX_UNIX_SOCKET_PATH_BYTES = 100;
+const MAX_UNIX_SOCKET_PATH_BYTES = 100;
 
 const hex64 = /^[0-9a-f]{64}$/;
 const hex96 = /^[0-9a-f]{96}$/;
@@ -26,7 +26,7 @@ const allowedConfigKeys = new Set([
   "chrome",
   "limits",
 ]);
-export const REQUIRED_LIMIT_KEYS = Object.freeze([
+const REQUIRED_LIMIT_KEYS = Object.freeze([
   "maxRounds",
   "maxRunsPerRound",
   "maxTotalRuns",
@@ -220,7 +220,7 @@ export async function readAdminKeyFile(keyFilePath) {
   return { room, publicKey, privateKey };
 }
 
-export function validateControllerLimits(rawLimits) {
+function validateControllerLimits(rawLimits) {
   if (!rawLimits || typeof rawLimits !== "object" || Array.isArray(rawLimits)) {
     throw new SpireError("INVALID_CONFIG", "Controller mode requires an explicit 'limits' object.");
   }
@@ -405,7 +405,7 @@ export async function loadConfigFile(configPath, stateDir) {
   return validateConfigObject(parsed, { baseDir: dirname(absConfig), stateDir });
 }
 
-export function isExistingDirectory(path) {
+function isExistingDirectory(path) {
   try {
     return statSync(path).isDirectory();
   } catch {

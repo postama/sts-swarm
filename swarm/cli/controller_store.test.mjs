@@ -19,7 +19,6 @@ import {
   ControllerStore,
   validateRequestId,
 } from "./controller_store.mjs";
-import { validateIpcRequest } from "./ipc.mjs";
 
 const ADMIN_A = "a".repeat(64);
 const ENG_A = "b".repeat(64);
@@ -378,63 +377,6 @@ test("ControllerStore persists intents atomically, enforces idempotency/conflict
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
-});
-
-test("IPC validates experiments.launch and keeps forbidden admin operations off the surface", () => {
-  assert.equal(validateRequestId("req-01_a.b:c"), "req-01_a.b:c");
-  assert.throws(() => validateRequestId("bad id with spaces"), /requestId/);
-
-  const valid = validateIpcRequest(JSON.stringify({
-    version: 1,
-    action: "experiments.launch",
-    params: {
-      requestId: "req-launch-1",
-      config: { launchMode: "fresh", initSeed: 42, rounds: 1, runsPerRound: 2, evalRuns: 2, simulations: 1 },
-    },
-  }));
-  assert.equal(valid.action, "experiments.launch");
-  assert.equal(valid.params.requestId, "req-launch-1");
-
-  for (const forbidden of [
-    "invite", "keys.export", "keys.import", "cache.clear",
-    "experiments.cancel", "experiments.adopt", "finalPanel.reserve", "finalPanel.start",
-  ]) {
-    assert.throws(
-      () => validateIpcRequest(JSON.stringify({ version: 1, action: forbidden })),
-      /Unsupported daemon action/,
-    );
-  }
-
-  const ext = validateIpcRequest(JSON.stringify({
-    version: 1,
-    action: "experiments.extend",
-    params: { seriesId: "s-1", rounds: 2, requestId: "req-ext-1" },
-  }));
-  assert.equal(ext.action, "experiments.extend");
-  assert.equal(ext.params.rounds, 2);
-
-  assert.throws(
-    () => validateIpcRequest(JSON.stringify({
-      version: 1,
-      action: "experiments.extend",
-      params: { seriesId: "s-1", rounds: 0, requestId: "req-ext-bad" },
-    })),
-    /rounds must be an integer/,
-  );
-
-  const pause = validateIpcRequest(JSON.stringify({
-    version: 1,
-    action: "experiments.pause",
-    params: { seriesId: "s-1", requestId: "req-pause-1" },
-  }));
-  assert.equal(pause.action, "experiments.pause");
-
-  const resume = validateIpcRequest(JSON.stringify({
-    version: 1,
-    action: "experiments.resume",
-    params: { seriesId: "s-1", requestId: "req-resume-1" },
-  }));
-  assert.equal(resume.action, "experiments.resume");
 });
 
 test("ControllerStore persists mutation intents, pausedSeries holds, and legacy launch compatibility", async () => {

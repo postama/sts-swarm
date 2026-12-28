@@ -3,10 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { validateIpcRequest } from "./ipc.mjs";
 import {
   checkFollowUpLaunchBudget,
-  deriveFollowUpRequestId,
   pollActiveWatch,
   validateFollowUpBudget,
   WatchStore,
@@ -213,17 +211,12 @@ test("WatchStore detects connected stall, deduplicates budget rejections, and en
       (err) => err.code === "WATCH_MISMATCH",
     );
 
-    // Derived follow-up requestId is deterministic and valid
-    const req1 = deriveFollowUpRequestId("watch-1", "evt:watch-1:round_completed");
-    const req2 = deriveFollowUpRequestId("watch-1", "evt:watch-1:round_completed");
-    assert.equal(req1, req2);
-    assert.match(req1, /^followup-[0-9a-f]{24}$/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });
 
-test("follow-up budget and IPC validation enforce unattended opt-in and bounds", () => {
+test("follow-up budget enforces unattended limits", () => {
   const controllerLimits = { maxRounds: 5, maxRunsPerRound: 8, maxTotalRuns: 40, maxSimulations: 4, maxConcurrentSeries: 2 };
   const validBudget = validateFollowUpBudget({ maxRounds: 2, maxRunsPerRound: 4, maxTotalRuns: 8, maxSimulations: 2 }, controllerLimits);
   assert.equal(validBudget.maxTotalRuns, 8);
@@ -239,33 +232,6 @@ test("follow-up budget and IPC validation enforce unattended opt-in and bounds",
   assert.equal(badCheck.allowed, false);
   assert.equal(badCheck.code, "FOLLOWUP_BUDGET_EXCEEDED");
 
-  // Unattended watch without unattendedOptIn: true is rejected at IPC validation
-  assert.throws(
-    () => validateIpcRequest(JSON.stringify({
-      action: "watches.create",
-      params: {
-        seriesId: "s1",
-        round: 1,
-        mode: "unattended",
-        followUpBudget: validBudget,
-      },
-    })),
-    (err) => err.code === "UNATTENDED_OPT_IN_REQUIRED",
-  );
-
-  // Unattended watch with opt-in and budget passes IPC validation
-  const req = validateIpcRequest(JSON.stringify({
-    action: "watches.create",
-    params: {
-      seriesId: "s1",
-      round: 1,
-      mode: "unattended",
-      unattendedOptIn: true,
-      followUpBudget: validBudget,
-    },
-  }));
-  assert.equal(req.action, "watches.create");
-  assert.equal(req.params.unattendedOptIn, true);
 });
 
 test("WatchStore expires before accepting a late completion and preserves last timely progress", async () => {

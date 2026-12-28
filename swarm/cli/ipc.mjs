@@ -48,7 +48,7 @@ import {
   validateWatchId,
 } from "./watch_store.mjs";
 
-export const ALLOWED_IPC_ACTIONS = new Set([
+const ALLOWED_IPC_ACTIONS = new Set([
   "ping",
   "status",
   "reconnect",
@@ -603,7 +603,7 @@ export function validateIpcParams(action, rawParams) {
   throw new SpireError("BAD_REQUEST", "Unsupported daemon action.");
 }
 
-export function validateIpcRequest(line) {
+function validateIpcRequest(line) {
   let parsed;
   try {
     parsed = JSON.parse(line);

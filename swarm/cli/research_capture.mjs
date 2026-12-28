@@ -14,7 +14,7 @@ import {
 
 const HEX64_RE = /^[0-9a-f]{64}$/;
 
-export function normalizeObservedScope(rawScope) {
+function normalizeObservedScope(rawScope) {
   if (!rawScope || typeof rawScope !== "object" || Array.isArray(rawScope)) {
     throw new SpireError("SCOPE_MISMATCH", "Daemon report is missing observed scope metadata.");
   }
@@ -43,7 +43,7 @@ export function normalizeObservedScope(rawScope) {
   return { origin, room, admin, engineVersion };
 }
 
-export function assertScopeMatches(observedScope, expectedScope, context = "capture") {
+function assertScopeMatches(observedScope, expectedScope, context = "capture") {
   if (!expectedScope) return;
   const fields = ["origin", "room", "admin", "engineVersion"];
   const mismatches = [];
@@ -110,7 +110,7 @@ function mergeExpectedScope(recordScope, explicitScope) {
   return Object.keys(merged).length > 0 ? merged : null;
 }
 
-export function verifyRecomputedComparison({ savedReport, recomputationInputs, scope }) {
+function verifyRecomputedComparison({ savedReport, recomputationInputs, scope }) {
   if (!savedReport || typeof savedReport !== "object") {
     throw new SpireError("ARCHIVE_CORRUPT", "Captured comparison evidence is missing saved report.");
   }

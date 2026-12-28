@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { resolveChromeExecutable, SpireError } from "./config.mjs";
 
-export class PipeDevTools {
+class PipeDevTools {
   #id = 0;
   #pending = new Map();
   #eventListeners = new Set();

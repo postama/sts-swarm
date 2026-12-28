@@ -3,7 +3,7 @@ import { chmod, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { dirname } from "node:path";
 import { SpireError } from "./config.mjs";
 
-export const CONTROLLER_STORE_VERSION = 1;
+const CONTROLLER_STORE_VERSION = 1;
 const REQUEST_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 export function validateRequestId(raw) {

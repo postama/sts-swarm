@@ -51,7 +51,7 @@ import {
   VALID_WATCH_STATUSES,
 } from "./watch_store.mjs";
 
-export const MCP_SERVER_INFO = Object.freeze({
+const MCP_SERVER_INFO = Object.freeze({
   name: "spire-swarm",
   version: "1.0.0",
 });
@@ -445,7 +445,7 @@ function normalizeObjectArgs(rawArgs) {
   return rawArgs;
 }
 
-export function createMcpToolHandler({
+function createMcpToolHandler({
   socketPath,
   archiveDir = null,
   enableController = false,

@@ -8,19 +8,19 @@ import { setTimeout as delay } from "node:timers/promises";
 import { canonicalPath, SpireError } from "./config.mjs";
 import { isPidAlive, readLockSnapshot, safeUnlinkIfSameSnapshot } from "./lock.mjs";
 
-export const RESEARCH_RECORD_VERSION = 1;
-export const RESEARCH_EVIDENCE_VERSION = 1;
-export const MAX_ARCHIVE_FILE_BYTES = 16 * 1024 * 1024;
+const RESEARCH_RECORD_VERSION = 1;
+const RESEARCH_EVIDENCE_VERSION = 1;
+const MAX_ARCHIVE_FILE_BYTES = 16 * 1024 * 1024;
 export const MAX_LIST_INVESTIGATIONS = 200;
 
-export const VALID_INVESTIGATION_STATUSES = Object.freeze([
+const VALID_INVESTIGATION_STATUSES = Object.freeze([
   "planned",
   "active",
   "completed",
   "archived",
 ]);
 
-export const VALID_EVIDENCE_KINDS = Object.freeze([
+const VALID_EVIDENCE_KINDS = Object.freeze([
   "compare",
   "behavior",
   "replay",
@@ -58,7 +58,7 @@ export function resolveArchiveDir(cliArchiveDir) {
   return canonicalPath(raw.trim());
 }
 
-export function validateInvestigationId(raw) {
+function validateInvestigationId(raw) {
   if (typeof raw !== "string" || !ID_RE.test(raw.trim()) || raw.includes("..")) {
     throw new SpireError(
       "BAD_ARGS",
@@ -68,7 +68,7 @@ export function validateInvestigationId(raw) {
   return raw.trim();
 }
 
-export function validateEvidenceId(raw) {
+function validateEvidenceId(raw) {
   if (typeof raw !== "string" || !ID_RE.test(raw.trim()) || raw.includes("..")) {
     throw new SpireError(
       "BAD_ARGS",
@@ -78,7 +78,7 @@ export function validateEvidenceId(raw) {
   return raw.trim();
 }
 
-export function generateInvestigationId(nowMs = Date.now()) {
+function generateInvestigationId(nowMs = Date.now()) {
   const d = new Date(nowMs);
   const pad = (n, w = 2) => String(n).padStart(w, "0");
   const stamp = `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
@@ -86,13 +86,13 @@ export function generateInvestigationId(nowMs = Date.now()) {
   return `inv-${stamp}-${suffix}`;
 }
 
-export function generateEvidenceId(kind, nowMs = Date.now()) {
+function generateEvidenceId(kind, nowMs = Date.now()) {
   const safeKind = VALID_EVIDENCE_KINDS.includes(kind) ? kind : "item";
   const suffix = randomBytes(4).toString("hex");
   return `ev-${safeKind}-${nowMs}-${suffix}`;
 }
 
-export function investigationPaths(archiveDir, id) {
+function investigationPaths(archiveDir, id) {
   const safeId = validateInvestigationId(id);
   const root = canonicalPath(archiveDir);
   const investigationsDir = join(root, "investigations");
@@ -109,11 +109,11 @@ export function investigationPaths(archiveDir, id) {
   };
 }
 
-export function sha256Hex(content) {
+function sha256Hex(content) {
   return createHash("sha256").update(content).digest("hex");
 }
 
-export function assertNoForbiddenSecrets(value, path = "$") {
+function assertNoForbiddenSecrets(value, path = "$") {
   if (value === null || value === undefined || typeof value !== "object") return;
   if (Array.isArray(value)) {
     for (let i = 0; i < value.length; i += 1) {
@@ -132,7 +132,7 @@ export function assertNoForbiddenSecrets(value, path = "$") {
   }
 }
 
-export function detectCliCheckoutRevision(cwd = process.cwd()) {
+function detectCliCheckoutRevision(cwd = process.cwd()) {
   try {
     const commit = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd,
@@ -254,7 +254,7 @@ async function writeImmutableJson(filePath, data) {
   return { encoded, sha256: sha256Hex(encoded) };
 }
 
-export async function withRecordLock(lockPath, fn, { timeoutMs = 5_000 } = {}) {
+async function withRecordLock(lockPath, fn, { timeoutMs = 5_000 } = {}) {
   const instanceId = randomUUID();
   const payload = JSON.stringify({
     marker: RECORD_LOCK_MARKER,
@@ -385,7 +385,7 @@ function normalizeScope(rawScope, fieldName = "expectedScope") {
   return Object.keys(scope).length > 0 ? scope : null;
 }
 
-export function findScopeMismatches(observedScope, expectedScope) {
+function findScopeMismatches(observedScope, expectedScope) {
   if (!expectedScope) return [];
   const fields = ["origin", "room", "admin", "engineVersion"];
   const mismatches = [];
@@ -453,11 +453,11 @@ function normalizeLinkedSeries(rawList) {
   return [...byId.values()].sort((a, b) => a.seriesId.localeCompare(b.seriesId));
 }
 
-export function mergeLinkedSeries(existing, additions) {
+function mergeLinkedSeries(existing, additions) {
   return normalizeLinkedSeries([...(existing ?? []), ...(additions ?? [])]);
 }
 
-export function computeRecordProvenance(record) {
+function computeRecordProvenance(record) {
   const seriesIds = new Set();
   const modelRevisions = new Set();
   const engineVersions = new Set();
@@ -499,7 +499,7 @@ export function computeRecordProvenance(record) {
   };
 }
 
-export function validateRecordObject(parsed, expectedId = null) {
+function validateRecordObject(parsed, expectedId = null) {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
     throw new SpireError("ARCHIVE_CORRUPT", "Investigation record must be a JSON object.");
   }

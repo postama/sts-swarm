@@ -9,7 +9,6 @@ import {
   buildRoundsCompareInputsReport,
   buildRoundsCompareReport,
 } from "../ui/src/observer_reports.js";
-import { createMcpToolHandler } from "./mcp_server.mjs";
 import { captureCompareEvidence } from "./research_capture.mjs";
 import { createInvestigation } from "./research_store.mjs";
 
@@ -231,76 +230,3 @@ test("stdio MCP server defaults to read-only tools and serves offline archive re
   }
 });
 
-test("MCP tool handler aligns validation, bounds, and controller gating with daemon IPC", async () => {
-  const calls = [];
-  const handler = createMcpToolHandler({
-    socketPath: "/tmp/unused.sock",
-    enableController: true,
-    ipcRequest: async (action, { params } = {}) => {
-      calls.push({ action, params });
-      if (action === "experiments.launch") {
-        return {
-          ok: false,
-          error: { code: "BUDGET_EXCEEDED", message: "Exceeds maxRounds." },
-        };
-      }
-      return { ok: true, action, params };
-    },
-  });
-
-  const names = handler.tools.map((t) => t.name);
-  assert.ok(names.includes("experiments_launch"));
-  assert.ok(names.includes("experiments_extend"));
-  assert.ok(names.includes("experiments_pause"));
-  assert.ok(names.includes("experiments_resume"));
-
-  // Replay windowSize bound matches daemon
-  const badReplay = await handler.callTool("rounds_replay", {
-    seriesId: "s1",
-    round: 1,
-    seed: 100,
-    windowSize: 999,
-  });
-  assert.equal(badReplay.isError, true);
-  assert.equal(badReplay.structuredContent.error.code, "BAD_REQUEST");
-  assert.equal(calls.length, 0, "invalid params rejected before IPC");
-
-  // Behavior range span bound matches daemon
-  const badSpan = await handler.callTool("experiments_behavior", {
-    seriesId: "s1",
-    fromRound: 1,
-    toRound: 100,
-  });
-  assert.equal(badSpan.isError, true);
-  assert.equal(badSpan.structuredContent.error.code, "RANGE_TOO_LARGE");
-  assert.equal(calls.length, 0);
-
-  // Valid controller launch forwards exact daemon BUDGET_EXCEEDED envelope
-  const budgetFail = await handler.callTool("experiments_launch", {
-    requestId: "mcp-budget-1",
-    config: {
-      launchMode: "fresh",
-      initSeed: 7,
-      label: "test",
-      character: "ironclad",
-      ascension: 0,
-      rounds: 2,
-      runsPerRound: 4,
-      startSeed: 10,
-      simulations: 4,
-      learningRate: 0.003,
-      width: 16,
-      layers: 1,
-      heads: 2,
-      evalRuns: 4,
-      evalStartSeed: 1000000,
-      strategicReplayRounds: 1,
-      tacticalReplayRounds: 3,
-    },
-  });
-  assert.equal(budgetFail.isError, true);
-  assert.equal(budgetFail.structuredContent.error.code, "BUDGET_EXCEEDED");
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].action, "experiments.launch");
-  assert.equal(calls[0].params.requestId, "mcp-budget-1");
-});

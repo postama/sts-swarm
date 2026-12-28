@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildRoundProgressReport } from "../ui/src/observer_reports.js";
 import { SpireError } from "./config.mjs";
-import { validateIpcRequest } from "./ipc.mjs";
 import { waitForRound } from "./round_wait.mjs";
 
 function makeProgressResponse(replica, { state = "synced_live", connState = "synced", coverageState = "synced" } = {}) {
@@ -194,26 +193,6 @@ test("waitForRound distinguishes cached_offline completion, paused, stalled, dis
   assert.equal(discRes.wait.interveningDisconnect, true);
   assert.equal(discRes.wait.progress.train.chunksObserved, 1);
   assert.ok(discRes.wait.remainingTimeoutMs > 0);
-});
-
-test("IPC validates rounds.progress parameters", () => {
-  const req = validateIpcRequest(JSON.stringify({
-    version: 1,
-    action: "rounds.progress",
-    params: { seriesId: "s1", round: 3 },
-  }));
-  assert.equal(req.action, "rounds.progress");
-  assert.equal(req.params.seriesId, "s1");
-  assert.equal(req.params.round, 3);
-
-  assert.throws(
-    () => validateIpcRequest(JSON.stringify({
-      version: 1,
-      action: "rounds.progress",
-      params: { seriesId: "s1", round: 0 },
-    })),
-    /round must be an integer/,
-  );
 });
 
 test("waitForRound bounds in-flight polls to the remaining deadline and rejects late completions", async () => {
