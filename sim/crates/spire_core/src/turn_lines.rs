@@ -383,6 +383,10 @@ pub fn enumerate_turn_lines(
         if entry.next >= entry.representatives.len() {
             continue;
         }
+        if entry.depth >= config.max_depth {
+            search.stats.truncated = true;
+            continue;
+        }
         if search.stats.transitions >= config.max_transitions
             || search.lines.len() >= config.max_lines
         {
@@ -488,17 +492,30 @@ impl TurnEnumerator<'_> {
             if self.lines.is_empty() && !discard_nodes.is_empty() {
                 let first = self.prepare_cleanup(depth, discard_nodes.remove(0))?;
                 let mut first = first;
+                let mut baseline_routed = Vec::new();
                 if let Some(&rep_ix) = first.representatives.first() {
                     self.stats.states_expanded += 1;
                     first.expanded = true;
                     first.next = 1;
-                    self.collapse_discard_rep(&first.node, &first.pairs, rep_ix, &mut next)?;
+                    self.collapse_discard_rep(
+                        &first.node,
+                        &first.pairs,
+                        rep_ix,
+                        &mut baseline_routed,
+                    )?;
                 }
                 if first.next < first.representatives.len() {
                     deferred_cleanup.push(first);
                 }
                 for node in discard_nodes {
                     deferred_cleanup.push(self.prepare_cleanup(depth, node)?);
+                }
+                if !baseline_routed.is_empty() {
+                    if depth + 1 >= self.config.max_depth {
+                        self.stats.truncated = true;
+                    } else {
+                        self.expand_active_layers(baseline_routed, depth + 1, deferred_cleanup)?;
+                    }
                 }
             } else {
                 for node in discard_nodes {
@@ -934,6 +951,238 @@ mod tests {
             "stats={:?}",
             result.stats
         );
+    }
+
+    #[test]
+    fn trigger_condition_copy_reference_preserves_distinct_attack_afterstates() {
+        let catalog = bg_catalog().clone();
+        let (mut combat, _) =
+            courier_combat_fixture(&catalog, &["BGStrike_R", "BGStrike_R"], 10, None);
+        let enemy_id = combat.enemy_order[0].clone();
+        let mut enemy = combat.state.actor(&enemy_id).unwrap().clone();
+        enemy.hp = 20;
+        enemy.max_hp = 20;
+        combat.state.put_actor(&enemy_id, enemy).unwrap();
+        combat.state.actor_mut(&combat.player).unwrap().energy = 1;
+        let trigger = crate::events::simple_trigger(
+            EventType::CardPlayed,
+            crate::ast::RuntimeRule::Ast(crate::ast::Rule::Effect(crate::ast::Effect {
+                op: "gain_block".to_owned(),
+                target: crate::ast::EffectTarget::Target(Target::Id(combat.player.clone())),
+                amount: crate::ast::Quantity::literal("block", 8),
+                source: None,
+            })),
+            None,
+            None,
+        );
+        let mut trigger = trigger;
+        trigger.condition = crate::ast::Condition::CardIn(
+            Target::Id(combat.player.clone()),
+            crate::ast::CardRef::Copy("c2".to_owned()),
+            "hand".to_owned(),
+        );
+        combat
+            .state
+            .reactions
+            .triggers
+            .insert("copy_cond".into(), trigger);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(!result.stats.truncated, "stats={:?}", result.stats);
+        let attacks = result
+            .lines
+            .iter()
+            .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+            .filter(|line| {
+                line.actions
+                    .iter()
+                    .any(|action| matches!(action, CombatActionRef::Play(_)))
+            })
+            .map(|line| {
+                (
+                    line.combat.state.actor(&combat.player).unwrap().hp,
+                    line.combat.state.actor(&combat.player).unwrap().block,
+                )
+            })
+            .collect::<HashSet<_>>();
+        assert!(attacks.contains(&(10, 0)), "afterstates={attacks:?}");
+        assert!(attacks.contains(&(6, 0)), "afterstates={attacks:?}");
+    }
+
+    #[test]
+    fn initial_cleanup_baseline_reaction_finishes_before_active_siblings() {
+        let catalog = bg_catalog().clone();
+        let mut combat = catalog_play_combat(&["BGStrike_R"], &[], &[("e", 20, 0)]);
+        combat.state.reactions.triggers.insert(
+            "end_block".into(),
+            crate::events::simple_trigger(
+                EventType::EnemyTurnEnd,
+                crate::ast::RuntimeRule::Ast(crate::ast::Rule::Effect(crate::ast::Effect {
+                    op: "gain_block".to_owned(),
+                    target: crate::ast::EffectTarget::Target(Target::Id(combat.player.clone())),
+                    amount: crate::ast::Quantity::literal("block", 1),
+                    source: None,
+                })),
+                None,
+                None,
+            ),
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let at_four = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_transitions: 4,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(
+            at_four
+                .lines
+                .iter()
+                .any(|line| line.boundary == TurnLineBoundary::TurnComplete),
+            "stats={:?}",
+            at_four.stats
+        );
+        let at_six = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_transitions: 6,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(
+            at_six
+                .lines
+                .iter()
+                .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+                .count(),
+            2,
+            "stats={:?}",
+            at_six.stats
+        );
+        assert!(!at_six.stats.truncated, "stats={:?}", at_six.stats);
+
+        let mut six_card = catalog_play_combat(
+            &[
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGBash",
+                "BGCleave",
+                "BGTwin Strike",
+                "BGBody Slam",
+            ],
+            &[],
+            &[("e", 20, 0)],
+        );
+        six_card.state.reactions.triggers = combat.state.reactions.triggers.clone();
+        let at_forty = enumerate_turn_lines(
+            &six_card,
+            &[],
+            &TurnLineConfig {
+                max_transitions: 40,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(
+            at_forty
+                .lines
+                .iter()
+                .any(|line| line.boundary == TurnLineBoundary::TurnComplete),
+            "stats={:?}",
+            at_forty.stats
+        );
+
+        let mut lethal = catalog_play_combat(
+            &[
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGBash",
+                "BGCleave",
+                "BGTwin Strike",
+                "BGBody Slam",
+            ],
+            &[],
+            &[("e", 4, 0)],
+        );
+        lethal.state.reactions.triggers = combat.state.reactions.triggers.clone();
+        let lethal_result = enumerate_turn_lines(
+            &lethal,
+            &[],
+            &TurnLineConfig {
+                max_transitions: 120,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(
+            lethal_result
+                .lines
+                .iter()
+                .any(|line| line.boundary == TurnLineBoundary::Terminal(Outcome::Won)),
+            "stats={:?}",
+            lethal_result.stats
+        );
+    }
+
+    #[test]
+    fn beam_one_prunes_nested_enemy_turn_reaction_choice() {
+        let catalog = bg_catalog().clone();
+        let (mut combat, _) = courier_combat_fixture(
+            &catalog,
+            &["BGStrike_R", "BGDefend_R", "BGStrike_R"],
+            10,
+            None,
+        );
+        let effect = |amount| {
+            crate::ast::Rule::Effect(crate::ast::Effect {
+                op: "gain_block".to_owned(),
+                target: crate::ast::EffectTarget::Target(Target::Id(combat.player.clone())),
+                amount: crate::ast::Quantity::literal("block", amount),
+                source: None,
+            })
+        };
+        let nested = || {
+            crate::ast::Rule::ChooseOption(crate::ast::ChooseOption {
+                owner: Target::Id(combat.player.clone()),
+                options: vec![effect(1), effect(2), effect(3)],
+            })
+        };
+        let reaction = crate::ast::Rule::ChooseOption(crate::ast::ChooseOption {
+            owner: Target::Id(combat.player.clone()),
+            options: vec![nested(), nested(), nested()],
+        });
+        combat.state.reactions.triggers.insert(
+            "nested_choice".into(),
+            crate::events::simple_trigger(
+                EventType::EnemyTurnEnd,
+                crate::ast::RuntimeRule::Ast(reaction),
+                None,
+                None,
+            ),
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                beam_width: 1,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(result.stats.beam_pruned > 0, "stats={:?}", result.stats);
+        assert!(result.stats.truncated, "stats={:?}", result.stats);
     }
 
     #[test]
