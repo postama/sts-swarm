@@ -140,6 +140,7 @@ defmodule SpireSwarm.Replica do
       authority: Keyword.get(opts, :authority),
       engine_version: Keyword.get(opts, :engine_version, EngineVersion.version()),
       manifests: %{},
+      gradient_batches: %{},
       results_tab: results_tab,
       emit: Keyword.get(opts, :emit, fn _ -> :ok end)
     }
@@ -155,7 +156,8 @@ defmodule SpireSwarm.Replica do
       state
       | authority: authority,
         engine_version: engine_version,
-        manifests: %{}
+        manifests: %{},
+        gradient_batches: %{}
     }
 
     {:reply, :ok, next}
@@ -166,8 +168,16 @@ defmodule SpireSwarm.Replica do
       Enum.map_reduce(messages, {state, []}, fn {message, now_ms}, {current, changes} ->
         case do_apply(current, message, now_ms) do
           {:ok, outcome, updated} ->
+            if outcome == :applied and message["type"] == "gradient_batch" and source != "learner" do
+              state.emit.(%{"event" => "gradient_batch_ready", "manifest_id" => message["id"]})
+            end
+
             change =
-              if outcome != :duplicate or source in ["live", "scheduler"] do
+              if not Map.has_key?(
+                   updated.gradient_batches,
+                   message["manifest_id"] || message["id"]
+                 ) and
+                   (outcome != :duplicate or source in ["live", "scheduler"]) do
                 project_change(current, updated, outcome, message, now_ms)
               end
 
@@ -211,11 +221,11 @@ defmodule SpireSwarm.Replica do
 
   def handle_call({:available?, manifest_id, chunk_index, now_ms}, _from, state) do
     available =
-      case Map.fetch(state.manifests, manifest_id) do
-        {:ok, entry} ->
+      case work_entry(state, manifest_id) do
+        %Entry{} = entry ->
           chunk_available?(entry, state.results_tab, manifest_id, chunk_index, now_ms)
 
-        :error ->
+        nil ->
           false
       end
 
@@ -224,13 +234,13 @@ defmodule SpireSwarm.Replica do
 
   def handle_call({:leases, manifest_id, now_ms}, _from, state) do
     active =
-      case Map.fetch(state.manifests, manifest_id) do
-        {:ok, entry} ->
+      case work_entry(state, manifest_id) do
+        %Entry{} = entry ->
           entry.leases
           |> Map.values()
           |> Enum.filter(fn %{"expires_at" => expires_at} -> expires_at > now_ms end)
 
-        :error ->
+        nil ->
           []
       end
 
@@ -281,7 +291,7 @@ defmodule SpireSwarm.Replica do
 
   def handle_call({:list_active_manifest_summaries, engine_version}, _from, state) do
     summaries =
-      for {_id, entry} <- state.manifests,
+      for entry <- work_entries(state),
           entry.lifecycle["status"] in ["active", "paused"],
           entry.manifest["engine_version"] == engine_version,
           entry.result_count < entry.manifest["chunk_count"] or
@@ -306,7 +316,9 @@ defmodule SpireSwarm.Replica do
 
   def handle_call({:next_lease_expiry, engine_version, model_ready_ids, now_ms}, _from, state) do
     next_expiry =
-      Enum.reduce(state.manifests, nil, fn {id, entry}, best ->
+      Enum.reduce(work_entries(state), nil, fn entry, best ->
+        id = entry.manifest["id"]
+
         if entry.lifecycle["status"] == "active" and
              entry.manifest["engine_version"] == engine_version and
              Map.has_key?(model_ready_ids, id) and
@@ -330,8 +342,8 @@ defmodule SpireSwarm.Replica do
         state
       ) do
     reply =
-      case Map.fetch(state.manifests, manifest_id) do
-        {:ok, entry} ->
+      case work_entry(state, manifest_id) do
+        %Entry{} = entry ->
           chunk_count = entry.manifest["chunk_count"]
 
           Enum.reduce_while(0..(chunk_count - 1), nil, fn index, fallback ->
@@ -358,7 +370,7 @@ defmodule SpireSwarm.Replica do
             end
           end)
 
-        :error ->
+        nil ->
           nil
       end
 
@@ -383,6 +395,19 @@ defmodule SpireSwarm.Replica do
   end
 
   # Project only the fields changed by an accepted transition. Results stay in ETS.
+  @impl true
+  def handle_info({:expire_gradient_batch, id, expires_at}, state) do
+    case state.gradient_batches[id] do
+      %Entry{manifest: %{"expires_at" => ^expires_at}} ->
+        :ets.delete(state.results_tab, {id, 0})
+        state.emit.(%{"event" => "gradient_batch_expired", "manifest_id" => id})
+        {:noreply, %{state | gradient_batches: Map.delete(state.gradient_batches, id)}}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   defp project_change(_prior, _next, :duplicate, %{"type" => "result"} = message, now_ms),
     do: %{"message" => message, "duplicate" => true, "received_at" => now_ms}
 
@@ -430,6 +455,8 @@ defmodule SpireSwarm.Replica do
         "lifecycle" -> apply_lifecycle(state, valid)
         "claim" -> apply_claim(state, valid, now_ms)
         "result" -> apply_result(state, valid)
+        "gradient_batch" -> apply_gradient_batch(state, valid, now_ms)
+        "gradient_result" -> apply_gradient_result(state, valid, now_ms)
         "training" -> apply_training(state, valid)
         _ -> {:error, :invalid_message}
       end
@@ -506,11 +533,11 @@ defmodule SpireSwarm.Replica do
   defp apply_claim(state, claim, now_ms) do
     id = claim["manifest_id"]
 
-    case Map.fetch(state.manifests, id) do
-      :error ->
+    case work_entry(state, id) do
+      nil ->
         {:ok, :ignored, state}
 
-      {:ok, entry} ->
+      %Entry{} = entry ->
         index = claim["chunk_index"]
 
         cond do
@@ -524,9 +551,13 @@ defmodule SpireSwarm.Replica do
 
           true ->
             expires_at = now_ms + claim["ttl_ms"]
-            prior_expires_at = get_in(entry.leases, [index, "expires_at"])
+            prior = entry.leases[index]
+            prior_expires_at = prior && prior["expires_at"]
 
-            if is_integer(prior_expires_at) and expires_at <= prior_expires_at do
+            if is_integer(prior_expires_at) and
+                 (expires_at <= prior_expires_at or
+                    (entry.manifest["phase"] == "gradient" and now_ms < prior_expires_at and
+                       claim["peer_id"] != prior["peer_id"])) do
               {:ok, :duplicate, state}
             else
               lease = Map.put(claim, "expires_at", expires_at)
@@ -539,7 +570,7 @@ defmodule SpireSwarm.Replica do
                 end
 
               updated = %{entry | leases: Map.put(pruned_leases, index, lease)}
-              {:ok, :applied, put_in(state.manifests[id], updated)}
+              {:ok, :applied, put_work_entry(state, id, updated)}
             end
         end
     end
@@ -619,8 +650,100 @@ defmodule SpireSwarm.Replica do
       end
 
     updated = %{entry | reissue_chunks: reissue_chunks, leases: leases}
-    {:ok, outcome, put_in(state.manifests[id], updated)}
+    {:ok, outcome, put_work_entry(state, id, updated)}
   end
+
+  defp apply_gradient_batch(state, batch, now_ms) do
+    id = batch["id"]
+    expires_at = batch["expires_at"]
+    remaining = expires_at - now_ms
+
+    with :ok <- Protocol.verify_admin(batch, state.authority),
+         true <-
+           remaining > 0 and remaining <= Protocol.gradient_batch_ms() + Protocol.max_lease_ms(),
+         false <- Map.has_key?(state.gradient_batches, id),
+         %Entry{} = parent <- gradient_parent(state, batch) do
+      manifest =
+        Map.merge(batch, %{
+          "series_id" => parent.manifest["series_id"],
+          "engine_version" => parent.manifest["engine_version"],
+          "phase" => "gradient",
+          "chunk_count" => 1
+        })
+
+      entry = %Entry{manifest: manifest, lifecycle: parent.lifecycle}
+      Process.send_after(self(), {:expire_gradient_batch, id, expires_at}, remaining)
+      {:ok, :applied, put_in(state.gradient_batches[id], entry)}
+    else
+      {:error, reason} -> {:error, reason}
+      _ -> {:ok, :ignored, state}
+    end
+  end
+
+  defp apply_gradient_result(state, result, now_ms) do
+    id = result["manifest_id"]
+    peer = result["peer_id"]
+
+    case work_entry(state, id) do
+      %Entry{
+        manifest: %{"phase" => "gradient", "expires_at" => deadline},
+        result_count: 0,
+        leases: %{0 => %{"peer_id" => ^peer, "expires_at" => expiry}}
+      } = entry
+      when now_ms < deadline and now_ms < expiry ->
+        outcome = store_result(state, %{entry | result_count: 1}, result, :applied)
+
+        state.emit.(%{
+          "event" => "gradient_result_ready",
+          "manifest_id" => id,
+          "digest" => result["digest"]
+        })
+
+        outcome
+
+      _ ->
+        {:ok, :ignored, state}
+    end
+  end
+
+  defp gradient_parent(state, %{"parent_id" => id, "parent_revision" => revision}) do
+    case state.manifests[id] do
+      %Entry{
+        manifest: %{"phase" => "train", "chunk_count" => count},
+        lifecycle: %{"status" => "active", "revision" => ^revision},
+        training: nil,
+        result_count: result_count,
+        reissue_chunks: reissues
+      } = parent
+      when result_count == count ->
+        if MapSet.size(reissues) == 0, do: parent
+
+      _ ->
+        nil
+    end
+  end
+
+  defp work_entries(state) do
+    Map.values(state.manifests) ++
+      Enum.flat_map(state.gradient_batches, fn {_id, entry} ->
+        if gradient_parent(state, entry.manifest), do: [entry], else: []
+      end)
+  end
+
+  defp work_entry(state, id) do
+    case state.gradient_batches[id] do
+      nil ->
+        state.manifests[id]
+
+      entry ->
+        if gradient_parent(state, entry.manifest), do: entry
+    end
+  end
+
+  defp put_work_entry(state, id, %Entry{manifest: %{"phase" => "gradient"}} = entry),
+    do: put_in(state.gradient_batches[id], entry)
+
+  defp put_work_entry(state, id, entry), do: put_in(state.manifests[id], entry)
 
   defp apply_training(state, report) do
     id = report["manifest_id"]

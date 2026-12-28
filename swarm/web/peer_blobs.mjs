@@ -7,6 +7,7 @@ const blobCoordinatorTarget = "spire_swarm_blob_coordinator";
 export class PeerBlobs {
   #sending = new Map();
   #transfers = new Map();
+  #transient = new Map();
   #shutdown = new AbortController();
   #closed = false;
   #unsubscribe;
@@ -54,6 +55,23 @@ export class PeerBlobs {
       }
     }
     return counts;
+  }
+
+  openTransient(id) {
+    const controller = new AbortController();
+    const entry = { controller };
+    this.#transient.set(id, entry);
+
+    return {
+      signal: controller.signal,
+      offer: (digest, bytes) => Object.assign(entry, { digest, bytes }),
+      close: () => this.closeTransient(id),
+    };
+  }
+
+  closeTransient(id) {
+    this.#transient.get(id)?.controller.abort(new Error("Gradient batch expired"));
+    this.#transient.delete(id);
   }
 
   async get(digest, { startTimeoutMs = transferTimeout, signal, kind = "background", onProgress } = {}) {
@@ -131,12 +149,13 @@ export class PeerBlobs {
     if (message.type !== "blob_request" && message.type !== "blob_part") return;
     if (message.type === "blob_request") {
       const { digest } = message;
-      if (!this.known(digest)) return;
+      const transient = [...this.#transient.values()].find((entry) => entry.digest === digest);
+      if (!transient && !this.known(digest)) return;
       const queue = this.#sending.get(peer.remoteId) ?? new Set();
       if (queue.has(digest) || queue.size >= 4) return;
       this.#sending.set(peer.remoteId, queue);
       queue.add(digest);
-      void this.#send(peer.channel, digest)
+      void this.#send(peer.channel, digest, transient?.bytes)
         .catch((error) => console.warn("Peer blob send failed", error))
         .finally(() => queue.delete(digest));
       return;
@@ -198,8 +217,8 @@ export class PeerBlobs {
     if (current()) void this.controlVm.cast(blobCoordinatorTarget, ["complete", digest]);
   }
 
-  async #send(channel, digest) {
-    const blob = await this.local.getBlob(digest);
+  async #send(channel, digest, transient) {
+    const blob = transient ?? await this.local.getBlob(digest);
     if (!blob) return;
     const bytes = new Uint8Array(blob);
     const parts = Math.ceil(bytes.length / blobPartBytes);
@@ -243,6 +262,7 @@ export class PeerBlobs {
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
     this.#shutdown.abort(new Error("Peer transfers closed"));
+    for (const id of this.#transient.keys()) this.closeTransient(id);
     this.#transfers.clear();
     void this.controlVm.call(blobCoordinatorTarget, ["reset"]).catch(() => {});
   }

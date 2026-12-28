@@ -683,17 +683,23 @@ defmodule SpireSwarm.Mesh do
           %{state | rejected: state.rejected + 1}
         end
 
-      _replica_message ->
-        case Replica.apply_message(state.replica, message, received_at) do
-          {:ok, outcome} when outcome in [:applied, :reissued] ->
-            if message["type"] != "claim", do: do_broadcast(state, message, remote_id)
-            state
+      type ->
+        direct? = type in ["claim", "gradient_result"]
 
-          {:ok, _outcome} ->
-            state
+        if direct? and message["peer_id"] != remote_id do
+          %{state | rejected: state.rejected + 1}
+        else
+          case Replica.apply_message(state.replica, message, received_at) do
+            {:ok, outcome} when outcome in [:applied, :reissued] ->
+              if not direct?, do: do_broadcast(state, message, remote_id)
+              state
 
-          {:error, _reason} ->
-            %{state | rejected: state.rejected + 1}
+            {:ok, _outcome} ->
+              state
+
+            {:error, _reason} ->
+              %{state | rejected: state.rejected + 1}
+          end
         end
     end
   end

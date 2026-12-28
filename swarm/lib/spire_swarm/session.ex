@@ -195,7 +195,8 @@ defmodule SpireSwarm.Session do
       applying_sync: false,
       busy: false,
       learner_job: nil,
-      learner_sequence: 0,
+      gradient_waiter: nil,
+      has_compute_peers: false,
       has_ready_peers: false,
       offered_blobs: MapSet.new(),
       trained_rounds: %{},
@@ -249,7 +250,6 @@ defmodule SpireSwarm.Session do
         reissue_deadline_ms,
         reissue_cooldown_ms
       )
-      |> Map.put(:learner_sequence, state.learner_sequence)
       |> Map.put(:can_sign, can_sign)
       |> Map.put(:authorized_series, authorized_series)
       |> Map.put(:paused_series, paused_series)
@@ -292,7 +292,6 @@ defmodule SpireSwarm.Session do
         state.reissue_deadline_ms,
         state.reissue_cooldown_ms
       )
-      |> Map.put(:learner_sequence, state.learner_sequence)
       |> Map.put(:can_sign, state.can_sign)
       |> Map.put(:authorized_series, state.authorized_series)
       |> Map.put(:paused_series, state.paused_series)
@@ -389,6 +388,44 @@ defmodule SpireSwarm.Session do
     {:reply, allowed?, state}
   end
 
+  def handle_call(["plan_gradient_batch", job_id, id, digest], _from, state) do
+    %{learner_job: job, gradient_waiter: waiter} = state
+
+    if waiter == nil and state.has_compute_peers and training_job?(state, job_id) do
+      {:reply,
+       %{
+         "id" => id,
+         "parent_id" => job.manifest_id,
+         "parent_revision" => job.revision,
+         "input_digest" => digest,
+         "expires_at" => System.system_time(:millisecond) + Protocol.gradient_batch_ms()
+       }, state}
+    else
+      {:reply, nil, state}
+    end
+  end
+
+  def handle_call(["run_gradient_batch", job_id, batch], from, state) do
+    %{learner_job: job, gradient_waiter: waiter} = state
+
+    with true <- waiter == nil and training_job?(state, job_id),
+         true <-
+           batch["type"] == "gradient_batch" and batch["parent_id"] == job.manifest_id and
+             batch["parent_revision"] == job.revision,
+         {:ok, :applied} <-
+           Replica.apply_message(
+             state.replica,
+             batch,
+             System.system_time(:millisecond),
+             "learner"
+           ) do
+      state.emit_fun.(%{"event" => "session_gradient_batch", "message" => batch})
+      {:noreply, %{state | gradient_waiter: %{id: batch["id"], from: from}}}
+    else
+      _ -> {:reply, nil, state}
+    end
+  end
+
   def handle_call(["has_offered_blob", digest], _from, state) do
     {:reply, MapSet.member?(state.offered_blobs, digest), state}
   end
@@ -415,6 +452,7 @@ defmodule SpireSwarm.Session do
       |> maybe_put_flag(:applying_sync, flags, "applying_sync")
       |> maybe_put_flag(:busy, flags, "busy")
       |> maybe_put_flag(:has_ready_peers, flags, "has_ready_peers")
+      |> maybe_put_flag(:has_compute_peers, flags, "has_compute_peers")
 
     {:noreply, next}
   end
@@ -494,6 +532,17 @@ defmodule SpireSwarm.Session do
     {:noreply, next}
   end
 
+  def handle_cast({:gradient_event, %{"manifest_id" => id} = event}, state) do
+    case state.gradient_waiter do
+      %{id: ^id, from: from} ->
+        GenServer.reply(from, event["digest"])
+        {:noreply, %{state | gradient_waiter: nil}}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   # JS-friendly list casts via Popcorn.Proxy
   def handle_cast(["set_flags", flags], state), do: handle_cast({:set_flags, flags}, state)
   def handle_cast(["on_peer_ready"], state), do: handle_cast(:on_peer_ready, state)
@@ -504,7 +553,8 @@ defmodule SpireSwarm.Session do
   def handle_cast(["learner_job_done", job_id, outcome, now_ms], state) do
     case state.learner_job do
       %{job_id: ^job_id, manifest_id: id} ->
-        state = %{state | learner_job: nil}
+        if state.gradient_waiter, do: GenServer.reply(state.gradient_waiter.from, nil)
+        state = %{state | learner_job: nil, gradient_waiter: nil}
 
         next =
           case outcome do
@@ -810,21 +860,21 @@ defmodule SpireSwarm.Session do
           end
 
         if job do
-          job_id = acc.learner_sequence + 1
+          job_id = System.unique_integer([:positive, :monotonic])
 
           action =
             Map.merge(job, %{
               "event" => "session_advance",
               "manifest_id" => id,
-              "job_id" => job_id
+              "job_id" => job_id,
+              "remote_gradients" => acc.has_compute_peers
             })
 
           acc.emit_fun.(action)
 
           next = %{
             acc
-            | learner_sequence: job_id,
-              learner_job: %{
+            | learner_job: %{
                 job_id: job_id,
                 manifest_id: id,
                 revision: summary.lifecycle["revision"],
@@ -889,6 +939,16 @@ defmodule SpireSwarm.Session do
             %{"target_id" => target} ->
               summary.training != nil and Replica.get_manifest_meta(state.replica, target) == nil
           end
+
+      _ ->
+        false
+    end
+  end
+
+  defp training_job?(state, id) do
+    case state.learner_job do
+      %{job_id: ^id, publishing: false, work: %{"kind" => "train"}} = job ->
+        learner_publishable?(state, job)
 
       _ ->
         false

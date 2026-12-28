@@ -4,7 +4,8 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
-import { evalId, finalEvalId, pinAuthority, roundId, signAdmin, validRoom } from "../../web/protocol.mjs";
+import { blobPartBytes, evalId, finalEvalId, maxBlobParts, pinAuthority, roundId, signAdmin, toHex, validRoom } from "../../web/protocol.mjs";
+import { sha256 } from "../../web/blobs.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials, strictRoomCredentials } from "./authority.js";
 import {
   compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue, planFinalReconciliation,
@@ -335,6 +336,10 @@ export function createSession(onChange, { mode = "app" } = {}) {
     if (closed || controlFailure || !payload || typeof payload !== "object") return;
     if (payload.event === "replica_changes") {
       if (!clearingCache) projectReplicaChanges(payload);
+    } else if (payload.event === "session_gradient_batch") {
+      mesh?.broadcast(payload.message);
+    } else if (payload.event === "gradient_batch_expired") {
+      peerBlobs?.closeTransient(payload.manifest_id);
     } else if (payload.event === "session_prune_blobs") {
       void handlePruneBlobs(payload.digests ?? []);
     } else if (payload.event === "session_prefetch") {
@@ -958,6 +963,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         count, peerId, runs, room: () => computeEngine && !locked && !clearingCache ? mesh : undefined,
         controlVm,
         localStore,
+        peerBlobs,
         expectedEngineVersion: loadedVersion,
         flushResults: () => projectionWork,
         onChange: notify,
@@ -1620,7 +1626,7 @@ function recordMatchesBody(record, type, body) {
     });
   }
 
-  function train(model, chunks, manifest, onProgress) {
+  function train(model, chunks, manifest, onProgress, requestGradient) {
     if (observer || !credentials) return Promise.reject(new Error("Observer mode cannot run training."));
     const { start_seed: seed, round, engine_version: manifestEngine } = manifest;
     if (!manifestEngine || manifestEngine !== engineVersion) {
@@ -1633,7 +1639,12 @@ function recordMatchesBody(record, type, body) {
       worker.onerror = (event) => reject(new Error(event.message || `Failed to load pinned trainer ${pinnedUrl}`));
       worker.onmessageerror = () => reject(new Error("Invalid self-play training response"));
       worker.onmessage = ({ data }) => {
-        if (data.epoch) {
+        if (data.gradientPort && requestGradient) {
+          void requestGradient(data.bytes).then((bytes) => {
+            data.gradientPort.postMessage(bytes, bytes ? [bytes] : []);
+          }).catch(() => data.gradientPort.postMessage(null))
+            .finally(() => data.gradientPort.close());
+        } else if (data.epoch) {
           onProgress(`Training Round ${round} → ${data.brain} epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`);
         } else if (data.error) {
           reject(new Error(data.error));
@@ -1647,7 +1658,10 @@ function recordMatchesBody(record, type, body) {
         }
       };
       const modelCopy = new Uint8Array(model).slice().buffer;
-      worker.postMessage({ model: modelCopy, chunks, seed, manifest, expectedEngineVersion: manifestEngine }, [
+      worker.postMessage({
+        model: modelCopy, chunks, seed, manifest, expectedEngineVersion: manifestEngine,
+        remoteGradients: Boolean(requestGradient),
+      }, [
         modelCopy, ...chunks.map(({ bytes }) => bytes.buffer),
       ]);
     }).finally(() => {
@@ -1656,7 +1670,30 @@ function recordMatchesBody(record, type, body) {
     });
   }
 
-  async function executeLearnerJob({ job_id: jobId, kind, replay_ids: replayIds, target_id: targetId }, run) {
+  async function requestGradientBatch(vm, jobId, bytes) {
+    if (bytes.byteLength > blobPartBytes * maxBlobParts) return null;
+    const id = toHex(crypto.getRandomValues(new Uint8Array(32)));
+    const digest = await sha256(bytes);
+    const body = await vm.call(sessionTarget, ["plan_gradient_batch", jobId, id, digest]);
+    if (!body) return null;
+    const scope = peerBlobs.openTransient(id);
+    scope.offer(digest, bytes);
+    try {
+      const batch = await signAdmin("gradient_batch", body, authority.room, credentials.privateKey);
+      const output = await vm.call(sessionTarget, ["run_gradient_batch", jobId, batch], {
+        timeoutMs: Math.max(5000, body.expires_at - Date.now() + 5000),
+      });
+      if (!output) return null;
+      const result = await peerBlobs.get(output, { kind: "gradient", signal: scope.signal });
+      return result instanceof ArrayBuffer ? result.slice(0) : result.slice().buffer;
+    } finally {
+      scope.close();
+    }
+  }
+
+  async function executeLearnerJob({
+    job_id: jobId, kind, replay_ids: replayIds, target_id: targetId, remote_gradients: remoteGradients,
+  }, run) {
     const vm = controlVm;
     let outcome = {};
     try {
@@ -1688,11 +1725,13 @@ function recordMatchesBody(record, type, body) {
             chunks.push({ bytes: copy, manifest: previous.manifest, result });
           }
         }
-        const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, manifest, (status) => {
+        const progress = (status) => {
           if (learnerView?.jobId !== jobId) return;
           learnerView.status = status;
           notify();
-        });
+        };
+        const requestGradient = remoteGradients ? (bytes) => requestGradientBatch(vm, jobId, bytes) : undefined;
+        const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, manifest, progress, requestGradient);
         if (closed || vm !== controlVm) return;
         body = {
           ...report,

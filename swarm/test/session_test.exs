@@ -229,6 +229,47 @@ defmodule SpireSwarm.SessionTest do
     assert %{"kind" => "eval", "manifest_id" => ^id} = learner_job(fourth, 4_000)
   end
 
+  test "only the active learner requests a gradient and expiry releases its caller" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    test_pid = self()
+
+    {:ok, session} =
+      Session.start_link(
+        name: nil,
+        replica: replica,
+        emit_fun: fn event -> send(test_pid, {:session_event, event}) end
+      )
+
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+    Session.set_flags(session, %{has_compute_peers: true})
+    manifest = sign_manifest(priv, "s1", 1, 1, "1")
+    id = manifest["id"]
+    assert {:ok, :applied} = Replica.apply_message(replica, manifest)
+    assert {:ok, :applied} = Replica.apply_message(replica, sample_result(id, "a"))
+    Session.mark_model_loaded(session, id, true)
+    assert %{"job_id" => job_id, "remote_gradients" => true} = learner_job(session, 1_000)
+
+    batch_id = String.duplicate("b", 64)
+    input = String.duplicate("c", 64)
+    refute GenServer.call(session, ["plan_gradient_batch", job_id + 1, batch_id, input])
+    body = GenServer.call(session, ["plan_gradient_batch", job_id, batch_id, input])
+    assert %{"parent_id" => ^id, "parent_revision" => 0, "input_digest" => ^input} = body
+    {:ok, signed} = Protocol.sign_admin("gradient_batch", body, "main", priv)
+
+    waiting =
+      Task.async(fn -> GenServer.call(session, ["run_gradient_batch", job_id, signed]) end)
+
+    assert_receive {:session_event, %{"event" => "session_gradient_batch", "message" => ^signed}}
+    refute GenServer.call(session, ["plan_gradient_batch", job_id, batch_id, input])
+    GenServer.cast(session, {:gradient_event, %{"manifest_id" => "other", "digest" => input}})
+    refute Task.yield(waiting, 0)
+    GenServer.cast(session, {:gradient_event, %{"manifest_id" => batch_id}})
+    assert Task.await(waiting) == nil
+    assert authorize_publication(session, %{"job_id" => job_id})
+  end
+
   test "retention pruning removes obsolete digests from pending prefetch and snapshots do not mutate state" do
     {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
     {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))

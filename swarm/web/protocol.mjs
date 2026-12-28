@@ -3,7 +3,7 @@ export const maxSeriesRounds = 200;
 export const protocolVersion = 3;
 export const maxLeaseMs = 15_000;
 const maxChunks = 1024;
-const adminTypes = ["manifest", "lifecycle", "training"];
+const adminTypes = ["manifest", "lifecycle", "training", "gradient_batch"];
 const statuses = ["active", "paused", "canceled"];
 
 const fields = {
@@ -11,6 +11,8 @@ const fields = {
   manifest: ["id", "workload", "start_seed", "chunk_size", "chunk_count", "engine_version"],
   claim: ["manifest_id", "chunk_index", "peer_id", "ttl_ms"],
   result: ["manifest_id", "chunk_index", "peer_id", "digest", "summary"],
+  gradient_batch: ["id", "parent_id", "parent_revision", "input_digest", "expires_at"],
+  gradient_result: ["manifest_id", "chunk_index", "peer_id", "digest"],
   lifecycle: ["manifest_id", "status", "revision"],
   training: ["manifest_id", "model_revision", "initial_loss", "epochs", "examples", "optimizer_steps", "completed_at"],
   blob_request: ["digest"],
@@ -62,6 +64,9 @@ const validFields = {
   claim: (m) => validChunkFields(m) && integerIn(m.ttl_ms, 1, maxLeaseMs),
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
     validSummary(m.summary) && (!Object.hasOwn(m, "reissue_revision") || positive(m.reissue_revision)),
+  gradient_batch: (m) => hex(m.id, 32) && identifier(m.parent_id) && nonnegative(m.parent_revision) &&
+    hex(m.input_digest, 32) && positive(m.expires_at),
+  gradient_result: (m) => validChunkFields(m) && m.chunk_index === 0 && hex(m.digest, 32),
   lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m) && positive(m.revision),
   training: (m) => identifier(m.manifest_id) && hex(m.model_revision, 32) &&
     positive(m.completed_at) && loss(m.initial_loss) && positive(m.examples) && positive(m.optimizer_steps) &&
