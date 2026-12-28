@@ -248,24 +248,43 @@ defmodule SpireSwarm.Control do
         _from,
         state
       ) do
-    {:reply,
-     Launch.prepare_extension(
-       series_id,
-       extra_rounds,
-       reserved_panel,
-       launch_runs(state.replica),
-       opts
-     ), state}
+    reply =
+      case Launch.prepare_extension(
+             series_id,
+             extra_rounds,
+             reserved_panel,
+             launch_runs(state.replica),
+             opts
+           ) do
+        {:ok, manifest} -> %{"ok" => true, "manifest" => manifest}
+        {:error, error} -> %{"ok" => false, "error" => error}
+      end
+
+    {:reply, reply, state}
   end
 
   def handle_call(["preview_launch", opts], _from, state) do
     opts = Map.put(opts, "experiments", launch_runs(state.replica))
-    {:reply, Launch.build_launch_preview(opts), state}
+
+    reply =
+      case Launch.build_launch_preview(opts) do
+        {:ok, preview} -> %{"ok" => true, "preview" => preview}
+        {:error, error} -> %{"ok" => false, "error" => error}
+      end
+
+    {:reply, reply, state}
   end
 
   def handle_call(["resolve_launch_proposal", opts], _from, state) do
     opts = Map.put(opts, "experiments", launch_runs(state.replica))
-    {:reply, Launch.resolve_launch_proposal(opts), state}
+
+    reply =
+      case Launch.resolve_launch_proposal(opts) do
+        {:ok, proposal} -> %{"ok" => true, "proposal" => proposal}
+        {:error, error} -> %{"ok" => false, "error" => error}
+      end
+
+    {:reply, reply, state}
   end
 
   def handle_call(["held_out_seed_coverage", config], _from, state) do

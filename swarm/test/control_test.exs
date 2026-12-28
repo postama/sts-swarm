@@ -195,14 +195,17 @@ defmodule SpireSwarm.ControlTest do
       "evalRuns" => 0
     }
 
-    assert {:ok, proposal} =
+    assert %{"ok" => true, "proposal" => proposal} =
              GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => config}])
 
     assert proposal.launchMode == "fresh"
-    assert {:ok, preview} = GenServer.call(ctrl, ["preview_launch", %{"config" => config}])
+
+    assert %{"ok" => true, "preview" => preview} =
+             GenServer.call(ctrl, ["preview_launch", %{"config" => config}])
+
     assert preview["valid"]
 
-    assert {:error, %{"code" => "INVALID_LAUNCH_CONFIG"}} =
+    assert %{"ok" => false, "error" => %{"code" => "INVALID_LAUNCH_CONFIG"}} =
              GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => %{"bad" => true}}])
 
     GenServer.stop(ctrl)
@@ -213,7 +216,7 @@ defmodule SpireSwarm.ControlTest do
     {:ok, replica} = Replica.start_link(name: nil)
     {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
 
-    assert {:error, %{"code" => "SERIES_INCOMPLETE"}} =
+    assert %{"ok" => false, "error" => %{"code" => "SERIES_INCOMPLETE"}} =
              GenServer.call(ctrl, ["prepare_extension", "missing", 1, nil, %{}])
 
     GenServer.stop(ctrl)
