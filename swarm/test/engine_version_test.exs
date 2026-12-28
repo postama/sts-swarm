@@ -13,6 +13,11 @@ defmodule SpireSwarm.EngineVersionTest do
     root = Path.expand("../..", __DIR__)
     resources = resources(root)
 
+    rust_sources =
+      Path.wildcard(Path.join(root, "sim/crates/{spire_core,spire_wasm}/src/**/*.rs"))
+
+    assert rust_sources != []
+
     simulator_files =
       ([
          "sim/Cargo.toml",
@@ -20,13 +25,8 @@ defmodule SpireSwarm.EngineVersionTest do
          "sim/data/board_game_catalog.json",
          "sim/crates/spire_core/Cargo.toml",
          "sim/crates/spire_wasm/Cargo.toml"
-       ] ++ Path.wildcard(Path.join(root, "sim/crates/{spire_core,spire_wasm}/src/**/*.rs")))
+       ] ++ rust_sources)
       |> Enum.map(&Path.relative_to(&1, root))
-
-    rust_sources =
-      Path.wildcard(Path.join(root, "sim/crates/{spire_core,spire_wasm}/src/**/*.rs"))
-
-    assert rust_sources != []
 
     assert Enum.all?(simulator_files, &MapSet.member?(resources, &1)),
            "simulator files missing from EngineVersion: #{inspect(Enum.reject(simulator_files, &MapSet.member?(resources, &1)))}"
@@ -90,8 +90,8 @@ defmodule SpireSwarm.EngineVersionTest do
         capture: :all_but_first
       )
       |> Enum.map(fn [attrs, rust_name] ->
-        case Regex.run(~r/\bjs_name\s*=\s*(?:"([^"]+)"|(\w+))/, attrs, capture: :all_but_first) do
-          [quoted, bare] -> if(quoted == "", do: bare, else: quoted)
+        case Regex.run(~r/\bjs_name\s*=\s*["']?(\w+)["']?/, attrs, capture: :all_but_first) do
+          [name] -> name
           nil -> rust_name
         end
       end)
