@@ -1681,7 +1681,7 @@ function recordMatchesBody(record, type, body) {
     try {
       const batch = await signAdmin("gradient_batch", body, authority.room, credentials.privateKey);
       const output = await vm.call(sessionTarget, ["run_gradient_batch", jobId, batch], {
-        timeoutMs: Math.max(5000, body.expires_at - Date.now() + 5000),
+        timeoutMs: body.ttl_ms + 5000,
       });
       if (!output) return null;
       const result = await peerBlobs.get(output, { kind: "gradient", signal: scope.signal });

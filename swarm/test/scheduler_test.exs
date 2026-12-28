@@ -91,7 +91,7 @@ defmodule SpireSwarm.SchedulerTest do
 
     id = String.duplicate("c", 64)
     digest = String.duplicate("d", 64)
-    now = System.system_time(:millisecond)
+    now = 1_000
 
     {:ok, batch} =
       Protocol.sign_admin(
@@ -101,13 +101,18 @@ defmodule SpireSwarm.SchedulerTest do
           "parent_id" => "s1:1",
           "parent_revision" => 0,
           "input_digest" => digest,
-          "expires_at" => now + Protocol.gradient_batch_ms()
+          "ttl_ms" => Protocol.gradient_batch_ms()
         },
         "main",
         priv
       )
 
     assert {:ok, :applied} = Replica.apply_message(replica, batch, now)
+    expires_at = now + batch["ttl_ms"]
+
+    assert [%{manifest: %{"id" => ^id, "expires_at" => ^expires_at}}] =
+             Replica.list_active_manifest_summaries(replica, "eng-1")
+
     assert Replica.manifest_count(replica) == 1
     refute Map.has_key?(Replica.inventory(replica)["manifests"], id)
 

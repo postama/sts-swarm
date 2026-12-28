@@ -591,6 +591,12 @@ defmodule SpireSwarm.Peer do
     end
   end
 
+  defp send_wire(state, %{"type" => "gradient_batch"} = batch, expires_at)
+       when is_integer(expires_at) do
+    # The TTL is signed, so the send queue may drop the batch but cannot shorten it.
+    if System.system_time(:millisecond) < expires_at, do: send_wire(state, batch, nil), else: :ok
+  end
+
   defp send_wire(state, message, _expires_at), do: send_wire(state, message, nil)
 
   defp cancel_timer(nil), do: :ok

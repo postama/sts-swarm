@@ -691,7 +691,7 @@ defmodule SpireSwarm.Mesh do
         else
           case Replica.apply_message(state.replica, message, received_at) do
             {:ok, outcome} when outcome in [:applied, :reissued] ->
-              if not direct?, do: do_broadcast(state, message, remote_id)
+              if not direct?, do: do_broadcast(state, message, remote_id, received_at)
               state
 
             {:ok, _outcome} ->
@@ -704,10 +704,10 @@ defmodule SpireSwarm.Mesh do
     end
   end
 
-  defp do_broadcast(state, message, source_remote_id) do
+  defp do_broadcast(state, message, source_remote_id, now_ms \\ System.system_time(:millisecond)) do
     expires_at =
-      if message["type"] == "claim",
-        do: System.system_time(:millisecond) + message["ttl_ms"],
+      if message["type"] in ["claim", "gradient_batch"],
+        do: now_ms + message["ttl_ms"],
         else: nil
 
     for {remote_id, %{pid: pid}} <- state.peers, remote_id != source_remote_id do

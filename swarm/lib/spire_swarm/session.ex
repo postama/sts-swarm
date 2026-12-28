@@ -398,7 +398,7 @@ defmodule SpireSwarm.Session do
          "parent_id" => job.manifest_id,
          "parent_revision" => job.revision,
          "input_digest" => digest,
-         "expires_at" => System.system_time(:millisecond) + Protocol.gradient_batch_ms()
+         "ttl_ms" => Protocol.gradient_batch_ms()
        }, state}
     else
       {:reply, nil, state}

@@ -24,7 +24,7 @@ defmodule SpireSwarm.Protocol do
     "manifest" => ~w(id workload start_seed chunk_size chunk_count engine_version),
     "claim" => ~w(manifest_id chunk_index peer_id ttl_ms),
     "result" => ~w(manifest_id chunk_index peer_id digest summary),
-    "gradient_batch" => ~w(id parent_id parent_revision input_digest expires_at),
+    "gradient_batch" => ~w(id parent_id parent_revision input_digest ttl_ms),
     "gradient_result" => ~w(manifest_id chunk_index peer_id digest),
     "lifecycle" => ~w(manifest_id status revision),
     "training" =>
@@ -336,7 +336,7 @@ defmodule SpireSwarm.Protocol do
   defp valid_fields?("gradient_batch", m) do
     hex?(m["id"], 32) and identifier?(m["parent_id"]) and
       nonnegative?(m["parent_revision"]) and hex?(m["input_digest"], 32) and
-      positive?(m["expires_at"])
+      integer_in?(m["ttl_ms"], 1, @gradient_batch_ms)
   end
 
   defp valid_fields?("gradient_result", m) do

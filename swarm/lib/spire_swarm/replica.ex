@@ -655,12 +655,10 @@ defmodule SpireSwarm.Replica do
 
   defp apply_gradient_batch(state, batch, now_ms) do
     id = batch["id"]
-    expires_at = batch["expires_at"]
-    remaining = expires_at - now_ms
+    ttl_ms = batch["ttl_ms"]
+    expires_at = now_ms + ttl_ms
 
     with :ok <- Protocol.verify_admin(batch, state.authority),
-         true <-
-           remaining > 0 and remaining <= Protocol.gradient_batch_ms() + Protocol.max_lease_ms(),
          false <- Map.has_key?(state.gradient_batches, id),
          %Entry{} = parent <- gradient_parent(state, batch) do
       manifest =
@@ -668,11 +666,12 @@ defmodule SpireSwarm.Replica do
           "series_id" => parent.manifest["series_id"],
           "engine_version" => parent.manifest["engine_version"],
           "phase" => "gradient",
+          "expires_at" => expires_at,
           "chunk_count" => 1
         })
 
       entry = %Entry{manifest: manifest, lifecycle: parent.lifecycle}
-      Process.send_after(self(), {:expire_gradient_batch, id, expires_at}, remaining)
+      Process.send_after(self(), {:expire_gradient_batch, id, expires_at}, ttl_ms)
       {:ok, :applied, put_in(state.gradient_batches[id], entry)}
     else
       {:error, reason} -> {:error, reason}
