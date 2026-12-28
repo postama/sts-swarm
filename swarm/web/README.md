@@ -34,7 +34,7 @@ returns unusable data. Gradient batches and their data are transient.
   (`spire_core`, `spire_wasm`, `board_game_catalog.json`), OTP control modules
   (`swarm/lib/spire_swarm/*.ex`), and all browser model/schema/trainer/experience
   `.mjs`/`.wasm`/`.wgsl` files—excluding Svelte UI and signaling. Peers reject
-  mismatched `engine_version` handshakes before sync, and IndexedDB `v3`
+  mismatched `engine_version` handshakes before sync, and IndexedDB `v5`
   (`spire-swarm`) scopes records by `[room, publicHex, engine_version]` and
   prunes superseded engines on load. Changes to rollouts, search, or manifest
   validation start a new scope for browser peers and cached experiments.

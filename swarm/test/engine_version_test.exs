@@ -4,6 +4,7 @@ defmodule SpireSwarm.EngineVersionTest do
   alias SpireSwarm.EngineVersion
 
   @otp_exclusions [
+    # The fingerprint module cannot hash itself; node_bridge is the host CLI bridge.
     "swarm/lib/spire_swarm/engine_version.ex",
     "swarm/lib/spire_swarm/node_bridge.ex"
   ]
@@ -22,7 +23,10 @@ defmodule SpireSwarm.EngineVersionTest do
        ] ++ Path.wildcard(Path.join(root, "sim/crates/{spire_core,spire_wasm}/src/**/*.rs")))
       |> Enum.map(&Path.relative_to(&1, root))
 
-    assert simulator_files != []
+    rust_sources =
+      Path.wildcard(Path.join(root, "sim/crates/{spire_core,spire_wasm}/src/**/*.rs"))
+
+    assert rust_sources != []
 
     assert Enum.all?(simulator_files, &MapSet.member?(resources, &1)),
            "simulator files missing from EngineVersion: #{inspect(Enum.reject(simulator_files, &MapSet.member?(resources, &1)))}"
@@ -43,44 +47,33 @@ defmodule SpireSwarm.EngineVersionTest do
     [asset_block] =
       Regex.run(~r/export const tacticalAssets = \[(.*?)\];/s, hosting, capture: :all_but_first)
 
-    assets = Regex.scan(~r/"([^"]+)"/, asset_block, capture: :all_but_first) |> List.flatten()
+    asset_items =
+      asset_block
+      |> String.replace(~r/\/\*.*?\*\//s, "")
+      |> String.replace(~r/\/\/[^\n]*/, "")
+      |> String.split(",")
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+
+    assets =
+      Enum.map(asset_items, fn item ->
+        assert [_, _, asset] = Regex.run(~r/\A(["'])([^"']+)\1\z/, item)
+        asset
+      end)
+
     assert assets != []
-
-    engine_source = File.read!(Path.join(root, "swarm/lib/spire_swarm/engine_version.ex"))
-
-    [patterns_block] =
-      Regex.run(~r/@patterns \[(.*?)\n  \]/s, engine_source, capture: :all_but_first)
-
-    patterns =
-      Regex.scan(~r/"([^"]+)"/, patterns_block, capture: :all_but_first) |> List.flatten()
 
     for asset <- assets do
       rel = "swarm/web/" <> asset
-
-      if File.exists?(Path.join(root, rel)) do
-        assert MapSet.member?(resources, rel), "tactical asset missing from EngineVersion: #{rel}"
-      else
-        assert String.starts_with?(asset, "rust_wasm/"),
-               "missing non-generated tactical asset: #{rel}"
-
-        expanded =
-          Enum.flat_map(patterns, fn pattern ->
-            case Regex.run(~r/\{([^{}]+)\}/, pattern, capture: :all_but_first) do
-              [choices] ->
-                Enum.map(
-                  String.split(choices, ","),
-                  &String.replace(pattern, "{" <> choices <> "}", &1)
-                )
-
-              nil ->
-                [pattern]
-            end
-          end)
-
-        assert rel in expanded,
-               "missing generated tactical asset pattern in EngineVersion: #{rel}"
-      end
+      assert MapSet.member?(resources, rel), "tactical asset missing from EngineVersion: #{rel}"
     end
+
+    for rel <- ~w(swarm/web/control_vm.mjs swarm/web/protocol.mjs swarm/web/replay.mjs),
+        do:
+          assert(
+            MapSet.member?(resources, rel),
+            "runtime browser module missing from EngineVersion: #{rel}"
+          )
 
     refute Enum.any?(resources, &String.starts_with?(&1, ["swarm/ui/", "swarm/signaling/"]))
     assert EngineVersion.version() =~ ~r/\A[0-9a-f]{64}\z/
@@ -92,11 +85,16 @@ defmodule SpireSwarm.EngineVersionTest do
 
     wasm_exports =
       Regex.scan(
-        ~r/#\[wasm_bindgen(?:\([^\]]*\))?\](?:(?!#\[wasm_bindgen).)*?\bpub\s+(?:async\s+)?fn\s+(\w+)/s,
+        ~r/#\[wasm_bindgen(?:\(([^\]]*)\))?\](?:(?!#\[wasm_bindgen).)*?\bpub\s+(?:async\s+)?fn\s+(\w+)/s,
         rust,
         capture: :all_but_first
       )
-      |> List.flatten()
+      |> Enum.map(fn [attrs, rust_name] ->
+        case Regex.run(~r/\bjs_name\s*=\s*(?:"([^"]+)"|(\w+))/, attrs, capture: :all_but_first) do
+          [quoted, bare] -> if(quoted == "", do: bare, else: quoted)
+          nil -> rust_name
+        end
+      end)
       |> MapSet.new()
 
     assert MapSet.size(wasm_exports) > 0, "no #[wasm_bindgen] function exports found"
@@ -111,11 +109,19 @@ defmodule SpireSwarm.EngineVersionTest do
         path
         |> File.read!()
         |> then(fn source ->
-          Regex.scan(~r/\bimport\b([^;]*?)\bfrom\s*["'][^"']*spire_wasm\.js["']\s*;?/s, source,
+          Regex.scan(
+            ~r/\bimport\b((?:(?!\bfrom\b)[^;])*?)\bfrom\s*["'][^"']*spire_wasm\.js["']\s*;?/s,
+            source,
             capture: :all_but_first
           )
         end)
         |> Enum.flat_map(fn [clause] ->
+          assert not Regex.match?(~r/\*\s+as\s+\w+/, clause),
+                 "unsupported namespace import: #{clause}"
+
+          assert Regex.match?(~r/\{[^{}]*\}/s, clause),
+                 "unsupported spire_wasm.js import syntax: #{clause}"
+
           Regex.scan(~r/\{([^{}]*)\}/s, clause, capture: :all_but_first)
           |> Enum.flat_map(fn [names] ->
             names

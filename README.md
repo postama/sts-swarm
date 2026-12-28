@@ -77,6 +77,8 @@ cargo test --manifest-path sim/Cargo.toml -p spire_core
 Requires Elixir 1.19+ / OTP 29 (for Popcorn 1.0.2), Node.js 26, and Rust with
 the `wasm32-unknown-unknown` target and `wasm-pack`.
 
+Enable the repository pre-commit checks with `git config core.hooksPath .githooks`.
+
 ```sh
 cd swarm
 mix deps.get

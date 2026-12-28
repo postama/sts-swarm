@@ -34,6 +34,6 @@ if printf '%s\n' "$staged" | grep -Eq '^swarm/.*\.exs?$|^swarm/mix\.(exs|lock)$'
   )
 fi
 
-if printf '%s\n' "$staged" | grep -Eq '^sim/.*\.rs$|^sim/(crates/[^/]+/)?Cargo\.(toml|lock)$|^sim/data/board_game_catalog\.json$|^swarm/lib/spire_swarm/|^swarm/test/engine_version_test\.exs$|^swarm/mix\.(exs|lock)$|^swarm/web/.*\.(mjs|js|wgsl)$'; then
+if printf '%s\n' "$staged" | grep -Eq '^sim/|^swarm/lib/spire_swarm/|^swarm/test/engine_version_test\.exs$|^swarm/mix\.(exs|lock)$|^swarm/web/'; then
   (cd "$repo_root/swarm" && mix test test/engine_version_test.exs)
 fi
