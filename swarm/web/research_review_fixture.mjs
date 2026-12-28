@@ -1,4 +1,4 @@
-import { otpControlVm } from "./otp_bridge.mjs";
+import { otpControlVm, otpEvalId, otpRoundId, otpWireMessage } from "./otp_bridge.mjs";
 import { spawn } from "node:child_process";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ import { addCampaignAnalytics, encodeCampaignExperience, encodeCampaignRollup } 
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { evalId, roundId, signAdmin, toHex, wireMessage } from "./protocol.mjs";
+import { signAdmin, toHex } from "./protocol.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
 const { values: options } = parseArgs({
@@ -173,7 +173,7 @@ const train1Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",
-  id: roundId(seriesId, 1),
+  id: await otpRoundId(seriesId, 1),
   round: 1,
   rounds: 2,
   phase: "train",
@@ -184,7 +184,7 @@ const train1Manifest = await signAdmin(otpControlVm, "manifest", {
 }, options.room, keys.privateKey);
 const train1Blob = await packEpisodeBlob(train1Manifest, 0, train1Ep.episodeBase64);
 blobs.push(train1Blob);
-const train1Result = wireMessage("result", {
+const train1Result = await otpWireMessage("result", {
   manifest_id: train1Manifest.id,
   chunk_index: 0,
   peer_id: "fixture-pub",
@@ -210,7 +210,7 @@ const eval1Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",
-  id: evalId(seriesId, 1),
+  id: await otpEvalId(seriesId, 1),
   round: 1,
   rounds: 2,
   phase: "eval",
@@ -223,7 +223,7 @@ const eval1Results = [];
 for (let i = 0; i < eval1Eps.length; i += 1) {
   const blob = await packEpisodeBlob(eval1Manifest, i, eval1Eps[i].episodeBase64);
   if (eval1Eps[i].seed !== 3001) blobs.push(blob);
-  eval1Results.push(wireMessage("result", {
+  eval1Results.push(await otpWireMessage("result", {
     manifest_id: eval1Manifest.id,
     chunk_index: i,
     peer_id: "fixture-pub",
@@ -236,7 +236,7 @@ const train2Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",
-  id: roundId(seriesId, 2),
+  id: await otpRoundId(seriesId, 2),
   round: 2,
   rounds: 2,
   phase: "train",
@@ -245,7 +245,7 @@ const train2Manifest = await signAdmin(otpControlVm, "manifest", {
   model_revision: model2Digest,
   created_at: 1_700_000_003_000,
 }, options.room, keys.privateKey);
-const train2Result = wireMessage("result", {
+const train2Result = await otpWireMessage("result", {
   manifest_id: train2Manifest.id,
   chunk_index: 0,
   peer_id: "fixture-pub",
@@ -271,7 +271,7 @@ const eval2Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",
-  id: evalId(seriesId, 2),
+  id: await otpEvalId(seriesId, 2),
   round: 2,
   rounds: 2,
   phase: "eval",
@@ -284,7 +284,7 @@ const eval2Results = [];
 for (let i = 0; i < eval2Eps.length; i += 1) {
   const blob = await packEpisodeBlob(eval2Manifest, i, eval2Eps[i].episodeBase64);
   if (eval2Eps[i].seed !== 3001) blobs.push(blob);
-  eval2Results.push(wireMessage("result", {
+  eval2Results.push(await otpWireMessage("result", {
     manifest_id: eval2Manifest.id,
     chunk_index: i,
     peer_id: "fixture-pub",

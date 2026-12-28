@@ -76,3 +76,13 @@ async function controlCall(request) {
 }
 
 export const otpControlVm = Object.freeze({ controlCall });
+
+export async function otpWireMessage(type, body) {
+  const { ok, message, error } = await otpControlVm.controlCall(["wire_message", type, body]);
+  if (!ok) throw new Error(error);
+  return message;
+}
+
+export const otpRoundId = (series, round) => otpControlVm.controlCall(["format_id", "round", series, round]);
+export const otpEvalId = (series, round) => otpControlVm.controlCall(["format_id", "eval", series, round]);
+export const otpFinalEvalId = (series, role) => otpControlVm.controlCall(["format_id", "final_eval", series, role]);

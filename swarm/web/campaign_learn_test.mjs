@@ -1,4 +1,4 @@
-import { otpControlVm } from "./otp_bridge.mjs";
+import { otpControlVm, otpEvalId, otpRoundId } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { pairedEvaluationReport } from "../ui/src/evaluation_pairs.js";
-import { evalId, pinAuthority, signAdmin, toHex, verifyAdmin } from "./protocol.mjs";
+import { pinAuthority, signAdmin, toHex, verifyAdmin } from "./protocol.mjs";
 import { inspectorPlayback, mobileInspectorLayout, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -450,7 +450,7 @@ function instrument(control = false) {
   const channels = new Set();
   const send = RTCDataChannel.prototype.send;
   evidence.fetchAnalytics = async (digest) => {
-    const { wireMessage } = await import("/protocol.mjs");
+    const { protocolVersion } = await import("/protocol.mjs");
     const { sha256 } = await import("/blobs.mjs");
     const channel = [...channels].find((channel) => channel.readyState === "open");
     const parts = [];
@@ -463,7 +463,7 @@ function instrument(control = false) {
     };
     channel.addEventListener("message", received);
     try {
-      channel.send(JSON.stringify(wireMessage("blob_request", { digest })));
+      channel.send(JSON.stringify({ type: "blob_request", protocol_version: protocolVersion, digest }));
       await Promise.race([promise, new Promise((_, reject) => {
         setTimeout(() => reject(new Error("Timed out fetching campaign analytics over WebRTC")), 10_000);
       })]);
@@ -875,7 +875,7 @@ async function verify(devtools, browser, origin) {
     for (const { manifest, results } of a.evaluations) {
       const train = a.experiments.find((run) => run.manifest.round === manifest.round);
       const peer = b.evaluations.find((run) => run.manifest.id === manifest.id);
-      assert.equal(manifest.id, evalId(train.manifest.series_id, train.manifest.round));
+      assert.equal(manifest.id, await otpEvalId(train.manifest.series_id, train.manifest.round));
       assert.equal(manifest.model_revision, train.training.model_revision);
       assert.equal(manifest.start_seed, 1_000_000);
       assert.equal(manifest.eval_runs, 16);
@@ -1009,12 +1009,13 @@ async function verify(devtools, browser, origin) {
       form.elements.extraRounds.value = "1";
       form.requestSubmit();
     })()`);
-    const thirdId = `${second.manifest.series_id}:3`;
+    const thirdId = await otpRoundId(second.manifest.series_id, 3);
+    const thirdEvalId = await otpEvalId(second.manifest.series_id, 3);
     const [[third, thirdEval], [peerThird, peerThirdEval]] = await waitFor(async () => {
       const states = await reports(devtools, tabs);
       const extension = states.map(({ experiments }) => [
         experiments.find(({ manifest }) => manifest.id === thirdId),
-        experiments.find(({ manifest }) => manifest.id === evalId(second.manifest.series_id, 3)),
+        experiments.find(({ manifest }) => manifest.id === thirdEvalId),
       ]);
       for (const [train] of extension) if (train?.trainingError) throw new Error(train.trainingError);
       const error = await evaluate(admin, 'document.querySelector("[data-extend-series] + [role=alert]")?.textContent');

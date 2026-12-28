@@ -1,4 +1,4 @@
-import { otpControlVm } from "./otp_bridge.mjs";
+import { otpControlVm, otpWireMessage } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
@@ -8,7 +8,7 @@ import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { launchCampaign, openAdmin, reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { pinAuthority, signAdmin, toHex, wireMessage } from "./protocol.mjs";
+import { pinAuthority, signAdmin, toHex } from "./protocol.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -586,7 +586,7 @@ async function runFixtureMatrixScenario(devtools, origin) {
         for (let c = 0; c < chunkCount; c++) {
           const digestHex = ((s * 10000 + r * 1024 + c) >>> 0).toString(16).padStart(64, "a");
           messages.push(
-            wireMessage("result", {
+            await otpWireMessage("result", {
               manifest_id: manifest.id,
               chunk_index: c,
               peer_id: "fixture-worker",
@@ -752,7 +752,7 @@ async function runSyncScaleScenario(devtools, origin) {
       messages.push(manifest);
       for (let c = 0; c < chunkCount; c++) {
         messages.push(
-          wireMessage("result", {
+          await otpWireMessage("result", {
             manifest_id: manifest.id,
             chunk_index: c,
             peer_id: "sender",

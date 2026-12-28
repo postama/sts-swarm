@@ -1,4 +1,4 @@
-import { otpControlVm } from "./otp_bridge.mjs";
+import { otpControlVm, otpEvalId, otpRoundId, otpWireMessage } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -13,7 +13,7 @@ import { addCampaignAnalytics, encodeCampaignExperience, encodeCampaignRollup } 
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { evalId, roundId, signAdmin, toHex, wireMessage } from "./protocol.mjs";
+import { signAdmin, toHex } from "./protocol.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
 const { values: options } = parseArgs({
@@ -179,7 +179,7 @@ async function buildResearchFixture(room, engineVersion) {
     ...common,
     series_id: seriesId,
     label: "research-fixture",
-    id: roundId(seriesId, 1),
+    id: await otpRoundId(seriesId, 1),
     round: 1,
     rounds: 2,
     phase: "train",
@@ -190,7 +190,7 @@ async function buildResearchFixture(room, engineVersion) {
   }, room, keys.privateKey);
   const train1Blob = await packEpisodeBlob(train1Manifest, 0, train1Ep.episodeBase64);
   blobs.push(train1Blob);
-  const train1Result = wireMessage("result", {
+  const train1Result = await otpWireMessage("result", {
     manifest_id: train1Manifest.id,
     chunk_index: 0,
     peer_id: "fixture-pub",
@@ -216,7 +216,7 @@ async function buildResearchFixture(room, engineVersion) {
     ...common,
     series_id: seriesId,
     label: "research-fixture",
-    id: evalId(seriesId, 1),
+    id: await otpEvalId(seriesId, 1),
     round: 1,
     rounds: 2,
     phase: "eval",
@@ -231,7 +231,7 @@ async function buildResearchFixture(room, engineVersion) {
     if (eval1Eps[i].seed !== 2001) {
       blobs.push(blob);
     }
-    eval1Results.push(wireMessage("result", {
+    eval1Results.push(await otpWireMessage("result", {
       manifest_id: eval1Manifest.id,
       chunk_index: i,
       peer_id: "fixture-pub",
@@ -244,7 +244,7 @@ async function buildResearchFixture(room, engineVersion) {
     ...common,
     series_id: seriesId,
     label: "research-fixture",
-    id: roundId(seriesId, 2),
+    id: await otpRoundId(seriesId, 2),
     round: 2,
     rounds: 2,
     phase: "train",
@@ -253,7 +253,7 @@ async function buildResearchFixture(room, engineVersion) {
     model_revision: model2Digest,
     created_at: 1_700_000_003_000,
   }, room, keys.privateKey);
-  const train2Result = wireMessage("result", {
+  const train2Result = await otpWireMessage("result", {
     manifest_id: train2Manifest.id,
     chunk_index: 0,
     peer_id: "fixture-pub",
@@ -279,7 +279,7 @@ async function buildResearchFixture(room, engineVersion) {
     ...common,
     series_id: seriesId,
     label: "research-fixture",
-    id: evalId(seriesId, 2),
+    id: await otpEvalId(seriesId, 2),
     round: 2,
     rounds: 2,
     phase: "eval",
@@ -295,7 +295,7 @@ async function buildResearchFixture(room, engineVersion) {
     if (eval2Eps[i].seed !== 2001) {
       blobs.push(blob);
     }
-    eval2Results.push(wireMessage("result", {
+    eval2Results.push(await otpWireMessage("result", {
       manifest_id: eval2Manifest.id,
       chunk_index: i,
       peer_id: "fixture-pub",

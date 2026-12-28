@@ -1,12 +1,5 @@
-import { otpControlVm } from "./otp_bridge.mjs";
+import { otpControlVm, otpEvalId, otpFinalEvalId, otpRoundId, otpWireMessage } from "./otp_bridge.mjs";
 import { signAdmin, toHex } from "./protocol.mjs";
-
-const formatId = (kind, seriesId, arg) => otpControlVm.controlCall(["format_id", kind, seriesId, arg]);
-async function wireMessage(type, body) {
-  const result = await otpControlVm.controlCall(["wire_message", type, body]);
-  if (!result?.ok) throw new Error(result?.error ?? "invalid_message");
-  return result.message;
-}
 
 function makeChunkSummary(total_floors, isCapped) {
   return {
@@ -60,7 +53,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
     const capped = new Set(cappedIndices);
     const manifest = await signAdmin(otpControlVm, "manifest", {
       ...baseManifest,
-      id: await formatId("eval", seriesId, round),
+      id: await otpEvalId(seriesId, round),
       round,
       phase: "eval",
       start_seed: 1_000_000,
@@ -68,7 +61,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
       model_revision: modelRevision,
       created_at: 1_700_000_000_000 + round * 1000,
     }, room, keys.privateKey);
-    const results = await Promise.all(floors.map((total_floors, chunk_index) => wireMessage("result", {
+    const results = await Promise.all(floors.map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: manifest.id,
       chunk_index,
       peer_id: "fixture-peer",
@@ -89,7 +82,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
   // Round 5 has eval_runs: 7 and no eval manifest, so when train5 results are present a normal signer would auto-advance.
   const train5 = await signAdmin(otpControlVm, "manifest", {
     ...baseManifest,
-    id: await formatId("round", seriesId, 5),
+    id: await otpRoundId(seriesId, 5),
     round: 5,
     phase: "train",
     start_seed: 109,
@@ -98,7 +91,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
     created_at: 1_700_000_005_000,
   }, room, keys.privateKey);
   const train5Results = includeTrainResults
-    ? await Promise.all([6, 7].map((total_floors, chunk_index) => wireMessage("result", {
+    ? await Promise.all([6, 7].map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: train5.id,
       chunk_index,
       peer_id: "fixture-peer",
@@ -181,7 +174,7 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
     const manifest = await signFixtureAdmin("manifest", {
       ...common,
       series_id: seriesId,
-      id: await formatId("round", seriesId, round),
+      id: await otpRoundId(seriesId, round),
       round,
       rounds: opts.rounds,
       phase: "train",
@@ -200,7 +193,7 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
       ...(opts.optimizerState ? { optimizer_state: opts.optimizerState } : {}),
     }, room, keys.privateKey);
 
-    const results = await Promise.all((opts.floors ?? [5, 6]).map((total_floors, chunk_index) => wireMessage("result", {
+    const results = await Promise.all((opts.floors ?? [5, 6]).map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: manifest.id,
       chunk_index,
       peer_id: "fixture-peer",
@@ -234,7 +227,7 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
     const manifest = await signFixtureAdmin("manifest", {
       ...common,
       series_id: seriesId,
-      id: await formatId(isFinal ? "final_eval" : "eval", seriesId, isFinal ? opts.evalRole : round),
+      id: await (isFinal ? otpFinalEvalId(seriesId, opts.evalRole) : otpEvalId(seriesId, round)),
       round,
       rounds: opts.rounds,
       phase: "eval",
@@ -248,7 +241,7 @@ export async function buildThreeSeriesFixture(room, engineVersion) {
       ...(isFinal ? { eval_panel: "final", eval_role: opts.evalRole } : {}),
     }, room, keys.privateKey);
 
-    const results = await Promise.all(floors.map((total_floors, chunk_index) => wireMessage("result", {
+    const results = await Promise.all(floors.map((total_floors, chunk_index) => otpWireMessage("result", {
       manifest_id: manifest.id,
       chunk_index,
       peer_id: "fixture-peer",

@@ -1,4 +1,4 @@
-import { otpControlVm } from "./otp_bridge.mjs";
+import { otpControlVm, otpWireMessage } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { fromHex, signAdmin, wireMessage } from "./protocol.mjs";
+import { fromHex, signAdmin } from "./protocol.mjs";
 
 const { values: options } = parseArgs({
   options: { headless: { type: "boolean" }, "skip-build": { type: "boolean" }, chrome: { type: "string" } },
@@ -100,7 +100,7 @@ async function cacheContains(scope, hashes) {
 }
 
 function makeResult(manifest, digest, chunk_index = 0) {
-  return wireMessage("result", {
+  return otpWireMessage("result", {
     manifest_id: manifest.id, chunk_index, peer_id: "fixture", digest,
     summary: {
       count: 1, wins: 0, losses: 1, truncated: 0, hp: 0, decisions: 1, act_ii: 0, act_iii: 0,
@@ -156,16 +156,16 @@ async function scenario(devtools, origin) {
 
   const send = (messages) => evaluate(peer, `fixture.send(${JSON.stringify(messages)})`);
   const contains = (...texts) => evaluate(admin, `(${cacheContains})(${JSON.stringify(scope)}, ${JSON.stringify(texts.map(hash))})`);
-  await send([blocked, makeResult(blocked, hash("missing experience"))]);
+  await send([blocked, await makeResult(blocked, hash("missing experience"))]);
   await waitFor(async () => (await status()).trainingStatus?.includes("Waiting for experience"), "missing series enters backoff");
   assert.equal((await status()).experiments.find(({ manifest }) => manifest.id === blocked.id).modelReady, true);
-  await send([...history, ...done, ...history.map((manifest, i) => makeResult(manifest, hash(`history experience ${i + 1}`)))]);
+  await send([...history, ...done, ...await Promise.all(history.map((manifest, i) => makeResult(manifest, hash(`history experience ${i + 1}`))))]);
   await waitFor(async () => (await contains("history experience 1", "history experience 4")).every(Boolean),
     "admin eagerly cached experience before Round 4 completed");
   assert(!(await status()).experiments.some(({ manifest, training }) => manifest.id === "history:4" && training));
   assert.deepEqual(await contains("history model 0", "history analytics 1"), [true, true]);
 
-  await send([makeResult(history[3], hash("last history experience"), 1)]);
+  await send([await makeResult(history[3], hash("last history experience"), 1)]);
   const advanced = await waitFor(async () => {
     const snapshot = await status();
     return snapshot.experiments.find(({ manifest }) => manifest.id === "history:4")?.training && snapshot;

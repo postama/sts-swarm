@@ -1,4 +1,4 @@
-import { otpControlVm } from "./otp_bridge.mjs";
+import { otpControlVm, otpRoundId } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -6,7 +6,7 @@ import { attachRelay } from "../signaling/local.mjs";
 import { sha256 } from "./blobs.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { roundId, signAdmin } from "./protocol.mjs";
+import { signAdmin } from "./protocol.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
 
 const { values: options } = parseArgs({
@@ -19,7 +19,7 @@ const room = "learner-recovery";
 const { engine_version: engineVersion } = JSON.parse(assets.get("/engine-version.json").raw);
 const { keys, pin, backup, train5, train5Results, training5 } =
   await buildSignedFixture(room, engineVersion, { includeTrainResults: true });
-const id = roundId(train5.series_id, 1);
+const id = await otpRoundId(train5.series_id, 1);
 const bytes = [1, 2, 3];
 const digest = await sha256(Uint8Array.from(bytes));
 const manifest = await signAdmin(otpControlVm, "manifest", {
