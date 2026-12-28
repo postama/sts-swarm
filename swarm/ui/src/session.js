@@ -472,7 +472,9 @@ export function createSession(onChange, { mode = "app" } = {}) {
       const { message, duplicate, lifecycle, leases, reissue_chunks: reissueChunks } = change;
       const id = message.id ?? message.manifest_id;
       if (duplicate) {
-        runs.get(id).duplicates++;
+        const run = runs.get(id);
+        run.duplicates++;
+        if (run.waitingForExperience === message.digest) records.push([message, change.received_at]);
         continue;
       }
 
@@ -524,6 +526,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       } else if (source !== "durable") {
         if (message.type !== "manifest" && !cachedManifests.has(id) && !manifests.has(id)) {
           messages.push(state.manifest);
+          if (message.type !== "lifecycle" && state.lifecycle.revision > 0) messages.push(state.lifecycle);
         }
         manifests.add(id);
         messages.push(message);
@@ -605,8 +608,8 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   async function restore(messages) {
-    const ordered = [...messages.filter(({ type }) => type === "manifest"),
-      ...messages.filter(({ type }) => type !== "manifest")];
+    const order = { manifest: 0, lifecycle: 1, result: 2, training: 3 };
+    const ordered = messages.toSorted((left, right) => order[left.type] - order[right.type]);
     for (const message of ordered) {
       try {
         await apply(message, "restore");

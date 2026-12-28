@@ -56,8 +56,19 @@ try {
       })()`);
       return tab;
     }
-    let sender = await publisher([manifest, ...results, first]);
-    const receiver = await devtools.open(`${origin}/?room=${room}&admin=${pin}`);
+    let sender = await publisher([manifest, first]);
+    const receiver = await devtools.open(`${origin}/?room=${room}&admin=${pin}`, undefined, {
+      init: `(() => {
+        const transaction = IDBDatabase.prototype.transaction;
+        IDBDatabase.prototype.transaction = function (stores, mode, ...rest) {
+          if (stores === "tier1" && mode === "readwrite" && !sessionStorage.failedTier1Write) {
+            sessionStorage.failedTier1Write = "true";
+            throw new Error("Injected tier1 write failure");
+          }
+          return transaction.call(this, stores, mode, ...rest);
+        };
+      })()`,
+    });
     const read = (expression) => devtools.evaluate(receiver.sessionId, expression);
     const snapshot = () => read("window.swarmStatus?.()");
     const cached = () => read(`(async () => {
@@ -76,8 +87,14 @@ try {
       return state?.sync?.receivedBatches && !state.applyingSync && state.manifest ? state : null;
     }, "initial catch-up");
     assert.deepEqual(synced.lifecycle.reissue_chunks, [0]);
-    assert.deepEqual(synced.results, results);
-    assert.equal((await cached()).length, 4);
+    assert.match(synced.localStorageStatus, /Injected tier1 write failure/);
+    assert.deepEqual(await cached(), []);
+    await broadcast(...results);
+    const recovered = await waitFor(async () => {
+      const messages = await cached();
+      return messages.length === 4 ? messages : null;
+    }, "live results recover the manifest and signed lifecycle after a cache write failure");
+    assert.deepEqual(recovered.find(({ type }) => type === "lifecycle"), first);
 
     await devtools.close(sender);
     await devtools.call("Page.reload", {}, receiver.sessionId);

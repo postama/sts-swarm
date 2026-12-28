@@ -383,8 +383,8 @@ defmodule SpireSwarm.Replica do
   end
 
   # Project only the fields changed by an accepted transition. Results stay in ETS.
-  defp project_change(_prior, _next, :duplicate, %{"type" => "result"} = message, _now_ms),
-    do: %{"message" => message, "duplicate" => true}
+  defp project_change(_prior, _next, :duplicate, %{"type" => "result"} = message, now_ms),
+    do: %{"message" => message, "duplicate" => true, "received_at" => now_ms}
 
   defp project_change(prior, next, outcome, message, now_ms)
        when outcome in [:applied, :reissued] do
