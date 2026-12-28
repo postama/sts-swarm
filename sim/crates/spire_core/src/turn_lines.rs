@@ -489,7 +489,11 @@ impl TurnEnumerator<'_> {
                 }
             }
             let mut next = Vec::new();
-            if self.lines.is_empty() && !discard_nodes.is_empty() {
+            let has_resolved_line = self
+                .lines
+                .iter()
+                .any(|line| !matches!(line.boundary, TurnLineBoundary::Chance(_)));
+            if !has_resolved_line && !discard_nodes.is_empty() {
                 let first = self.prepare_cleanup(depth, discard_nodes.remove(0))?;
                 let mut first = first;
                 let mut baseline_routed = Vec::new();
@@ -1008,6 +1012,153 @@ mod tests {
             .collect::<HashSet<_>>();
         assert!(attacks.contains(&(10, 0)), "afterstates={attacks:?}");
         assert!(attacks.contains(&(6, 0)), "afterstates={attacks:?}");
+    }
+
+    #[test]
+    fn conditional_quantity_copy_references_preserve_both_attack_afterstates() {
+        use crate::ast::{CardRef, Condition, Effect, EffectTarget, Quantity, QuantityExpr, Rule};
+
+        let catalog = bg_catalog().clone();
+        let (mut combat, _) =
+            courier_combat_fixture(&catalog, &["BGStrike_R", "BGStrike_R"], 10, None);
+        let enemy_id = combat.enemy_order[0].clone();
+        let mut enemy = combat.state.actor(&enemy_id).unwrap().clone();
+        enemy.hp = 20;
+        enemy.max_hp = 20;
+        combat.state.put_actor(&enemy_id, enemy).unwrap();
+        combat.state.actor_mut(&combat.player).unwrap().energy = 1;
+        let player_id = combat.player.clone();
+        let copy_condition = || {
+            Condition::CardIn(
+                Target::Id(player_id.clone()),
+                CardRef::Copy("c2".to_owned()),
+                "hand".to_owned(),
+            )
+        };
+        let conditional_quantity = || Quantity {
+            struct_tag: Default::default(),
+            unit: "block".to_owned(),
+            expression: QuantityExpr::Conditional(
+                Box::new(copy_condition()),
+                Box::new(Quantity::literal("block", 8)),
+                Box::new(Quantity::literal("block", 1)),
+            ),
+        };
+        let effect_trigger = crate::events::simple_trigger(
+            EventType::CardPlayed,
+            RuntimeRule::Ast(Rule::Effect(Effect {
+                op: "gain_block".to_owned(),
+                target: EffectTarget::Target(Target::Id(combat.player.clone())),
+                amount: conditional_quantity(),
+                source: None,
+            })),
+            None,
+            None,
+        );
+        combat
+            .state
+            .reactions
+            .triggers
+            .insert("conditional_amount".into(), effect_trigger);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(!result.stats.truncated, "stats={:?}", result.stats);
+        let afterstates = attack_afterstates(&result, &combat);
+        assert!(afterstates.len() >= 2, "afterstates={afterstates:?}");
+
+        let mut comparison_combat = combat;
+        let mut comparison_trigger = crate::events::simple_trigger(
+            EventType::CardPlayed,
+            RuntimeRule::Ast(Rule::Effect(Effect {
+                op: "gain_block".to_owned(),
+                target: EffectTarget::Target(Target::Id(comparison_combat.player.clone())),
+                amount: Quantity::literal("block", 8),
+                source: None,
+            })),
+            None,
+            None,
+        );
+        comparison_trigger.condition =
+            Condition::Eq(conditional_quantity(), Quantity::literal("block", 8));
+        comparison_combat
+            .state
+            .reactions
+            .triggers
+            .insert("conditional_eq".into(), comparison_trigger);
+        let result =
+            enumerate_turn_lines(&comparison_combat, &[], &TurnLineConfig::default(), &cache)
+                .unwrap();
+        assert!(!result.stats.truncated, "stats={:?}", result.stats);
+        let afterstates = attack_afterstates(&result, &comparison_combat);
+        assert!(afterstates.len() >= 2, "afterstates={afterstates:?}");
+    }
+
+    fn attack_afterstates(result: &TurnLineEnumeration, combat: &Combat) -> HashSet<(i64, i64)> {
+        result
+            .lines
+            .iter()
+            .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+            .filter(|line| {
+                line.actions
+                    .iter()
+                    .any(|a| matches!(a, CombatActionRef::Play(_)))
+            })
+            .map(|line| {
+                let enemy = line.combat.state.actor(&combat.enemy_order[0]).unwrap();
+                (
+                    enemy.hp,
+                    line.combat.state.actor(&combat.player).unwrap().block,
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn chance_prefix_does_not_suppress_immediate_cleanup_baseline() {
+        let catalog = bg_catalog().clone();
+        let (_, mut combat) =
+            simple_combat(&["BGPommel Strike", "BGDefend_R", "BGStrike_R", "BGLeap"]);
+        let zones = combat.state.zones.get_mut("p").unwrap();
+        zones.hand = vec!["BGPommel Strike".into(), "BGDefend_R".into()];
+        zones.draw = vec!["BGStrike_R".into(), "BGLeap".into()];
+        zones.known_top.clear();
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let capped = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_depth: 8,
+                beam_width: 64,
+                max_transitions: 5,
+                max_lines: 64,
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(capped
+            .lines
+            .iter()
+            .any(|line| matches!(line.boundary, TurnLineBoundary::Chance(_))));
+        assert!(capped
+            .lines
+            .iter()
+            .any(|line| line.boundary == TurnLineBoundary::TurnComplete));
+
+        let complete = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_depth: 8,
+                beam_width: 64,
+                max_transitions: 10,
+                max_lines: 64,
+            },
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(complete.lines.len(), 5, "stats={:?}", complete.stats);
+        assert!(!complete.stats.truncated, "stats={:?}", complete.stats);
     }
 
     #[test]

@@ -13,10 +13,9 @@ use crate::ast::{
     CardFilter, CardHistory, CardMove, CardPlayRule, CardPlayRuleConsume, CardPlayRuleCost,
     CardRef, CardReplay, CardRetention, CardSupply, ChooseEnemy, ChooseOption, ChoosePlayer,
     Condition, DefeatBonus, Deferred, DieAbilityCopy, DrawBranch, Effect, EffectTarget, FinishCard,
-    HistoryCopy, PowerChange, Program, Quantity, QuantityExpr, Rule, Summon, Target, TimedPower,
-    Trigger, VirtualAttack,
+    HistoryCopy, Program, Quantity, QuantityExpr, Rule, Target, Trigger, VirtualAttack,
 };
-use crate::catalog::{Card, Catalog, Power};
+use crate::catalog::{Card, Catalog, Power, ResetRetention};
 use crate::eval::{
     bind_condition_play, bind_condition_targets, bind_quantity_play, bind_quantity_targets,
     eval_card_filter, eval_condition, eval_quantity, resolve_card_copy, resolve_target_id,
@@ -526,16 +525,61 @@ impl CardMoveOps {
         matches!(r, CardRef::Copy(id) if id == copy)
     }
 
+    fn quantity_references_copy(q: &Quantity, copy: &str) -> bool {
+        match &q.expression {
+            QuantityExpr::As(inner) | QuantityExpr::Scale(inner, _) => {
+                Self::quantity_references_copy(inner, copy)
+            }
+            QuantityExpr::Add(a, b)
+            | QuantityExpr::Subtract(a, b)
+            | QuantityExpr::Multiply(a, b) => {
+                Self::quantity_references_copy(a, copy) || Self::quantity_references_copy(b, copy)
+            }
+            QuantityExpr::Conditional(condition, yes, no) => {
+                Self::condition_references_copy(condition, copy)
+                    || Self::quantity_references_copy(yes, copy)
+                    || Self::quantity_references_copy(no, copy)
+            }
+            QuantityExpr::Literal(_)
+            | QuantityExpr::Resource(_, _)
+            | QuantityExpr::EventAmount
+            | QuantityExpr::Saved
+            | QuantityExpr::SelectionCount
+            | QuantityExpr::TurnStat(_, _)
+            | QuantityExpr::CombatStat(_, _)
+            | QuantityExpr::Shared(_)
+            | QuantityExpr::IntendedHits(_)
+            | QuantityExpr::LivingSummons(_)
+            | QuantityExpr::PlayedCard(_)
+            | QuantityExpr::Power(_)
+            | QuantityExpr::CardBonus(_, _, _)
+            | QuantityExpr::CardCount(_, _, _) => false,
+        }
+    }
+
     fn condition_references_copy(c: &Condition, copy: &str) -> bool {
         match c {
-            Condition::HistoryMatch(_, _, Some(r))
-            | Condition::CardIn(_, r, _)
-            | Condition::CardRetentionGranted(_, r) => Self::card_ref_is_copy(r, copy),
+            Condition::Eq(a, b)
+            | Condition::Lt(a, b)
+            | Condition::Lte(a, b)
+            | Condition::Gt(a, b)
+            | Condition::Gte(a, b) => {
+                Self::quantity_references_copy(a, copy) || Self::quantity_references_copy(b, copy)
+            }
+            Condition::HistoryMatch(_, cost, card) => {
+                Self::quantity_references_copy(cost, copy)
+                    || card
+                        .as_ref()
+                        .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+            }
+            Condition::CardIn(_, r, _) | Condition::CardRetentionGranted(_, r) => {
+                Self::card_ref_is_copy(r, copy)
+            }
             Condition::All(items) | Condition::Any(items) => items
                 .iter()
                 .any(|item| Self::condition_references_copy(item, copy)),
             Condition::Not(inner) => Self::condition_references_copy(inner, copy),
-            _ => false,
+            Condition::DieRolled | Condition::DefeatedAlly(_) | Condition::StanceIs(_, _) => false,
         }
     }
 
@@ -550,6 +594,14 @@ impl CardMoveOps {
                         .copy
                         .as_ref()
                         .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+                    || rule
+                        .x_energy
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+                    || rule
+                        .retained_last_turn
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
             }
             RuntimeRule::CardHistory(rule) => Self::card_ref_is_copy(&rule.card, copy),
             RuntimeRule::CardReplay(rule) => {
@@ -575,13 +627,24 @@ impl CardMoveOps {
                         || Self::rule_references_copy(yes, copy)
                         || Self::rule_references_copy(no, copy)
                 }
-                Program::EachEnemy { body, .. }
-                | Program::Repeat { body, .. }
-                | Program::Snapshot { body, .. } => Self::rule_references_copy(body, copy),
-                Program::TransferAll { .. }
-                | Program::ReactionCheckpoint
-                | Program::Hits { .. } => false,
+                Program::EachEnemy { body, .. } => Self::rule_references_copy(body, copy),
+                Program::Repeat { count, body } => {
+                    Self::quantity_references_copy(count, copy)
+                        || Self::rule_references_copy(body, copy)
+                }
+                Program::Snapshot { quantity, body } => {
+                    Self::quantity_references_copy(quantity, copy)
+                        || Self::rule_references_copy(body, copy)
+                }
+                Program::Hits { amounts, count, .. } => {
+                    amounts
+                        .iter()
+                        .any(|q| Self::quantity_references_copy(q, copy))
+                        || Self::quantity_references_copy(count, copy)
+                }
+                Program::TransferAll { .. } | Program::ReactionCheckpoint => false,
             },
+            Rule::Effect(rule) => Self::quantity_references_copy(&rule.amount, copy),
             Rule::Autoplay(rule) => {
                 Self::card_ref_is_copy(&rule.card, copy)
                     || rule
@@ -592,14 +655,23 @@ impl CardMoveOps {
             Rule::CardAttachment(rule) => {
                 Self::card_ref_is_copy(&rule.card, copy)
                     || rule
+                        .damage
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+                    || rule
                         .power
                         .as_ref()
                         .is_some_and(|p| Self::power_references_copy(p, copy))
             }
-            Rule::CardCostGrant(rule) => rule
-                .card
-                .as_ref()
-                .is_some_and(|r| Self::card_ref_is_copy(r, copy)),
+            Rule::CardCostGrant(rule) => {
+                rule.card
+                    .as_ref()
+                    .is_some_and(|r| Self::card_ref_is_copy(r, copy))
+                    || rule
+                        .amount
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
             Rule::CardEconomy(rule) => {
                 rule.card
                     .as_ref()
@@ -612,12 +684,21 @@ impl CardMoveOps {
                         .otherwise
                         .as_ref()
                         .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || rule
+                        .cost
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
             }
             Rule::CardMove(rule) => Self::card_ref_is_copy(&rule.card, copy),
             Rule::CardRetention(rule) => Self::card_ref_is_copy(&rule.card, copy),
-            Rule::CardSupply(rule) => Self::card_definition_references_copy(&rule.template, copy),
+            Rule::CardSupply(rule) => {
+                Self::card_definition_references_copy(&rule.template, copy)
+                    || Self::quantity_references_copy(&rule.count, copy)
+            }
             Rule::ChooseCards(rule) => {
                 Self::condition_references_copy(&rule.condition, copy)
+                    || Self::quantity_references_copy(&rule.minimum, copy)
+                    || Self::quantity_references_copy(&rule.maximum, copy)
                     || Self::rule_references_copy(&rule.body, copy)
                     || rule
                         .after_selection
@@ -651,18 +732,54 @@ impl CardMoveOps {
                 Self::rule_references_copy(matched, copy)
                     || Self::rule_references_copy(unmatched, copy)
             }
-            Rule::HpLossGuard(rule) => Self::card_ref_is_copy(&rule.card, copy),
-            Rule::PowerChange(PowerChange { power, .. }) => {
-                Self::power_references_copy(power, copy)
+            Rule::DrawAndPlay(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::HistoryCopy(rule) => Self::quantity_references_copy(&rule.cost, copy),
+            Rule::HpLossGuard(rule) => {
+                Self::card_ref_is_copy(&rule.card, copy)
+                    || Self::quantity_references_copy(&rule.count, copy)
             }
-            Rule::Summon(Summon { on_arrival, .. }) => on_arrival
+            Rule::Orbs(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::PotionReward(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::PowerChange(rule) => {
+                Self::power_references_copy(&rule.power, copy)
+                    || Self::quantity_references_copy(&rule.amount, copy)
+            }
+            Rule::RunItemEffect(rule) => rule
+                .amount
                 .as_ref()
-                .is_some_and(|r| Self::rule_references_copy(r, copy)),
-            Rule::TimedPower(TimedPower { power, expiry, .. }) => {
-                Self::power_references_copy(power, copy)
-                    || expiry
+                .is_some_and(|q| Self::quantity_references_copy(q, copy)),
+            Rule::RunItemHandoff(rule) => rule
+                .effect
+                .amount
+                .as_ref()
+                .is_some_and(|q| Self::quantity_references_copy(q, copy)),
+            Rule::Scry(rule) => Self::quantity_references_copy(&rule.count, copy),
+            Rule::SelectedHits(rule) => rule
+                .amounts
+                .iter()
+                .any(|q| Self::quantity_references_copy(q, copy)),
+            Rule::Shivs(rule) => {
+                rule.count
+                    .as_ref()
+                    .is_some_and(|q| Self::quantity_references_copy(q, copy))
+                    || rule
+                        .bonus_damage
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
+            Rule::Summon(rule) => {
+                rule.on_arrival
+                    .as_ref()
+                    .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || Self::quantity_references_copy(&rule.count, copy)
+            }
+            Rule::TimedPower(rule) => {
+                Self::power_references_copy(&rule.power, copy)
+                    || rule
+                        .expiry
                         .as_ref()
                         .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || Self::quantity_references_copy(&rule.remaining, copy)
             }
             Rule::VirtualAttack(VirtualAttack { body, history, .. }) => {
                 Self::rule_references_copy(body, copy)
@@ -671,18 +788,8 @@ impl CardMoveOps {
                         .is_some_and(|card| Self::card_definition_references_copy(card, copy))
             }
             Rule::Runtime(inner) => Self::runtime_rule_references_copy(inner, copy),
-            Rule::Effect(_)
-            | Rule::DrawAndPlay(_)
-            | Rule::DrawControl(_)
+            Rule::DrawControl(_)
             | Rule::EnemyEscape(_)
-            | Rule::HistoryCopy(_)
-            | Rule::Orbs(_)
-            | Rule::PotionReward(_)
-            | Rule::RunItemEffect(_)
-            | Rule::RunItemHandoff(_)
-            | Rule::Scry(_)
-            | Rule::SelectedHits(_)
-            | Rule::Shivs(_)
             | Rule::Shuffle(_)
             | Rule::StanceChange(_) => false,
         }
@@ -714,10 +821,36 @@ impl CardMoveOps {
     }
 
     fn power_references_copy(power: &Power, copy: &str) -> bool {
-        power
-            .triggers
-            .iter()
+        power.triggers.iter()
             .any(|t| Self::trigger_references_copy(t, copy))
+            || power.card_rules.iter().any(|r| {
+                matches!(&r.cost, CardPlayRuleCost::Quantity(q) if Self::quantity_references_copy(q, copy))
+            })
+            || power.card_bonuses.iter().any(|b| Self::quantity_references_copy(&b.amount, copy))
+            || power.hit_bonuses.iter().any(|b| {
+                Self::condition_references_copy(&b.condition, copy)
+                    || Self::quantity_references_copy(&b.amount, copy)
+            })
+            || power.orb_modifiers.iter().any(|m| {
+                m.amount.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            })
+            || power.card_block_bonus.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.hp_loss_cap.as_ref().is_some_and(|cap| Self::quantity_references_copy(&cap.limit, copy))
+            || power.hp_floor.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.incoming_hit_cap.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.outgoing_damage_cap.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.incoming_hit_bonus.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.block_after_damage.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.reset_retention.iter().any(|r| matches!(r, ResetRetention::Quantity(q) if Self::quantity_references_copy(q, copy)))
+            || power.turn_bonuses.iter().any(|q| Self::quantity_references_copy(q, copy))
+            || power.lethal_revival.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.enemy_recovery.as_ref().is_some_and(|r| {
+                Self::quantity_references_copy(&r.heal, copy)
+                    || r.strength.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            })
+            || power.regrowth.as_ref().is_some_and(|r| Self::quantity_references_copy(&r.hp, copy))
+            || power.escape_gold_cost.as_ref().is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || power.attack_retaliation.as_ref().is_some_and(|r| Self::quantity_references_copy(&r.damage, copy))
             || power
                 .active
                 .as_ref()
@@ -783,6 +916,19 @@ impl CardMoveOps {
                 .values()
                 .flatten()
                 .any(|r| Self::runtime_rule_references_copy(r, copy))
+            || state
+                .powers
+                .values()
+                .flat_map(|m| m.values())
+                .any(|p| Self::power_references_copy(&p.definition, copy))
+            || state
+                .die_controls
+                .values()
+                .any(|dc| Self::condition_references_copy(&dc.condition, copy))
+            || state
+                .regrowing
+                .values()
+                .any(|p| Self::power_references_copy(p, copy))
             || state
                 .play_stack
                 .iter()
