@@ -9,12 +9,13 @@ defmodule SpireSwarm.Protocol do
   @protocol_version 3
   @max_series_rounds 200
   @max_lease_ms 15_000
+  @gradient_batch_ms 35_000
   @max_chunks 1024
   @blob_part_bytes 12 * 1024
   @max_blob_parts 2048
   @max_safe_integer 9_007_199_254_740_991
 
-  @admin_types ~w(manifest lifecycle training)
+  @admin_types ~w(manifest lifecycle training gradient_batch)
   @statuses ~w(active paused canceled)
   @campaign_characters ~w(ironclad silent defect watcher)
 
@@ -23,6 +24,8 @@ defmodule SpireSwarm.Protocol do
     "manifest" => ~w(id workload start_seed chunk_size chunk_count engine_version),
     "claim" => ~w(manifest_id chunk_index peer_id ttl_ms),
     "result" => ~w(manifest_id chunk_index peer_id digest summary),
+    "gradient_batch" => ~w(id parent_id parent_revision input_digest ttl_ms),
+    "gradient_result" => ~w(manifest_id chunk_index peer_id digest),
     "lifecycle" => ~w(manifest_id status revision),
     "training" =>
       ~w(manifest_id model_revision initial_loss epochs examples optimizer_steps completed_at),
@@ -63,6 +66,7 @@ defmodule SpireSwarm.Protocol do
   def protocol_version, do: @protocol_version
   def max_series_rounds, do: @max_series_rounds
   def max_lease_ms, do: @max_lease_ms
+  def gradient_batch_ms, do: @gradient_batch_ms
   def max_chunks, do: @max_chunks
   def blob_part_bytes, do: @blob_part_bytes
   def max_blob_parts, do: @max_blob_parts
@@ -178,7 +182,7 @@ defmodule SpireSwarm.Protocol do
       case type do
         "training" -> Map.put_new(body, "completed_at", timestamp)
         "manifest" -> Map.put_new(body, "created_at", timestamp)
-        "lifecycle" -> body
+        _ -> body
       end
 
     placeholder = String.duplicate("0", 128)
@@ -327,6 +331,16 @@ defmodule SpireSwarm.Protocol do
   defp valid_fields?("result", m) do
     valid_chunk_fields?(m) and hex?(m["digest"], 32) and valid_summary?(m["summary"]) and
       positive?(Map.get(m, "reissue_revision", 1))
+  end
+
+  defp valid_fields?("gradient_batch", m) do
+    hex?(m["id"], 32) and identifier?(m["parent_id"]) and
+      nonnegative?(m["parent_revision"]) and hex?(m["input_digest"], 32) and
+      integer_in?(m["ttl_ms"], 1, @gradient_batch_ms)
+  end
+
+  defp valid_fields?("gradient_result", m) do
+    valid_chunk_fields?(m) and m["chunk_index"] == 0 and hex?(m["digest"], 32)
   end
 
   defp valid_fields?("lifecycle", m) do

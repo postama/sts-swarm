@@ -70,6 +70,108 @@ defmodule SpireSwarm.SchedulerTest do
     }
   end
 
+  test "gradient batches use the same slot, claim renewal and completion path as campaign chunks" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+
+    assert {:ok, :applied} =
+             Replica.apply_message(replica, sign_manifest(priv, %{"chunk_count" => 1}))
+
+    {:ok, result} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => "s1:1",
+        "chunk_index" => 0,
+        "peer_id" => "peer-a",
+        "digest" => String.duplicate("b", 64),
+        "summary" => sample_summary()
+      })
+
+    assert {:ok, :applied} = Replica.apply_message(replica, result)
+
+    id = String.duplicate("c", 64)
+    digest = String.duplicate("d", 64)
+    now = 1_000
+
+    {:ok, batch} =
+      Protocol.sign_admin(
+        "gradient_batch",
+        %{
+          "id" => id,
+          "parent_id" => "s1:1",
+          "parent_revision" => 0,
+          "input_digest" => digest,
+          "ttl_ms" => Protocol.gradient_batch_ms()
+        },
+        "main",
+        priv
+      )
+
+    assert {:ok, :applied} = Replica.apply_message(replica, batch, now)
+    expires_at = now + batch["ttl_ms"]
+
+    assert [%{manifest: %{"id" => ^id, "expires_at" => ^expires_at}}] =
+             Replica.list_active_manifest_summaries(replica, "eng-1")
+
+    assert Replica.manifest_count(replica) == 1
+    refute Map.has_key?(Replica.inventory(replica)["manifests"], id)
+
+    test_pid = self()
+    :persistent_term.put({TestSlotDriver, :observer}, test_pid)
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+
+    {:ok, scheduler} =
+      Scheduler.start_link(
+        peer_id: "peer-a",
+        engine_version: "eng-1",
+        slot_count: 1,
+        replica: replica,
+        driver: TestSlotDriver,
+        clock_fun: fn -> now end,
+        broadcast_fun: fn message -> send(test_pid, {:broadcast, message}) end
+      )
+
+    Scheduler.mark_model_ready(scheduler, id, now)
+    assert_receive {:slot_started, 0, %{manifest_id: ^id, input_digest: ^digest}}
+    assert_receive {:broadcast, %{"type" => "claim", "manifest_id" => ^id}}
+    assert Scheduler.renew_active_leases(scheduler, now + 1_000) == 1
+    assert_receive {:broadcast, %{"type" => "claim", "manifest_id" => ^id}}
+
+    Scheduler.fail_slot(scheduler, 0, id, 0, :worker_crashed)
+    assert %{busy_count: 0} = Scheduler.status(scheduler)
+    refute Replica.available?(replica, id, 0, now + Protocol.max_lease_ms())
+    reclaimed_at = now + 1_000 + Protocol.max_lease_ms()
+
+    {:ok, replacement} =
+      Scheduler.start_link(
+        peer_id: "peer-b",
+        engine_version: "eng-1",
+        slot_count: 1,
+        replica: replica,
+        driver: TestSlotDriver,
+        clock_fun: fn -> reclaimed_at end,
+        broadcast_fun: fn message -> send(test_pid, {:broadcast, message}) end
+      )
+
+    Scheduler.mark_model_ready(replacement, id, reclaimed_at)
+    assert_receive {:slot_started, 0, %{manifest_id: ^id, input_digest: ^digest}}
+    assert_receive {:broadcast, %{"type" => "claim", "manifest_id" => ^id, "peer_id" => "peer-b"}}
+
+    assert {:ok, %{broadcasted: false, busy_count: 0}} =
+             Scheduler.complete_slot(scheduler, 0, id, 0, String.duplicate("f", 64), %{})
+
+    assert {:ok, %{broadcasted: true, busy_count: 0}} =
+             Scheduler.complete_slot(replacement, 0, id, 0, String.duplicate("e", 64), %{})
+
+    assert_receive {:broadcast,
+                    %{"type" => "gradient_result", "manifest_id" => ^id, "peer_id" => "peer-b"} =
+                      gradient}
+
+    assert {:ok, :ignored} = Replica.apply_message(replica, gradient, reclaimed_at)
+    assert Replica.leases(replica, id, reclaimed_at) == []
+    refute Replica.available?(replica, id, 0, reclaimed_at)
+  end
+
   test "shares slots fairly across concurrent series and prioritizes eval within a series" do
     {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
     {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))

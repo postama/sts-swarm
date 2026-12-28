@@ -17,12 +17,16 @@ defmodule SpireSwarm.Scheduler.BrowserSlotDriver do
 
   @impl true
   def start_chunk(_scheduler, slot, job) do
-    Transport.send_event(%{
+    event = %{
       "event" => "slot_start",
       "slot" => slot,
       "manifest_id" => job.manifest_id,
       "chunk_index" => job.chunk_index
-    })
+    }
+
+    Transport.send_event(
+      if job[:input_digest], do: Map.put(event, "input_digest", job.input_digest), else: event
+    )
 
     :ok
   end
@@ -296,38 +300,47 @@ defmodule SpireSwarm.Scheduler do
   end
 
   def handle_call({:slot_complete, slot, manifest_id, chunk_index, digest, summary}, _from, state) do
-    job = state.busy_slots[slot]
+    case state.busy_slots[slot] do
+      %{manifest_id: ^manifest_id, chunk_index: ^chunk_index} = job ->
+        complete_job(state, slot, job, digest, summary)
+
+      _ ->
+        {:reply, {:ok, %{broadcasted: false, busy_count: map_size(state.busy_slots)}}, state}
+    end
+  end
+
+  defp complete_job(state, slot, job, digest, summary) do
     state = release_slot(state, slot)
 
     body = %{
-      "manifest_id" => manifest_id,
-      "chunk_index" => chunk_index,
+      "manifest_id" => job.manifest_id,
+      "chunk_index" => job.chunk_index,
       "peer_id" => state.peer_id,
-      "digest" => digest,
-      "summary" => summary
+      "digest" => digest
     }
 
-    body =
+    {type, body} =
       case job do
-        %{manifest_id: ^manifest_id, chunk_index: ^chunk_index, reissue_revision: revision} ->
-          Map.put(body, "reissue_revision", revision)
+        %{input_digest: _} ->
+          {"gradient_result", body}
+
+        %{reissue_revision: revision} ->
+          {"result", Map.merge(body, %{"summary" => summary, "reissue_revision" => revision})}
 
         _ ->
-          body
+          {"result", Map.put(body, "summary", summary)}
       end
-
-    {:ok, result} = Protocol.wire_message("result", body)
 
     now_ms = state.clock_fun.()
 
     broadcasted =
-      case Replica.apply_message(state.replica, result, now_ms, "scheduler") do
-        {:ok, outcome} when outcome in [:applied, :reissued] ->
-          state.broadcast_fun.(result)
-          true
-
-        _ ->
-          false
+      with {:ok, result} <- Protocol.wire_message(type, body),
+           {:ok, outcome} when outcome in [:applied, :reissued] <-
+             Replica.apply_message(state.replica, result, now_ms, "scheduler") do
+        state.broadcast_fun.(result)
+        true
+      else
+        _ -> false
       end
 
     state = schedule_slots(state)
@@ -348,23 +361,21 @@ defmodule SpireSwarm.Scheduler do
     {:noreply, schedule_slots(state)}
   end
 
-  def handle_cast(
-        {:slot_failed, slot, _manifest_id, _chunk_index, _reason},
-        %{draining: true} = state
-      ) do
-    {:noreply, release_slot(state, slot)}
-  end
-
   def handle_cast({:slot_failed, slot, manifest_id, chunk_index, _reason}, state) do
-    state = release_slot(state, slot)
-    now_ms = state.clock_fun.()
-    retry_at = now_ms + state.chunk_backoff_ms
+    case state.busy_slots[slot] do
+      %{manifest_id: ^manifest_id, chunk_index: ^chunk_index} when state.draining ->
+        {:noreply, release_slot(state, slot)}
 
-    state =
-      put_in(state.chunk_retry_at[{manifest_id, chunk_index}], retry_at)
+      %{manifest_id: ^manifest_id, chunk_index: ^chunk_index} ->
+        state = release_slot(state, slot)
+        retry_at = state.clock_fun.() + state.chunk_backoff_ms
+        state = put_in(state.chunk_retry_at[{manifest_id, chunk_index}], retry_at)
+        Process.send_after(self(), :wake_after_backoff, state.chunk_backoff_ms)
+        {:noreply, schedule_slots(state)}
 
-    Process.send_after(self(), :wake_after_backoff, state.chunk_backoff_ms)
-    {:noreply, schedule_slots(state)}
+      _ ->
+        {:noreply, state}
+    end
   end
 
   @impl true
@@ -560,7 +571,8 @@ defmodule SpireSwarm.Scheduler do
             retry_for_run =
               for {{^id, idx}, ts} <- state.chunk_retry_at, into: %{}, do: {idx, ts}
 
-            grace_elapsed? = now_ms - started_at > @preferred_grace_ms
+            grace_elapsed? =
+              manifest["phase"] == "gradient" or now_ms - started_at > @preferred_grace_ms
 
             job =
               case Replica.find_available_chunk(
@@ -597,10 +609,15 @@ defmodule SpireSwarm.Scheduler do
 
             if job && better_job?(job, incumbent) do
               job =
-                if job.chunk_index in Map.get(summary.lifecycle, "reissue_chunks", []) do
-                  Map.put(job, :reissue_revision, summary.lifecycle["revision"])
-                else
-                  job
+                cond do
+                  manifest["phase"] == "gradient" ->
+                    Map.put(job, :input_digest, manifest["input_digest"])
+
+                  job.chunk_index in Map.get(summary.lifecycle, "reissue_chunks", []) ->
+                    Map.put(job, :reissue_revision, summary.lifecycle["revision"])
+
+                  true ->
+                    job
                 end
 
               Map.put(acc, series, job)

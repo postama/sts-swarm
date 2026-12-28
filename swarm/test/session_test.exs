@@ -136,37 +136,252 @@ defmodule SpireSwarm.SessionTest do
     refute String.duplicate("c", 64) in pruned
   end
 
-  test "exponential advance backoff resets when a peer becomes ready or awaited experience arrives" do
+  defp learner_job(session, now_ms) do
+    Enum.find(Session.tick(session, now_ms), &(&1["event"] == "session_advance"))
+  end
+
+  defp finish_job(session, job, outcome, now_ms) do
+    GenServer.cast(session, ["learner_job_done", job["job_id"], outcome, now_ms])
+  end
+
+  defp authorize_publication(session, job) do
+    GenServer.call(session, ["publish_learner_job", job["job_id"]])
+  end
+
+  test "worker failure retries with exponential backoff and rejects stale or duplicate completions" do
     {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
     {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
     {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
     {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
     Session.configure(session, %{can_sign: true, auto_tick: false})
 
-    m = sign_manifest(priv, "s1", 1, 2, "1")
-    r = sample_result(m["id"], "a")
+    m = sign_manifest(priv, "s1", 1, 1, "1")
+    id = m["id"]
     assert {:ok, :applied} = Replica.apply_message(replica, m)
-    assert {:ok, :applied} = Replica.apply_message(replica, r)
-    Session.record_message(session, m, "admin", 1_000)
-    Session.record_message(session, r, "admin", 1_000)
-    Session.mark_model_loaded(session, m["id"], true)
-    Session.set_flags(session, %{has_ready_peers: true})
+    assert {:ok, :applied} = Replica.apply_message(replica, sample_result(id, "a"))
+    Session.mark_model_loaded(session, id, true)
 
-    # Defer advance waiting for experience "a"
-    digest = String.duplicate("a", 64)
-    Session.defer_advance(session, m["id"], "Waiting for experience", digest, 1_000)
-    # Still backed off at 5_999 ms
-    refute Enum.any?(Session.tick(session, 5_999), &(&1["event"] == "session_advance"))
-
-    # Prefetch completes -> backoff clears immediately
-    Session.prefetch_done(session, digest, :ok)
-    assert Enum.any?(Session.tick(session, 2_000), &(&1["event"] == "session_advance"))
-
-    # Defer again, then on_peer_ready clears backoff immediately
-    Session.defer_advance(session, m["id"], "Retry", nil, 2_000)
-    refute Enum.any?(Session.tick(session, 6_000), &(&1["event"] == "session_advance"))
+    assert %{"kind" => "train", "replay_ids" => [^id]} = first = learner_job(session, 1_000)
+    refute learner_job(session, 1_001)
+    finish_job(session, first, %{"error" => "Worker crashed"}, 1_002)
+    refute authorize_publication(session, first)
     Session.on_peer_ready(session)
-    assert Enum.any?(Session.tick(session, 2_500), &(&1["event"] == "session_advance"))
+    refute learner_job(session, 6_001)
+
+    assert second = learner_job(session, 6_002)
+    finish_job(session, second, %{"error" => "Worker crashed again"}, 6_003)
+    refute learner_job(session, 16_002)
+
+    assert third = learner_job(session, 16_003)
+    finish_job(session, first, %{}, 16_004)
+    refute authorize_publication(session, first)
+    assert authorize_publication(session, third)
+    refute authorize_publication(session, third)
+    refute learner_job(session, 16_005)
+
+    assert {:ok, :applied} = Replica.apply_message(replica, sign_training(priv, id, "2", "3"))
+    finish_job(session, third, %{}, 16_006)
+    refute learner_job(session, 16_007)
+  end
+
+  test "reload derives learner work from restored results and reports" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    m = sign_manifest(priv, "s1", 1, 2, "1", %{"eval_runs" => 1, "eval_start_seed" => 10_000})
+    id = m["id"]
+    result = sample_result(id, "a")
+    report = sign_training(priv, id, "2", "3")
+
+    reload = fn messages ->
+      Replica.configure(replica, auth, "eng-1")
+
+      for message <- messages do
+        assert {:ok, :applied} = Replica.apply_message(replica, message)
+      end
+
+      {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
+      Session.configure(session, %{can_sign: true, auto_tick: false, authorized_series: ["s1"]})
+      Session.mark_model_loaded(session, id, true)
+      session
+    end
+
+    first = reload.([m, result])
+    assert %{"kind" => "train"} = learner_job(first, 1_000)
+    GenServer.stop(first)
+
+    second = reload.([m, result])
+    assert %{"kind" => "train"} = job = learner_job(second, 2_000)
+    assert authorize_publication(second, job)
+    GenServer.stop(second)
+
+    third = reload.([m, result])
+    Session.set_paused_series(third, ["s1"])
+    refute GenServer.call(third, ["recover_learner_report", id])
+    Session.set_paused_series(third, [])
+    assert GenServer.call(third, ["recover_learner_report", id])
+    assert {:ok, :applied} = Replica.apply_message(replica, report)
+    refute GenServer.call(third, ["recover_learner_report", id])
+    assert %{"kind" => "eval", "manifest_id" => ^id} = learner_job(third, 3_000)
+    GenServer.stop(third)
+
+    fourth = reload.([m, result, report])
+    assert %{"kind" => "eval", "manifest_id" => ^id} = learner_job(fourth, 4_000)
+  end
+
+  defp pending_gradient do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    test_pid = self()
+
+    {:ok, replica} =
+      Replica.start_link(
+        name: nil,
+        authority: auth,
+        engine_version: "eng-1",
+        emit: fn event -> send(test_pid, {:replica_event, event}) end
+      )
+
+    {:ok, session} =
+      Session.start_link(
+        name: nil,
+        replica: replica,
+        emit_fun: fn event -> send(test_pid, {:session_event, event}) end
+      )
+
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+    Session.set_flags(session, %{has_compute_peers: true})
+    manifest = sign_manifest(priv, "s1", 1, 1, "1")
+    id = manifest["id"]
+    assert {:ok, :applied} = Replica.apply_message(replica, manifest)
+    assert {:ok, :applied} = Replica.apply_message(replica, sample_result(id, "a"))
+    Session.mark_model_loaded(session, id, true)
+    assert %{"job_id" => job_id, "remote_gradients" => true} = learner_job(session, 1_000)
+
+    batch_id = String.duplicate("b", 64)
+    input = String.duplicate("c", 64)
+    refute GenServer.call(session, ["plan_gradient_batch", job_id + 1, batch_id, input])
+    body = GenServer.call(session, ["plan_gradient_batch", job_id, batch_id, input])
+    assert %{"parent_id" => ^id, "parent_revision" => 0, "input_digest" => ^input} = body
+    {:ok, signed} = Protocol.sign_admin("gradient_batch", body, "main", priv)
+
+    waiting =
+      Task.async(fn -> GenServer.call(session, ["run_gradient_batch", job_id, signed]) end)
+
+    assert_receive {:session_event, %{"event" => "session_gradient_batch", "message" => ^signed}}
+    refute GenServer.call(session, ["plan_gradient_batch", job_id, batch_id, input])
+
+    {session, replica, auth, priv, job_id, batch_id, waiting}
+  end
+
+  test "a gradient expiry releases only the caller for that batch" do
+    {session, _, _, _, job_id, batch_id, waiting} = pending_gradient()
+    GenServer.cast(session, {:gradient_event, %{"manifest_id" => "other", "digest" => "result"}})
+    refute Task.yield(waiting, 0)
+    GenServer.cast(session, {:gradient_event, %{"manifest_id" => batch_id}})
+    assert Task.await(waiting, 500) == nil
+    assert authorize_publication(session, %{"job_id" => job_id})
+  end
+
+  for trigger <- [:peer_loss, :paused, :unauthorized, :locked, :clearing, :reset, :configure] do
+    test "#{trigger} releases the learner gradient caller and expires its batch" do
+      {session, replica, _, _, _, batch_id, waiting} = pending_gradient()
+
+      case unquote(trigger) do
+        :peer_loss -> Session.set_flags(session, %{has_compute_peers: false})
+        :paused -> Session.set_paused_series(session, ["s1"])
+        :unauthorized -> Session.set_authorized_series(session, [])
+        :locked -> Session.set_flags(session, %{locked: true})
+        :clearing -> Session.set_flags(session, %{clearing: true})
+        :reset -> Session.reset(session)
+        :configure -> Session.configure(session, %{auto_tick: false})
+      end
+
+      assert Task.await(waiting, 500) == nil
+
+      assert_receive {:replica_event,
+                      %{"event" => "gradient_batch_expired", "manifest_id" => ^batch_id}}
+
+      refute Replica.available?(replica, batch_id, 0, 1_000)
+    end
+  end
+
+  for trigger <- [:lifecycle, :training, :replica_reset] do
+    test "#{trigger} expires the batch in the replica and releases the learner through its event" do
+      {session, replica, auth, priv, _, batch_id, waiting} = pending_gradient()
+
+      case unquote(trigger) do
+        :lifecycle ->
+          {:ok, lifecycle} =
+            Protocol.sign_admin(
+              "lifecycle",
+              %{"manifest_id" => "s1:1", "status" => "active", "revision" => 1},
+              "main",
+              priv
+            )
+
+          assert {:ok, :applied} = Replica.apply_message(replica, lifecycle)
+
+        :training ->
+          assert {:ok, :applied} =
+                   Replica.apply_message(replica, sign_training(priv, "s1:1", "2", "3"))
+
+        :replica_reset ->
+          assert :ok = Replica.configure(replica, auth, "eng-1")
+      end
+
+      assert_receive {:replica_event,
+                      %{"event" => "gradient_batch_expired", "manifest_id" => ^batch_id} = event}
+
+      GenServer.cast(session, {:gradient_event, event})
+      assert Task.await(waiting, 500) == nil
+      refute Replica.available?(replica, batch_id, 0, 1_000)
+      assert Replica.list_active_manifest_summaries(replica, "eng-1") == []
+    end
+  end
+
+  test "update draining allows an in-flight trainer to publish and blocks successor jobs" do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
+    Session.configure(session, %{can_sign: true, auto_tick: false})
+    manifest = sign_manifest(priv, "s1", 1, 2, "1", %{"eval_runs" => 1, "eval_start_seed" => 200})
+    assert {:ok, :applied} = Replica.apply_message(replica, manifest)
+    assert {:ok, :applied} = Replica.apply_message(replica, sample_result("s1:1", "a"))
+    Session.mark_model_loaded(session, "s1:1", true)
+
+    Session.set_flags(session, %{updating: true})
+    refute learner_job(session, 1_000)
+
+    Session.set_flags(session, %{updating: false})
+    assert %{"kind" => "train"} = training = learner_job(session, 1_100)
+    Session.set_flags(session, %{updating: true})
+    assert authorize_publication(session, training)
+    assert {:ok, :applied} = Replica.apply_message(replica, sign_training(priv, "s1:1", "2", "3"))
+    finish_job(session, training, %{}, 1_200)
+    refute learner_job(session, 1_300)
+
+    Session.set_flags(session, %{updating: false})
+    assert %{"kind" => "eval"} = evaluation = learner_job(session, 1_400)
+    Session.set_flags(session, %{updating: true})
+    refute authorize_publication(session, evaluation)
+    finish_job(session, evaluation, %{}, 1_500)
+
+    eval_manifest =
+      sign_manifest(priv, "s1", 1, 2, "2", %{
+        "id" => "s1:1:eval",
+        "phase" => "eval",
+        "start_seed" => 200,
+        "eval_runs" => 1,
+        "eval_start_seed" => 200
+      })
+
+    assert {:ok, :applied} = Replica.apply_message(replica, eval_manifest)
+    Session.set_flags(session, %{updating: false})
+    assert %{"kind" => "next_round"} = next_round = learner_job(session, 1_600)
+    Session.set_flags(session, %{updating: true})
+    refute authorize_publication(session, next_round)
   end
 
   test "retention pruning removes obsolete digests from pending prefetch and snapshots do not mutate state" do
@@ -325,18 +540,21 @@ defmodule SpireSwarm.SessionTest do
     assert {:ok, :applied} = Replica.apply_message(replica, m)
     assert {:ok, :applied} = Replica.apply_message(replica, r)
     Session.record_message(session, m, "admin", 1_000)
-    Session.record_message(session, r, "vanished", 1_000)
+    Session.record_message(session, r, r["peer_id"], 1_000)
     Session.mark_model_loaded(session, m["id"], true)
     Session.set_flags(session, %{has_ready_peers: true})
 
     # Advance defers because bytes are missing locally.
-    Session.defer_advance(
+    job = learner_job(session, 1_000)
+
+    finish_job(
       session,
-      m["id"],
-      "Waiting for experience",
-      digest,
-      1_000,
-      %{"manifest_id" => m["id"], "chunk_index" => 0}
+      job,
+      %{
+        "missing_digest" => digest,
+        "missing_chunk" => %{"manifest_id" => m["id"], "chunk_index" => 0}
+      },
+      1_000
     )
 
     # First tick starts prefetch; no reissue while prefetch is in flight.
@@ -421,15 +639,17 @@ defmodule SpireSwarm.SessionTest do
     assert snap["auto_tick"] == false
 
     # Missing chunk tracking on an unauthorized manifest never emits session_reissue.
-    Session.defer_advance(
+    finish_job(
       session,
-      m_unauth["id"],
-      "Waiting",
-      r_unauth["digest"],
-      1_000,
-      %{"manifest_id" => m_unauth["id"], "chunk_index" => 0}
+      hd(advances),
+      %{
+        "missing_digest" => r_auth["digest"],
+        "missing_chunk" => %{"manifest_id" => m_auth["id"], "chunk_index" => 0}
+      },
+      1_500
     )
 
+    Session.set_authorized_series(session, [])
     actions_reissue = Session.tick(session, 10_000)
     refute Enum.any?(actions_reissue, &(&1["event"] == "session_reissue"))
 
@@ -510,16 +730,10 @@ defmodule SpireSwarm.SessionTest do
              Enum.filter(actions, &(&1["event"] == "session_advance"))
 
     # Missing chunk tracking on a paused series never emits session_reissue.
-    Session.defer_advance(
-      session,
-      m_hold["id"],
-      "Waiting",
-      r_hold["digest"],
-      1_000,
-      %{"manifest_id" => m_hold["id"], "chunk_index" => 0}
-    )
-
-    refute Enum.any?(Session.tick(session, 10_000), &(&1["event"] == "session_reissue"))
+    Session.set_paused_series(session, ["s_b_hold", "s_c_active"])
+    job = Enum.find(actions, &(&1["event"] == "session_advance"))
+    refute authorize_publication(session, job)
+    finish_job(session, job, %{}, 1_501)
 
     # Clearing paused_series resumes progression for s_b_hold.
     assert %{"ok" => true} = Session.set_paused_series(session, [])

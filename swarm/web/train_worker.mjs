@@ -3,7 +3,7 @@ import { addCampaignAnalytics, encodeCampaignRollup, readCampaignExperience, val
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "./campaign_model.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { encodeBrowserModel } from "./browser_model.mjs";
-import { TacticalTrainer } from "./tactical_trainer.mjs";
+import { tacticalBatches, TacticalTrainer } from "./tactical_trainer.mjs";
 import { openTacticalGpu, TacticalGpuTrainer } from "./tactical_gpu.mjs";
 
 function packTacticalExample([frame, policy, selected], value, resolveToken) {
@@ -132,14 +132,15 @@ async function fit(trainer, examples, seed, brain, epochStep = (model, data, epo
   return { initial_loss, epochs, examples: examples.length };
 }
 
-async function fitTactical(tactical, schema, examples, seed, learningRate, tacticalEpoch) {
+async function fitTactical(tactical, schema, examples, seed, learningRate, tacticalEpoch, remoteGradients) {
   if (!examples.length) throw new Error("No completed decisions for Tactical");
   const gpu = tacticalEpoch ? null : await openTacticalGpu().catch((error) => {
     throw new Error(`Tactical WebGPU setup failed: ${error.message}`);
   });
   if (!gpu) {
     const trainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
-    return { checkpoint: tactical, report: await fit(trainer, examples, seed, "Tactical", tacticalEpoch) };
+    const epoch = tacticalEpoch ?? (remoteGradients ? gradientEpoch() : undefined);
+    return { checkpoint: tactical, report: await fit(trainer, examples, seed, "Tactical", epoch) };
   }
 
   const filters = ["internal", "out-of-memory", "validation"];
@@ -158,6 +159,73 @@ async function fitTactical(tactical, schema, examples, seed, learningRate, tacti
   } finally {
     trainer?.destroy();
     gpu.device.destroy();
+  }
+}
+
+function encodeGradientBatch(trainer, examples, batch) {
+  const { width, heads, layers } = trainer.schema;
+  const body = {
+    architecture: { width, heads, layers },
+    weights: trainer.weights,
+    rows: Array.from(batch, (index) => examples.get(index)),
+  };
+  return new TextEncoder().encode(JSON.stringify(body, (_key, value) => {
+    if (!(value instanceof Float32Array) && !(value instanceof Int32Array)) return value;
+    const bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    return { f32: value instanceof Float32Array, binary: bytes.toBase64() };
+  }));
+}
+
+async function computeGradientBatch(bytes, expectedEngineVersion) {
+  try {
+    await verifyPinnedEngine(expectedEngineVersion);
+    const { architecture, weights, rows } = JSON.parse(new TextDecoder().decode(bytes), (_key, value) => {
+      if (typeof value?.binary !== "string") return value;
+      const buffer = Uint8Array.fromBase64(value.binary).buffer;
+      return value.f32 ? new Float32Array(buffer) : new Int32Array(buffer);
+    });
+    const schema = campaignSchemaFor(architecture);
+    const trainer = new TacticalTrainer(schema, weights);
+    trainer.accumulate(rows, rows.keys());
+    const result = trainer.gradient.buffer;
+    self.postMessage({ bytes: result }, [result]);
+  } catch (error) {
+    self.postMessage({ error: error.message });
+  }
+}
+
+function gradientEpoch() {
+  let remoteAvailable = true;
+
+  return async (trainer, examples, seed) => {
+    for (const batch of tacticalBatches(examples.length, seed)) {
+      const gradient = remoteAvailable && await requestGradient(trainer, examples, batch);
+      if (gradient) trainer.gradient.set(gradient);
+      else {
+        remoteAvailable = false;
+        trainer.accumulate(examples, batch);
+      }
+      trainer.step(1 / batch.length);
+    }
+    return trainer.meanLoss(examples);
+  };
+}
+
+async function requestGradient(trainer, examples, batch) {
+  const bytes = encodeGradientBatch(trainer, examples, batch);
+  const { port1, port2 } = new MessageChannel();
+  try {
+    const receive = new Promise((resolve) => {
+      port1.onmessage = ({ data }) => resolve(data);
+      port1.onmessageerror = () => resolve(null);
+    });
+    self.postMessage({ gradientPort: port2, bytes: bytes.buffer }, [port2, bytes.buffer]);
+    const result = await receive;
+    if (result?.byteLength !== trainer.gradient.byteLength) return;
+    const gradient = new Float32Array(result);
+    if (gradient.every(Number.isFinite)) return gradient;
+  } finally {
+    port1.close();
   }
 }
 
@@ -184,7 +252,7 @@ async function verifyPinnedEngine(expectedEngineVersion) {
   };
 }
 
-export async function trainCampaign({ model, chunks, seed, manifest, expectedEngineVersion }, tacticalEpoch) {
+export async function trainCampaign({ model, chunks, seed, manifest, expectedEngineVersion, remoteGradients }, tacticalEpoch) {
   try {
     if (manifest.phase !== "train" || chunks.some((chunk) => chunk.manifest.phase !== "train")) {
       throw new Error("Training requires train-phase experience");
@@ -199,7 +267,9 @@ export async function trainCampaign({ model, chunks, seed, manifest, expectedEng
       ? await fit(strategicTrainer, examples.strategic, seed, "Strategic")
       : { initial_loss: 0, epochs: [], examples: 0 };
     examples.strategic = null;
-    const { checkpoint, report } = await fitTactical(tactical, schema, examples.tactical, seed, learningRate, tacticalEpoch);
+    const { checkpoint, report } = await fitTactical(
+      tactical, schema, examples.tactical, seed, learningRate, tacticalEpoch, remoteGradients,
+    );
     examples.tactical = null;
     const bytes = encodeCampaignModel(
       encodeBrowserModel(strategic.weights, strategic.optimizer, schema.strategic),
@@ -218,4 +288,6 @@ export async function trainCampaign({ model, chunks, seed, manifest, expectedEng
   }
 }
 
-self.onmessage = ({ data }) => trainCampaign(data);
+self.onmessage = ({ data }) => data.gradientBatch
+  ? computeGradientBatch(data.gradientBatch, data.expectedEngineVersion)
+  : trainCampaign(data);

@@ -191,6 +191,7 @@ defmodule SpireSwarm.Control do
 
     on_event = fn
       {:mesh_state, snap} ->
+        SpireSwarm.Session.set_flags(%{has_compute_peers: snap["computePeers"] != []})
         Transport.send_event(%{"event" => "mesh_state", "state" => snap})
 
       {:mesh_sync_batch, remote_id} ->

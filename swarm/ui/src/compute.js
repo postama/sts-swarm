@@ -1,4 +1,5 @@
 import { rollingThroughput } from "./rolling_throughput.js";
+import { sha256 } from "../../web/blobs.mjs";
 
 // Keep the worker outside the UI bundle so it loads its versioned WASM assets directly.
 const tacticalUrl = "/tactical_experience.mjs";
@@ -6,7 +7,7 @@ const loadTacticalExperience = () => import(/* @vite-ignore */ tacticalUrl);
 const resultKey = ({ manifest_id, chunk_index, digest }) => JSON.stringify([manifest_id, chunk_index, digest]);
 
 export function createCompute({
-  count, peerId, runs, room, controlVm, localStore, expectedEngineVersion, flushResults, onChange, onError,
+  count, peerId, runs, room, controlVm, localStore, peerBlobs, expectedEngineVersion, flushResults, onChange, onError,
   loadExperience = loadTacticalExperience,
 }) {
   let tactical;
@@ -27,7 +28,14 @@ export function createCompute({
   function handleOtpEvent(payload) {
     if (closed || !payload || typeof payload !== "object") return;
     if (payload.event === "slot_start") {
-      const { slot, manifest_id: manifestId, chunk_index: index } = payload;
+      const { slot, manifest_id: manifestId, chunk_index: index, input_digest: inputDigest } = payload;
+      if (inputDigest) {
+        const scope = peerBlobs.openTransient(manifestId);
+        busySlots.set(slot, { manifestId, scope });
+        onChange();
+        void executeGradient(slot, manifestId, inputDigest, scope);
+        return;
+      }
       const run = runs.get(manifestId);
       if (!run || !run.modelBytes) {
         void controlVm.controlCast(["scheduler_slot_failed", slot, manifestId, index, "model_unavailable"]);
@@ -39,12 +47,53 @@ export function createCompute({
     } else if (payload.event === "scheduler_broadcast") {
       const message = payload.message;
       if (!message) return;
-      if (message.type === "claim") {
+      if (message.type === "claim" || message.type === "gradient_result") {
         room()?.broadcast(message);
         onChange();
       } else if (message.type === "result") {
         void publishResult(message).catch(onError);
       }
+    }
+  }
+
+  async function executeGradient(slot, id, inputDigest, scope) {
+    const { signal } = scope;
+    try {
+      const input = await peerBlobs.get(inputDigest, { signal, kind: "gradient" });
+      signal.throwIfAborted();
+      const gradientBatch = input instanceof ArrayBuffer ? input : input.slice().buffer;
+      const worker = new Worker(`/engine/${engineVersion}/train_worker.mjs`, { type: "module" });
+      const reply = Promise.withResolvers();
+      const abort = () => reply.reject(signal.reason);
+      signal.addEventListener("abort", abort, { once: true });
+      let bytes;
+      try {
+        worker.onerror = ({ message }) => reply.reject(new Error(message));
+        worker.onmessageerror = () => reply.reject(new Error("Invalid gradient worker reply"));
+        worker.onmessage = ({ data }) => data.error ? reply.reject(new Error(data.error)) : reply.resolve(data.bytes);
+        worker.postMessage({ gradientBatch, expectedEngineVersion: engineVersion }, [gradientBatch]);
+        bytes = await reply.promise;
+      } finally {
+        signal.removeEventListener("abort", abort);
+        worker.terminate();
+      }
+      const digest = await sha256(bytes);
+      signal.throwIfAborted();
+      scope.offer(digest, bytes);
+      busySlots.delete(slot);
+      const ack = await controlVm.controlCall(["scheduler_slot_complete", slot, id, 0, digest, {}]);
+      if (!ack?.broadcasted) scope.close();
+    } catch (reason) {
+      scope.close();
+      if (busySlots.get(slot)?.scope === scope) {
+        busySlots.delete(slot);
+        if (!closed) {
+          if (!signal.aborted) console.warn("Tactical gradient worker failed", reason);
+          void controlVm.controlCast(["scheduler_slot_failed", slot, id, 0, String(reason)]);
+        }
+      }
+    } finally {
+      onChange();
     }
   }
 
@@ -116,6 +165,7 @@ export function createCompute({
     ready = false;
     unsubscribe?.();
     unsubscribe = undefined;
+    for (const job of busySlots.values()) job.scope?.close();
     busySlots.clear();
     if (controlVm) void controlVm.controlCall(["scheduler_stop"]).catch(() => {});
     tactical?.close();
@@ -195,7 +245,7 @@ export function createCompute({
       slots: rates().map((rate, slot) => ({
         rate: rate / 1000,
         status: busySlots.has(slot) ? "Running" : draining ? "Draining" : ready ? "Ready" : "Booting",
-        manifestId: busySlots.get(slot)?.run.state.manifest.id,
+        manifestId: busySlots.get(slot)?.run?.state.manifest.id ?? busySlots.get(slot)?.manifestId,
       })),
     }),
   };

@@ -89,6 +89,20 @@ test("claim messages require bounded relative ttl_ms and reject expires_at", () 
   assert.throws(() => validate({ ...oldClaim, expires_at: 1000 + ttl_ms }), /invalid_message/);
 });
 
+test("signed gradient batches carry a bounded relative TTL", async () => {
+  const { publicKey, privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+  const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", publicKey)));
+  const body = { id: revision, parent_id: train.id, parent_revision: 0, input_digest: revision };
+  const batch = await signAdmin("gradient_batch", { ...body, ttl_ms: 35_000 }, room, privateKey);
+  await verifyAdmin(batch, authority);
+  await assert.rejects(verifyAdmin({ ...batch, ttl_ms: 34_999 }, authority), /invalid_admin_signature/);
+  for (const ttl_ms of [0, 35_001, 1.5]) {
+    assert.throws(() => validate({ ...batch, ttl_ms }), /invalid_message/);
+  }
+  const { ttl_ms, ...withoutTtl } = batch;
+  assert.throws(() => validate({ ...withoutTtl, expires_at: 1000 + ttl_ms }), /invalid_message/);
+});
+
 test("a result requires a consistent single-campaign summary", () => {
   const summary = {
     count: 1, wins: 0, losses: 1, truncated: 0, hp: 0, decisions: 25, act_ii: 0, act_iii: 0,

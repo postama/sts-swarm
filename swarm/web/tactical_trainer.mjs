@@ -649,13 +649,17 @@ export class TacticalTrainer {
   // sized frames without padding every candidate to the largest frame.
   epoch(examples, seed, batchSize) {
     for (const batch of tacticalBatches(examples.length, seed, batchSize)) {
-      for (const index of batch) {
-        const { inputs, labels } = exampleAt(examples, index);
-        this.forward(inputs, labels, true);
-      }
+      this.accumulate(examples, batch);
       this.step(1 / batch.length);
     }
     return this.meanLoss(examples);
+  }
+
+  accumulate(examples, batch) {
+    for (const index of batch) {
+      const { inputs, labels } = exampleAt(examples, index);
+      this.forward(inputs, labels, true);
+    }
   }
 
   meanLoss(examples) {
