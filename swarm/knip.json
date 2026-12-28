@@ -3,21 +3,15 @@
   "workspaces": {
     "ui": {
       "entry": [
-        "src/main.js!",
         "src/observer_main.js!",
         "src/controller_main.js!",
-        "src/*.test.js",
-        "vite.config.js"
+        "src/*.test.js"
       ],
       "project": [
         "src/**/*.{js,svelte}!",
         "src/*.test.js",
         "replay_catalog.js",
-        "vite.config.js",
         "src/**/*.css"
-      ],
-      "ignoreUnresolved": [
-        "^virtual:replay-catalog$"
       ]
     },
     "signaling": {
@@ -29,9 +23,6 @@
       "project": [
         "*.{js,mjs}!",
         "*.test.mjs"
-      ],
-      "ignoreUnresolved": [
-        "^cloudflare:workers$"
       ],
       "ignoreDependencies": [
         "cloudflare"
@@ -71,16 +62,8 @@
         "web/chrome.mjs",
         "web/otp_bridge.mjs",
         "web/tactical_shards.mjs",
-        "web/tactical_shard_worker.mjs",
-        "web/tactical_shard_bench_worker.mjs",
-        "web/test/**/*.mjs"
-      ],
-      "ignore": [
-        "dist/**",
-        "web/out/**",
-        "web/rust_wasm/**",
-        "_build/**",
-        "deps/**"
+        "web/test/**/*.mjs",
+        "cli/test/**/*.mjs"
       ],
       "ignoreUnresolved": [
         "^\\./out/index\\.mjs$",
