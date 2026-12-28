@@ -1,10 +1,6 @@
 defmodule SpireSwarm.Session do
   @moduledoc """
-  OTP coordinator for swarm session retention, prefetching, exponential
-  learning-advance backoff, and 1-second background orchestration.
-
-  Replaces the imperative `blob_retention.js`, `learning_retry.js`, and
-  `tickLearning` / `pumpPrefetch` / `pruneBlobs` loops in `session.js`.
+  Coordinates learner jobs, blob retention, and prefetching against the replica.
   """
 
   use GenServer
@@ -71,24 +67,6 @@ defmodule SpireSwarm.Session do
 
   def mark_model_loaded(server \\ @default_name, manifest_id, loaded?) do
     GenServer.cast(server, {:mark_model_loaded, manifest_id, loaded?})
-  end
-
-  def defer_advance(
-        server \\ @default_name,
-        manifest_id,
-        message,
-        waiting_digest \\ nil,
-        now_ms \\ System.system_time(:millisecond),
-        missing_chunk \\ nil
-      ) do
-    GenServer.cast(
-      server,
-      {:defer_advance, manifest_id, message, waiting_digest, now_ms, missing_chunk}
-    )
-  end
-
-  def reset_advance(server \\ @default_name, manifest_id) do
-    GenServer.cast(server, {:reset_advance, manifest_id})
   end
 
   def queue_prefetch(server \\ @default_name, digest) do
@@ -216,7 +194,8 @@ defmodule SpireSwarm.Session do
       clearing: false,
       applying_sync: false,
       busy: false,
-      learning: false,
+      learner_job: nil,
+      learner_sequence: 0,
       has_ready_peers: false,
       offered_blobs: MapSet.new(),
       trained_rounds: %{},
@@ -270,6 +249,7 @@ defmodule SpireSwarm.Session do
         reissue_deadline_ms,
         reissue_cooldown_ms
       )
+      |> Map.put(:learner_sequence, state.learner_sequence)
       |> Map.put(:can_sign, can_sign)
       |> Map.put(:authorized_series, authorized_series)
       |> Map.put(:paused_series, paused_series)
@@ -312,6 +292,7 @@ defmodule SpireSwarm.Session do
         state.reissue_deadline_ms,
         state.reissue_cooldown_ms
       )
+      |> Map.put(:learner_sequence, state.learner_sequence)
       |> Map.put(:can_sign, state.can_sign)
       |> Map.put(:authorized_series, state.authorized_series)
       |> Map.put(:paused_series, state.paused_series)
@@ -367,11 +348,45 @@ defmodule SpireSwarm.Session do
 
   def handle_call(["record_messages", messages, local_peer_id], _from, state) do
     next =
-      Enum.reduce(messages, state, fn [message, now_ms], acc ->
-        record(acc, message, local_peer_id, now_ms)
+      Enum.reduce(messages, state, fn
+        [message, now_ms], acc ->
+          record(acc, message, local_peer_id, now_ms)
+
+        [%{"digest" => digest} = message, now_ms, true], acc ->
+          if Enum.any?(acc.advance_retry, fn {_id, info} -> info.waiting_digest == digest end),
+            do: record(acc, message, local_peer_id, now_ms),
+            else: acc
       end)
 
     {:reply, :ok, next}
+  end
+
+  def handle_call(["publish_learner_job", job_id], _from, state) do
+    case state.learner_job do
+      %{job_id: ^job_id, publishing: false} = job ->
+        if learner_publishable?(state, job) do
+          {:reply, true, put_in(state.learner_job.publishing, true)}
+        else
+          {:reply, false, state}
+        end
+
+      _ ->
+        {:reply, false, state}
+    end
+  end
+
+  def handle_call(["recover_learner_report", id], _from, state) do
+    allowed? =
+      case Replica.get_manifest_meta(state.replica, id) do
+        %{training: nil} = summary ->
+          state.learner_job == nil and progression_allowed?(state, summary) and
+            round_complete?(summary)
+
+        _ ->
+          false
+      end
+
+    {:reply, allowed?, state}
   end
 
   def handle_call(["has_offered_blob", digest], _from, state) do
@@ -399,14 +414,19 @@ defmodule SpireSwarm.Session do
       |> maybe_put_flag(:clearing, flags, "clearing")
       |> maybe_put_flag(:applying_sync, flags, "applying_sync")
       |> maybe_put_flag(:busy, flags, "busy")
-      |> maybe_put_flag(:learning, flags, "learning")
       |> maybe_put_flag(:has_ready_peers, flags, "has_ready_peers")
 
     {:noreply, next}
   end
 
   def handle_cast(:on_peer_ready, state) do
-    next = %{state | advance_retry: %{}, has_ready_peers: true}
+    next = %{state | has_ready_peers: true}
+
+    next =
+      Enum.reduce(state.advance_retry, next, fn {id, info}, acc ->
+        if info.waiting_digest, do: do_reset_advance(acc, id), else: acc
+      end)
+
     {_actions, next} = pump_prefetch(next, System.system_time(:millisecond))
     {:noreply, next}
   end
@@ -419,41 +439,6 @@ defmodule SpireSwarm.Session do
     {:noreply, %{state | model_loaded: MapSet.delete(state.model_loaded, manifest_id)}}
   end
 
-  def handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms}, state) do
-    handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms, nil}, state)
-  end
-
-  def handle_cast(
-        {:defer_advance, manifest_id, message, waiting_digest, now_ms, missing_chunk},
-        state
-      ) do
-    prev_delay = get_in(state.advance_retry, [manifest_id, :delay]) || 0
-
-    delay =
-      min(@max_backoff_ms, if(prev_delay > 0, do: prev_delay * 2, else: @initial_backoff_ms))
-
-    info = %{
-      delay: delay,
-      next_at: now_ms + delay,
-      status: message,
-      waiting_digest: waiting_digest
-    }
-
-    next = put_in(state.advance_retry[manifest_id], info)
-    next = track_missing_chunk(next, missing_chunk, waiting_digest, now_ms)
-
-    next =
-      if is_binary(waiting_digest),
-        do: do_queue_prefetch(next, waiting_digest),
-        else: next
-
-    {:noreply, next}
-  end
-
-  def handle_cast({:reset_advance, manifest_id}, state) do
-    {:noreply, do_reset_advance(state, manifest_id)}
-  end
-
   def handle_cast({:queue_prefetch, digest}, state) do
     {:noreply, do_queue_prefetch(state, digest)}
   end
@@ -464,16 +449,12 @@ defmodule SpireSwarm.Session do
     state =
       case outcome do
         :ok ->
-          advance_retry =
-            Enum.reject(state.advance_retry, fn {_id, info} ->
-              info.waiting_digest == digest
-            end)
-            |> Map.new()
+          state = clear_waiting(state, digest)
 
           missing_chunks =
             Map.reject(state.missing_chunks, fn {_key, info} -> info.digest == digest end)
 
-          %{state | advance_retry: advance_retry, missing_chunks: missing_chunks}
+          %{state | missing_chunks: missing_chunks}
 
         :quota ->
           state = enqueue_prefetch(state, digest)
@@ -520,21 +501,38 @@ defmodule SpireSwarm.Session do
   def handle_cast(["mark_model_loaded", manifest_id, loaded?], state),
     do: handle_cast({:mark_model_loaded, manifest_id, loaded?}, state)
 
-  def handle_cast(["defer_advance", manifest_id, message, waiting_digest, now_ms], state),
-    do: handle_cast({:defer_advance, manifest_id, message, waiting_digest, now_ms, nil}, state)
+  def handle_cast(["learner_job_done", job_id, outcome, now_ms], state) do
+    case state.learner_job do
+      %{job_id: ^job_id, manifest_id: id} ->
+        state = %{state | learner_job: nil}
 
-  def handle_cast(
-        ["defer_advance", manifest_id, message, waiting_digest, now_ms, missing_chunk],
-        state
-      ),
-      do:
-        handle_cast(
-          {:defer_advance, manifest_id, message, waiting_digest, now_ms, missing_chunk},
-          state
-        )
+        next =
+          case outcome do
+            %{"missing_digest" => digest, "missing_chunk" => chunk} ->
+              state
+              |> defer_advance(
+                id,
+                "Waiting for experience #{String.slice(digest, 0, 8)}",
+                digest,
+                now_ms
+              )
+              |> track_missing_chunk(chunk, digest, now_ms)
+              |> do_queue_prefetch(digest)
 
-  def handle_cast(["reset_advance", manifest_id], state),
-    do: handle_cast({:reset_advance, manifest_id}, state)
+            %{"error" => error} ->
+              defer_advance(state, id, "Training progression will retry", nil, now_ms, error)
+
+            _ ->
+              do_reset_advance(state, id)
+          end
+
+        emit_learner_status(next, id, job_id)
+        {:noreply, next}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
 
   def handle_cast(["queue_prefetch", digest], state),
     do: handle_cast({:queue_prefetch, digest}, state)
@@ -600,16 +598,7 @@ defmodule SpireSwarm.Session do
           end
 
         if message["peer_id"] != local_peer_id and authorized_result? do
-          digest = message["digest"]
-
-          advance_retry =
-            Enum.reject(state.advance_retry, fn {_id, info} ->
-              info.waiting_digest == digest
-            end)
-            |> Map.new()
-
-          %{state | advance_retry: advance_retry}
-          |> do_queue_prefetch(digest)
+          do_queue_prefetch(state, message["digest"])
         else
           state
         end
@@ -642,7 +631,7 @@ defmodule SpireSwarm.Session do
 
   defp maybe_reissue_missing(state, now_ms) do
     if not state.can_sign or not state.has_ready_peers or state.locked or state.busy or
-         state.learning or map_size(state.missing_chunks) == 0 do
+         state.learner_job != nil or map_size(state.missing_chunks) == 0 do
       {[], state}
     else
       {actions, missing_chunks} =
@@ -795,80 +784,159 @@ defmodule SpireSwarm.Session do
     summaries = Replica.list_manifest_summaries(state.replica)
     by_id = Map.new(summaries, fn s -> {s.manifest["id"], s} end)
 
-    {actions, _chosen_advance?} =
-      Enum.reduce(summaries, {[], false}, fn summary, {acc, advanced?} ->
+    {actions, next} =
+      Enum.reduce(summaries, {[], state}, fn summary, {actions, acc} ->
         m = summary.manifest
         id = m["id"]
+        eligible? = progression_allowed?(acc, summary)
+        loaded? = MapSet.member?(acc.model_loaded, id)
 
-        if summary.lifecycle["status"] == "canceled" do
-          {acc, advanced?}
-        else
-          reissuing? = Map.get(summary, :reissue_count, 0) > 0
-          done? = summary.result_count >= m["chunk_count"] and not reissuing?
-          latest_trained = Map.get(state.trained_rounds, m["series_id"], 0)
-          superseded? = m["eval_panel"] != "final" and m["round"] < latest_trained
-          authorized? = series_authorized?(state, m["series_id"])
-
-          progression_blocked? =
-            controller_progression_blocked?(state, summary.lifecycle, m["series_id"])
-
-          acc =
-            if needs_model_bytes?(summary) and not MapSet.member?(state.model_loaded, id) and
-                 (not done? or
-                    (state.can_sign and authorized? and not progression_blocked? and
-                       not superseded?)) do
-              action = %{"event" => "session_prepare_model", "manifest_id" => id}
-              state.emit_fun.(action)
-              [action | acc]
-            else
-              acc
-            end
-
-          next_advance_at = get_in(state.advance_retry, [id, :next_at]) || 0
-
-          eligible_advance? =
-            not advanced? and
-              authorized? and
-              not progression_blocked? and
-              m["phase"] == "train" and
-              not superseded? and
-              not state.locked and
-              state.can_sign and
-              not state.busy and
-              not state.learning and
-              done? and
-              now_ms >= next_advance_at
-
-          if eligible_advance? do
-            series = m["series_id"]
-            round = m["round"]
-
-            pending_eval? =
-              m["eval_runs"] > 0 and not Map.has_key?(by_id, Protocol.eval_id(series, round))
-
-            pending_round? =
-              round < m["rounds"] and
-                not Map.has_key?(by_id, Protocol.round_id(series, round + 1))
-
-            ready_to_advance? =
-              if summary.training != nil,
-                do: pending_eval? or pending_round?,
-                else: MapSet.member?(state.model_loaded, id)
-
-            if ready_to_advance? do
-              action = %{"event" => "session_advance", "manifest_id" => id}
-              state.emit_fun.(action)
-              {[action | acc], true}
-            else
-              {acc, advanced?}
-            end
+        actions =
+          if needs_model_bytes?(summary) and not loaded? and
+               (not round_complete?(summary) or eligible?) do
+            action = %{"event" => "session_prepare_model", "manifest_id" => id}
+            acc.emit_fun.(action)
+            [action | actions]
           else
-            {acc, advanced?}
+            actions
           end
+
+        retry_at = get_in(acc.advance_retry, [id, :next_at]) || 0
+
+        job =
+          if eligible? and round_complete?(summary) and acc.learner_job == nil and
+               not acc.busy and now_ms >= retry_at do
+            learner_work(summary, by_id, loaded?)
+          end
+
+        if job do
+          job_id = acc.learner_sequence + 1
+
+          action =
+            Map.merge(job, %{
+              "event" => "session_advance",
+              "manifest_id" => id,
+              "job_id" => job_id
+            })
+
+          acc.emit_fun.(action)
+
+          next = %{
+            acc
+            | learner_sequence: job_id,
+              learner_job: %{
+                job_id: job_id,
+                manifest_id: id,
+                revision: summary.lifecycle["revision"],
+                work: job,
+                replay_revisions:
+                  Map.new(Map.get(job, "replay_ids", []), &{&1, by_id[&1].lifecycle["revision"]}),
+                publishing: false
+              }
+          }
+
+          {[action | actions], next}
+        else
+          {actions, acc}
         end
       end)
 
-    {Enum.reverse(actions), state}
+    {Enum.reverse(actions), next}
+  end
+
+  defp learner_work(%{manifest: m, training: nil}, by_id, true) do
+    replay_ids =
+      for round <- max(1, m["round"] - m["tactical_replay_rounds"] + 1)..m["round"],
+          do: Protocol.round_id(m["series_id"], round)
+
+    if Enum.all?(replay_ids, &round_complete?(by_id[&1])) do
+      %{"kind" => "train", "replay_ids" => replay_ids}
+    end
+  end
+
+  defp learner_work(%{training: nil}, _by_id, false), do: nil
+
+  defp learner_work(%{manifest: m}, by_id, _loaded?) do
+    eval = Protocol.eval_id(m["series_id"], m["round"])
+    next = Protocol.round_id(m["series_id"], m["round"] + 1)
+
+    cond do
+      m["eval_runs"] > 0 and not Map.has_key?(by_id, eval) ->
+        %{"kind" => "eval", "target_id" => eval}
+
+      m["round"] < m["rounds"] and not Map.has_key?(by_id, next) ->
+        %{"kind" => "next_round", "target_id" => next}
+
+      true ->
+        nil
+    end
+  end
+
+  defp learner_publishable?(state, job) do
+    case Replica.get_manifest_meta(state.replica, job.manifest_id) do
+      %{lifecycle: %{"revision" => revision}} = summary when revision == job.revision ->
+        progression_allowed?(state, summary) and round_complete?(summary) and
+          case job.work do
+            %{"kind" => "train"} ->
+              summary.training == nil and
+                Enum.all?(job.replay_revisions, fn {id, revision} ->
+                  case Replica.get_manifest_meta(state.replica, id) do
+                    %{lifecycle: %{"revision" => ^revision}} = replay -> round_complete?(replay)
+                    _ -> false
+                  end
+                end)
+
+            %{"target_id" => target} ->
+              summary.training != nil and Replica.get_manifest_meta(state.replica, target) == nil
+          end
+
+      _ ->
+        false
+    end
+  end
+
+  defp progression_allowed?(state, %{manifest: m, lifecycle: lifecycle}) do
+    state.can_sign and not state.locked and not state.clearing and
+      m["phase"] == "train" and lifecycle["status"] == "active" and
+      series_authorized?(state, m["series_id"]) and not series_paused?(state, m["series_id"]) and
+      m["round"] >= Map.get(state.trained_rounds, m["series_id"], 0)
+  end
+
+  defp round_complete?(nil), do: false
+
+  defp round_complete?(summary) do
+    summary.result_count >= summary.manifest["chunk_count"] and summary.reissue_count == 0
+  end
+
+  defp defer_advance(state, id, status, digest, now_ms, error \\ nil) do
+    previous = get_in(state.advance_retry, [id, :delay]) || 0
+    delay = min(@max_backoff_ms, if(previous > 0, do: 2 * previous, else: @initial_backoff_ms))
+
+    put_in(state.advance_retry[id], %{
+      delay: delay,
+      next_at: now_ms + delay,
+      status: status,
+      error: error,
+      waiting_digest: digest
+    })
+  end
+
+  defp clear_waiting(state, digest) do
+    Enum.reduce(state.advance_retry, state, fn {id, info}, acc ->
+      if info.waiting_digest == digest, do: do_reset_advance(acc, id), else: acc
+    end)
+  end
+
+  defp emit_learner_status(state, id, job_id) do
+    info = state.advance_retry[id] || %{}
+
+    state.emit_fun.(%{
+      "event" => "session_learner_status",
+      "manifest_id" => id,
+      "job_id" => job_id,
+      "status" => info[:status],
+      "error" => info[:error]
+    })
   end
 
   defp offer_blob(state, digest) when is_binary(digest) do
@@ -896,7 +964,13 @@ defmodule SpireSwarm.Session do
     do: %{state | prune_at: min(at, now_ms)}
 
   defp do_reset_advance(state, manifest_id) do
-    %{state | advance_retry: Map.delete(state.advance_retry, manifest_id)}
+    if Map.has_key?(state.advance_retry, manifest_id) do
+      next = %{state | advance_retry: Map.delete(state.advance_retry, manifest_id)}
+      emit_learner_status(next, manifest_id, nil)
+      next
+    else
+      state
+    end
   end
 
   defp do_queue_prefetch(state, digest) do

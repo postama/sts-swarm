@@ -76,7 +76,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   const latestCached = new Set();
   let latestRequest;
   let nextLatestAt = 0;
-  let learning;
+  let learnerView;
   let cancelTraining;
   const cachedManifests = new Set();
   let localStorageStatus = "Connect to use the browser cache.";
@@ -153,7 +153,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
           !observer && controlVm?.call(sessionTarget, ["set_auto_tick", false], { timeoutMs: 5000 }),
         ]);
       },
-      isIdle: () => !initializing && !busy && !launching && !clearingCache && !learning &&
+      isIdle: () => !initializing && !busy && !launching && !clearingCache && !learnerView &&
         (!compute || compute.isDrained()),
       isClosed: () => closed || Boolean(controlFailure),
       async flushBeforeReload() {
@@ -198,7 +198,6 @@ export function createSession(onChange, { mode = "app" } = {}) {
       clearing: clearingCache,
       applying_sync: Boolean(mesh?.applyingSync),
       busy: busy || launching || initializing,
-      learning: Boolean(learning),
       has_ready_peers: Boolean(mesh?.ready.size),
     }]);
   }
@@ -253,7 +252,6 @@ export function createSession(onChange, { mode = "app" } = {}) {
     for (const result of results) byPeer[result.peer_id] = (byPeer[result.peer_id] ?? 0) + 1;
     const seconds = run ? ((run.end ?? now) - run.start) / 1000 : 0;
     const totalSims = results.reduce((sum, { summary }) => sum + summary.count, 0);
-    const trainingRun = learning && runs.get(learning.run.state.manifest.id) === learning.run ? learning.run : undefined;
     const selectedAdvanceStatus = run?.state.lifecycle.status === "active" ? run.advanceStatus : undefined;
     const update = engineUpdate?.status() ?? { status: "idle", targetVersion: null };
     return {
@@ -279,8 +277,8 @@ export function createSession(onChange, { mode = "app" } = {}) {
       source: peers.length ? "live" : "stale/store-only", compute: peers, chunkCounts, contributedRuns,
       activeWorkers: peers.reduce((sum, peer) => sum + peer.workers, 0),
       simsPerSec: peers.flatMap(({ slotSimsPerSec }) => slotSimsPerSec).reduce((sum, rate) => sum + rate, 0),
-      activeLeases: leaseCount > 0, leaseCount, leasesByPeer, trainingActive: Boolean(trainingRun), trainingStatus: trainingRun ? learning.status : selectedAdvanceStatus,
-      trainingManifestId: trainingRun?.state.manifest.id,
+      activeLeases: leaseCount > 0, leaseCount, leasesByPeer, trainingActive: Boolean(learnerView), trainingStatus: learnerView?.status ?? selectedAdvanceStatus,
+      trainingManifestId: learnerView?.manifestId,
       learnedModels: revisions(),
       finalPanels: Object.fromEntries(finalPanels),
       finalConflicts: Object.fromEntries(finalConflicts),
@@ -316,11 +314,11 @@ export function createSession(onChange, { mode = "app" } = {}) {
     return typeof seriesId === "string" && pausedSeries.has(seriesId);
   }
 
-  function isProgressionBlocked(run, { finishTraining = false } = {}) {
+  function isProgressionBlocked(run) {
     if (!controller) return false;
     if (!run) return true;
     const seriesId = run.state.manifest.series_id;
-    return (!progressionEnabled && !(finishTraining && updatePending())) ||
+    return !progressionEnabled ||
       !isSeriesAuthorized(seriesId) ||
       isSeriesPaused(seriesId) ||
       run.state.lifecycle.status === "paused" ||
@@ -355,13 +353,29 @@ export function createSession(onChange, { mode = "app" } = {}) {
       }
       void handleReissueChunk(payload.manifest_id, payload.chunk_index, payload.digest);
     } else if (payload.event === "session_advance") {
-      if (observer || updatePending()) return;
       cacheLatestRevision();
       const run = runs.get(payload.manifest_id);
-      if (controller && isProgressionBlocked(run)) return;
-      if (run && !learning && !busy && !launching && !initializing && !clearingCache && !locked && credentials) {
-        void advance(run);
+      if (run) {
+        run.advanceStatus = undefined;
+        run.trainingError = undefined;
+        learnerView = {
+          jobId: payload.job_id,
+          manifestId: payload.manifest_id,
+          status: payload.kind === "train"
+            ? `Gathering experience for Round ${run.state.manifest.round}…`
+            : `Publishing Round ${run.state.manifest.round} progression…`,
+        };
+        notify();
       }
+      void executeLearnerJob(payload, run);
+    } else if (payload.event === "session_learner_status") {
+      if (learnerView?.jobId === payload.job_id) learnerView = undefined;
+      const run = runs.get(payload.manifest_id);
+      if (run) {
+        run.advanceStatus = payload.status ?? undefined;
+        run.trainingError = payload.error ?? undefined;
+      }
+      notify();
     }
   }
 
@@ -441,12 +455,6 @@ export function createSession(onChange, { mode = "app" } = {}) {
     try {
       await peerBlobs.get(digest, { startTimeoutMs: prefetchStartTimeout, kind: "prefetch" });
       if (closed || clearingCache) return;
-      for (const run of runs.values()) {
-        if (run.waitingForExperience === digest) {
-          run.waitingForExperience = undefined;
-          run.advanceStatus = undefined;
-        }
-      }
       prefetchOutcome = "ok";
       void controlVm.cast(sessionTarget, ["prefetch_done", digest, "ok"]);
     } catch (reason) {
@@ -474,7 +482,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       if (duplicate) {
         const run = runs.get(id);
         run.duplicates++;
-        if (run.waitingForExperience === message.digest) records.push([message, change.received_at]);
+        if (message.type === "result") records.push([message, change.received_at, true]);
         continue;
       }
 
@@ -503,7 +511,6 @@ export function createSession(onChange, { mode = "app" } = {}) {
       if (message.type === "training") {
         state.training = message;
         run.advanceStatus = undefined;
-        run.waitingForExperience = undefined;
         run.trainingError = undefined;
         const { series_id: series, round, width, heads, layers } = state.manifest;
         const { model_revision: digest, optimizer_steps: step } = message;
@@ -567,7 +574,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   function canClearLocalCache() {
-    return Boolean(!headless && mesh && !updatePending() && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learning);
+    return Boolean(!headless && mesh && !updatePending() && !controlFailure && !locked && !busy && !launching && !initializing && !clearingCache && !learnerView);
   }
 
   async function clearLocalCache() {
@@ -656,8 +663,6 @@ export function createSession(onChange, { mode = "app" } = {}) {
       },
       onPeerReady: () => {
         for (const run of runs.values()) {
-          run.advanceStatus = undefined;
-          run.waitingForExperience = undefined;
           run.nextModelAt = 0;
         }
         void controlVm.cast(sessionTarget, ["on_peer_ready"]);
@@ -1043,7 +1048,7 @@ function recordMatchesBody(record, type, body) {
     return { state: "absent" };
   }
 
-  async function publishDurable(transitionKey, type, body, { check, faultHook } = {}) {
+  async function publishDurable(transitionKey, type, body, { authorize, check, faultHook } = {}) {
     if (observer) throw new Error("Observer mode cannot sign or publish swarm records.");
     if (!mesh || !credentials || !localStore || locked || closed || controlFailure || clearingCache) {
       return {
@@ -1067,6 +1072,7 @@ function recordMatchesBody(record, type, body) {
       let reusedOutbox = false;
       try {
         const existingOutbox = await localStore.getOutboxRecord(transitionKey);
+        if (authorize && !await authorize()) return { status: "skipped", durableLocal: false };
         if (existingOutbox?.message) {
           if (!recordMatchesBody(existingOutbox.message, type, body)) {
             return {
@@ -1614,7 +1620,7 @@ function recordMatchesBody(record, type, body) {
     });
   }
 
-  function train(model, chunks, manifest) {
+  function train(model, chunks, manifest, onProgress) {
     if (observer || !credentials) return Promise.reject(new Error("Observer mode cannot run training."));
     const { start_seed: seed, round, engine_version: manifestEngine } = manifest;
     if (!manifestEngine || manifestEngine !== engineVersion) {
@@ -1628,8 +1634,7 @@ function recordMatchesBody(record, type, body) {
       worker.onmessageerror = () => reject(new Error("Invalid self-play training response"));
       worker.onmessage = ({ data }) => {
         if (data.epoch) {
-          learning.status = `Training Round ${round} → ${data.brain} epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`;
-          notify();
+          onProgress(`Training Round ${round} → ${data.brain} epoch ${data.epoch}/3 (loss ${data.loss.toFixed(4)})`);
         } else if (data.error) {
           reject(new Error(data.error));
         } else {
@@ -1651,66 +1656,30 @@ function recordMatchesBody(record, type, body) {
     });
   }
 
-  async function advance(run) {
-    if (observer || !credentials || updatePending()) return;
-    const { state } = run;
-    const { id, series_id, round, rounds, start_seed, chunk_count, eval_runs, eval_start_seed } = state.manifest;
-    if (controller && isProgressionBlocked(run)) return;
-    const current = () => !closed && !clearingCache && runs.get(id) === run;
-    const publishStep = async (transitionKey, type, body, pendingLabel) => {
-      const finishTraining = type === "training";
-      if (controller) {
-        const res = await serializeControllerOp(async () => {
-          if (!current() || isProgressionBlocked(run, { finishTraining })) {
-            return { status: "paused", code: "SERIES_PAUSED", message: "Series progression is paused." };
-          }
-          return await publishDurable(transitionKey, type, body, {
-            check: () => {
-              if (!current() || isProgressionBlocked(run, { finishTraining })) {
-                throw new Error("Series progression is paused.");
-              }
-            },
-          });
-        });
-        if (res.status === "paused") return false;
-        if (res.status !== "applied" && res.status !== "already_applied_exact") {
-          throw new Error(res.message || pendingLabel);
-        }
-        return true;
-      }
-      if (!await publish(type, body)) throw new Error(error || pendingLabel);
-      return true;
-    };
-    learning = { run, status: `Gathering experience for Round ${round}…` };
-    run.trainingError = undefined;
-    run.waitingForExperience = undefined;
-    notify();
+  async function executeLearnerJob({ job_id: jobId, kind, replay_ids: replayIds, target_id: targetId }, run) {
+    const vm = controlVm;
+    let outcome = {};
     try {
-      if (!state.training) {
+      if (!run || closed || clearingCache || locked || !credentials || !mesh) {
+        throw new Error("Swarm session is unavailable for training progression.");
+      }
+      const { manifest, training } = run.state;
+      const type = kind === "train" ? "training" : "manifest";
+      const key = `${type}:${targetId ?? manifest.id}`;
+      let body = (await localStore.getOutboxRecord(key))?.message;
+
+      if (!body && kind === "train") {
         const chunks = [];
-        for (let number = Math.max(1, round - state.manifest.tactical_replay_rounds + 1); number <= round; number++) {
-          const previous = runs.get(roundId(series_id, number))?.state;
-          if (!previous || previous.results.size !== previous.manifest.chunk_count) {
-            const msg = `Waiting for Round ${number} results`;
-            run.advanceStatus = msg;
-            void controlVm.cast(sessionTarget, ["defer_advance", id, msg, null, Date.now()]);
-            return;
-          }
+        for (const replayId of replayIds) {
+          const previous = runs.get(replayId).state;
           for (const result of [...previous.results.values()].sort((a, b) => a.chunk_index - b.chunk_index)) {
             const bytes = await localStore.getBlob(result.digest);
-            if (!current()) return;
+            if (closed || vm !== controlVm) return;
             if (!bytes) {
-              const msg = `Waiting for experience ${result.digest.slice(0, 8)}`;
-              run.waitingForExperience = result.digest;
-              run.advanceStatus = msg;
-              void controlVm.cast(sessionTarget, [
-                "defer_advance",
-                id,
-                msg,
-                result.digest,
-                Date.now(),
-                { manifest_id: previous.manifest.id, chunk_index: result.chunk_index },
-              ]);
+              outcome = {
+                missing_digest: result.digest,
+                missing_chunk: { manifest_id: replayId, chunk_index: result.chunk_index },
+              };
               return;
             }
             const copy = bytes instanceof ArrayBuffer
@@ -1719,50 +1688,40 @@ function recordMatchesBody(record, type, body) {
             chunks.push({ bytes: copy, manifest: previous.manifest, result });
           }
         }
-        if (!current() || !needsModelBytes(run)) return;
-        learning.status = `Training Round ${round} → epoch 1/3`;
-        notify();
-        const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, state.manifest);
-        if (!current()) return;
-        const model_revision = await localStore.putBlob(bytes);
-        report.analytics_revision = await localStore.putBlob(analyticsBytes);
-        if (!current() || isProgressionBlocked(run, { finishTraining: true })) return;
-        const reported = await publishStep(`training:${id}`, "training", { manifest_id: id, model_revision, ...report }, "Training report pending");
-        if (!reported) return;
+        const { bytes, analyticsBytes, ...report } = await train(run.modelBytes, chunks, manifest, (status) => {
+          if (learnerView?.jobId !== jobId) return;
+          learnerView.status = status;
+          notify();
+        });
+        if (closed || vm !== controlVm) return;
+        body = {
+          ...report,
+          manifest_id: manifest.id,
+          model_revision: await localStore.putBlob(bytes),
+          analytics_revision: await localStore.putBlob(analyticsBytes),
+        };
+      } else if (!body) {
+        const { type, protocol_version, room, signature, created_at, ...fields } = manifest;
+        const next = { ...fields, id: targetId, model_revision: training.model_revision };
+        body = kind === "eval"
+          ? { ...next, phase: "eval", start_seed: manifest.eval_start_seed, chunk_count: manifest.eval_runs }
+          : { ...next, round: manifest.round + 1, start_seed: manifest.start_seed + manifest.chunk_count };
       }
-      if (!current() || updatePending() || (controller && isProgressionBlocked(run))) return;
-      const { type, protocol_version, room, signature, created_at, ...fields } = state.manifest;
-      const next = { ...fields, model_revision: state.training.model_revision };
-      const evaluation = evalId(series_id, round);
-      if (current() && eval_runs && !runs.has(evaluation)) {
-        const publishedEval = await publishStep(`manifest:${evaluation}`, "manifest", {
-          ...next, id: evaluation, phase: "eval", start_seed: eval_start_seed, chunk_count: eval_runs,
-        }, "Evaluation manifest pending");
-        if (!publishedEval) return;
-      }
-      const nextRound = roundId(series_id, round + 1);
-      if (current() && !updatePending() && round < rounds && !runs.has(nextRound)) {
-        const publishedNext = await publishStep(`manifest:${nextRound}`, "manifest", {
-          ...next, id: nextRound, round: round + 1, start_seed: start_seed + chunk_count,
-        }, "Next round manifest pending");
-        if (!publishedNext) return;
-      }
-      if (current()) {
-        run.advanceStatus = undefined;
-        run.waitingForExperience = undefined;
-        void controlVm.cast(sessionTarget, ["reset_advance", id]);
+
+      const publishJob = () => publishDurable(key, type, body, {
+        authorize: () => !closed && vm === controlVm && (kind === "train" || !updatePending()) &&
+          vm.call(sessionTarget, ["publish_learner_job", jobId], { timeoutMs: 5000 }),
+      });
+      const result = await (controller ? serializeControllerOp(publishJob) : publishJob());
+      if (!["applied", "already_applied_exact", "skipped"].includes(result.status)) {
+        throw new Error(result.message ?? "Training progression could not be published.");
       }
     } catch (reason) {
-      if (current()) {
-        run.trainingError = reason.message;
-        const msg = `Round ${round} will retry`;
-        run.advanceStatus = msg;
-        void controlVm.cast(sessionTarget, ["defer_advance", id, msg, null, Date.now()]);
-        console.warn(`Self-play Round ${round}`, reason);
-      }
+      outcome = { error: reason.message };
     } finally {
-      learning = undefined;
-      notify();
+      if (!closed && vm === controlVm) {
+        void vm.cast(sessionTarget, ["learner_job_done", jobId, outcome, Date.now()]);
+      }
     }
   }
 
@@ -1931,6 +1890,7 @@ function recordMatchesBody(record, type, body) {
     replaySession.abort(reason);
     replay?.close();
     cancelTraining?.(reason);
+    learnerView = undefined;
     peerBlobs?.close();
     compute?.close();
     mesh?.close();
@@ -2188,7 +2148,12 @@ function recordMatchesBody(record, type, body) {
           });
           continue;
         }
-        const res = await publishDurable(transitionKey, message.type, message, { faultHook });
+        const res = await publishDurable(transitionKey, message.type, message, {
+          faultHook,
+          authorize: message.type === "training"
+            ? () => controlVm.call(sessionTarget, ["recover_learner_report", message.manifest_id], { timeoutMs: 5000 })
+            : undefined,
+        });
         entries.push({
           transitionKey,
           type: message.type,

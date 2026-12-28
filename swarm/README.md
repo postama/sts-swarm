@@ -12,6 +12,12 @@ Adam state. Training can produce different floating-point values across
 backends.
 Peers store training artifacts locally in IndexedDB.
 
+OTP Session schedules training once the replay window is complete and the input
+checkpoint is ready. A failed trainer worker retries with backoff. The browser
+stores the signed report under the parent manifest ID in its durable outbox
+before applying it. After reload, a pending report can be applied with the
+original signature. A report already present in the replica skips training.
+
 ## Unified Browser App (PWA)
 
 The Svelte 5 + Vite + Tailwind + Chart.js app in `ui/` opens in **compute-free
@@ -860,6 +866,7 @@ node web/preview_cli_test.mjs --headless --skip-build
 node web/ownership_fixture_test.mjs --headless --skip-build
 node web/controller_launch_test.mjs --headless --skip-build
 node web/controller_lifecycle_test.mjs --headless --skip-build
+node web/learner_recovery_test.mjs --headless --skip-build
 node web/mcp_cli_parity_test.mjs --headless --skip-build
 node web/watch_decision_test.mjs --headless --skip-build
 node web/control_test.mjs --headless --skip-build
