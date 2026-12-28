@@ -2,13 +2,13 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-use serde::Deserialize;
-use spire_core::nn::{CampaignModel, Prediction, Stw2Model};
-use spire_core::tensor::{
+use crate::nn::{CampaignModel, Prediction, Stw2Model};
+use crate::tensor::{
     pack_sti2, prepare_batch, strategic_vocab, tactical_vocab, unpack_sti2, ActionJoin,
     PreparedAction, PreparedEntity, PreparedFrame, TokenSpec, ACTION_SCALAR_WIDTH,
     ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
 };
+use serde::Deserialize;
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -707,9 +707,9 @@ fn codecs_reject_invalid_inputs() {
 
 #[test]
 fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
-    use spire_core::catalog::BoardGameCatalog;
-    use spire_core::run::{BoardGameOptions, Run, RunAction, RunPhase};
-    use spire_core::run_decks::Character;
+    use crate::catalog::BoardGameCatalog;
+    use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+    use crate::run_decks::Character;
     use std::sync::Arc;
 
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -721,15 +721,14 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
         .join("board_game_catalog.json");
     let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
     let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
-    let cache =
-        spire_core::model_observation::StaticObservationCache::get_or_init_global(&cat).unwrap();
+    let cache = crate::model_observation::StaticObservationCache::get_or_init_global(&cat).unwrap();
     let vocab = tactical_vocab();
-    let count = spire_core::nn::expected_weight_count(16, 1, vocab.vocab_size());
+    let count = crate::nn::expected_weight_count(16, 1, vocab.vocab_size());
     let weights: Vec<f32> = (0..count)
         .map(|i| (((i as f32) * 0.037).sin()) * 0.2)
         .collect();
     let model = Stw2Model::from_weights(
-        spire_core::nn::ModelConfig {
+        crate::nn::ModelConfig {
             width: 16,
             heads: 2,
             layers: 1,
@@ -740,7 +739,7 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
     )
     .expect("nonuniform model");
 
-    let mut ctx = spire_core::nn::FastInferenceContext::new();
+    let mut ctx = crate::nn::FastInferenceContext::new();
     for &character in &[
         Character::Ironclad,
         Character::Silent,
@@ -770,20 +769,16 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
             run = run.step(&chosen).expect("step");
         }
         let combat = run.combat.expect("combat");
-        let pos = spire_core::position::frame_with_cache(
+        let pos = crate::position::frame_with_cache(
             &combat,
             cache,
-            spire_core::position::FrameOptions::default(),
+            crate::position::FrameOptions::default(),
         )
         .expect("position frame");
-        let canonical = spire_core::features::prepare_position_frame(&pos).expect("canonical");
-        let fast = spire_core::features::prepare_combat_fast_frame(
-            &combat,
-            &pos.actions,
-            &pos.previews,
-            cache,
-        )
-        .expect("fast frame");
+        let canonical = crate::features::prepare_position_frame(&pos).expect("canonical");
+        let fast =
+            crate::features::prepare_combat_fast_frame(&combat, &pos.actions, &pos.previews, cache)
+                .expect("fast frame");
 
         let p_canonical = model
             .try_predict_frame(&canonical, vocab)
@@ -817,9 +812,9 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
 #[test]
 #[ignore = "requires the deployed swarm/web/rust_wasm build"]
 fn remaining_deck_recording_matches_native_and_wasm() {
-    use spire_core::campaign_self_play::{play_campaign, CampaignConfig};
-    use spire_core::catalog::BoardGameCatalog;
-    use spire_core::rollout::CharacterSelection;
+    use crate::campaign_self_play::{play_campaign, CampaignConfig};
+    use crate::catalog::BoardGameCatalog;
+    use crate::rollout::CharacterSelection;
     use std::sync::Arc;
 
     let script = r#"
@@ -840,7 +835,8 @@ console.log(JSON.stringify([Buffer.from(model).toString("base64"), raw]));
     let wasm_episode: serde_json::Value = serde_json::from_str(&wasm_raw).unwrap();
     let model = CampaignModel::from_swc2_bytes(&base64_decode(&model)).unwrap();
     let catalog = Arc::new(
-        BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json")).unwrap(),
+        BoardGameCatalog::from_json(include_str!("../../../../data/board_game_catalog.json"))
+            .unwrap(),
     );
     let native = play_campaign(
         catalog,

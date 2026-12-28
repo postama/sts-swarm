@@ -1,6 +1,9 @@
 //! Deterministic core simulator, structured mechanics, features, and MCTS for
 //! Slay the Spire: The Board Game.
 
+#[cfg(test)]
+mod tests;
+
 pub mod analytics;
 pub mod ast;
 pub mod baseline;

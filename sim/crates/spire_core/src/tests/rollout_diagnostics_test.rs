@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
-use spire_core::ast::{Condition, Rule, StructTag, Trigger};
-use spire_core::campaign_self_play::default_potion_pool;
-use spire_core::catalog::{BoardGameCatalog, Power, Relic};
-use spire_core::model_observation::{CombatActionRef, StaticObservationCache};
-use spire_core::policy::{PolicyMode, PolicySelection};
-use spire_core::position::{ActionPreview, FrameOptions, PositionFrame};
-use spire_core::rng::Rng;
-use spire_core::run::{BoardGameOptions, Run, RunAction, RunPhase};
-use spire_core::run_decks::Character;
-use spire_core::runner::{
+use crate::ast::{Condition, Rule, StructTag, Trigger};
+use crate::campaign_self_play::default_potion_pool;
+use crate::catalog::{BoardGameCatalog, Power, Relic};
+use crate::model_observation::{CombatActionRef, StaticObservationCache};
+use crate::policy::{PolicyMode, PolicySelection};
+use crate::position::{ActionPreview, FrameOptions, PositionFrame};
+use crate::rng::Rng;
+use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+use crate::run_decks::Character;
+use crate::runner::{
     replay_actions, run_campaign_loop, CampaignDriver, RunStatus, RunnerConfig, StrategicFrame,
 };
-use spire_core::search::{SearchConfig, SearchGuideOutput};
-use spire_core::types::{Combat, CombatPhase};
+use crate::search::{SearchConfig, SearchGuideOutput};
+use crate::types::{Combat, CombatPhase};
 
 fn load_catalog() -> Arc<BoardGameCatalog> {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -201,7 +201,7 @@ impl CampaignDriver for FocusedTacticalDriver {
 }
 
 fn extract_replay_indices<S, T>(
-    result: &spire_core::runner::CampaignRunResult<S, T>,
+    result: &crate::runner::CampaignRunResult<S, T>,
 ) -> (Vec<usize>, Vec<Vec<usize>>) {
     let strategic: Vec<usize> = match &result.capped_strategic {
         Some(indices) => indices.clone(),
@@ -360,7 +360,7 @@ fn belief_fallback_classification_at_generation_trained_and_unfinished() {
     assert!(zones.known_draw.pop().is_some());
     zones.known_top.clear();
     combat.state.put_zones(&combat.player, zones).unwrap();
-    assert!(!spire_core::belief::accounted(combat).unwrap());
+    assert!(!crate::belief::accounted(combat).unwrap());
 
     // 1. Capped mid-combat: belief fallbacks belong to unfinished combat.
     let mut capped_driver = FocusedTacticalDriver {
@@ -439,11 +439,11 @@ fn belief_fallback_classification_at_generation_trained_and_unfinished() {
 
 #[test]
 fn play_campaign_and_playback_verify_diagnostics_for_capped_and_completed_runs() {
-    use spire_core::campaign_self_play::{play_campaign, CampaignConfig};
-    use spire_core::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
-    use spire_core::rollout::CharacterSelection;
-    use spire_core::tensor::{strategic_vocab, tactical_vocab};
-    use spire_core::trace::campaign_playback_with_diagnostics;
+    use crate::campaign_self_play::{play_campaign, CampaignConfig};
+    use crate::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
+    use crate::rollout::CharacterSelection;
+    use crate::tensor::{strategic_vocab, tactical_vocab};
+    use crate::trace::campaign_playback_with_diagnostics;
 
     let bg = load_catalog();
     let s_vocab = strategic_vocab().vocab_size();
