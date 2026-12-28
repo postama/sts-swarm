@@ -1946,8 +1946,40 @@ function recordMatchesBody(record, type, body) {
     releaseRuntime();
   });
 
+  async function validateLaunchConfig(config, seriesId) {
+    if (!controlVm) throw new Error("OTP control plane is not ready.");
+    const request = ["validate_launch_config", config];
+    if (seriesId !== undefined) request.push(seriesId);
+    const response = await controlVm.controlCall(request);
+    if (!response?.ok) {
+      const error = response?.message || "Launch config is invalid.";
+      const failure = new Error(error);
+      failure.code = response?.error;
+      failure.details = response?.details;
+      throw failure;
+    }
+    return { normalizedConfig: response.normalizedConfig, manifestConfig: response.manifestConfig, manifestId: response.manifestId };
+  }
+
+  async function previewLaunch(options) {
+    if (!controlVm) throw new Error("OTP control plane is not ready.");
+    const response = await controlVm.controlCall(["preview_launch", options]);
+    if (!response?.ok) {
+      const failure = new Error(response?.error?.message || "Launch preview is invalid.");
+      Object.assign(failure, response?.error || {});
+      throw failure;
+    }
+    return response.preview;
+  }
+
+  async function inspectFinalPanel(seriesId, options) {
+    if (!controlVm) throw new Error("OTP control plane is not ready.");
+    return controlVm.controlCall(["inspect_final_panel", seriesId, options]);
+  }
+
   return {
     snapshot, connect, start, stop, launch, extendSeries, reserveFinalPanel, startFinalComparison,
+    validateLaunchConfig, previewLaunch, inspectFinalPanel,
     async reconnectAfterEngineUpdate() {
       await engineVersionPromise;
       return reconnectAfterUpdate;

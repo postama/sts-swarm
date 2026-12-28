@@ -1,5 +1,4 @@
 import { validRoom } from "../../web/protocol.mjs";
-import { buildLaunchPreview } from "./experiment_launch.js";
 import {
   buildExperimentShowReport,
   buildExperimentsListReport,
@@ -408,16 +407,11 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return plainCopy({ status: observerStatus, ...result });
   }
 
-  function queryExperimentPreview(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const revisions = snap.learnedModels ?? [];
-    const learnedModels = new Map(revisions.map((rev) => [rev.digest, rev]));
+  async function queryExperimentPreview(options = {}) {
+    const { status: observerStatus } = requireInitializedSnapshot();
     try {
-      const preview = buildLaunchPreview({
+      const preview = await session.previewLaunch({
         config: options?.config,
-        revisions,
-        learnedModels,
-        experiments: snap.experiments ?? [],
         scheduleLimit: options?.scheduleLimit,
         observation: {
           replicaState: observerStatus.replica?.state,
@@ -425,24 +419,15 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
           applyingSync: Boolean(observerStatus.connection?.applyingSync),
         },
       });
-      return plainCopy({
-        status: observerStatus,
-        ok: true,
-        report: { preview },
-      });
+      return plainCopy({ status: observerStatus, ok: true, report: { preview } });
     } catch (reason) {
       const field = reason?.field ?? null;
       const code = reason?.code ?? "INVALID_LAUNCH_PROPOSAL";
       const message = sanitizeObserverMessage(reason?.message ?? "Launch proposal is invalid.", secretToken);
-      return plainCopy({
-        status: observerStatus,
-        ok: false,
-        error: {
-          code,
-          message,
-          details: field ? { issues: [{ field, code, message }] } : undefined,
-        },
-      });
+      return plainCopy({ status: observerStatus, ok: false, error: {
+        code, message,
+        details: reason?.details ?? (field ? { issues: [{ field, code, message }] } : undefined),
+      } });
     }
   }
 
