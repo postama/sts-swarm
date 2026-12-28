@@ -21,8 +21,11 @@ async function start() {
           env: { ...process.env, MIX_OS_CONCURRENCY_LOCK: "0" },
           encoding: "utf8",
         });
-        if (result.status !== 0) rejectCompile(new Error(result.stderr || result.stdout || "Unable to compile OTP bridge"));
-        else resolveCompile();
+        if (result.status !== 0) {
+          rejectCompile(new Error(result.stderr || result.stdout || result.error?.message || "Unable to compile OTP bridge"));
+        } else {
+          resolveCompile();
+        }
       }).finally(() => { compiling = null; });
     }
     await compiling;

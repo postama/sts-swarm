@@ -34,6 +34,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -41,6 +45,11 @@ jobs:
         run: |
           cargo install wasm-pack --version 0.15.1 --locked
           wasm-pack build --target web --release --out-dir ../../../swarm/web/rust_wasm sim/crates/spire_wasm
+      - name: Compile OTP bridge for tests
+        working-directory: swarm
+        run: |
+          mix deps.get
+          mix compile
       - name: Install npm dependencies
         working-directory: swarm
         run: |
