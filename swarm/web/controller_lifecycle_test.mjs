@@ -693,7 +693,7 @@ try {
   assert.equal(ctrlRestart.code, 0, `controller restart failed: ${ctrlRestart.stdout} ${ctrlRestart.stderr}`);
   assert.equal(ctrlRestart.json.controller.authorizedSeries.length, 3);
 
-  // Find the 2-round series (evalStartSeed=102) and verify +1 extend fails with INVALID_SEED_RANGE.
+  // Find the 2-round series (evalStartSeed=102) and verify +1 extend fails in OTP launch validation.
   const listRes = await runSpire(["experiments", "list", "--state-dir", ctrlStateDir, "--json"]);
   const evalSeries = listRes.json.series.find((s) => s.label === "lifecycle-02c");
   assert.ok(evalSeries);
@@ -702,7 +702,7 @@ try {
     "--state-dir", ctrlStateDir, "--json",
   ]);
   assert.equal(badSeedExt.code, 1);
-  assert.equal(badSeedExt.json?.error?.code, "INVALID_SEED_RANGE", `expected INVALID_SEED_RANGE, got ${badSeedExt.stdout}`);
+  assert.equal(badSeedExt.json?.error?.code, "INVALID_EXTENSION", `expected INVALID_EXTENSION, got ${badSeedExt.stdout}`);
 
   // Verify completed round 2 is answered with cached_offline when relay is stopped!
   await stopServer(service);
