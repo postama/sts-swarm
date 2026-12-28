@@ -11,7 +11,7 @@ defmodule SpireSwarm.PeerTest do
 
     @impl true
     def open(peer_pid, %{remote_id: remote_id}) do
-      {:ok, %{peer_pid: peer_pid, remote_id: remote_id, test_pid: self()}}
+      {:ok, %{peer_pid: peer_pid, remote_id: remote_id}}
     end
 
     @impl true
@@ -29,7 +29,9 @@ defmodule SpireSwarm.PeerTest do
     def receive_signal(_handle, _signal), do: :ok
 
     @impl true
-    def send_data(%{remote_id: remote_id}, json) do
+    def send_data(%{remote_id: remote_id} = handle, json) do
+      if target = Map.get(handle, :test_pid), do: send(target, {:wire, json})
+
       if target = Process.get({:wire_target, remote_id}) do
         send(target, {:rtc_message, json})
       end
@@ -146,5 +148,90 @@ defmodule SpireSwarm.PeerTest do
     ref = Process.monitor(peer)
     assert_receive {:DOWN, ^ref, :process, ^peer, :normal}, 500
     assert_receive {:peer_closed, "peer-b", ^peer}
+  end
+
+  test "outgoing messages are ignored before sync delta and delivered after sync_done with live leases" do
+    {peer, replica, priv} = ready_peer_for_sync()
+
+    early = %{"type" => "presence", "peer_id" => "peer-a", "slot_sims_per_sec_milli" => []}
+    Peer.send_message(peer, early)
+    refute_receive {:wire, _}, 20
+
+    {:ok, sync} = Protocol.wire_message("sync", %{"manifests" => %{}})
+    send_wire_message(peer, sync)
+    assert_receive {:wire, sync_done_json}
+    assert {:ok, %{"type" => "sync_done"}} = JSON.decode(sync_done_json)
+    assert_receive {:wire, presence_json}
+    assert {:ok, %{"type" => "presence"}} = JSON.decode(presence_json)
+
+    {:ok, claim} =
+      Protocol.wire_message("claim", %{
+        "manifest_id" => "manifest-a",
+        "chunk_index" => 0,
+        "peer_id" => "peer-a",
+        "ttl_ms" => Protocol.max_lease_ms()
+      })
+
+    expires_at = System.system_time(:millisecond) + 2_000
+    Peer.send_message(peer, claim, expires_at)
+    assert_receive {:wire, claim_json}
+    assert {:ok, %{"type" => "claim", "ttl_ms" => ttl}} = JSON.decode(claim_json)
+    assert ttl in 1..2_000
+
+    expired_claim = %{claim | "manifest_id" => "manifest-expired"}
+    Peer.send_message(peer, expired_claim, System.system_time(:millisecond) - 1)
+
+    {:ok, batch} =
+      Protocol.sign_admin(
+        "gradient_batch",
+        %{
+          "id" => String.duplicate("a", 64),
+          "parent_id" => "manifest-a",
+          "parent_revision" => 1,
+          "input_digest" => String.duplicate("b", 64),
+          "ttl_ms" => Protocol.gradient_batch_ms()
+        },
+        "main",
+        priv
+      )
+
+    Peer.send_message(peer, batch, System.system_time(:millisecond) - 1)
+    refute_receive {:wire, _}, 20
+    assert Process.alive?(peer)
+    assert Process.alive?(replica)
+  end
+
+  defp ready_peer_for_sync do
+    {replica, _auth, priv} = start_replica()
+
+    {:ok, peer} =
+      Peer.start_link(
+        mesh_pid: self(),
+        replica: replica,
+        local_id: "peer-a",
+        remote_id: "peer-b",
+        hello: hello("peer-a"),
+        driver: FakeDriver
+      )
+
+    observer = self()
+
+    :sys.replace_state(peer, fn state ->
+      %{state | handle: Map.put(state.handle, :test_pid, observer)}
+    end)
+
+    send(peer, :rtc_open)
+    assert_receive {:wire, hello_json}
+    assert {:ok, %{"type" => "hello"}} = JSON.decode(hello_json)
+
+    send_wire_message(peer, hello("peer-b"))
+    assert_receive {:wire, inventory_json}
+    assert {:ok, %{"type" => "sync"}} = JSON.decode(inventory_json)
+    {peer, replica, priv}
+  end
+
+  defp send_wire_message(peer, message) do
+    {:ok, json} = Protocol.encode(message)
+    send(peer, {:rtc_message, json})
   end
 end

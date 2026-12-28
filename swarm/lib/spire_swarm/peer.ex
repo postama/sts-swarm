@@ -232,7 +232,6 @@ defmodule SpireSwarm.Peer do
           offering: initiate,
           ignoring_offer: false,
           sent_delta: false,
-          outgoing_sync: nil,
           pending_sync: nil,
           pending_sync_count: 0,
           total_sync_count: 0,
@@ -302,21 +301,8 @@ defmodule SpireSwarm.Peer do
   end
 
   def handle_cast({:outgoing, message, expires_at}, state) do
-    cond do
-      state.sent_delta ->
-        _ = send_wire(state, message, expires_at)
-        {:noreply, state}
-
-      is_list(state.outgoing_sync) ->
-        if length(state.outgoing_sync) >= @max_sync_messages do
-          {:stop, :normal, state}
-        else
-          {:noreply, %{state | outgoing_sync: [{message, expires_at} | state.outgoing_sync]}}
-        end
-
-      true ->
-        {:noreply, state}
-    end
+    if state.sent_delta, do: send_wire(state, message, expires_at)
+    {:noreply, state}
   end
 
   # Browser events delivered via Popcorn.JS `{:wasm, ...}` or direct driver messages
@@ -449,11 +435,9 @@ defmodule SpireSwarm.Peer do
 
   defp handle_protocol_message(
          %{"type" => "sync"} = sync,
-         %{remote_hello: remote_hello, sent_delta: false, outgoing_sync: nil} = state
+         %{remote_hello: remote_hello, sent_delta: false} = state
        )
        when remote_hello != nil do
-    state = %{state | outgoing_sync: []}
-
     case send_sync_delta(state, sync) do
       {:ok, next_state, stats} ->
         send(state.mesh_pid, {:peer_sync_sent, state.remote_id, stats})
@@ -469,7 +453,7 @@ defmodule SpireSwarm.Peer do
          %{"type" => "sync_done"},
          %{phase: :syncing, pending_sync: pending} = state
        )
-       when is_list(pending) and (state.sent_delta or is_list(state.outgoing_sync)) do
+       when is_list(pending) and state.sent_delta do
     ordered = Enum.reverse(pending)
     send(state.mesh_pid, {:peer_sync_complete, state.remote_id, state.remote_hello, ordered})
     :erlang.garbage_collect(self())
@@ -540,12 +524,8 @@ defmodule SpireSwarm.Peer do
 
       :ok = send_wire(state, presence, nil)
 
-      for {queued_msg, queued_exp} <- Enum.reverse(state.outgoing_sync) do
-        _ = send_wire(state, queued_msg, queued_exp)
-      end
-
       :erlang.garbage_collect(self())
-      {:ok, %{state | outgoing_sync: nil, sent_delta: true}, stats}
+      {:ok, %{state | sent_delta: true}, stats}
     end
   end
 
