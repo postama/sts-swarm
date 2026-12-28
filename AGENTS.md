@@ -26,12 +26,9 @@ project goals and constraints. Keep operator instructions in the relevant
 README. Retire historical benchmark reports and retain only short notes that
 explain why an alternative was set aside.
 
-Commit frequently in small, atomic, verified commits: one logical change per
-commit (for example, a spec update, a single module/feature with its tests, or
-a focused bug fix) rather than accumulating large multi-step changes
-uncommitted. Routine commits for the requested work are already authorized.
-Run `git add` and `git commit` as separate commands so each uses its saved
-command approval.
+Commit frequently in small, atomic, verified commits—one logical change per
+commit. Routine commits for the requested work are already authorized; run
+`git add` and `git commit` as separate commands for saved command approvals.
 
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each
