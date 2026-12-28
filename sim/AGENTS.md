@@ -1,0 +1,14 @@
+# Simulator (`sim/`)
+
+Workspace of `crates/spire_core` (deterministic rules, structured mechanics, features/tensors, MCTS, playback trace) and `crates/spire_wasm` (`#[wasm_bindgen]` browser facade embedding `data/board_game_catalog.json`).
+
+## Non-obvious invariants
+
+- **Rust ↔ JS wire contract:** `features.rs`, `tensor.rs` (`STI2` token/entity/action/delta widths, `PAD=0`/`UNK=1`, vocab generation), and `nn.rs` (`SWC2` decode) are mirrored in `swarm/web/{tactical_schema,strategic_schema,strategic_vocabulary,playable_categories,experience_inputs,campaign_model}.mjs`. Changing an effect or encoding requires updating both sides and keeping deterministic Float32 parity.
+- **Hidden-information boundary:** Public observations, single-step previews, and MCTS must never leak hidden draw order, RNG state, or future random outcomes.
+- **Offline WASM builds:** `swarm/web/build_deploy.mjs` runs `wasm-pack ... -- --offline`; after adding or bumping Cargo dependencies, run `cargo fetch --manifest-path sim/Cargo.toml`.
+
+## Verification
+
+- `cargo test --manifest-path sim/Cargo.toml`
+- `cargo check --manifest-path sim/Cargo.toml -p spire_wasm --target wasm32-unknown-unknown`

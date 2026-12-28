@@ -4,11 +4,7 @@ Deterministic Rust simulator (`sim/`) and browser-native P2P RL swarm (`swarm/`)
 
 - [PROJECT_SPEC.md](PROJECT_SPEC.md) — durable goals, representation principles, and intended architecture
 - [README.md](README.md) & [swarm/README.md](swarm/README.md) — setup, operations, and verification commands
-
-Preserve the shared structured mechanics representation, meaningful numerical
-inputs, and deterministic simulator. Before changing an effect or its encoding,
-consider both execution and model inputs, including relationships with existing
-mechanics. Do not infer learned understanding from encoder shape tests.
+- [sim/AGENTS.md](sim/AGENTS.md) — Rust simulator, mechanics wire contract, and WASM facade
 
 Treat code simplicity and low code volume as primary goals. Prefer the smallest,
 most direct design that satisfies the requirement: reuse existing modules,
