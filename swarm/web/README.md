@@ -1,0 +1,140 @@
+# Swarm Browser Runtime, Protocol & Trainers (`swarm/web/`)
+
+Browser Web Workers, `spire_wasm` rollout/inference execution, Transformer
+trainers (Tactical WebGPU/CPU and Strategic CPU), WebRTC mesh/blob adapters,
+IndexedDB persistence, build/dev scripts, and Chrome integration tests and
+benchmarks.
+
+## Training Execution & Distributed Gradient Offload
+
+Full-Run Self-Play trains Tactical (combat MCTS) and Strategic (full-run
+PPO-Clip + GAE) models in Web Workers. Tactical uses hardware WebGPU when
+available and deterministic CPU training otherwise. Strategic uses CPU
+training. Both Tactical backends use the same `SWC2` format for weights and
+Adam state. Training can produce different floating-point values across
+backends. Peers store training artifacts locally in IndexedDB.
+
+OTP `Session` schedules training once the replay window is complete and the
+input checkpoint is ready. A failed trainer worker retries with backoff. The
+browser stores the signed report under the parent manifest ID in its durable
+outbox before applying it. After reload, a pending report can be applied with
+the original signature. A report already present in the replica skips training.
+
+When a compute peer is ready, the Tactical CPU trainer can send one minibatch
+at a time through the same scheduler slots and leases as self-play. A signed,
+short-lived batch pins the parent lifecycle revision and the input blob. The
+remote worker returns the accumulated gradient; the learner applies Adam
+locally in minibatch order. Training continues locally if offload expires or
+returns unusable data. Gradient batches and their data are transient.
+
+## Protocol, Persistence & Browser Model
+
+- **Strict `engine_version` isolation:** A compile-time SHA-256 fingerprint
+  ([engine_version.ex](../lib/spire_swarm/engine_version.ex)) covers `sim/`
+  (`spire_core`, `spire_wasm`, `board_game_catalog.json`), OTP control modules
+  (`swarm/lib/spire_swarm/*.ex`), and all browser model/schema/trainer/experience
+  `.mjs`/`.wasm`/`.wgsl` files—excluding Svelte UI and signaling. Peers reject
+  mismatched `engine_version` handshakes before sync, and IndexedDB `v3`
+  (`spire-swarm`) scopes records by `[room, publicHex, engine_version]` and
+  prunes superseded engines on load. Changes to slicing, search, or manifest
+  validation start a new scope for browser peers and cached experiments.
+- **Bounded WASM campaign slices:** Each fresh VM advances at most
+  `max(4, div(128, simulations))` steps. The private checkpoint keeps live game
+  state, in-progress combat, counters, and the dictionary lookup. Completed
+  combats, strategic rows, new dictionary entries, and settled audit floors
+  accumulate in JavaScript. The final episode is assembled and gzipped there,
+  and the Run Inspector audits the exact uncompressed record.
+- **Leaderless WebRTC mesh & signed authority:** Protocol v3 signs manifests,
+  lifecycle revisions (`active` / `paused` / `canceled`), and training reports
+  with Ed25519 over canonical sorted-key JSON. Chunk claims use relative
+  `ttl_ms` leases (clock-skew safe), catch-up sync batches IndexedDB writes
+  with SCTP backpressure pacing, WebRTC connections use heartbeats, reconnect
+  tokens, glare tie-breaking, and a 5-second reconcile loop, and active
+  concurrent series share compute slots fairly (fewest busy slots +
+  round-robin, prioritizing ready `eval` manifests).
+- **Replica and browser cache:** The OTP replica accepts experiment messages
+  and emits the resulting changes for the browser to display and persist.
+  Reload replays cached manifests, lifecycle records, results, and training
+  reports through the replica. Claims expire in memory. A recomputed result
+  carries its reissue lifecycle revision so catch-up and reload preserve open
+  reissues until the corresponding result or training report arrives.
+- **Endurance & blob pruning:** Failed self-play chunks retry once on a
+  replacement worker before backing off without stopping the pool. Signed
+  training reports prune experience blobs outside the replay window while
+  retaining recent models and all compact `analytics_revision` rollups. The
+  admin eagerly prefetches experience blobs as results arrive and uses
+  per-series backoff to prevent head-of-line blocking.
+- **Encode-Board-Once Float32 campaign model (`SWC2`):** Both Tactical and
+  Strategic models use pre-RMSNorm board attention, catalog-generated 4-character
+  vocabularies, sparse action joins (`STI2`), and dynamic `(width, heads, layers,
+  learning_rate)` parameters. Tactical uses pure AlphaZero MCTS; Strategic uses
+  PPO-Clip (`ε = 0.2`, importance ratio capped at `10`), undiscounted GAE
+  (`γ = 1.0, λ = 0.95`), and global L2 gradient clipping (`maxNorm = 5.0`) with
+  atomic Float32 Adam updates.
+- **Round-rollup analytics (`analytics_revision`):** Each campaign training
+  report pins the SHA-256 of a canonical sorted-key JSON rollup (`O(catalog)`
+  size per round, independent of run count) served over WebRTC via `PeerBlobs`.
+
+## Tactical WebGPU Benchmark
+
+Save a workload with `web/training_memory_bench.mjs --workload-output PATH`.
+Run the Tactical-only comparison in Chrome with a hardware WebGPU adapter and
+localhost access. Pass each saved workload as a positional argument (from
+`swarm/`):
+
+```sh
+node web/tactical_webgpu_bench.mjs --output /tmp/tactical-webgpu.json \
+  /path/to/width-16-workload.json /path/to/width-64-workload.json
+```
+
+The three backends use the same starting Tactical weights, Adam state,
+minibatch order, and loss passes. The report times updates, diagnostics, and
+total fit. It also records WebGPU packing, CPU-side submission, and checkpoint
+readback. `--check` runs the first-minibatch loss, gradient, and Adam
+comparison without fitting the complete workload.
+
+For a fixed-data comparison at matched wall time, pass one saved workload with
+`--budget-ms` and `--checkpoint-dir`. Both arms spend that budget on Tactical
+updates. The fit leaves loss diagnostics outside the budget and saves the
+original Strategic checkpoint alongside each Tactical result. Use
+`--updates COUNT` in place of `--budget-ms` to match the number and order of
+minibatches. `--backend fourWorkers` or `--backend webgpu` runs only the
+selected arm when the other checkpoint is already available. Score the two
+checkpoints and the original model on the same held-out seeds with
+`web/tactical_heldout_bench.mjs WORKLOAD CPU_CHECKPOINT GPU_CHECKPOINT`. The
+evaluator requires a local simulator WASM build and rejects seeds that overlap
+the workload.
+
+Use `web/tactical_self_play_bench.mjs --output DIR WORKLOAD CHECKPOINT` to
+include fresh rollouts in the budget. Each completed cohort uses the same
+number of campaign seeds and three Tactical passes, then supplies the model for
+the next cohort. Strategic stays fixed. The benchmark retains the last
+checkpoint each backend completed within `--budget-ms`. Evaluate those
+checkpoints with the generated `evaluation-source.json` and a disjoint seed
+range. `--matched-webgpu` or `--matched-cpu` adds an earlier checkpoint from a
+faster arm to the same evaluation panel.
+
+For a WebGPU schedule sweep, pass `--schedules FILE` to the self-play
+benchmark. The JSON file specifies `rounds`, `updatesPerRound`, and an array of
+`schedules` with `name`, `learningRate`, and `replayRounds`. Each arm collects
+fresh cohorts and takes the same number of updates per cohort. To evaluate
+named checkpoints, pass one workload and repeat `--checkpoint NAME=PATH` to the
+held-out benchmark. Set `--reference NAME` to compute paired differences
+against a named arm instead of the start.
+
+## Alternatives Set Aside
+
+- Keep result metadata in ETS and stream bounded catch-up batches. Copying
+  whole result maps between OTP processes and sending catch-up in a single
+  batch exhausted Popcorn linear memory. A higher ceiling alone still failed
+  during sustained runs with repeated catch-up.
+- Keep replay frames packed and expand mechanics tensors one frame at a time.
+  Eager tensor expansion duplicated the same tokens across frames, and keeping
+  decoded JavaScript frames still carried substantial heap overhead.
+- Keep forced-action Tactical rows for value learning. Filtering shortened
+  fixed-epoch fitting, but the trained-checkpoint trials gave no clear value
+  benefit and had too little later-act coverage to justify changing production.
+- Keep serial Tactical updates in production. Local gradient sharding reduced
+  fit time, but the four-shard result at batch size 16 cleared fewer floors on
+  the small paired panel. Compare closed-loop play at equal wall time before
+  adopting it.
