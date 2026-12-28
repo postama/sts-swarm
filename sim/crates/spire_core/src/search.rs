@@ -10,11 +10,7 @@ use crate::ast::CardRef;
 #[cfg(test)]
 use crate::features::prepare_combat_fast_frame;
 #[cfg(test)]
-use crate::model_observation::observe_combat_with_cache;
-#[cfg(test)]
 use crate::nn::{FastInferenceContext, Stw2Model};
-#[cfg(test)]
-use crate::position::PositionFrame;
 use std::collections::HashMap;
 
 use crate::baseline;
@@ -125,54 +121,6 @@ struct SearchNode {
 #[inline]
 pub fn utility(value: [f64; 2]) -> f64 {
     0.8 * value[0] + 0.2 * value[1]
-}
-
-/// Runs single-player PUCT search with an explicit [`StaticObservationCache`].
-///
-/// If `!belief::accounted(combat)?`, falls back to
-/// [`baseline::greedy_action`] with a 1-hot policy without consuming `rng`.
-#[cfg(test)]
-pub fn run_search_with_cache<F>(
-    combat: &Combat,
-    potion_pool: Option<&[Potion]>,
-    root_frame: Option<&PositionFrame>,
-    rng: &mut Rng,
-    guide: &mut F,
-    config: &SearchConfig,
-    cache: &StaticObservationCache,
-) -> Result<SearchResult, String>
-where
-    F: FnMut(&PositionFrame) -> Result<SearchGuideOutput, String>,
-{
-    let root_direct = root_frame.map(|frame| DirectPositionFrame {
-        actions: frame.actions.clone(),
-        previews: frame.previews.clone(),
-    });
-    let mut is_root = true;
-    let mut direct_guide = |c: &Combat,
-                            actions: &[CombatActionRef],
-                            previews: &[ActionPreview]|
-     -> Result<SearchGuideOutput, String> {
-        if std::mem::take(&mut is_root) {
-            if let Some(frame) = root_frame {
-                return guide(frame);
-            }
-        }
-        guide(&PositionFrame {
-            observation: observe_combat_with_cache(c, cache)?,
-            actions: actions.to_vec(),
-            previews: previews.to_vec(),
-        })
-    };
-    run_search_direct(
-        combat,
-        potion_pool,
-        root_direct.as_ref(),
-        rng,
-        &mut direct_guide,
-        config,
-        cache,
-    )
 }
 
 /// Zero-JSON-observation PUCT search using typed [`CombatObsKey`] transposition keys
@@ -822,16 +770,19 @@ pub(crate) mod tests {
             ..SearchConfig::default()
         };
         let mut rng = Rng::new(123);
-        let mut guide = |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
-            let n = frame.actions.len().max(1);
+        let mut guide = |_combat: &Combat,
+                         actions: &[CombatActionRef],
+                         _previews: &[ActionPreview]|
+         -> Result<SearchGuideOutput, String> {
+            let n = actions.len().max(1);
             Ok(SearchGuideOutput {
-                policy: vec![1.0 / n as f64; frame.actions.len()],
+                policy: vec![1.0 / n as f64; actions.len()],
                 value: [0.5, 0.5],
             })
         };
-        // Exercise run_search_with_cache with an explicitly empty cache to test cache-miss stability.
+        // Exercise run_search_direct with an explicitly empty cache to test cache-miss stability.
         let empty_cache = StaticObservationCache::new();
-        let result = run_search_with_cache(
+        let result = run_search_direct(
             &combat,
             Some(&potion_pool),
             None,
@@ -840,7 +791,7 @@ pub(crate) mod tests {
             &config,
             &empty_cache,
         )
-        .expect("run_search_with_cache");
+        .expect("run_search_direct");
         let total_visits: usize = result.visits.iter().map(|(_, v)| *v).sum();
         assert_eq!(total_visits, 6);
         assert!(result.policy.iter().sum::<f64>() > 0.99);
@@ -931,10 +882,12 @@ pub(crate) mod tests {
             ..SearchConfig::default()
         };
         let mut rng = Rng::new(42);
-        let mut guide = |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
-            let mut policy = vec![0.01; frame.actions.len()];
-            if let Some(idx) = frame
-                .actions
+        let mut guide = |_combat: &Combat,
+                         actions: &[CombatActionRef],
+                         _previews: &[ActionPreview]|
+         -> Result<SearchGuideOutput, String> {
+            let mut policy = vec![0.01; actions.len()];
+            if let Some(idx) = actions
                 .iter()
                 .position(|a| matches!(a, CombatActionRef::UseRelic(_)))
             {
@@ -950,7 +903,7 @@ pub(crate) mod tests {
             })
         };
         let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
-        let result = run_search_with_cache(
+        let result = run_search_direct(
             &combat,
             Some(&potion_pool),
             None,
@@ -1833,13 +1786,16 @@ pub(crate) mod tests {
         assert!(suspended.legal_actions().unwrap().is_empty());
 
         // Search refuses to start at an already-suspended root (handled by Run::OpenCombatItem).
-        let mut root_err_guide = |_frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
+        let mut root_err_guide = |_combat: &Combat,
+                                  _actions: &[CombatActionRef],
+                                  _previews: &[ActionPreview]|
+         -> Result<SearchGuideOutput, String> {
             Ok(SearchGuideOutput {
                 policy: Vec::new(),
                 value: [0.5, 0.5],
             })
         };
-        assert!(run_search_with_cache(
+        assert!(run_search_direct(
             &suspended,
             Some(&potion_pool),
             None,
@@ -2190,12 +2146,12 @@ pub(crate) mod tests {
             ..SearchConfig::default()
         };
         let mut rng = Rng::new(77);
-        let result = run_search_with_cache(
+        let result = run_search_direct(
             &combat,
             Some(&potion_pool),
             None,
             &mut rng,
-            &mut |_| panic!("forced root must skip inference"),
+            &mut |_, _, _| panic!("forced root must skip inference"),
             &config,
             cache,
         )
@@ -2352,10 +2308,12 @@ pub(crate) mod tests {
             ..SearchConfig::default()
         };
         let make_guide = || {
-            move |frame: &PositionFrame| -> Result<SearchGuideOutput, String> {
-                let mut policy = vec![0.01; frame.actions.len()];
-                if let Some(idx) = frame
-                    .actions
+            move |_combat: &Combat,
+                  actions: &[CombatActionRef],
+                  _previews: &[ActionPreview]|
+                  -> Result<SearchGuideOutput, String> {
+                let mut policy = vec![0.01; actions.len()];
+                if let Some(idx) = actions
                     .iter()
                     .position(|a| matches!(a, CombatActionRef::UseRelic(_)))
                 {
@@ -2374,7 +2332,7 @@ pub(crate) mod tests {
 
         let mut guide_a = make_guide();
         let mut guide_b = make_guide();
-        let res_a = run_search_with_cache(
+        let res_a = run_search_direct(
             &combat_a,
             Some(&potion_pool),
             None,
@@ -2384,7 +2342,7 @@ pub(crate) mod tests {
             cache,
         )
         .expect("search combat_a");
-        let res_b = run_search_with_cache(
+        let res_b = run_search_direct(
             &combat_b,
             Some(&potion_pool),
             None,

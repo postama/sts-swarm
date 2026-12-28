@@ -21,7 +21,7 @@ use crate::model_observation::{
     RunItemActionRef, StaticObservationCache, TriggerMemo,
 };
 use crate::policy::{self, PolicyMode, PolicySelection};
-use crate::position::{self, ActionPreview, PositionFrame, PositionOutcome};
+use crate::position::{self, ActionPreview, PositionOutcome};
 use crate::rng::Rng;
 use crate::run::{Run, RunAction, RunPhase};
 use crate::run_event::EventPayment;
@@ -327,43 +327,21 @@ pub trait CampaignDriver {
         collect: bool,
     ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String>;
 
-    fn predict_tactical(&mut self, frame: &PositionFrame) -> Result<SearchGuideOutput, String>;
-
-    fn record_tactical(&mut self, frame: &PositionFrame) -> Result<Self::TacticalRecord, String>;
-
-    /// Optional fast path bypassing JSON observation construction.
     fn predict_tactical_direct(
         &mut self,
         combat: &Combat,
         actions: &[CombatActionRef],
         previews: &[ActionPreview],
         cache: &StaticObservationCache,
-    ) -> Result<SearchGuideOutput, String> {
-        let obs = crate::model_observation::observe_combat_with_cache(combat, cache)?;
-        let frame = PositionFrame {
-            observation: obs,
-            actions: actions.to_vec(),
-            previews: previews.to_vec(),
-        };
-        self.predict_tactical(&frame)
-    }
+    ) -> Result<SearchGuideOutput, String>;
 
-    /// Optional fast path bypassing JSON observation construction when recording tactical frames.
     fn record_tactical_direct(
         &mut self,
         combat: &Combat,
         actions: &[CombatActionRef],
         previews: &[ActionPreview],
         cache: &StaticObservationCache,
-    ) -> Result<Self::TacticalRecord, String> {
-        let obs = crate::model_observation::observe_combat_with_cache(combat, cache)?;
-        let frame = PositionFrame {
-            observation: obs,
-            actions: actions.to_vec(),
-            previews: previews.to_vec(),
-        };
-        self.record_tactical(&frame)
-    }
+    ) -> Result<Self::TacticalRecord, String>;
 }
 
 /// Progress units (`floors + 2 * boss_clears`) matching `Runner.progress_units/2`.
@@ -489,11 +467,23 @@ impl CampaignDriver for NoopDriver {
         Err("replay_actions must not invoke strategic policy".to_owned())
     }
 
-    fn predict_tactical(&mut self, _frame: &PositionFrame) -> Result<SearchGuideOutput, String> {
+    fn predict_tactical_direct(
+        &mut self,
+        _combat: &Combat,
+        _actions: &[CombatActionRef],
+        _previews: &[ActionPreview],
+        _cache: &StaticObservationCache,
+    ) -> Result<SearchGuideOutput, String> {
         Err("replay_actions must not invoke tactical predictor".to_owned())
     }
 
-    fn record_tactical(&mut self, _frame: &PositionFrame) -> Result<(), String> {
+    fn record_tactical_direct(
+        &mut self,
+        _combat: &Combat,
+        _actions: &[CombatActionRef],
+        _previews: &[ActionPreview],
+        _cache: &StaticObservationCache,
+    ) -> Result<(), String> {
         Ok(())
     }
 }
@@ -1814,9 +1804,7 @@ mod tests {
             c = next;
         }
         use crate::experience::TokenDictionary;
-        use crate::features::{
-            prepare_combat_fast_frame, prepare_combat_frame_direct, prepare_position_frame,
-        };
+        use crate::features::{prepare_combat_fast_frame, prepare_combat_frame_direct};
 
         let mut zones = c.state.zones(&c.player).unwrap().clone();
         assert!(zones.draw.len() >= 4);
@@ -1825,8 +1813,9 @@ mod tests {
         c.state.put_zones(&c.player, zones.clone()).unwrap();
 
         let raw = crate::model_observation::observe_combat_with_cache(&c, cache).unwrap();
-        let frame = position::frame_with_cache(&c, cache, FrameOptions::default()).unwrap();
-        let prepared = prepare_position_frame(&frame).unwrap();
+        let frame = position::previews_with_cache(&c, cache, FrameOptions::default()).unwrap();
+        let prepared =
+            prepare_combat_frame_direct(&c, &frame.actions, &frame.previews, cache).unwrap();
         let fast = prepare_combat_fast_frame(&c, &frame.actions, &frame.previews, cache).unwrap();
         let mut dictionary = TokenDictionary::new();
         let recording = dictionary.encode_shared_frame(&prepared);
@@ -1836,7 +1825,7 @@ mod tests {
         let belief = belief::prepare(&c, Some(&potions)).unwrap();
         assert_eq!(belief.top, zones.known_top);
         assert_eq!(belief.hidden.len() + belief.top.len(), zones.draw.len());
-        let public = &frame.observation["state"]["zones"][&c.player];
+        let public = &raw["state"]["zones"][&c.player];
         assert_eq!(
             public["known_draw"]["items"],
             serde_json::json!(belief.hidden)
@@ -1868,7 +1857,7 @@ mod tests {
                 crate::model_observation::observe_combat_with_cache(&variant, cache).unwrap()
             );
             let other_frame =
-                position::frame_with_cache(&variant, cache, FrameOptions::default()).unwrap();
+                position::previews_with_cache(&variant, cache, FrameOptions::default()).unwrap();
             assert_eq!(frame, other_frame);
             assert_eq!(key, combat_obs_key(&variant, cache, &mut memo).unwrap());
             let other_belief = belief::prepare(&variant, Some(&potions)).unwrap();
@@ -1937,8 +1926,9 @@ mod tests {
             crate::model_observation::observe_combat_with_cache(&choice_permuted, cache).unwrap()
         );
         assert_eq!(
-            position::frame_with_cache(&choice, cache, FrameOptions::default()).unwrap(),
-            position::frame_with_cache(&choice_permuted, cache, FrameOptions::default()).unwrap(),
+            position::previews_with_cache(&choice, cache, FrameOptions::default()).unwrap(),
+            position::previews_with_cache(&choice_permuted, cache, FrameOptions::default())
+                .unwrap(),
         );
 
         // Public order is significant. The two known cards stay out of the unordered tail.
@@ -1948,9 +1938,21 @@ mod tests {
         reordered.state.put_zones(&c.player, zones).unwrap();
         assert_ne!(key, combat_obs_key(&reordered, cache, &mut memo).unwrap());
         let reordered_frame =
-            position::frame_with_cache(&reordered, cache, FrameOptions::default()).unwrap();
-        assert_ne!(frame.observation, reordered_frame.observation);
-        assert_ne!(prepared, prepare_position_frame(&reordered_frame).unwrap());
+            position::previews_with_cache(&reordered, cache, FrameOptions::default()).unwrap();
+        assert_ne!(
+            raw,
+            crate::model_observation::observe_combat_with_cache(&reordered, cache).unwrap()
+        );
+        assert_ne!(
+            prepared,
+            prepare_combat_frame_direct(
+                &reordered,
+                &reordered_frame.actions,
+                &reordered_frame.previews,
+                cache
+            )
+            .unwrap()
+        );
 
         let mut partial = c.clone();
         let mut zones = partial.state.zones(&c.player).unwrap().clone();
@@ -1958,14 +1960,22 @@ mod tests {
         zones.known_draw.retain(|copy| copy != &unavailable);
         partial.state.put_zones(&c.player, zones.clone()).unwrap();
         let partial_frame =
-            position::frame_with_cache(&partial, cache, FrameOptions::default()).unwrap();
-        let partial_prepared = prepare_position_frame(&partial_frame).unwrap();
+            position::previews_with_cache(&partial, cache, FrameOptions::default()).unwrap();
+        let partial_prepared = prepare_combat_frame_direct(
+            &partial,
+            &partial_frame.actions,
+            &partial_frame.previews,
+            cache,
+        )
+        .unwrap();
         assert_eq!(partial_prepared.entities.len() + 1, prepared.entities.len());
         assert!(!belief::accounted(&partial).unwrap());
         assert!(belief::prepare(&partial, Some(&potions)).is_err());
-        assert!(partial_frame.observation["cards"]
-            .get(&unavailable)
-            .is_none());
+        assert!(
+            crate::model_observation::observe_combat_with_cache(&partial, cache).unwrap()["cards"]
+                .get(&unavailable)
+                .is_none()
+        );
 
         let mut other_hidden = partial.clone();
         let hidden_card = other_hidden
@@ -1975,13 +1985,18 @@ mod tests {
         zones.draw[0] = hidden_card.clone();
         other_hidden.state.put_zones(&c.player, zones).unwrap();
         let other_frame =
-            position::frame_with_cache(&other_hidden, cache, FrameOptions::default()).unwrap();
+            position::previews_with_cache(&other_hidden, cache, FrameOptions::default()).unwrap();
         assert_eq!(partial_frame, other_frame);
         assert_eq!(
             crate::model_observation::observe_combat_with_cache(&partial, cache).unwrap(),
             crate::model_observation::observe_combat_with_cache(&other_hidden, cache).unwrap()
         );
-        assert!(other_frame.observation["cards"].get(&hidden_card).is_none());
+        assert!(
+            crate::model_observation::observe_combat_with_cache(&other_hidden, cache).unwrap()
+                ["cards"]
+                .get(&hidden_card)
+                .is_none()
+        );
         assert_eq!(
             combat_obs_key(&partial, cache, &mut memo).unwrap(),
             combat_obs_key(&other_hidden, cache, &mut memo).unwrap(),

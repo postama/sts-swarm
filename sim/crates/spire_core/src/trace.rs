@@ -2170,24 +2170,6 @@ mod tests {
                 ))
             }
 
-            fn predict_tactical(
-                &mut self,
-                frame: &crate::position::PositionFrame,
-            ) -> Result<SearchGuideOutput, String> {
-                let n = frame.actions.len().max(1);
-                Ok(SearchGuideOutput {
-                    policy: vec![1.0 / (n as f64); frame.actions.len()],
-                    value: [0.5, 0.5],
-                })
-            }
-
-            fn record_tactical(
-                &mut self,
-                _frame: &crate::position::PositionFrame,
-            ) -> Result<Self::TacticalRecord, String> {
-                Ok(())
-            }
-
             fn predict_tactical_direct(
                 &mut self,
                 combat: &Combat,

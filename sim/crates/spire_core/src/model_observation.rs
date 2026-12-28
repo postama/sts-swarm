@@ -2155,19 +2155,6 @@ pub fn observe_run_with_cache(run: &Run, cache: &StaticObservationCache) -> Resu
     project_run(run, cache)
 }
 
-/// Looks up the normalized activation source power for a `{:use_relic, slot}` or
-/// `{:activate_power, slot}` action reference inside a projected combat observation.
-pub fn activation_source<'a>(
-    observation: &'a Value,
-    action_ref: &CombatActionRef,
-) -> Option<&'a Value> {
-    let key = canonical_json(&action_ref.to_value());
-    observation
-        .get("activation_sources")
-        .and_then(Value::as_object)
-        .and_then(|m| m.get(&key))
-}
-
 pub(crate) fn source_kind_for(key: &str) -> &'static str {
     source_kind(key)
 }

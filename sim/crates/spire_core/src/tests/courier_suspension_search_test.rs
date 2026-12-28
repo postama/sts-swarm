@@ -4,7 +4,7 @@ use crate::campaign_self_play::default_potion_pool;
 use crate::catalog::BoardGameCatalog;
 use crate::model_observation::{CombatActionRef, StaticObservationCache};
 use crate::policy::{PolicyMode, PolicySelection};
-use crate::position::{ActionPreview, FrameOptions, PositionFrame};
+use crate::position::{ActionPreview, FrameOptions};
 use crate::rng::Rng;
 use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
 use crate::run_decks::Character;
@@ -56,14 +56,6 @@ impl CampaignDriver for CourierPreferringDriver {
             },
             collect.then_some(()),
         ))
-    }
-
-    fn predict_tactical(&mut self, frame: &PositionFrame) -> Result<SearchGuideOutput, String> {
-        self.predict_actions(&frame.actions)
-    }
-
-    fn record_tactical(&mut self, _frame: &PositionFrame) -> Result<Self::TacticalRecord, String> {
-        Ok(())
     }
 
     fn predict_tactical_direct(

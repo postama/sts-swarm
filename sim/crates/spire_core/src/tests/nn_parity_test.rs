@@ -673,13 +673,19 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
             run = run.step(&chosen).expect("step");
         }
         let combat = run.combat.expect("combat");
-        let pos = crate::position::frame_with_cache(
+        let pos = crate::position::previews_with_cache(
             &combat,
             cache,
             crate::position::FrameOptions::default(),
         )
-        .expect("position frame");
-        let canonical = crate::features::prepare_position_frame(&pos).expect("canonical");
+        .expect("direct position frame");
+        let canonical = crate::features::prepare_combat_frame_direct(
+            &combat,
+            &pos.actions,
+            &pos.previews,
+            cache,
+        )
+        .expect("recording sink");
         let fast =
             crate::features::prepare_combat_fast_frame(&combat, &pos.actions, &pos.previews, cache)
                 .expect("fast frame");

@@ -9,13 +9,11 @@ use serde_json::{json, Value};
 
 use crate::catalog::{BoardGameCatalog, Potion};
 use crate::experience::TokenDictionary;
-use crate::features::{
-    prepare_combat_fast_frame, prepare_combat_frame_direct, prepare_position_frame,
-};
+use crate::features::{prepare_combat_fast_frame, prepare_combat_frame_direct};
 use crate::model_observation::{canonical_json, CombatActionRef, StaticObservationCache};
 use crate::nn::{CampaignModel, FastInferenceContext};
 use crate::policy::{self, PolicyMode, PolicySelection};
-use crate::position::{ActionPreview, PositionFrame};
+use crate::position::ActionPreview;
 use crate::rng::Rng;
 use crate::rollout::{campaign_case, CharacterSelection};
 use crate::run_features::prepare_run_frame;
@@ -27,7 +25,7 @@ use crate::runner::{
 use crate::search::{SearchConfig, SearchGuideOutput};
 #[cfg(test)]
 use crate::search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
-use crate::tensor::{strategic_vocab, tactical_vocab};
+use crate::tensor::strategic_vocab;
 
 /// Configuration for [`play_campaign`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -349,20 +347,6 @@ impl CampaignDriver for SelfPlayDriver<'_> {
             None
         };
         Ok((selection, encoded))
-    }
-
-    fn predict_tactical(&mut self, frame: &PositionFrame) -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_position_frame(frame)?;
-        let pred = self
-            .model
-            .tactical
-            .try_predict_frame(&prepared, tactical_vocab())?;
-        Ok(SearchGuideOutput::from(pred))
-    }
-
-    fn record_tactical(&mut self, frame: &PositionFrame) -> Result<Self::TacticalRecord, String> {
-        let prepared = prepare_position_frame(frame)?;
-        Ok(self.dictionary.encode_shared_frame(&prepared))
     }
 
     fn predict_tactical_direct(

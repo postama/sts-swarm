@@ -1,10 +1,7 @@
 //! Tactical decision position framing, pass-loss, and public-choice-loss previews
 //! matching `SpireML.Tactical.Position` (`ml/portable/tactical/position.ex`).
 
-#[cfg(test)]
-use crate::model_observation::observe_combat_with_cache;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::combat::CombatTransition;
 use crate::consequence::Consequence;
@@ -76,22 +73,6 @@ pub struct ActionPreview {
     pub enemy_turn: Option<EnemyTurnPreview>,
 }
 
-/// Observed tactical decision state without action consequence previews.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg(test)]
-pub struct PositionObservation {
-    pub observation: Value,
-    pub actions: Vec<CombatActionRef>,
-}
-
-/// Complete tactical decision frame with observation, sorted public action refs, and previews.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct PositionFrame {
-    pub observation: Value,
-    pub actions: Vec<CombatActionRef>,
-    pub previews: Vec<ActionPreview>,
-}
-
 /// Lightweight tactical decision frame without a materialized JSON observation.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPositionFrame {
@@ -125,29 +106,6 @@ pub fn outcome(combat: &Combat) -> Result<PositionOutcome, String> {
     })
 }
 
-/// Cache-accelerated variant of `observe`.
-#[cfg(test)]
-pub fn observe_with_cache(
-    combat: &Combat,
-    cache: &StaticObservationCache,
-) -> Result<PositionObservation, String> {
-    let observation = observe_combat_with_cache(combat, cache)?;
-    let mut actions: Vec<CombatActionRef> = observation
-        .get("legal_actions")
-        .and_then(|la| la.get("items"))
-        .and_then(Value::as_array)
-        .ok_or_else(|| "observation missing legal_actions.items".to_owned())?
-        .iter()
-        .map(CombatActionRef::from_value)
-        .collect::<Result<Vec<_>, _>>()?;
-    actions.sort();
-    actions.dedup();
-    Ok(PositionObservation {
-        observation,
-        actions,
-    })
-}
-
 /// Cache-accelerated variant of `action_references`.
 pub fn action_references_with_cache(
     combat: &Combat,
@@ -166,17 +124,6 @@ pub fn take_recorded_action(
         .get(selected)
         .cloned()
         .ok_or_else(|| "Recorded action index is outside the legal actions.".to_owned())
-}
-
-/// Cache-accelerated tactical decision frame builder.
-#[cfg(test)]
-pub fn frame_with_cache(
-    combat: &Combat,
-    cache: &StaticObservationCache,
-    opts: FrameOptions,
-) -> Result<PositionFrame, String> {
-    let obs = observe_with_cache(combat, cache)?;
-    frame_from_observation_with_cache(combat, obs, cache, opts)
 }
 
 /// Computes sorted legal `CombatActionRef`s and `ActionPreview`s directly from `combat`
@@ -242,69 +189,6 @@ fn build_previews(
         });
     }
     Ok(previews)
-}
-
-#[cfg(test)]
-fn frame_from_observation_with_cache(
-    combat: &Combat,
-    obs: PositionObservation,
-    cache: &StaticObservationCache,
-    opts: FrameOptions,
-) -> Result<PositionFrame, String> {
-    let incoming = pass_loss(combat)?;
-    let pairs = combat_action_pairs_with_cache(combat, cache)?;
-    let mut action_map: std::collections::HashMap<&CombatActionRef, &CombatAction> =
-        std::collections::HashMap::with_capacity(pairs.len());
-    for (r, a) in &pairs {
-        action_map.entry(r).or_insert(a);
-    }
-    let mut previews = Vec::with_capacity(obs.actions.len());
-
-    for reference in &obs.actions {
-        let action = match action_map.get(reference) {
-            Some(a) => (*a).clone(),
-            None => engine_combat_action_with_cache(combat, reference, cache)?,
-        };
-        let (consequence, transition) = preview_action(combat, &action)?;
-
-        let enemy_turn = match (
-            &action,
-            consequence.status.as_str(),
-            consequence.outcome.as_str(),
-        ) {
-            (CombatAction::EndTurn, _, _) => Some(EnemyTurnPreview::new(incoming, incoming)),
-            (_, "resolved", "won") => Some(EnemyTurnPreview::new(incoming, Some(0))),
-            (_, "resolved", _) => {
-                let after_loss = if incoming.is_some() {
-                    pass_loss(transition_combat(&transition))?
-                } else {
-                    None
-                };
-                Some(EnemyTurnPreview::new(incoming, after_loss))
-            }
-            (_, "requires_choice", _) if incoming.is_some() => {
-                let after_loss = public_choice_loss(
-                    &transition,
-                    combat.turn,
-                    opts.public_choice_depth,
-                    opts.public_choice_width,
-                )?;
-                Some(EnemyTurnPreview::new(incoming, after_loss))
-            }
-            _ => None,
-        };
-
-        previews.push(ActionPreview {
-            consequence,
-            enemy_turn,
-        });
-    }
-
-    Ok(PositionFrame {
-        observation: obs.observation,
-        actions: obs.actions,
-        previews,
-    })
 }
 
 /// Returns `true` when `action` is a deterministic (non-reroll) combat die control
