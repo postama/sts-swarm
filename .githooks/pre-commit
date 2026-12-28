@@ -30,3 +30,7 @@ if printf '%s\n' "$staged" | grep -Eq '^swarm/.*\.exs?$|^swarm/mix\.(exs|lock)$'
     mix compile --warnings-as-errors
   )
 fi
+
+if printf '%s\n' "$staged" | grep -Eq '^swarm/(ui|web|signaling|cli|bin)/|^swarm/(package\.json|package-lock\.json|knip\.json)$'; then
+  (cd "$repo_root/swarm" && npm run knip:prod)
+fi

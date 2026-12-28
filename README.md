@@ -42,8 +42,11 @@ cd swarm
 mix deps.get
 mix test
 mix format --check-formatted
+npm ci
 npm ci --prefix ui
 npm ci --prefix signaling
+npm run knip
+npm run knip:prod
 cargo fetch --manifest-path ../sim/Cargo.toml
 node web/build_deploy.mjs
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
