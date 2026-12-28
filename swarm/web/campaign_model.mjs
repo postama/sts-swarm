@@ -41,7 +41,7 @@ export function freshCampaignModel(seed, schema = defaultSchema) {
   );
 }
 
-export function configureCampaignPredictor(bytes, schema = defaultSchema) {
+function configureCampaignPredictor(bytes, schema = defaultSchema) {
   const raw = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
   globalThis.spireCampaignModelBytes = raw;
   const { strategic, tactical } = decodeCampaignModel(raw, schema);

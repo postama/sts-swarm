@@ -42,7 +42,7 @@ export function decodeBrowserModel(bytes, schema) {
   return { weights, optimizer: { step: header.getUint32(24, true), first, second } };
 }
 
-export function createBrowserPredictor(bytes, schema = tacticalSchema) {
+function createBrowserPredictor(bytes, schema = tacticalSchema) {
   const { weights } = decodeBrowserModel(bytes, schema);
   const model = createArrayTacticalModel(weights, schema);
   return (packed) => JSON.stringify(model.predict(packed, true));

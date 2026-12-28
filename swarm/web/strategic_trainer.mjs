@@ -20,7 +20,7 @@ export function computeGAE(rows, values, gamma = 1, lambda = 0.95) {
   return targets;
 }
 
-export function standardizeAdvantages(advantages) {
+function standardizeAdvantages(advantages) {
   const mean = advantages.reduce((sum, value) => sum + value, 0) / advantages.length;
   const centered = advantages.map((value) => value - mean);
   const scale = Math.sqrt(centered.reduce((sum, value) => sum + value ** 2, 0) / centered.length + 1e-8);

@@ -1,6 +1,6 @@
 const floatWord = new Float32Array(1);
 const word = new Uint32Array(floatWord.buffer);
-export function bits(value) {
+function bits(value) {
   floatWord[0] = value;
   return word[0];
 }

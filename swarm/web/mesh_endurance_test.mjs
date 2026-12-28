@@ -1,9 +1,12 @@
 import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { attachRelay } from "../signaling/local.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
-import { loadAssets, serve } from "./hosting.mjs";
+import { cookedAssets, serve } from "./hosting.mjs";
 import { pinAuthority, signAdmin, toHex } from "./protocol.mjs";
 
 const { values: options } = parseArgs({ options: { headless: { type: "boolean" }, chrome: { type: "string" } } });
@@ -144,6 +147,19 @@ const training = await signAdmin(otpControlVm, "training", {
   examples: 1, optimizer_steps: 1, analytics_revision: "d".repeat(64),
   strategic_initial_loss: 0, strategic_epochs: [], strategic_examples: 0, strategic_optimizer_steps: 0,
 }, "endurance", keys.privateKey);
+async function loadAssets(pageFiles) {
+  const cooked = await cookedAssets();
+  const files = new Map();
+  for (const path of [...cooked, ...pageFiles]) {
+    const raw = await readFile(join(import.meta.dirname, path));
+    const gzip = cooked.includes(path) && path !== "out/otp/manifest.json"
+      ? await readFile(join(import.meta.dirname, `${path}.gz`))
+      : gzipSync(raw);
+    files.set(`/${path}`, { type: path.endsWith(".wasm") ? "application/wasm" : path.endsWith(".json") ? "application/json" : "text/javascript", raw, gzip });
+  }
+  return files;
+}
+
 const files = await loadAssets(["control_vm.mjs", "otp_mesh.mjs", "room_config.mjs", "protocol.mjs", "local_store.mjs", "blobs.mjs"]);
 files.set("/", {
   type: "text/html", raw: Buffer.from("<!doctype html><script>window.swarmStatus = () => ({})</script>"),

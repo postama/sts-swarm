@@ -10,7 +10,7 @@ export function readWeights(bytes, schema) {
   return values;
 }
 
-export function random(seed) {
+function random(seed) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6D2B79F5) | 0;
@@ -131,7 +131,7 @@ function binaryInputs(base64) {
   return sparseInputs(inputs, words, new Float32Array(bytes, start, words.length));
 }
 
-export function prepareInputs(inputs, schema, packed = false) {
+function prepareInputs(inputs, schema, packed = false) {
   if (packed) return binaryInputs(inputs);
 
   const result = {};

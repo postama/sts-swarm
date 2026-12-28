@@ -69,21 +69,6 @@ export async function cookedAssets() {
   ];
 }
 
-export async function loadAssets(pageFiles) {
-  const cooked = await cookedAssets();
-  const files = new Map();
-  for (const path of [...cooked, ...pageFiles]) {
-    const raw = await readFile(join(web, path));
-    const gzip = cooked.includes(path) && path !== manifestPath
-      ? await readFile(join(web, `${path}.gz`))
-      : gzipSync(raw);
-    const extension = path.split(".").at(-1);
-    const type = contentTypes[extension];
-    files.set(`/${path}`, { type, raw, gzip });
-  }
-  return files;
-}
-
 export async function serve(files, {
   host = "127.0.0.1", port = 0, attach, handleRequest,
 } = {}) {

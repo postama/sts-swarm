@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
 import { tacticalSchema, tacticalSchemaFor } from "./tactical_schema.mjs";
-import { createArrayTacticalModel, freshWeights, prepareInputs, readWeights, TacticalTrainer } from "./tactical_trainer.mjs";
+import { createArrayTacticalModel, freshWeights, readWeights, TacticalTrainer } from "./tactical_trainer.mjs";
+import { prepareTestInputs } from "./test/trainer_inputs.mjs";
 
 const bundle = new URL("../test/fixtures/tactical_exla/", import.meta.url);
 const [schema, fixture, bytes] = await Promise.all([
@@ -11,7 +12,7 @@ const [schema, fixture, bytes] = await Promise.all([
   readFile(new URL("parity_fixtures.json", bundle), "utf8").then(JSON.parse),
   readFile(new URL("weights.bin", bundle)),
 ]);
-const inputs = prepareInputs(fixture[fixture.adam.inputs_from].inputs, schema);
+const inputs = prepareTestInputs(fixture[fixture.adam.inputs_from].inputs, schema);
 const labels = fixture.adam.labels;
 const bundled = () => new TacticalTrainer(schema, readWeights(bytes, schema));
 
@@ -37,7 +38,7 @@ test("Float32 inference agrees with native EXLA for individual frames and the pa
   const runtime = createArrayTacticalModel(readWeights(bytes, schema), schema);
   const errors = [];
   for (const expected of [...fixture.frames, fixture.batch]) {
-    const tensors = prepareInputs(expected.inputs, schema);
+    const tensors = prepareTestInputs(expected.inputs, schema);
     const order = [
       "tokens", "token_owners", "entity_owners", "entity_fields",
       "entity_mask", "actor_entity_idx", "actor_mask", "action_owners", "action_scalars",

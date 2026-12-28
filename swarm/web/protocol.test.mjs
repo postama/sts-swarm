@@ -24,6 +24,6 @@ test("WebCrypto signs the canonical payload prepared by OTP and OTP verifies it"
     manifest_id: "series:1", status: "paused", revision: 1,
   }, "experiments", keys.privateKey);
   assert.equal(message.created_at, undefined);
-  await protocol.verifyAdmin(otpControlVm, message, authority);
-  await assert.rejects(protocol.verifyAdmin(otpControlVm, { ...message, revision: 2 }, authority), /invalid_admin_signature/);
+  assert.equal((await otpControlVm.controlCall(["verify_admin", message, authority.room, authority.publicHex])).ok, true);
+  assert.equal((await otpControlVm.controlCall(["verify_admin", { ...message, revision: 2 }, authority.room, authority.publicHex])).ok, false);
 });
