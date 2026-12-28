@@ -85,14 +85,8 @@ defmodule Mix.Tasks.SpireSwarm.DeadCode do
   def audit_exports(modules, calls, allowlist) when is_map(modules) do
     called =
       calls
-      |> Enum.reject(fn
-        {caller, callee, _fun, _arity} -> caller == callee
-        {caller, callee, _fun} -> caller == callee
-      end)
-      |> Enum.map(fn
-        {_caller, callee, fun, _arity} -> {callee, fun}
-        {_caller, callee, fun} -> {callee, fun}
-      end)
+      |> Enum.reject(fn {caller, callee, _fun} -> caller == callee end)
+      |> Enum.map(fn {_caller, callee, fun} -> {callee, fun} end)
       |> MapSet.new()
 
     exclusions = behaviour_callbacks(modules)
@@ -155,47 +149,60 @@ defmodule Mix.Tasks.SpireSwarm.DeadCode do
   end
 
   defp read_beams(compile_path) do
-    compile_path
-    |> Path.join("**/*.beam")
-    |> Path.wildcard()
-    |> Enum.reduce(%{}, fn path, acc ->
-      case :beam_lib.chunks(String.to_charlist(path), [:exports, :attributes, :abstract_code]) do
-        {:ok, {mod, chunks}} ->
-          exports = Keyword.fetch!(chunks, :exports)
-          attrs = Keyword.get(chunks, :attributes, [])
-          calls = abstract_calls(mod, Keyword.get(chunks, :abstract_code))
-          Map.put(acc, mod, %{exports: exports, attributes: attrs, calls: calls})
+    modules =
+      compile_path
+      |> Path.join("**/*.beam")
+      |> Path.wildcard()
+      |> Enum.reduce(%{}, fn path, acc ->
+        case :beam_lib.chunks(String.to_charlist(path), [:exports, :attributes, :abstract_code]) do
+          {:ok, {mod, chunks}} ->
+            exports = Keyword.fetch!(chunks, :exports)
+            attrs = Keyword.get(chunks, :attributes, [])
+            calls = abstract_calls(mod, Keyword.get(chunks, :abstract_code))
+            Map.put(acc, mod, %{exports: exports, attributes: attrs, calls: calls})
 
-        _ ->
-          acc
-      end
-    end)
-    |> then(fn modules ->
-      calls =
-        for {caller, info} <- modules,
-            call <- info.calls,
-            do: {caller, elem(call, 0), elem(call, 1), elem(call, 2)}
+          _ ->
+            acc
+        end
+      end)
 
-      {modules, calls}
-    end)
+    calls = for {_mod, info} <- modules, call <- info.calls, do: call
+    {modules, calls}
   end
 
   defp abstract_calls(_mod, :no_abstract_code), do: []
-  defp abstract_calls(_mod, {:raw_abstract_v1, forms}), do: collect_calls(forms, [])
-  defp abstract_calls(_mod, {:raw_abstract_v1, forms, _options}), do: collect_calls(forms, [])
+
+  defp abstract_calls(mod, {:raw_abstract_v1, forms}),
+    do: collect_calls(forms, {mod, []}) |> elem(1)
+
+  defp abstract_calls(mod, {:raw_abstract_v1, forms, _options}),
+    do: collect_calls(forms, {mod, []}) |> elem(1)
+
   defp abstract_calls(_mod, _), do: []
 
-  defp collect_calls({:call, _, {:remote, _, {:atom, _, callee}, {:atom, _, fun}}, args}, acc),
-    do: collect_calls(args, [{callee, fun, length(args)} | acc])
+  defp collect_calls(
+         {:call, _, {:remote, _, {:atom, _, callee}, {:atom, _, fun}}, args},
+         {caller, acc}
+       ) do
+    acc = if caller == callee, do: acc, else: [{caller, callee, fun} | acc]
+    collect_calls(args, {caller, acc})
+  end
 
-  defp collect_calls({:fun, _, {:function, {:atom, _, callee}, {:atom, _, fun}, arity}}, acc),
-    do: [{callee, fun, arity} | acc]
+  defp collect_calls(
+         {:fun, _, {:function, {:atom, _, callee}, {:atom, _, fun}, _arity}},
+         {caller, acc}
+       ) do
+    acc = if caller == callee, do: acc, else: [{caller, callee, fun} | acc]
+    {caller, acc}
+  end
 
-  defp collect_calls(tuple, acc) when is_tuple(tuple),
-    do: tuple |> Tuple.to_list() |> collect_calls(acc)
+  defp collect_calls(tuple, {caller, acc}) when is_tuple(tuple),
+    do: tuple |> Tuple.to_list() |> collect_calls({caller, acc})
 
-  defp collect_calls(list, acc) when is_list(list), do: Enum.reduce(list, acc, &collect_calls/2)
-  defp collect_calls(_, acc), do: acc
+  defp collect_calls(list, {caller, acc}) when is_list(list),
+    do: Enum.reduce(list, {caller, acc}, &collect_calls/2)
+
+  defp collect_calls(_, state), do: state
 
   defp exported_functions(modules) do
     for {mod, %{exports: exports}} <- modules,
@@ -207,23 +214,14 @@ defmodule Mix.Tasks.SpireSwarm.DeadCode do
   end
 
   defp behaviour_callbacks(modules) do
-    compiler =
-      for {mod, _info} <- modules,
-          {fun, _arity} <- MapSet.to_list(@compiler_exports),
-          into: MapSet.new(),
-          do: {mod, fun}
-
-    Enum.reduce(modules, compiler, fn {mod, info}, acc ->
+    Enum.reduce(modules, MapSet.new(), fn {mod, info}, acc ->
       behaviours =
         for {key, values} <- info.attributes,
             key in [:behaviour, :behavior],
             behaviour <- values,
             do: behaviour
 
-      callbacks =
-        Enum.flat_map(behaviours, &callbacks/1) ++
-          Keyword.get(info.attributes, :optional_callbacks, [])
-
+      callbacks = Enum.flat_map(behaviours, &callbacks/1)
       acc = Enum.reduce(callbacks, acc, fn {fun, _arity}, set -> MapSet.put(set, {mod, fun}) end)
 
       if Enum.any?(behaviours, &(&1 in [GenServer, DynamicSupervisor])) do

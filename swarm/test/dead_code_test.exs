@@ -1,5 +1,5 @@
 defmodule SpireSwarm.DeadCodeTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Mix.Tasks.SpireSwarm.DeadCode
 
@@ -20,6 +20,10 @@ defmodule SpireSwarm.DeadCodeTest do
     def init(state), do: {:ok, state}
 
     def public_unused, do: :unused
+  end
+
+  test "task audits the compiled project end to end without compiling" do
+    DeadCode.run(["--no-compile"])
   end
 
   test "orphan traversal catches isolated modules and disconnected cycles" do
@@ -64,10 +68,10 @@ defmodule SpireSwarm.DeadCodeTest do
     }
 
     calls = [
-      {SpireSwarm.DeadCodeTest, ExportFixture, :used, 2},
-      {ExportFixture, ExportFixture, :used, 1},
-      {ExportFixture, ExportFixture, :only_self_called, 0},
-      {SpireSwarm.Other, ExportFixture, :called, 0}
+      {SpireSwarm.DeadCodeTest, ExportFixture, :used},
+      {ExportFixture, ExportFixture, :used},
+      {ExportFixture, ExportFixture, :only_self_called},
+      {SpireSwarm.Other, ExportFixture, :called}
     ]
 
     audit =
@@ -111,7 +115,7 @@ defmodule SpireSwarm.DeadCodeTest do
       MapSet.new([{ExportFixture, :kept}, {ExportFixture, :called}, {ExportFixture, :removed}])
 
     audit =
-      DeadCode.audit_exports(modules, [{SpireSwarm.Other, ExportFixture, :called, 0}], allowed)
+      DeadCode.audit_exports(modules, [{SpireSwarm.Other, ExportFixture, :called}], allowed)
 
     assert audit.unused == []
 
