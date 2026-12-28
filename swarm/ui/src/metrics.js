@@ -292,7 +292,7 @@ export function comparisonData(groups, ascension, peers, context = {}) {
         learningRate: manifest.learning_rate ?? null, simulations: manifest.simulations ?? null,
         evalRuns: manifest.eval_runs ?? 0, evalStartSeed: manifest.eval_runs ? manifest.eval_start_seed : null,
       },
-      provenance: buildProvenance(firstTrain ?? latestTrain ?? manifest, { experiments, runtime: context.runtime }),
+      provenance: buildProvenance(firstTrain ?? latestTrain ?? manifest, { experiments, runtime: context.runtime, heldOutCoverage: context.heldOutCoverage }),
       roundsCompleted, roundsTotal, runsCompleted: latest.runs,
       runsTotal: latestTrain ? plannedRuns(latestTrain) * roundsTotal : null,
       elapsedSeconds: trained?.elapsedSeconds ?? null,

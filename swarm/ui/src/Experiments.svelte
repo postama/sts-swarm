@@ -7,12 +7,10 @@
   import ExperimentEmpty from "./ExperimentEmpty.svelte";
   import ExperimentPerformance from "./ExperimentPerformance.svelte";
   import { highlightedRuns, seriesResult, seriesWork } from "./experiment_research.js";
-  import { finalPanelConflict } from "./experiment_launch.js";
   import ExperimentLaunch from "./ExperimentLaunch.svelte";
   import FinalPanelModal from "./FinalPanelModal.svelte";
   import { compatibleEvaluations, defaultEvaluationPair, evaluationRounds } from "./evaluation_pairs.js";
   import RunInspector from "./RunInspector.svelte";
-  import { maxSeriesRounds } from "../../web/protocol.mjs";
   import { comparisonCells, comparisonColumns, comparisonJson, comparisonMarkdown, downloadJson } from "./experiment_export.js";
   import { ascensionsFor, comparisonData, evalAvailable, filterExperiments, groupSeries, metricsFor, overlayData,
     runProgress, runStatus, seriesLifecycleRuns, seriesPreset, shortExperiment, statusTone } from "./metrics.js";
@@ -117,7 +115,7 @@
     const baseline = group?.finalEvaluations?.baseline;
     const candidate = group?.finalEvaluations?.candidate;
     const finalPanel = report.finalPanels?.[seriesId] ?? null;
-    if (finalPanelConflict(finalPanel, baseline, candidate) || report.finalConflicts?.[seriesId]) return;
+    if (report.finalConflicts?.[seriesId]) return;
     if (!baseline || !candidate || !compatibleEvaluations(baseline, candidate)) return;
     finalModalSeriesId = undefined;
     paired = {
@@ -133,7 +131,7 @@
     const rec = report.finalPanels?.[group.id];
     const base = group.finalEvaluations?.baseline;
     const cand = group.finalEvaluations?.candidate;
-    if (finalPanelConflict(rec, base, cand) || report.finalConflicts?.[group.id]) return "Final conflict";
+    if (report.finalConflicts?.[group.id]) return "Final conflict";
     if (base && cand && compatibleEvaluations(base, cand)) return "Final report";
     if (rec?.comparison || base || cand) return "Final running";
     if (rec?.panel) return "Final reserved";
@@ -163,7 +161,7 @@
   }
 
   function canExtend({ rounds, row }) {
-    return report.canSign && row.status === "Complete" && row.roundsTotal < maxSeriesRounds &&
+    return report.canSign && row.status === "Complete" && row.roundsTotal < (report.protocol?.maxSeriesRounds ?? 200) &&
       rounds.every(({ run, evaluation }) => run?.lifecycle.status !== "canceled" &&
         (!run?.manifest.eval_runs || (evaluation && evaluation.lifecycle.status !== "canceled" &&
           evaluation.results.length === evaluation.manifest.chunk_count)));
@@ -219,7 +217,7 @@
   <div>
     <form class="flex flex-wrap items-center gap-2" data-extend-series={seriesId} onsubmit={(event) => addRounds(event, seriesId)}>
       <input name="extraRounds" type="number" aria-label="Additional rounds" class="w-18"
-        min="1" max={maxSeriesRounds - roundsTotal} value={Math.min(5, maxSeriesRounds - roundsTotal)} required />
+        min="1" max={(report.protocol?.maxSeriesRounds ?? 200) - roundsTotal} value={Math.min(5, (report.protocol?.maxSeriesRounds ?? 200) - roundsTotal)} required />
       <button disabled={!canLaunch}>+ Add Rounds</button>
     </form>
     {#if extensionError?.seriesId === seriesId}

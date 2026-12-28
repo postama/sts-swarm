@@ -412,6 +412,7 @@ export function buildExperimentShowReport(
   const provenance = buildProvenance(firstTrain ?? latestTrain ?? group.manifest, {
     experiments,
     runtime,
+    heldOutCoverage: replica.heldOutCoverage,
   });
 
   const observedRoundNumbers = group.rounds.map((r) => r.round);

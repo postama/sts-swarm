@@ -4,13 +4,9 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
-import { blobPartBytes, evalId, finalEvalId, maxBlobParts, pinAuthority, roundId, signAdmin, toHex, validRoom } from "../../web/protocol.mjs";
+import { blobPartBytes, maxBlobParts, pinAuthority, signAdmin, toHex, validRoom } from "../../web/protocol.mjs";
 import { sha256 } from "../../web/blobs.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials, strictRoomCredentials } from "./authority.js";
-import {
-  compatibleFinalCheckpoints, finalPanelCoverage, finalPanelIssue, planFinalReconciliation,
-  prepareExtensionManifest, prepareFinalEvalManifests, prepareLaunchManifest,
-} from "./experiment_launch.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
 import { consumeRejoinWorkers, createEngineUpdateController, fetchEngineMetadata } from "./engine_update.js";
@@ -56,6 +52,12 @@ function needsModelBytes(run) {
       (run.state.manifest.phase === "train" && !run.state.training));
 }
 
+function finalRun(runs, seriesId, role) {
+  return [...runs.values()].find(({ state }) =>
+    state.manifest.series_id === seriesId && state.manifest.phase === "eval" &&
+    state.manifest.eval_panel === "final" && state.manifest.eval_role === role);
+}
+
 export function createSession(onChange, { mode = "app" } = {}) {
   const observer = mode === "observer";
   const controller = mode === "controller";
@@ -74,6 +76,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   const learnedModels = new Map();
   const finalPanels = new Map();
   const finalConflicts = new Map();
+  let heldOutCoverage = {};
   const latestCached = new Set();
   let latestRequest;
   let nextLatestAt = 0;
@@ -282,6 +285,12 @@ export function createSession(onChange, { mode = "app" } = {}) {
       activeLeases: leaseCount > 0, leaseCount, leasesByPeer, trainingActive: Boolean(learnerView), trainingStatus: learnerView?.status ?? selectedAdvanceStatus,
       trainingManifestId: learnerView?.manifestId,
       learnedModels: revisions(),
+      protocol: otpStatus?.protocol ? {
+        maxSeriesRounds: otpStatus.protocol.max_series_rounds,
+        maxChunks: otpStatus.protocol.max_chunks,
+        campaignCharacters: otpStatus.protocol.campaign_characters,
+      } : undefined,
+      heldOutCoverage,
       finalPanels: Object.fromEntries(finalPanels),
       finalConflicts: Object.fromEntries(finalConflicts),
       experiments: [...runs.values()].map(({ state, modelBytes, trainingError,
@@ -563,7 +572,20 @@ export function createSession(onChange, { mode = "app" } = {}) {
     const res = await controlVm.controlCall(["apply_message", message, Date.now(), source]);
     if (!res?.ok) throw new Error(res?.error ?? "invalid_message");
     await projectionWork;
+    if (message.type === "manifest" || message.type === "training") {
+      void refreshHeldOutCoverage();
+    }
     return res.outcome === "applied" || res.outcome === "reissued";
+  }
+
+  async function refreshHeldOutCoverage() {
+    if (!controlVm || closed) return;
+    try {
+      heldOutCoverage = await controlVm.controlCall(["series_held_out_coverage"]);
+      notify();
+    } catch {
+      // A later replica update refreshes this projected cache.
+    }
   }
 
   async function persistCached(messages) {
@@ -1273,6 +1295,41 @@ function recordMatchesBody(record, type, body) {
     }
   }
 
+  async function prepareOtpLaunch({ config, seriesId, strictResumeArchitecture = false, requireConcreteCheckpoint = false }) {
+    const response = await controlVm.controlCall(["resolve_launch_proposal", {
+      config,
+      strictResumeArchitecture,
+      requireConcreteCheckpoint,
+    }]);
+    if (!response?.ok) {
+      const failure = new Error(response?.error?.message ?? "Launch proposal is invalid.");
+      Object.assign(failure, response?.error ?? {});
+      throw failure;
+    }
+    const proposal = response.proposal;
+    let model_revision;
+    if (proposal.launchMode === "fresh") {
+      const bytes = freshCampaignModel(proposal.provenance.init_seed, campaignSchemaFor(proposal.architecture));
+      model_revision = await localStore.putBlob(bytes);
+    } else {
+      await loadLearnedModel(proposal.target, { startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0 });
+      model_revision = proposal.target.digest;
+    }
+    const id = await controlVm.controlCall(["format_id", "round", seriesId, 1]);
+    return {
+      ...proposal.settings,
+      ...proposal.architecture,
+      ...proposal.provenance,
+      id,
+      engine_version: engineVersion,
+      round: 1,
+      rounds: proposal.rounds,
+      series_id: seriesId,
+      phase: "train",
+      model_revision,
+    };
+  }
+
   async function launch(config) {
     if (observer) throw new Error("Observer mode cannot launch experiments.");
     if (updatePending()) return false;
@@ -1284,16 +1341,7 @@ function recordMatchesBody(record, type, body) {
     error = "";
     notify();
     try {
-      const experiments = [...runs.values()].map(({ state }) => state);
-      const manifest = await prepareLaunchManifest({
-        config, id, engineVersion: engine_version,
-        revisions: revisions(), learnedModels, experiments,
-        createFreshCheckpoint: async (initSeed, architecture) => {
-          const bytes = freshCampaignModel(initSeed, campaignSchemaFor(architecture));
-          return await localStore.putBlob(bytes);
-        },
-        loadLearnedCheckpoint: (revision) => loadLearnedModel(revision),
-      });
+      const manifest = await prepareOtpLaunch({ config, seriesId: id });
       return await publish("manifest", manifest);
     } catch (reason) {
       error = reason.message;
@@ -1309,13 +1357,6 @@ function recordMatchesBody(record, type, body) {
     for (const record of records) finalPanels.set(record.series_id, record);
   }
 
-  function seriesLatestTrainManifest(seriesId) {
-    const trainRuns = [...runs.values()]
-      .filter(({ state }) => state.manifest.series_id === seriesId && state.manifest.phase === "train")
-      .sort((a, b) => a.state.manifest.round - b.state.manifest.round);
-    return trainRuns.at(-1)?.state.manifest;
-  }
-
   let reconcilingFinal = false;
 
   async function reconcileFinalComparisons() {
@@ -1327,13 +1368,7 @@ function recordMatchesBody(record, type, body) {
       for (const record of finalPanels.values()) {
         const comparison = record.comparison;
         if (!comparison) continue;
-        const seriesManifest = seriesLatestTrainManifest(record.series_id);
-        if (!seriesManifest) continue;
-        const existingByRole = {
-          baseline: runs.get(finalEvalId(record.series_id, "baseline"))?.state.manifest,
-          candidate: runs.get(finalEvalId(record.series_id, "candidate"))?.state.manifest,
-        };
-        const plan = planFinalReconciliation(record, seriesManifest, existingByRole, engineVersion);
+        const plan = await controlVm.controlCall(["plan_final_reconciliation", record, engineVersion]);
         if (plan.status === "conflict") {
           finalConflicts.set(record.series_id, plan.error);
           conflictMessage ||= plan.error;
@@ -1348,6 +1383,10 @@ function recordMatchesBody(record, type, body) {
           }
         }
       }
+      finalConflicts.clear();
+      for (const [seriesId, message] of Object.entries(await controlVm.controlCall([
+        "final_panel_conflicts", Object.fromEntries(finalPanels),
+      ]))) finalConflicts.set(seriesId, message);
       const visibleError = conflictMessage || publishFailure;
       if (visibleError) {
         error = visibleError;
@@ -1365,11 +1404,9 @@ function recordMatchesBody(record, type, body) {
       throw new Error("The swarm is busy. Try again in a moment.");
     }
     const existing = finalPanels.get(seriesId);
-    if (existing?.comparison || runs.has(finalEvalId(seriesId, "baseline")) || runs.has(finalEvalId(seriesId, "candidate"))) {
+    if (existing?.comparison || finalRun(runs, seriesId, "baseline") || finalRun(runs, seriesId, "candidate")) {
       throw new Error("A frozen final comparison is already recorded for this series and cannot be replaced.");
     }
-    const seriesManifest = seriesLatestTrainManifest(seriesId);
-    if (!seriesManifest) throw new Error("Series training manifests are unavailable.");
     const panel = {
       start_seed: panelConfig.start_seed,
       eval_runs: panelConfig.eval_runs,
@@ -1377,9 +1414,8 @@ function recordMatchesBody(record, type, body) {
       character: panelConfig.character,
       ascension: panelConfig.ascension,
     };
-    const experiments = [...runs.values()].map(({ state }) => state);
-    const problem = finalPanelIssue(seriesId, panel, experiments);
-    if (problem) throw new Error(problem[1]);
+    const validation = await controlVm.controlCall(["validate_final_panel_reservation", seriesId, panel]);
+    if (!validation?.ok) throw new Error(validation?.message ?? "Final panel is invalid.");
     const record = {
       version: 1,
       series_id: seriesId,
@@ -1406,7 +1442,7 @@ function recordMatchesBody(record, type, body) {
     }
     const existing = finalPanels.get(seriesId);
     if (!existing?.panel) throw new Error("Reserve a final held-out panel before scheduling a comparison.");
-    if (existing.comparison || runs.has(finalEvalId(seriesId, "baseline")) || runs.has(finalEvalId(seriesId, "candidate"))) {
+    if (existing.comparison || finalRun(runs, seriesId, "baseline") || finalRun(runs, seriesId, "candidate")) {
       throw new Error("A frozen final comparison is already recorded for this series and cannot be replaced.");
     }
     if (!baselineRevision || !candidateRevision) {
@@ -1415,24 +1451,11 @@ function recordMatchesBody(record, type, body) {
     if (baselineRevision === candidateRevision) {
       throw new Error("Baseline and candidate checkpoints must be different model revisions.");
     }
-    const seriesManifest = seriesLatestTrainManifest(seriesId);
-    if (!seriesManifest) throw new Error("Series training manifests are unavailable.");
-    const experiments = [...runs.values()].map(({ state }) => state);
-    const available = compatibleFinalCheckpoints(seriesManifest, experiments, revisions());
-    const baseline = available.find((item) => item.model_revision === baselineRevision);
-    const candidate = available.find((item) => item.model_revision === candidateRevision);
-    if (!baseline || !candidate) {
-      throw new Error("Both checkpoints must exist and match this series’s model architecture.");
-    }
-    const problem = finalPanelIssue(seriesId, existing.panel, experiments, {
-      baseline: baseline.model_revision,
-      candidate: candidate.model_revision,
-    });
-    if (problem) throw new Error(problem[1]);
-    const coverage = finalPanelCoverage(seriesId, existing.panel, experiments, {
-      baseline: baseline.model_revision,
-      candidate: candidate.model_revision,
-    });
+    const prepared = await controlVm.controlCall([
+      "prepare_final_comparison", seriesId, existing.panel, baselineRevision, candidateRevision, engineVersion,
+    ]);
+    if (!prepared?.ok) throw new Error(prepared?.message ?? prepared?.error ?? "Final comparison is invalid.");
+    const { baseline, candidate, coverage, manifests } = prepared;
 
     const store = localStore;
     launching = true;
@@ -1450,18 +1473,11 @@ function recordMatchesBody(record, type, body) {
       }
       if (store !== localStore || closed) throw new Error("The swarm session changed. Try again.");
       if (finalPanels.get(seriesId)?.comparison ||
-          runs.has(finalEvalId(seriesId, "baseline")) ||
-          runs.has(finalEvalId(seriesId, "candidate"))) {
+          finalRun(runs, seriesId, "baseline") ||
+          finalRun(runs, seriesId, "candidate")) {
         throw new Error("A frozen final comparison is already recorded for this series and cannot be replaced.");
       }
 
-      const manifests = prepareFinalEvalManifests({
-        seriesManifest,
-        panel: existing.panel,
-        baseline,
-        candidate,
-        engineVersion,
-      });
       const frozenRecord = {
         ...existing,
         comparison: {
@@ -1524,30 +1540,6 @@ function recordMatchesBody(record, type, body) {
     }
   }
 
-  function completedSeries(seriesId) {
-    const series = [...runs.values()].filter(({ state }) =>
-      state.manifest.series_id === seriesId && state.manifest.eval_panel !== "final");
-    if (series.some(({ state }) => state.lifecycle.status === "canceled")) {
-      throw new Error("This series was canceled.");
-    }
-    if (series.some(({ state }) => state.reissueChunks.length > 0)) {
-      throw new Error("Wait for reissued chunks in this series to finish.");
-    }
-    const training = series.filter(({ state }) => state.manifest.phase === "train")
-      .sort((a, b) => a.state.manifest.round - b.state.manifest.round);
-    const last = training.at(-1);
-    if (!last || training.length !== last.state.manifest.rounds || training.some(({ state, end }, index) => {
-      const { round, eval_runs } = state.manifest;
-      const evalRun = eval_runs ? runs.get(evalId(seriesId, round)) : null;
-      return round !== index + 1 || end == null || !state.training ||
-        (eval_runs && (!evalRun || evalRun.end == null ||
-          (evalRun.state.reissueChunks.length > 0)));
-    }) || series.some(({ end }) => end == null)) {
-      throw new Error("Wait for this series to finish training and evaluation.");
-    }
-    return last;
-  }
-
   async function extendSeries(seriesId, extraRounds) {
     if (observer) throw new Error("Observer mode cannot add rounds.");
     if (updatePending()) throw new Error("Wait for the engine update before adding rounds.");
@@ -1555,13 +1547,14 @@ function recordMatchesBody(record, type, body) {
     if (closed || !mesh || busy || launching || initializing || clearingCache) {
       throw new Error("The swarm is busy. Try again in a moment.");
     }
-    const last = completedSeries(seriesId);
-    const experiments = [...runs.values()].map(({ state }) => state);
-    const next = prepareExtensionManifest(
-      last.state.manifest, last.state.training, extraRounds, experiments, finalPanels.get(seriesId),
-    );
-    const { width, layers, heads } = last.state.manifest;
-    const { model_revision, optimizer_steps, strategic_optimizer_steps } = last.state.training;
+    const prepared = await controlVm.controlCall(["prepare_extension", seriesId, extraRounds, finalPanels.get(seriesId), {}]);
+    if (!prepared?.ok) throw Object.assign(new Error(prepared?.error?.message ?? "Series is not eligible for extension."), prepared?.error ?? {});
+    const next = prepared.manifest;
+    const { width, layers, heads, model_revision } = next;
+    const latestEntry = [...runs.values()].find(({ state }) =>
+      state.manifest.series_id === seriesId && state.manifest.phase === "train" && state.manifest.round === next.round - 1);
+    const optimizer_steps = latestEntry?.state.training?.optimizer_steps ?? 0;
+    const strategic_optimizer_steps = latestEntry?.state.training?.strategic_optimizer_steps ?? 0;
 
     const store = localStore;
     launching = true;
@@ -1575,9 +1568,7 @@ function recordMatchesBody(record, type, body) {
         throw new Error(`The trained model is unavailable. ${reason.message}`);
       }
       if (store !== localStore || closed) throw new Error("The swarm session changed. Try again.");
-      const published = await publish("manifest", next, () => {
-        if (completedSeries(seriesId) !== last) throw new Error("This series has already advanced.");
-      });
+      const published = await publish("manifest", next);
       if (!published) throw new Error(error || "Could not extend this series.");
       return true;
     } finally {
@@ -1977,9 +1968,20 @@ function recordMatchesBody(record, type, body) {
     return controlVm.controlCall(["inspect_final_panel", seriesId, options]);
   }
 
+  async function heldOutSeedCoverage(config) {
+    if (!controlVm) throw new Error("OTP control plane is not ready.");
+    return controlVm.controlCall(["held_out_seed_coverage", config]);
+  }
+
+  async function validateLaunch(config) {
+    if (!controlVm) throw new Error("OTP control plane is not ready.");
+    const result = await controlVm.controlCall(["validate_launch", config]);
+    return result?.ok ? null : [result?.field ?? "seed", result?.message ?? "Launch config is invalid."];
+  }
+
   return {
     snapshot, connect, start, stop, launch, extendSeries, reserveFinalPanel, startFinalComparison,
-    validateLaunchConfig, previewLaunch, inspectFinalPanel,
+    validateLaunchConfig, previewLaunch, inspectFinalPanel, heldOutSeedCoverage, validateLaunch,
     async reconnectAfterEngineUpdate() {
       await engineVersionPromise;
       return reconnectAfterUpdate;
@@ -2050,39 +2052,13 @@ function recordMatchesBody(record, type, body) {
         err.code = "INVALID_LAUNCH_CONFIG";
         throw err;
       }
-      const manifestId = roundId(seriesId, 1);
+      const manifestId = await controlVm.controlCall(["format_id", "round", seriesId, 1]);
       const transitionKey = `manifest:${manifestId}`;
       const existingOutbox = await localStore.getOutboxRecord(transitionKey);
       if (existingOutbox?.message) {
         return await publishDurable(transitionKey, "manifest", existingOutbox.message, { faultHook });
       }
-      const experiments = [...runs.values()].map(({ state }) => state);
-      const manifest = await prepareLaunchManifest({
-        config,
-        id: seriesId,
-        engineVersion,
-        revisions: revisions(),
-        learnedModels,
-        experiments,
-        strictResumeArchitecture: true,
-        requireConcreteCheckpoint: true,
-        createFreshCheckpoint: async (initSeed, architecture) => {
-          const bytes = freshCampaignModel(initSeed, campaignSchemaFor(architecture));
-          return await localStore.putBlob(bytes);
-        },
-        loadLearnedCheckpoint: async (revision) => {
-          try {
-            await loadLearnedModel(revision, { startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0 });
-          } catch (reason) {
-            const msg = reason?.message ?? "Checkpoint bytes failed verification.";
-            const isValidation = /Adam state|magic|schema|mismatch|invalid|corrupt|decode|version/i.test(msg);
-            const err = new Error(`Checkpoint ${revision.digest.slice(0, 8)} ${isValidation ? "failed validation" : "is unavailable"}: ${msg}`);
-            err.code = isValidation ? "CHECKPOINT_INVALID" : "CHECKPOINT_UNAVAILABLE";
-            err.field = "starting";
-            throw err;
-          }
-        },
-      });
+      const manifest = await prepareOtpLaunch({ config, seriesId, strictResumeArchitecture: true, requireConcreteCheckpoint: true });
       return await publishDurable(transitionKey, "manifest", manifest, { faultHook });
     },
     async reconcileLaunch({ manifestId, seriesId = null, faultHook } = {}) {
@@ -2280,55 +2256,27 @@ function recordMatchesBody(record, type, body) {
           err.code = "SERIES_PAUSED";
           throw err;
         }
-        let last;
-        try {
-          last = completedSeries(seriesId);
-        } catch (reason) {
-          const msg = reason?.message ?? "Series is not eligible for extension.";
-          const err = new Error(msg);
-          err.code = /canceled/i.test(msg)
-            ? "SERIES_CANCELED"
-            : (/reissue/i.test(msg) ? "SERIES_REISSUING" : "SERIES_INCOMPLETE");
-          throw err;
+        const extension = await controlVm.controlCall(["prepare_extension", seriesId, extraRounds, finalPanels.get(seriesId), {
+          expectedBaseRound,
+          expectedModelRevision,
+          expectedNextManifestId,
+        }]);
+        if (!extension?.ok) {
+          const failure = new Error(extension?.error?.message ?? "Series is not eligible for extension.");
+          Object.assign(failure, extension?.error ?? {});
+          throw failure;
         }
-        if (expectedBaseRound != null && last.state.manifest.round !== expectedBaseRound) {
-          const err = new Error(`Series '${seriesId}' latest completed round is ${last.state.manifest.round}, expected ${expectedBaseRound}.`);
-          err.code = "SERIES_STATE_CHANGED";
-          throw err;
-        }
-        if (expectedModelRevision && last.state.training?.model_revision !== expectedModelRevision) {
-          const err = new Error(`Series '${seriesId}' latest trained checkpoint changed before extension publication.`);
-          err.code = "SERIES_STATE_CHANGED";
-          throw err;
-        }
-        const experiments = [...runs.values()].map(({ state }) => state);
-        let next;
-        try {
-          next = prepareExtensionManifest(
-            last.state.manifest,
-            last.state.training,
-            extraRounds,
-            experiments,
-            finalPanels.get(seriesId),
-          );
-        } catch (reason) {
-          const msg = reason?.message ?? "Invalid extension manifest.";
-          const err = new Error(msg);
-          err.code = /overlap|seed|range|disjoint/i.test(msg) ? "INVALID_SEED_RANGE" : "INVALID_EXTENSION";
-          throw err;
-        }
-        if (expectedNextManifestId && next.id !== expectedNextManifestId) {
-          const err = new Error(`Computed extension manifest '${next.id}' does not match intended target '${expectedNextManifestId}'.`);
-          err.code = "SERIES_STATE_CHANGED";
-          throw err;
-        }
+        const next = extension.manifest;
+        const last = [...runs.values()].find(({ state }) =>
+          state.manifest.series_id === seriesId && state.manifest.phase === "train" && state.manifest.round === next.round - 1);
+        if (!last?.state.training) throw Object.assign(new Error("Latest training checkpoint is unavailable."), { code: "SERIES_STATE_CHANGED" });
         const transitionKey = `manifest:${next.id}`;
         const existingOutbox = await localStore.getOutboxRecord(transitionKey);
         if (existingOutbox?.message) {
           return await publishDurable(transitionKey, "manifest", next, { faultHook });
         }
-        const { width, layers, heads } = last.state.manifest;
-        const { model_revision, optimizer_steps, strategic_optimizer_steps } = last.state.training;
+        const { width, layers, heads, model_revision } = next;
+        const { optimizer_steps, strategic_optimizer_steps } = last.state.training;
         try {
           await loadLearnedModel({
             digest: model_revision,
@@ -2348,12 +2296,7 @@ function recordMatchesBody(record, type, body) {
         return await publishDurable(transitionKey, "manifest", next, {
           faultHook,
           check: () => {
-            if (isSeriesPaused(seriesId)) {
-              throw new Error("Series was paused before extension signing.");
-            }
-            if (completedSeries(seriesId) !== last) {
-              throw new Error("Series state changed before extension signing.");
-            }
+            if (isSeriesPaused(seriesId)) throw new Error("Series was paused before extension signing.");
           },
         });
       });
