@@ -867,9 +867,17 @@ impl CardMoveOps {
             .as_ref()
             .is_some_and(|r| Self::rule_references_copy(r, copy))
             || potion
+                .lethal_revival
+                .as_ref()
+                .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            || potion
                 .die_control
                 .as_ref()
                 .is_some_and(|dc| Self::condition_references_copy(&dc.condition, copy))
+            || potion
+                .price
+                .as_ref()
+                .is_some_and(|q| Self::quantity_references_copy(q, copy))
     }
 
     fn power_references_copy(power: &Power, copy: &str) -> bool {

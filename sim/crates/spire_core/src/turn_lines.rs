@@ -1068,6 +1068,7 @@ mod tests {
         assert!(afterstates.len() >= 2, "afterstates={afterstates:?}");
 
         let mut comparison_combat = combat;
+        comparison_combat.state.potions.clear();
         comparison_combat
             .state
             .reactions
@@ -1095,8 +1096,10 @@ mod tests {
             enumerate_turn_lines(&comparison_combat, &[], &TurnLineConfig::default(), &cache)
                 .unwrap();
         assert!(!result.stats.truncated, "stats={:?}", result.stats);
-        let afterstates = attack_afterstates(&result, &comparison_combat);
-        assert!(afterstates.len() >= 2, "afterstates={afterstates:?}");
+        assert_eq!(
+            player_hp_afterstates(&result, &comparison_combat),
+            HashSet::from([6, 10])
+        );
     }
 
     fn two_strike_combat(catalog: &BoardGameCatalog, cards: &[&str]) -> Combat {
@@ -1223,11 +1226,65 @@ mod tests {
     }
 
     #[test]
+    fn fairy_lethal_revival_copy_reference_keeps_both_strike_lines() {
+        use crate::ast::{Quantity, QuantityExpr};
+        use crate::types::PotionInventory;
+
+        let catalog = bg_catalog().clone();
+        let mut combat = two_strike_combat(&catalog, &["BGStrike_R", "BGStrike_R"]);
+        combat.state.actor_mut(&combat.player).unwrap().hp = 1;
+        combat.state.potions.clear();
+
+        let fairy = crate::catalog::Potion {
+            struct_tag: Default::default(),
+            key: "test_fairy".to_owned(),
+            body: None,
+            lethal_revival: Some(Quantity {
+                struct_tag: Default::default(),
+                unit: "hp".to_owned(),
+                expression: QuantityExpr::Conditional(
+                    Box::new(copy_in_zone(&combat.player, "exhaust")),
+                    Box::new(Quantity::literal("hp", 8)),
+                    Box::new(Quantity::literal("hp", 1)),
+                ),
+            }),
+            die_control: None,
+            price: None,
+            outside_combat: false,
+        };
+        combat.state.potions.insert(
+            combat.player.clone(),
+            PotionInventory {
+                limit: 3,
+                items: vec![fairy],
+            },
+        );
+        combat
+            .catalog
+            .definitions
+            .make_mut()
+            .get_mut("BGStrike_R")
+            .unwrap()
+            .destination = "exhaust".to_owned();
+
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(!result.stats.truncated, "stats={:?}", result.stats);
+        assert_eq!(result.stats.beam_pruned, 0, "stats={:?}", result.stats);
+        assert_eq!(
+            player_hp_afterstates(&result, &combat),
+            HashSet::from([1, 8])
+        );
+    }
+
+    #[test]
     fn held_defend_cost_copy_reference_keeps_both_strike_lines() {
         use crate::ast::{CardCostSpec, Quantity, QuantityExpr};
 
         let catalog = bg_catalog().clone();
         let mut combat = two_strike_combat(&catalog, &["BGStrike_R", "BGStrike_R", "BGDefend_R"]);
+        combat.state.potions.clear();
         let cost = Quantity {
             struct_tag: Default::default(),
             unit: "energy".to_owned(),
@@ -1253,7 +1310,10 @@ mod tests {
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
         let result =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
-        assert!(player_hp_afterstates(&result, &combat).is_superset(&HashSet::from([9, 10])));
+        assert_eq!(
+            player_hp_afterstates(&result, &combat),
+            HashSet::from([9, 10])
+        );
     }
 
     #[test]
@@ -1262,13 +1322,14 @@ mod tests {
 
         let catalog = bg_catalog().clone();
         let mut combat = two_strike_combat(&catalog, &["BGStrike_R", "BGStrike_R"]);
+        combat.state.potions.clear();
         combat
             .catalog
             .definitions
             .make_mut()
             .get_mut("BGStrike_R")
             .unwrap()
-            .exhaust_destination = "exhaust".to_owned();
+            .destination = "exhaust".to_owned();
         let enemy_id = combat.enemy_order[0].clone();
         let condition = copy_in_zone(&combat.player, "exhaust");
         let amount = Quantity {
@@ -1280,19 +1341,31 @@ mod tests {
                 Box::new(Quantity::literal("damage", 1)),
             ),
         };
+        let track = combat.enemy_tracks[&enemy_id].clone();
+        let selection = track.selection.unwrap();
         let mut pattern = combat.enemy_rules[&enemy_id].clone();
-        pattern.script = bg_catalog().monsters["BGGremlinFat"].pattern.script.clone();
-        pattern.script[0].body = Box::new(Rule::Effect(Effect {
+        let move_def = match selection.kind {
+            crate::types::EnemySelectionKind::Script => &mut pattern.script[selection.index],
+            crate::types::EnemySelectionKind::Die => &mut pattern.die_moves[selection.index],
+        };
+        move_def.body = Box::new(Rule::Effect(Effect {
             op: "damage".to_owned(),
             target: EffectTarget::Target(Target::Id(combat.player.clone())),
             amount,
             source: Some(Target::Id(enemy_id.clone())),
         }));
-        combat.enemy_rules.make_mut().insert(enemy_id, pattern);
+        combat
+            .enemy_rules
+            .make_mut()
+            .insert(enemy_id.clone(), pattern);
+        crate::enemies::EnemyIntentOps::sync(&mut combat).unwrap();
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
         let result =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
-        assert!(player_hp_afterstates(&result, &combat).is_superset(&HashSet::from([6, 8])));
+        assert_eq!(
+            player_hp_afterstates(&result, &combat),
+            HashSet::from([2, 9])
+        );
     }
 
     fn attack_afterstates(result: &TurnLineEnumeration, combat: &Combat) -> HashSet<(i64, i64)> {
