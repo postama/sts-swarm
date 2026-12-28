@@ -9,7 +9,7 @@ defmodule SpireSwarm.EngineVersion do
     "sim/crates/{spire_core,spire_wasm}/Cargo.toml",
     "sim/crates/{spire_core,spire_wasm}/src/**/*.rs",
     "sim/data/board_game_catalog.json",
-    "swarm/lib/spire_swarm/{application,blob_coordinator,control,mesh,peer,peer_supervisor,protocol,replica,scheduler,session,transport}.ex",
+    "swarm/lib/spire_swarm/{application,blob_coordinator,control,launch,mesh,peer,peer_supervisor,protocol,replica,scheduler,session,transport}.ex",
     "swarm/web/{protocol,replay,replay_worker,control_vm,rust_engine}.mjs",
     "swarm/web/rust_wasm/{spire_wasm.js,spire_wasm_bg.wasm}",
     # Browser compute assets listed in web/hosting.mjs.
