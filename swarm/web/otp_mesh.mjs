@@ -60,7 +60,6 @@ export class OtpMesh {
         nextReady.set(id, { remoteId: id, channel: entry?.channel, sentDelta: true });
       }
       this.ready = nextReady;
-      this.blobs?.updatePeers?.();
       this.onChange?.();
     };
 
@@ -78,7 +77,6 @@ export class OtpMesh {
         void this.enqueue(() => this.onPeerReady?.(), { notify: false });
       } else if (payload.event === "mesh_peer_closed") {
         this.#finishSync(payload.remote_id, false);
-        this.blobs?.disconnect({ remoteId: payload.remote_id });
       } else if (payload.event === "mesh_locked") {
         this.onLocked?.();
       } else if (payload.event === "mesh_engine_update") {
@@ -203,12 +201,6 @@ export class OtpMesh {
       }
     }
     return peers;
-  }
-
-  disconnectPeer(remoteId) {
-    const entry = globalThis.__spireOtpPeers?.get(remoteId);
-    try { entry?.channel?.close(); } catch {}
-    try { entry?.connection?.close(); } catch {}
   }
 
   close() {

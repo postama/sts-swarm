@@ -83,6 +83,30 @@ defmodule SpireSwarm.BlobCoordinatorTest do
     assert :ok = Task.await(task, 200)
   end
 
+  test "peer updates preserve order and a disconnected peer is removed before rotation" do
+    test_pid = self()
+
+    {:ok, coord} =
+      BlobCoordinator.start_link(
+        name: nil,
+        request_fun: fn peer, digest -> send(test_pid, {:requested, peer, digest}) end,
+        stall_timeout_ms: 500
+      )
+
+    BlobCoordinator.update_peers(coord, ["peer-a", "peer-b"])
+    task = Task.async(fn -> BlobCoordinator.fetch(coord, @digest) end)
+    assert_receive {:requested, "peer-a", @digest}
+
+    BlobCoordinator.peer_disconnected(coord, "peer-a")
+    assert_receive {:requested, "peer-b", @digest}
+
+    BlobCoordinator.peer_disconnected(coord, "peer-b")
+    refute_receive {:requested, "peer-b", @digest}, 20
+
+    BlobCoordinator.complete(coord, @digest)
+    assert :ok = Task.await(task, 200)
+  end
+
   test "sole holder last behind silent peers is reached on subsequent retries after waiter timeout" do
     test_pid = self()
     peers = for i <- 1..12, do: "peer-#{String.pad_leading(Integer.to_string(i), 2, "0")}"

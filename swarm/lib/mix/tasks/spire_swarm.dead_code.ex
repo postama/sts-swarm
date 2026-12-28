@@ -20,7 +20,6 @@ defmodule Mix.Tasks.SpireSwarm.DeadCode do
                             {SpireSwarm.BlobCoordinator, :fetch},
                             {SpireSwarm.BlobCoordinator, :part_progress},
                             {SpireSwarm.BlobCoordinator, :complete},
-                            {SpireSwarm.BlobCoordinator, :peer_disconnected},
                             {SpireSwarm.BlobCoordinator, :pending_digests},
                             {SpireSwarm.Session, :configure},
                             {SpireSwarm.Session, :reset},

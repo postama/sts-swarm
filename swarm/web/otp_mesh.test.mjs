@@ -119,3 +119,21 @@ test("chunked sync accumulates into one persistSync batch and resets applyingSyn
   assert.deepEqual(persistedBatches, [[1, 2, 3], [4]]);
   assert.equal(mesh.applyingSync, false);
 });
+
+test("mesh disconnect events are not relayed to PeerBlobs", (t) => {
+  let receive;
+  const disconnects = [];
+  const mesh = new OtpMesh({
+    controlVm: {
+      onEvent(listener) { receive = listener; return () => {}; },
+      async controlCall() {},
+    },
+    hello: { peer_id: "local" },
+    url: "ws://localhost/room",
+    blobs: { disconnect: (peer) => disconnects.push(peer) },
+  });
+  t.after(() => mesh.close());
+  receive({ event: "mesh_peer_closed", remote_id: "p2" });
+  assert.deepEqual(disconnects, []);
+  assert.equal("disconnectPeer" in mesh, false);
+});
