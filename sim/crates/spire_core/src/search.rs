@@ -573,7 +573,13 @@ impl ActionGroups {
                 || matches!(zone, Some("playing" | "scry"))
                 || (zone == Some("draw") && !zones.known_draw.iter().any(|c| c == copy))
                 || bottled.iter().any(|c| c == copy)
-                || crate::card_play::CardMoveOps::copy_has_special_binding(state, zones, copy)
+                || crate::card_play::CardMoveOps::copy_has_special_binding(
+                    state,
+                    Some(&combat.catalog),
+                    Some(&combat.enemy_rules),
+                    zones,
+                    copy,
+                )
             {
                 return Ok::<_, String>(singleton);
             }

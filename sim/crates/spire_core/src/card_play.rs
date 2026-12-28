@@ -15,7 +15,7 @@ use crate::ast::{
     Condition, DefeatBonus, Deferred, DieAbilityCopy, DrawBranch, Effect, EffectTarget, FinishCard,
     HistoryCopy, Program, Quantity, QuantityExpr, Rule, Target, Trigger, VirtualAttack,
 };
-use crate::catalog::{Card, Catalog, Power, ResetRetention};
+use crate::catalog::{Card, Catalog, EnemyPattern, Potion, Power, ResetRetention};
 use crate::eval::{
     bind_condition_play, bind_condition_targets, bind_quantity_play, bind_quantity_targets,
     eval_card_filter, eval_condition, eval_quantity, resolve_card_copy, resolve_target_id,
@@ -692,7 +692,7 @@ impl CardMoveOps {
             Rule::CardMove(rule) => Self::card_ref_is_copy(&rule.card, copy),
             Rule::CardRetention(rule) => Self::card_ref_is_copy(&rule.card, copy),
             Rule::CardSupply(rule) => {
-                Self::card_definition_references_copy(&rule.template, copy)
+                Self::card_references_copy(&rule.template, copy)
                     || Self::quantity_references_copy(&rule.count, copy)
             }
             Rule::ChooseCards(rule) => {
@@ -772,6 +772,10 @@ impl CardMoveOps {
                     .as_ref()
                     .is_some_and(|r| Self::rule_references_copy(r, copy))
                     || Self::quantity_references_copy(&rule.count, copy)
+                    || rule
+                        .roster
+                        .iter()
+                        .any(|def| Self::enemy_pattern_references_copy(&def.pattern, copy))
             }
             Rule::TimedPower(rule) => {
                 Self::power_references_copy(&rule.power, copy)
@@ -785,7 +789,7 @@ impl CardMoveOps {
                 Self::rule_references_copy(body, copy)
                     || history
                         .as_ref()
-                        .is_some_and(|card| Self::card_definition_references_copy(card, copy))
+                        .is_some_and(|card| Self::card_references_copy(card, copy))
             }
             Rule::Runtime(inner) => Self::runtime_rule_references_copy(inner, copy),
             Rule::DrawControl(_)
@@ -795,12 +799,29 @@ impl CardMoveOps {
         }
     }
 
-    fn card_definition_references_copy(card: &Card, copy: &str) -> bool {
-        Self::rule_references_copy(&card.body, copy)
+    fn card_cost_references_copy(cost: &CardCostSpec, copy: &str) -> bool {
+        match cost {
+            CardCostSpec::Fixed(q) => Self::quantity_references_copy(q, copy),
+            CardCostSpec::XCost(x) => {
+                Self::quantity_references_copy(&x.minimum, copy)
+                    || x.forced
+                        .as_ref()
+                        .is_some_and(|q| Self::quantity_references_copy(q, copy))
+            }
+        }
+    }
+
+    fn card_references_copy(card: &Card, copy: &str) -> bool {
+        Self::card_cost_references_copy(&card.cost, copy)
+            || card
+                .printed_cost
+                .as_ref()
+                .is_some_and(|cost| Self::card_cost_references_copy(cost, copy))
+            || Self::rule_references_copy(&card.body, copy)
             || card
                 .upgrade
                 .as_ref()
-                .is_some_and(|c| Self::card_definition_references_copy(c, copy))
+                .is_some_and(|c| Self::card_references_copy(c, copy))
             || card
                 .on_scry_discard
                 .as_ref()
@@ -818,6 +839,37 @@ impl CardMoveOps {
                 .intrinsic
                 .iter()
                 .any(|t| Self::trigger_references_copy(t, copy))
+    }
+
+    fn enemy_pattern_references_copy(pattern: &EnemyPattern, copy: &str) -> bool {
+        Self::rule_references_copy(&pattern.setup, copy)
+            || pattern.script.iter().chain(&pattern.die_moves).any(|mv| {
+                Self::rule_references_copy(&mv.body, copy)
+                    || Self::rule_references_copy(&mv.intent, copy)
+                    || mv
+                        .facing
+                        .as_ref()
+                        .is_some_and(|r| Self::rule_references_copy(r, copy))
+                    || mv
+                        .sleep_until
+                        .as_ref()
+                        .is_some_and(|c| Self::condition_references_copy(c, copy))
+                    || mv
+                        .branches
+                        .iter()
+                        .any(|branch| Self::condition_references_copy(&branch.items.0, copy))
+            })
+    }
+
+    fn potion_references_copy(potion: &Potion, copy: &str) -> bool {
+        potion
+            .body
+            .as_ref()
+            .is_some_and(|r| Self::rule_references_copy(r, copy))
+            || potion
+                .die_control
+                .as_ref()
+                .is_some_and(|dc| Self::condition_references_copy(&dc.condition, copy))
     }
 
     fn power_references_copy(power: &Power, copy: &str) -> bool {
@@ -874,19 +926,28 @@ impl CardMoveOps {
             || Self::rule_references_copy(&t.body, copy)
     }
 
-    pub(crate) fn copy_has_special_binding(state: &State, zones: &Zones, copy: &str) -> bool {
+    pub(crate) fn copy_has_special_binding(
+        state: &State,
+        catalog: Option<&Catalog>,
+        enemy_rules: Option<&BTreeMap<String, EnemyPattern>>,
+        zones: &Zones,
+        copy: &str,
+    ) -> bool {
         zones.known_top.iter().any(|c| c == copy)
             || state.card_attachments.contains_key(copy)
             || state.card_play_snapshots.contains_key(copy)
+            || state
+                .card_play_snapshots
+                .values()
+                .any(|s| Self::card_references_copy(&s.card, copy))
             || state.card_copies.contains_key(copy)
             || state
                 .card_copies
                 .values()
                 .any(|e| e.source.as_deref() == Some(copy))
-            || state
-                .card_history
-                .iter()
-                .any(|e| e.source.as_deref() == Some(copy))
+            || state.card_history.iter().any(|e| {
+                e.source.as_deref() == Some(copy) || Self::card_references_copy(&e.card, copy)
+            })
             || state
                 .hp_loss_guards
                 .values()
@@ -937,7 +998,50 @@ impl CardMoveOps {
                 .pending_choice
                 .as_ref()
                 .and_then(|p| p.completion.as_ref())
-                .is_some_and(|c| c.copy == copy)
+                .is_some_and(|c| c.copy == copy || Self::card_references_copy(&c.card, copy))
+            || state
+                .potions
+                .values()
+                .flat_map(|inv| &inv.items)
+                .chain(state.potion_offers.values().flatten())
+                .any(|p| Self::potion_references_copy(p, copy))
+            || state
+                .enemy_intents
+                .values()
+                .any(|r| Self::runtime_rule_references_copy(r, copy))
+            || state
+                .enemy_die_intents
+                .values()
+                .flatten()
+                .any(|d| Self::runtime_rule_references_copy(&d.body, copy))
+            || state
+                .summons
+                .values()
+                .any(|s| Self::enemy_pattern_references_copy(&s.definition.pattern, copy))
+            || enemy_rules.is_some_and(|rules| {
+                rules
+                    .values()
+                    .any(|p| Self::enemy_pattern_references_copy(p, copy))
+            })
+            || catalog.is_some_and(|cat| {
+                zones
+                    .hand
+                    .iter()
+                    .chain(&zones.discard)
+                    .chain(&zones.exhaust)
+                    .chain(&zones.supply)
+                    .chain(&zones.playing)
+                    .chain(&zones.powers)
+                    .chain(&zones.scry)
+                    .chain(&zones.attached)
+                    .chain(&zones.known_top)
+                    .chain(&zones.known_draw)
+                    .any(|visible_copy| {
+                        cat.card_in_state(state, visible_copy)
+                            .ok()
+                            .is_some_and(|card| Self::card_references_copy(card, copy))
+                    })
+            })
     }
 
     pub(crate) fn sort_unordered_copies(
@@ -956,7 +1060,7 @@ impl CardMoveOps {
             .map(|copy| {
                 Ok((
                     cat.card_in_state(state, copy)?.key.clone(),
-                    Self::copy_has_special_binding(state, zones, copy),
+                    Self::copy_has_special_binding(state, Some(cat), None, zones, copy),
                     zones.discard.last().is_some_and(|c| c == copy),
                     zones.retained.iter().any(|c| c == copy),
                     zones.retain_grants.iter().any(|c| c == copy),

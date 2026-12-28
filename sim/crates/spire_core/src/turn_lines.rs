@@ -1068,6 +1068,11 @@ mod tests {
         assert!(afterstates.len() >= 2, "afterstates={afterstates:?}");
 
         let mut comparison_combat = combat;
+        comparison_combat
+            .state
+            .reactions
+            .triggers
+            .remove("conditional_amount");
         let mut comparison_trigger = crate::events::simple_trigger(
             EventType::CardPlayed,
             RuntimeRule::Ast(Rule::Effect(Effect {
@@ -1092,6 +1097,202 @@ mod tests {
         assert!(!result.stats.truncated, "stats={:?}", result.stats);
         let afterstates = attack_afterstates(&result, &comparison_combat);
         assert!(afterstates.len() >= 2, "afterstates={afterstates:?}");
+    }
+
+    fn two_strike_combat(catalog: &BoardGameCatalog, cards: &[&str]) -> Combat {
+        let (mut combat, _) = courier_combat_fixture(catalog, cards, 10, None);
+        let enemy_id = combat.enemy_order[0].clone();
+        let mut enemy = combat.state.actor(&enemy_id).unwrap().clone();
+        enemy.hp = 30;
+        enemy.max_hp = 30;
+        combat.state.put_actor(&enemy_id, enemy).unwrap();
+        combat.state.actor_mut(&combat.player).unwrap().energy = 1;
+        combat
+    }
+
+    fn player_hp_afterstates(result: &TurnLineEnumeration, combat: &Combat) -> HashSet<i64> {
+        result
+            .lines
+            .iter()
+            .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+            .filter(|line| {
+                line.actions
+                    .iter()
+                    .any(|a| matches!(a, CombatActionRef::Play(_)))
+            })
+            .map(|line| line.combat.state.actor(&combat.player).unwrap().hp)
+            .collect()
+    }
+
+    fn copy_in_zone(player: &str, zone: &str) -> crate::ast::Condition {
+        crate::ast::Condition::CardIn(
+            Target::Id(player.to_owned()),
+            crate::ast::CardRef::Copy("c2".to_owned()),
+            zone.to_owned(),
+        )
+    }
+
+    fn block_effect(player: &str, amount: i64) -> crate::ast::Rule {
+        crate::ast::Rule::Effect(crate::ast::Effect {
+            op: "gain_block".to_owned(),
+            target: crate::ast::EffectTarget::Target(Target::Id(player.to_owned())),
+            amount: crate::ast::Quantity::literal("block", amount),
+            source: None,
+        })
+    }
+
+    #[test]
+    fn summon_roster_setup_copy_reference_keeps_both_strike_lines() {
+        use crate::ast::{Program, Quantity, Rule, Summon};
+
+        let catalog = bg_catalog().clone();
+        let mut combat = two_strike_combat(&catalog, &["BGStrike_R", "BGStrike_R"]);
+        let condition = copy_in_zone(&combat.player, "hand");
+        let pattern = crate::catalog::EnemyPattern {
+            setup: Box::new(Rule::Program(Program::Conditional {
+                condition,
+                yes: Box::new(block_effect(&combat.player, 1)),
+                no: Box::new(block_effect(&combat.player, 8)),
+            })),
+            ..bg_catalog().monsters["BGGremlinFat"].pattern.clone()
+        };
+        let mut definition = bg_catalog().monsters["BGGremlinFat"].clone();
+        definition.pattern = pattern;
+        let summon = Rule::Summon(Summon {
+            owner: Target::Id(combat.enemy_order[0].clone()),
+            roster: vec![definition],
+            count: Quantity::literal("count", 1),
+            limit: None,
+            group: None,
+            pool: None,
+            placement: "right".to_owned(),
+            hidden_roster: false,
+            inherit_boss: false,
+            on_arrival: None,
+        });
+        combat.state.reactions.triggers.insert(
+            "copy_summon".into(),
+            crate::events::simple_trigger(
+                EventType::CardPlayed,
+                RuntimeRule::Ast(summon),
+                None,
+                None,
+            ),
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(player_hp_afterstates(&result, &combat).is_superset(&HashSet::from([7, 10])));
+    }
+
+    #[test]
+    fn held_potion_copy_reference_keeps_both_strike_lines() {
+        use crate::ast::{Effect, EffectTarget, Quantity, QuantityExpr, Rule};
+        use crate::types::PotionInventory;
+
+        let catalog = bg_catalog().clone();
+        let mut combat = two_strike_combat(&catalog, &["BGStrike_R", "BGStrike_R"]);
+        let condition = copy_in_zone(&combat.player, "hand");
+        let amount = Quantity {
+            struct_tag: Default::default(),
+            unit: "block".to_owned(),
+            expression: QuantityExpr::Conditional(
+                Box::new(condition),
+                Box::new(Quantity::literal("block", 0)),
+                Box::new(Quantity::literal("block", 8)),
+            ),
+        };
+        let mut potion = catalog.potions["BGBlock Potion"].clone();
+        potion.body = Some(Box::new(Rule::Effect(Effect {
+            op: "gain_block".to_owned(),
+            target: EffectTarget::Target(Target::Id(combat.player.clone())),
+            amount,
+            source: None,
+        })));
+        combat.state.potions.insert(
+            combat.player.clone(),
+            PotionInventory {
+                limit: 3,
+                items: vec![potion],
+            },
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(player_hp_afterstates(&result, &combat).is_superset(&HashSet::from([6, 10])));
+    }
+
+    #[test]
+    fn held_defend_cost_copy_reference_keeps_both_strike_lines() {
+        use crate::ast::{CardCostSpec, Quantity, QuantityExpr};
+
+        let catalog = bg_catalog().clone();
+        let mut combat = two_strike_combat(&catalog, &["BGStrike_R", "BGStrike_R", "BGDefend_R"]);
+        let cost = Quantity {
+            struct_tag: Default::default(),
+            unit: "energy".to_owned(),
+            expression: QuantityExpr::Conditional(
+                Box::new(copy_in_zone(&combat.player, "hand")),
+                Box::new(Quantity::literal("energy", 2)),
+                Box::new(Quantity::literal("energy", 0)),
+            ),
+        };
+        let defend = combat
+            .catalog
+            .definitions
+            .make_mut()
+            .get_mut("BGDefend_R")
+            .unwrap();
+        defend.cost = CardCostSpec::Fixed(cost);
+        defend.body = Box::new(crate::ast::Rule::Effect(crate::ast::Effect {
+            op: "gain_block".to_owned(),
+            target: crate::ast::EffectTarget::Target(Target::Id(combat.player.clone())),
+            amount: Quantity::literal("block", 1),
+            source: None,
+        }));
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(player_hp_afterstates(&result, &combat).is_superset(&HashSet::from([9, 10])));
+    }
+
+    #[test]
+    fn enemy_rule_copy_reference_keeps_both_strike_lines() {
+        use crate::ast::{Effect, EffectTarget, Quantity, QuantityExpr, Rule};
+
+        let catalog = bg_catalog().clone();
+        let mut combat = two_strike_combat(&catalog, &["BGStrike_R", "BGStrike_R"]);
+        combat
+            .catalog
+            .definitions
+            .make_mut()
+            .get_mut("BGStrike_R")
+            .unwrap()
+            .exhaust_destination = "exhaust".to_owned();
+        let enemy_id = combat.enemy_order[0].clone();
+        let condition = copy_in_zone(&combat.player, "exhaust");
+        let amount = Quantity {
+            struct_tag: Default::default(),
+            unit: "damage".to_owned(),
+            expression: QuantityExpr::Conditional(
+                Box::new(condition),
+                Box::new(Quantity::literal("damage", 8)),
+                Box::new(Quantity::literal("damage", 1)),
+            ),
+        };
+        let mut pattern = combat.enemy_rules[&enemy_id].clone();
+        pattern.script = bg_catalog().monsters["BGGremlinFat"].pattern.script.clone();
+        pattern.script[0].body = Box::new(Rule::Effect(Effect {
+            op: "damage".to_owned(),
+            target: EffectTarget::Target(Target::Id(combat.player.clone())),
+            amount,
+            source: Some(Target::Id(enemy_id.clone())),
+        }));
+        combat.enemy_rules.make_mut().insert(enemy_id, pattern);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(player_hp_afterstates(&result, &combat).is_superset(&HashSet::from([6, 8])));
     }
 
     fn attack_afterstates(result: &TurnLineEnumeration, combat: &Combat) -> HashSet<(i64, i64)> {
