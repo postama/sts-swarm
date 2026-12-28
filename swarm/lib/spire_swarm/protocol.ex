@@ -70,6 +70,20 @@ defmodule SpireSwarm.Protocol do
   def max_chunks, do: @max_chunks
   def blob_part_bytes, do: @blob_part_bytes
   def max_blob_parts, do: @max_blob_parts
+  def campaign_characters, do: @campaign_characters
+
+  def constants do
+    %{
+      "protocol_version" => @protocol_version,
+      "max_series_rounds" => @max_series_rounds,
+      "max_lease_ms" => @max_lease_ms,
+      "gradient_batch_ms" => @gradient_batch_ms,
+      "max_chunks" => @max_chunks,
+      "blob_part_bytes" => @blob_part_bytes,
+      "max_blob_parts" => @max_blob_parts,
+      "campaign_characters" => @campaign_characters
+    }
+  end
 
   @spec round_id(String.t(), pos_integer()) :: String.t()
   def round_id(series, round), do: "#{series}:#{round}"
@@ -170,12 +184,13 @@ defmodule SpireSwarm.Protocol do
     end
   end
 
-  @spec sign_admin(String.t(), map(), String.t(), binary(), pos_integer() | nil) ::
-          {:ok, map()} | {:error, :invalid_admin_message | :version_mismatch | :invalid_message}
-  def sign_admin(type, body, room, private_key, now_ms \\ nil)
+  @spec prepare_admin(String.t(), map(), String.t(), pos_integer() | nil) ::
+          {:ok, %{message: map(), payload: binary()}}
+          | {:error, :invalid_admin_message | :version_mismatch | :invalid_message}
+  def prepare_admin(type, body, room, now_ms \\ nil)
 
-  def sign_admin(type, body, room, private_key, now_ms)
-      when type in @admin_types and is_map(body) and is_binary(room) and is_binary(private_key) do
+  def prepare_admin(type, body, room, now_ms)
+      when type in @admin_types and is_map(body) and is_binary(room) do
     timestamp = now_ms || System.system_time(:millisecond)
 
     body =
@@ -185,12 +200,23 @@ defmodule SpireSwarm.Protocol do
         _ -> body
       end
 
-    placeholder = String.duplicate("0", 128)
+    draft = Map.put(body, "room", room) |> Map.put("signature", String.duplicate("0", 128))
 
-    with {:ok, message} <-
-           wire_message(type, body |> Map.put("room", room) |> Map.put("signature", placeholder)) do
+    with {:ok, message} <- wire_message(type, draft) do
+      {:ok, %{message: message, payload: canonical_payload(message)}}
+    end
+  end
+
+  def prepare_admin(_type, _body, _room, _now_ms), do: {:error, :invalid_admin_message}
+
+  @spec sign_admin(String.t(), map(), String.t(), binary(), pos_integer() | nil) ::
+          {:ok, map()} | {:error, :invalid_admin_message | :version_mismatch | :invalid_message}
+  def sign_admin(type, body, room, private_key, now_ms \\ nil)
+
+  def sign_admin(type, body, room, private_key, now_ms) when is_binary(private_key) do
+    with {:ok, %{message: message, payload: payload}} <- prepare_admin(type, body, room, now_ms) do
       sig =
-        :crypto.sign(:eddsa, :none, canonical_payload(message), [private_key, :ed25519])
+        :crypto.sign(:eddsa, :none, payload, [private_key, :ed25519])
         |> Base.encode16(case: :lower)
 
       {:ok, Map.put(message, "signature", sig)}
@@ -199,8 +225,6 @@ defmodule SpireSwarm.Protocol do
 
   def sign_admin(_type, _body, _room, _private_key, _now_ms), do: {:error, :invalid_admin_message}
 
-  @spec verify_admin(map(), authority()) ::
-          :ok | {:error, :version_mismatch | :invalid_message | :invalid_admin_signature}
   def verify_admin(message, %{room: room, public_key: public_key}) do
     with {:ok, valid} <- validate(message) do
       if valid["type"] in @admin_types and valid["room"] === room do
