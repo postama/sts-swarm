@@ -2953,8 +2953,13 @@ impl CardEconomyOps {
                     .ok_or_else(|| "recover_discard_cost missing cost".to_owned())?;
                 let threshold = eval_quantity(cost_q, &state, Some(cat), host)?;
                 let mut moves = Vec::new();
-                let mut discard = state.zones(owner)?.discard.clone();
-                discard.sort();
+                let discard = state.zones(owner)?.discard.clone();
+                let mut keyed = discard
+                    .into_iter()
+                    .map(|copy| Ok((cat.card_in_state(&state, &copy)?.key.clone(), copy)))
+                    .collect::<Result<Vec<_>, String>>()?;
+                keyed.sort();
+                let discard = keyed.into_iter().map(|(_, copy)| copy).collect::<Vec<_>>();
                 for copy in &discard {
                     if Self::current_cost(&state, owner, copy, cat, host)?
                         == CardCostResult::Fixed(threshold)

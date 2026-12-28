@@ -90,11 +90,15 @@ impl TurnPlayLine {
         &self,
         potion_pool: Option<&[crate::catalog::Potion]>,
         rng: &mut crate::rng::Rng,
-    ) -> Result<Combat, String> {
+    ) -> Result<SampledTurn, String> {
         if self.boundary != TurnLineBoundary::TurnComplete {
             return Err("line must end at a completed turn".to_owned());
         }
-        advance_sampled_turn_start(&self.combat, potion_pool, rng)
+        let belief = crate::belief::prepare(&self.combat, potion_pool)?;
+        let combat = crate::belief::sample_prepared(&self.combat, &belief, rng)?;
+        Ok(SampledTurn {
+            combat: combat.advance_turn_start()?,
+        })
     }
 
     /// Returns a terminal outcome, if this line ends combat.
@@ -107,37 +111,83 @@ impl TurnPlayLine {
     }
 }
 
-/// Samples a fresh public-belief determinization and advances a pre-draw checkpoint.
-pub fn advance_sampled_turn_start(
-    combat: &Combat,
-    potion_pool: Option<&[crate::catalog::Potion]>,
-    rng: &mut crate::rng::Rng,
-) -> Result<Combat, String> {
-    if combat.phase != CombatPhase::Draw {
-        return Err("sampled turn-start advance requires the draw checkpoint".to_owned());
-    }
-    let belief = crate::belief::prepare(combat, potion_pool)?;
-    crate::belief::sample_prepared(combat, &belief, rng)?.advance_turn_start()
+#[derive(Clone)]
+pub struct SampledTurn {
+    combat: Combat,
 }
 
-/// Replays a turn from a fresh public-belief sample and stops at its pre-draw checkpoint.
+impl std::fmt::Debug for SampledTurn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SampledTurn")
+            .field("turn", &self.combat.turn)
+            .field("phase", &self.combat.phase)
+            .field("decision_window", &self.combat.decision_window())
+            .finish()
+    }
+}
+
+impl SampledTurn {
+    pub fn turn(&self) -> usize {
+        self.combat.turn
+    }
+    pub fn phase(&self) -> CombatPhase {
+        self.combat.phase
+    }
+    pub fn observe(&self, cache: &StaticObservationCache) -> Result<serde_json::Value, String> {
+        crate::model_observation::observe_combat_with_cache(&self.combat, cache)
+    }
+    pub fn obs_key(&self, cache: &StaticObservationCache) -> Result<CombatObsKey, String> {
+        let mut memo = TriggerMemo::new();
+        Ok(crate::model_observation::combat_obs_key(&self.combat, cache, &mut memo)?.0)
+    }
+    pub fn outcome(&self) -> Result<Option<crate::position::PositionOutcome>, String> {
+        if position::is_terminal(&self.combat) {
+            Ok(Some(position::outcome(&self.combat)?))
+        } else {
+            Ok(None)
+        }
+    }
+    pub fn enumerate_lines(
+        &self,
+        bottled: &[String],
+        config: &TurnLineConfig,
+        cache: &StaticObservationCache,
+    ) -> Result<TurnLineEnumeration, String> {
+        enumerate_turn_lines(&self.combat, bottled, config, cache)
+    }
+    pub fn replay_actions(
+        mut self,
+        actions: &[CombatActionRef],
+        cache: &StaticObservationCache,
+    ) -> Result<Self, String> {
+        let root_turn = self.combat.turn;
+        for action in actions {
+            self.combat =
+                position::step_turn_owned_with_cache(self.combat, action, root_turn, cache)?;
+            if self.combat.turn > root_turn {
+                break;
+            }
+        }
+        Ok(self)
+    }
+    pub fn advance_turn_start(self) -> Result<Self, String> {
+        Ok(Self {
+            combat: self.combat.advance_turn_start()?,
+        })
+    }
+}
+
+/// Replays a turn from one fresh public-belief sample to its pre-draw checkpoint.
 pub fn replay_sampled_turn(
     combat: &Combat,
     actions: &[CombatActionRef],
     potion_pool: Option<&[crate::catalog::Potion]>,
     rng: &mut crate::rng::Rng,
     cache: &StaticObservationCache,
-) -> Result<Combat, String> {
-    let root_turn = combat.turn;
+) -> Result<SampledTurn, String> {
     let belief = crate::belief::prepare(combat, potion_pool)?;
-    let mut sampled = crate::belief::sample_prepared(combat, &belief, rng)?;
-    for action in actions {
-        sampled = position::step_turn_owned_with_cache(sampled, action, root_turn, cache)?;
-        if sampled.turn > root_turn {
-            break;
-        }
-    }
-    Ok(sampled)
+    let sampled = crate::belief::sample_prepared(combat, &belief, rng)?;
+    SampledTurn { combat: sampled }.replay_actions(actions, cache)
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -280,36 +330,48 @@ pub fn enumerate_turn_lines(
         stats: TurnLineStats::default(),
         trigger_memo: TriggerMemo::new(),
     };
-    let (root_pairs, root_truncated) = bounded_action_pairs(combat, config.max_transitions, cache)?;
-    search.stats.truncated |= root_truncated;
-    let root_refs: Vec<_> = root_pairs
-        .iter()
-        .map(|(reference, _)| reference.clone())
-        .collect();
-    let root_dedup_key =
-        combat_obs_key_with_actions(combat, root_refs, cache, &mut search.trigger_memo)?;
+    let root_dedup_key = if combat.decision_window() == DecisionWindow::Choice {
+        combat_obs_key_with_actions(combat, Vec::new(), cache, &mut search.trigger_memo)?
+    } else {
+        let (root_pairs, root_truncated) =
+            bounded_action_pairs(combat, config.max_transitions, cache)?;
+        search.stats.truncated |= root_truncated;
+        let root_refs = root_pairs
+            .iter()
+            .map(|(reference, _)| reference.clone())
+            .collect();
+        combat_obs_key_with_actions(combat, root_refs, cache, &mut search.trigger_memo)?
+    };
     search.visited_mid.insert(root_dedup_key.clone());
 
-    let mut frontier = vec![Node {
+    let root_node = Node {
         combat: combat.clone(),
         actions: Vec::new(),
         dedup_key: root_dedup_key,
-    }];
+    };
+    let mut deferred_cleanup = Vec::new();
+    let mut frontier = if can_collapse_discard(combat, search.root_turn) {
+        deferred_cleanup.push((0, root_node));
+        Vec::new()
+    } else {
+        vec![root_node]
+    };
     for _depth in 0..config.max_depth {
         if frontier.is_empty() {
             break;
         }
         let mut active = Vec::new();
-        let mut cleanup = Vec::new();
         for node in std::mem::take(&mut frontier) {
             if can_collapse_discard(&node.combat, search.root_turn) {
-                cleanup.push(node);
+                deferred_cleanup.push((_depth, node));
             } else {
                 active.push(node);
             }
         }
-        active.extend(cleanup);
         frontier = active;
+        if frontier.is_empty() {
+            continue;
+        }
         let mut next = Vec::new();
         let frontier_len = frontier.len();
         for (node_index, node) in frontier.into_iter().enumerate() {
@@ -321,13 +383,7 @@ pub fn enumerate_turn_lines(
             }
             search.stats.states_expanded += 1;
             if can_collapse_discard(&node.combat, search.root_turn) {
-                search.collapse_discard(node, &mut next)?;
-                if search.stats.transitions >= config.max_transitions
-                    || search.lines.len() >= config.max_lines
-                {
-                    search.stats.truncated |= node_index + 1 < frontier_len || !next.is_empty();
-                    break;
-                }
+                deferred_cleanup.push((_depth, node));
                 continue;
             }
             let remaining = config
@@ -405,6 +461,94 @@ pub fn enumerate_turn_lines(
     if !frontier.is_empty() {
         search.stats.truncated = true;
     }
+    let mut ranked_cleanup = Vec::new();
+    for (index, (depth, node)) in deferred_cleanup.into_iter().enumerate() {
+        if depth >= config.max_depth {
+            search.stats.truncated = true;
+        } else {
+            ranked_cleanup.push((index, depth, node));
+        }
+    }
+    ranked_cleanup.sort_by(|(ai, _, a), (bi, _, b)| {
+        beam_priority(search.root, &b.combat)
+            .total_cmp(&beam_priority(search.root, &a.combat))
+            .then_with(|| ai.cmp(bi))
+    });
+    let mut cleanup = Vec::with_capacity(ranked_cleanup.len());
+    for (_, depth, node) in ranked_cleanup {
+        let pairs = unique_action_pairs(&node.combat, cache)?
+            .into_iter()
+            .filter(|(reference, _)| matches!(reference, CombatActionRef::Discard(_)))
+            .collect::<Vec<_>>();
+        if pairs.is_empty() {
+            return Err("discard window has no legal discard actions".to_owned());
+        }
+        let refs = pairs
+            .iter()
+            .map(|(reference, _)| reference.clone())
+            .collect::<Vec<_>>();
+        let representatives =
+            ActionGroups::new(&node.combat, &refs, bottled, cache)?.representatives;
+        search.stats.states_expanded += 1;
+        cleanup.push((depth, node, pairs, representatives));
+    }
+    let max_representatives = cleanup
+        .iter()
+        .map(|(_, _, _, reps)| reps.len())
+        .max()
+        .unwrap_or(0);
+    let mut post_cleanup = Vec::new();
+    for rep_offset in 0..max_representatives {
+        for (depth, node, pairs, representatives) in &cleanup {
+            if rep_offset >= representatives.len() {
+                continue;
+            }
+            if search.stats.transitions >= config.max_transitions
+                || search.lines.len() >= config.max_lines
+            {
+                search.stats.truncated = true;
+                break;
+            }
+            let mut routed = Vec::new();
+            search.collapse_discard_rep(node, pairs, representatives[rep_offset], &mut routed)?;
+            post_cleanup.extend(routed.into_iter().map(|node| (*depth + 1, node)));
+            if search.stats.transitions >= config.max_transitions
+                || search.lines.len() >= config.max_lines
+            {
+                if rep_offset + 1 < max_representatives
+                    || cleanup
+                        .iter()
+                        .any(|(_, _, _, reps)| reps.len() > rep_offset + 1)
+                {
+                    search.stats.truncated = true;
+                }
+                break;
+            }
+        }
+        if search.stats.transitions >= config.max_transitions
+            || search.lines.len() >= config.max_lines
+        {
+            break;
+        }
+    }
+    let mut reaction_frontier = post_cleanup;
+    while !reaction_frontier.is_empty() {
+        let mut next_reactions = Vec::new();
+        for (depth, node) in reaction_frontier {
+            if depth >= config.max_depth {
+                search.stats.truncated = true;
+                continue;
+            }
+            search.expand_post_cleanup(node, depth, &mut next_reactions)?;
+            if search.stats.transitions >= config.max_transitions
+                || search.lines.len() >= config.max_lines
+            {
+                search.stats.truncated = true;
+                break;
+            }
+        }
+        reaction_frontier = next_reactions;
+    }
     Ok(TurnLineEnumeration {
         lines: search.lines,
         stats: search.stats,
@@ -473,9 +617,17 @@ impl TurnEnumerator<'_> {
                     return self.emit(combat, path, boundary, None);
                 }
                 {
-                    let (pairs, truncated) =
-                        bounded_action_pairs(&combat, self.config.max_transitions, self.cache)?;
-                    self.stats.truncated |= truncated;
+                    let choice_window = combat.decision_window() == DecisionWindow::Choice;
+                    let (pairs, truncated) = bounded_action_pairs(
+                        &combat,
+                        if choice_window {
+                            1
+                        } else {
+                            self.config.max_transitions
+                        },
+                        self.cache,
+                    )?;
+                    self.stats.truncated |= !choice_window && truncated;
                     if pairs.is_empty() {
                         return Err("non-terminal combat has no legal actions and no pending run-item handoff".to_owned());
                     }
@@ -485,7 +637,11 @@ impl TurnEnumerator<'_> {
                         .collect();
                     let dedup_key = combat_obs_key_with_actions(
                         &combat,
-                        actions.clone(),
+                        if choice_window {
+                            Vec::new()
+                        } else {
+                            actions.clone()
+                        },
                         self.cache,
                         &mut self.trigger_memo,
                     )?;
@@ -504,73 +660,119 @@ impl TurnEnumerator<'_> {
         }
     }
 
-    fn collapse_discard(
+    fn collapse_discard_rep(
         &mut self,
-        node: Node,
-        next_frontier: &mut Vec<Node>,
+        node: &Node,
+        pairs: &[(CombatActionRef, crate::types::CombatAction)],
+        last_ix: usize,
+        post_cleanup: &mut Vec<Node>,
     ) -> Result<(), String> {
-        let pairs = unique_action_pairs(&node.combat, self.cache)?
-            .into_iter()
-            .filter(|(reference, _)| matches!(reference, CombatActionRef::Discard(_)))
-            .collect::<Vec<_>>();
-        if pairs.is_empty() {
-            return Err("discard window has no legal discard actions".to_owned());
-        }
-        let refs: Vec<_> = pairs
+        let sequence = pairs
             .iter()
-            .map(|(reference, _)| reference.clone())
-            .collect();
-        let groups = ActionGroups::new(&node.combat, &refs, self.bottled, self.cache)?;
-        for last_ix in groups.representatives.iter().copied() {
-            let sequence: Vec<usize> = pairs
-                .iter()
-                .enumerate()
-                .filter_map(|(ix, _)| (ix != last_ix).then_some(ix))
-                .chain(std::iter::once(last_ix))
-                .collect();
-            let mut current = node.combat.clone();
-            let mut path = node.actions.clone();
-            let mut final_transition = None;
-            for ix in sequence {
-                let (action_ref, action) = &pairs[ix];
-                let engine_steps = if position::commits_die_lock(&current, action) {
-                    2
-                } else {
-                    1
-                };
-                if self.stats.transitions + engine_steps > self.config.max_transitions
-                    || self.lines.len() >= self.config.max_lines
-                {
-                    self.stats.truncated = true;
-                    return Ok(());
-                }
-                path.push(action_ref.clone());
-                let (transition, engine_steps) =
-                    position::preview_turn_action(&current, action, self.root_turn)?;
-                self.stats.transitions += engine_steps;
-                match transition {
-                    CombatTransition::Resolved {
-                        combat: after,
-                        trace,
-                    } if after.decision_window() == DecisionWindow::Discard
+            .enumerate()
+            .filter_map(|(ix, _)| (ix != last_ix).then_some(ix))
+            .chain(std::iter::once(last_ix))
+            .collect::<Vec<_>>();
+        let mut current = node.combat.clone();
+        let mut path = node.actions.clone();
+        let mut final_transition = None;
+        for ix in sequence {
+            let (action_ref, action) = &pairs[ix];
+            let steps = if position::commits_die_lock(&current, action) {
+                2
+            } else {
+                1
+            };
+            if self.stats.transitions + steps > self.config.max_transitions
+                || self.lines.len() >= self.config.max_lines
+            {
+                self.stats.truncated = true;
+                return Ok(());
+            }
+            path.push(action_ref.clone());
+            let (transition, engine_steps) =
+                position::preview_turn_action(&current, action, self.root_turn)?;
+            self.stats.transitions += engine_steps;
+            match transition {
+                CombatTransition::Resolved { combat: after, .. }
+                    if after.decision_window() == DecisionWindow::Discard
                         && after.turn == self.root_turn =>
-                    {
-                        current = after;
-                        let _ = trace;
-                    }
-                    other => {
-                        final_transition = Some(other);
-                        break;
-                    }
+                {
+                    current = after
+                }
+                other => {
+                    final_transition = Some(other);
+                    break;
                 }
             }
-            if let Some(transition) = final_transition {
-                self.route_transition(
-                    transition,
-                    path.clone(),
-                    next_frontier,
-                    path.last().map(|act| (node.dedup_key.clone(), act.clone())),
-                )?;
+        }
+        if let Some(transition) = final_transition {
+            let mut routed = Vec::new();
+            self.route_transition(
+                transition,
+                path.clone(),
+                &mut routed,
+                path.last().map(|act| (node.dedup_key.clone(), act.clone())),
+            )?;
+            post_cleanup.extend(routed);
+        }
+        Ok(())
+    }
+
+    fn expand_post_cleanup(
+        &mut self,
+        node: Node,
+        depth: usize,
+        next: &mut Vec<(usize, Node)>,
+    ) -> Result<(), String> {
+        let limit = self
+            .config
+            .max_transitions
+            .saturating_sub(self.stats.transitions)
+            .max(1);
+        let (pairs, truncated) = bounded_action_pairs(&node.combat, limit, self.cache)?;
+        self.stats.truncated |= truncated;
+        let refs = pairs
+            .iter()
+            .map(|(reference, _)| reference.clone())
+            .collect::<Vec<_>>();
+        let groups = ActionGroups::new(&node.combat, &refs, self.bottled, self.cache)?;
+        self.stats.states_expanded += 1;
+        for ix in groups.representatives {
+            let (action_ref, action) = &pairs[ix];
+            let steps = if position::commits_die_lock(&node.combat, action) {
+                2
+            } else {
+                1
+            };
+            if self.stats.transitions + steps > self.config.max_transitions {
+                self.stats.truncated = true;
+                break;
+            }
+            let mut path = node.actions.clone();
+            path.push(action_ref.clone());
+            let (transition, actual_steps) =
+                position::preview_turn_action(&node.combat, action, self.root_turn)?;
+            self.stats.transitions += actual_steps;
+            let mut routed = Vec::new();
+            self.route_transition(
+                transition,
+                path,
+                &mut routed,
+                Some((node.dedup_key.clone(), action_ref.clone())),
+            )?;
+            for routed_node in routed {
+                if can_collapse_discard(&routed_node.combat, self.root_turn) {
+                    next.push((depth + 1, routed_node));
+                } else if routed_node.combat.turn == self.root_turn
+                    && !position::is_terminal(&routed_node.combat)
+                {
+                    if depth + 1 >= self.config.max_depth {
+                        self.stats.truncated = true;
+                    } else {
+                        next.push((depth + 1, routed_node));
+                    }
+                }
             }
         }
         Ok(())
@@ -740,14 +942,183 @@ mod tests {
             .map(|(reference, _)| reference.clone())
             .collect();
         let groups = ActionGroups::new(&combat, &refs, &[], &cache).unwrap();
-        assert_eq!(
-            groups
-                .representatives
-                .iter()
-                .filter(|&&ix| matches!(&pairs[ix].0, CombatActionRef::Play(play) if play.copy == "c1" || play.copy == "c2"))
-                .count(),
-            1
+        assert_eq!(groups.representatives.iter().filter(|&&ix| matches!(&pairs[ix].0, CombatActionRef::Play(play) if play.copy == "c1" || play.copy == "c2")).count(), 1);
+    }
+
+    #[test]
+    fn three_play_lethal_survives_deferred_discard_cleanup() {
+        let catalog = bg_catalog().clone();
+        let combat = catalog_play_combat(
+            &[
+                "BGTwin Strike",
+                "BGStrike_R",
+                "BGSlice",
+                "BGDefend_R",
+                "BGLeap",
+                "BGDeflect",
+            ],
+            &[],
+            &[("e", 4, 0)],
         );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_depth: 8,
+                beam_width: 1000,
+                max_transitions: 120,
+                max_lines: 128,
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(
+            result
+                .lines
+                .iter()
+                .any(|line| line.boundary == TurnLineBoundary::Terminal(Outcome::Won)),
+            "stats={:?}",
+            result.stats
+        );
+    }
+
+    #[test]
+    fn sampled_turn_keeps_potion_order_across_draw_seam() {
+        let catalog = load_board_game_catalog();
+        let (mut combat, _) =
+            courier_combat_fixture(&catalog, &["BGStrike_R", "BGDefend_R"], 10, None);
+        let mut zones = combat.state.zones(&combat.player).unwrap().clone();
+        zones.discard.extend(zones.hand.drain(..));
+        combat
+            .state
+            .put_zones(&combat.player.clone(), zones)
+            .unwrap();
+        combat.state.potions.insert(
+            combat.player.clone(),
+            crate::types::PotionInventory::new(vec![catalog.potions["BGBlock Potion"].clone()], 3)
+                .unwrap(),
+        );
+        combat.state.potion_deck = Some(crate::types::Shared::new(vec![catalog.potions
+            ["BGSwift Potion"]
+            .clone()]));
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let pool = vec![
+            catalog.potions["BGBlock Potion"].clone(),
+            catalog.potions["BGSwift Potion"].clone(),
+        ];
+        let sampled = replay_sampled_turn(
+            &combat,
+            &[CombatActionRef::UsePotion(0), CombatActionRef::EndTurn],
+            Some(&pool),
+            &mut crate::rng::Rng::new(7),
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(sampled.phase(), CombatPhase::Draw);
+        let next = sampled.advance_turn_start().unwrap();
+        let potion_keys = next
+            .combat
+            .state
+            .potion_deck
+            .as_ref()
+            .unwrap()
+            .iter()
+            .map(|p| p.key.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(potion_keys, ["BGSwift Potion", "BGBlock Potion"]);
+        assert!(!next
+            .enumerate_lines(&[], &TurnLineConfig::default(), &cache)
+            .unwrap()
+            .lines
+            .is_empty());
+    }
+
+    #[test]
+    fn identical_slice_copies_keep_concentrate_swift_discard_top_symmetric() {
+        let catalog = load_board_game_catalog();
+        let (mut combat, _) = courier_combat_fixture(
+            &catalog,
+            &[
+                "BGSlice",
+                "BGDeflect",
+                "BGSlice",
+                "BGConcentrate",
+                "BGStrike_R",
+                "BGDefend_R",
+            ],
+            10,
+            None,
+        );
+        let mut zones = combat.state.zones(&combat.player).unwrap().clone();
+        zones.hand = (1..=4).map(|ix| format!("c{ix}")).collect();
+        zones.draw = vec!["c5".into(), "c6".into()];
+        combat
+            .state
+            .put_zones(&combat.player.clone(), zones)
+            .unwrap();
+        combat.state.potions.insert(
+            combat.player.clone(),
+            crate::types::PotionInventory::new(vec![catalog.potions["BGSwift Potion"].clone()], 2)
+                .unwrap(),
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let pairs = unique_action_pairs(&combat, &cache).unwrap();
+        let mut tops = Vec::new();
+        for slice_copy in ["c1", "c3"] {
+            let slice = pairs.iter().find(|(reference, _)| matches!(reference, CombatActionRef::Play(play) if play.copy == slice_copy)).unwrap();
+            let after_slice =
+                position::step_turn_owned_with_cache(combat.clone(), &slice.0, combat.turn, &cache)
+                    .unwrap();
+            let branches =
+                enumerate_turn_lines(&after_slice, &[], &TurnLineConfig::default(), &cache)
+                    .unwrap();
+            let line = branches
+                .lines
+                .iter()
+                .find(|line| {
+                    line.actions.iter().any(
+                        |action| matches!(action, CombatActionRef::Play(play) if play.copy == "c4"),
+                    ) && line.actions.contains(&CombatActionRef::UsePotion(0))
+                })
+                .unwrap_or_else(|| {
+                    panic!(
+                        "no matching path: {:?}",
+                        branches
+                            .lines
+                            .iter()
+                            .map(|line| (&line.actions, &line.boundary))
+                            .collect::<Vec<_>>()
+                    )
+                });
+            let top = line
+                .combat
+                .state
+                .zones(&line.combat.player)
+                .unwrap()
+                .discard
+                .last()
+                .unwrap();
+            tops.push(
+                line.combat
+                    .catalog
+                    .card_in_state(&line.combat.state, top)
+                    .unwrap()
+                    .key
+                    .clone(),
+            );
+        }
+        assert_eq!(tops, ["BGSlice", "BGSlice"]);
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result.lines.iter().any(|line| line
+            .actions
+            .iter()
+            .any(|action| matches!(action, CombatActionRef::Play(play) if play.copy == "c1"))));
+        assert!(result.lines.iter().any(|line| line
+            .actions
+            .iter()
+            .any(|action| matches!(action, CombatActionRef::Play(play) if play.copy == "c3"))));
     }
 
     #[test]
@@ -1018,8 +1389,8 @@ mod tests {
         let resumed = line
             .sample_next_turn(None, &mut crate::rng::Rng::new(17))
             .unwrap();
-        assert_eq!(resumed.turn, combat.turn + 1);
-        assert_eq!(resumed.decision_window(), DecisionWindow::Play);
+        assert_eq!(resumed.turn(), combat.turn + 1);
+        assert_eq!(resumed.phase(), CombatPhase::Play);
     }
 
     #[test]
@@ -1735,15 +2106,15 @@ mod tests {
             &cache,
         )
         .unwrap();
-        assert_eq!(replayed.phase, CombatPhase::Draw);
-        assert_eq!(replayed.turn, combat.turn + 1);
-        assert!(replayed.state.die.face.is_none());
-        let advanced =
-            advance_sampled_turn_start(&replayed, None, &mut crate::rng::Rng::new(11)).unwrap();
-        assert_eq!(advanced.phase, CombatPhase::Play);
-        assert_eq!(advanced.turn, combat.turn + 1);
-        let next =
-            enumerate_turn_lines(&advanced, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert_eq!(replayed.phase(), CombatPhase::Draw);
+        assert_eq!(replayed.turn(), combat.turn + 1);
+        assert!(replayed.combat.state.die.face.is_none());
+        let advanced = replayed.advance_turn_start().unwrap();
+        assert_eq!(advanced.phase(), CombatPhase::Play);
+        assert_eq!(advanced.turn(), combat.turn + 1);
+        let next = advanced
+            .enumerate_lines(&[], &TurnLineConfig::default(), &cache)
+            .unwrap();
         assert!(!next.lines.is_empty());
     }
 

@@ -1065,7 +1065,16 @@ fn exec_program_transfer_all(
     }
     let mut copies = zones.zone(from)?.clone();
     if matches!(from, "hand" | "discard" | "exhaust") {
-        copies.sort();
+        if let Some(cat) = mode.catalog {
+            let mut keyed = copies
+                .into_iter()
+                .map(|copy| Ok((cat.card_in_state(state, &copy)?.key.clone(), copy)))
+                .collect::<Result<Vec<_>, String>>()?;
+            keyed.sort();
+            copies = keyed.into_iter().map(|(_, copy)| copy).collect();
+        } else {
+            copies.sort();
+        }
     }
     if from == "draw" {
         copies.reverse();

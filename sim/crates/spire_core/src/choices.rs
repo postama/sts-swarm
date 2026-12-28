@@ -118,7 +118,16 @@ impl Choices {
         let owner = resolve_target_id(&spec.owner)?;
         let mut copies = state.zones(owner)?.zone(&spec.zone)?.clone();
         if matches!(spec.zone.as_str(), "draw" | "discard" | "hand" | "exhaust") {
-            copies.sort();
+            if let Some(cat) = catalog {
+                let mut keyed = copies
+                    .into_iter()
+                    .map(|copy| Ok((cat.card_in_state(state, &copy)?.key.clone(), copy)))
+                    .collect::<Result<Vec<_>, String>>()?;
+                keyed.sort();
+                copies = keyed.into_iter().map(|(_, copy)| copy).collect();
+            } else {
+                copies.sort();
+            }
         }
         let empty_filter = matches!(spec.filter, CardFilter::All(ref v) if v.is_empty());
         if !empty_filter {
