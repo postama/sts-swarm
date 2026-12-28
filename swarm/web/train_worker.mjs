@@ -139,7 +139,7 @@ async function fitTactical(tactical, schema, examples, seed, learningRate, tacti
   });
   if (!gpu) {
     const trainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
-    const epoch = remoteGradients ? gradientEpoch() : tacticalEpoch;
+    const epoch = tacticalEpoch ?? (remoteGradients ? gradientEpoch() : undefined);
     return { checkpoint: tactical, report: await fit(trainer, examples, seed, "Tactical", epoch) };
   }
 

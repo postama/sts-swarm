@@ -194,6 +194,7 @@ defmodule SpireSwarm.Session do
       clearing: false,
       applying_sync: false,
       busy: false,
+      updating: false,
       learner_job: nil,
       gradient_waiter: nil,
       has_compute_peers: false,
@@ -215,6 +216,7 @@ defmodule SpireSwarm.Session do
   @impl true
   def handle_call({:configure, opts}, _from, state) do
     cancel_timer(state.tick_timer)
+    cancel_gradient_waiter(state)
     auto_tick? = Map.get(opts, "auto_tick", Map.get(opts, :auto_tick, true))
     can_sign = Map.get(opts, "can_sign", Map.get(opts, :can_sign, false))
 
@@ -260,12 +262,14 @@ defmodule SpireSwarm.Session do
 
   def handle_call({:set_authorized_series, series_ids}, _from, state) do
     authorized = parse_authorized_series(series_ids)
-    {:reply, %{"ok" => true}, %{state | authorized_series: authorized}}
+    next = %{state | authorized_series: authorized}
+    {:reply, %{"ok" => true}, cancel_invalid_gradient(next)}
   end
 
   def handle_call({:set_paused_series, series_ids}, _from, state) do
     paused = parse_series_set(series_ids)
-    {:reply, %{"ok" => true}, %{state | paused_series: paused}}
+    next = %{state | paused_series: paused}
+    {:reply, %{"ok" => true}, cancel_invalid_gradient(next)}
   end
 
   def handle_call({:set_auto_tick, enabled?}, _from, state) when is_boolean(enabled?) do
@@ -283,6 +287,7 @@ defmodule SpireSwarm.Session do
 
   def handle_call(:reset, _from, state) do
     cancel_timer(state.tick_timer)
+    cancel_gradient_waiter(state)
 
     next =
       fresh_state(
@@ -295,6 +300,7 @@ defmodule SpireSwarm.Session do
       |> Map.put(:can_sign, state.can_sign)
       |> Map.put(:authorized_series, state.authorized_series)
       |> Map.put(:paused_series, state.paused_series)
+      |> Map.put(:updating, state.updating)
       |> maybe_arm_tick()
 
     {:reply, %{"ok" => true}, next}
@@ -378,7 +384,7 @@ defmodule SpireSwarm.Session do
     allowed? =
       case Replica.get_manifest_meta(state.replica, id) do
         %{training: nil} = summary ->
-          state.learner_job == nil and progression_allowed?(state, summary) and
+          not state.updating and state.learner_job == nil and progression_allowed?(state, summary) and
             round_complete?(summary)
 
         _ ->
@@ -391,7 +397,8 @@ defmodule SpireSwarm.Session do
   def handle_call(["plan_gradient_batch", job_id, id, digest], _from, state) do
     %{learner_job: job, gradient_waiter: waiter} = state
 
-    if waiter == nil and state.has_compute_peers and training_job?(state, job_id) do
+    if waiter == nil and state.has_compute_peers and not state.updating and
+         training_job?(state, job_id) do
       {:reply,
        %{
          "id" => id,
@@ -408,7 +415,9 @@ defmodule SpireSwarm.Session do
   def handle_call(["run_gradient_batch", job_id, batch], from, state) do
     %{learner_job: job, gradient_waiter: waiter} = state
 
-    with true <- waiter == nil and training_job?(state, job_id),
+    with true <-
+           waiter == nil and state.has_compute_peers and not state.updating and
+             training_job?(state, job_id),
          true <-
            batch["type"] == "gradient_batch" and batch["parent_id"] == job.manifest_id and
              batch["parent_revision"] == job.revision,
@@ -451,10 +460,15 @@ defmodule SpireSwarm.Session do
       |> maybe_put_flag(:clearing, flags, "clearing")
       |> maybe_put_flag(:applying_sync, flags, "applying_sync")
       |> maybe_put_flag(:busy, flags, "busy")
+      |> maybe_put_flag(:updating, flags, "updating")
       |> maybe_put_flag(:has_ready_peers, flags, "has_ready_peers")
       |> maybe_put_flag(:has_compute_peers, flags, "has_compute_peers")
 
-    {:noreply, next}
+    if next.locked or next.clearing or not next.can_sign or not next.has_compute_peers do
+      {:noreply, cancel_gradient_waiter(next)}
+    else
+      {:noreply, next}
+    end
   end
 
   def handle_cast(:on_peer_ready, state) do
@@ -553,8 +567,8 @@ defmodule SpireSwarm.Session do
   def handle_cast(["learner_job_done", job_id, outcome, now_ms], state) do
     case state.learner_job do
       %{job_id: ^job_id, manifest_id: id} ->
-        if state.gradient_waiter, do: GenServer.reply(state.gradient_waiter.from, nil)
-        state = %{state | learner_job: nil, gradient_waiter: nil}
+        state = cancel_gradient_waiter(state)
+        state = %{state | learner_job: nil}
 
         next =
           case outcome do
@@ -694,7 +708,7 @@ defmodule SpireSwarm.Session do
                 %{manifest: %{"series_id" => series_id}, lifecycle: lifecycle} ->
                   series_authorized?(state, series_id) and
                     lifecycle["status"] == "active" and
-                    not controller_progression_blocked?(state, lifecycle, series_id)
+                    not series_paused?(state, series_id)
 
                 _ ->
                   false
@@ -855,7 +869,7 @@ defmodule SpireSwarm.Session do
 
         job =
           if eligible? and round_complete?(summary) and acc.learner_job == nil and
-               not acc.busy and now_ms >= retry_at do
+               not acc.busy and not acc.updating and now_ms >= retry_at do
             learner_work(summary, by_id, loaded?)
           end
 
@@ -937,7 +951,8 @@ defmodule SpireSwarm.Session do
                 end)
 
             %{"target_id" => target} ->
-              summary.training != nil and Replica.get_manifest_meta(state.replica, target) == nil
+              not state.updating and summary.training != nil and
+                Replica.get_manifest_meta(state.replica, target) == nil
           end
 
       _ ->
@@ -953,6 +968,22 @@ defmodule SpireSwarm.Session do
       _ ->
         false
     end
+  end
+
+  defp cancel_invalid_gradient(%{gradient_waiter: nil} = state), do: state
+
+  defp cancel_invalid_gradient(state) do
+    if learner_publishable?(state, state.learner_job),
+      do: state,
+      else: cancel_gradient_waiter(state)
+  end
+
+  defp cancel_gradient_waiter(%{gradient_waiter: nil} = state), do: state
+
+  defp cancel_gradient_waiter(%{gradient_waiter: %{id: id, from: from}} = state) do
+    Replica.expire_gradient_batch(state.replica, id)
+    GenServer.reply(from, nil)
+    %{state | gradient_waiter: nil}
   end
 
   defp progression_allowed?(state, %{manifest: m, lifecycle: lifecycle}) do
@@ -1084,14 +1115,6 @@ defmodule SpireSwarm.Session do
 
   defp series_paused?(%{paused_series: set}, series_id) do
     is_binary(series_id) and MapSet.member?(set, series_id)
-  end
-
-  defp controller_progression_blocked?(%{authorized_series: nil} = state, _lifecycle, series_id) do
-    series_paused?(state, series_id)
-  end
-
-  defp controller_progression_blocked?(state, lifecycle, series_id) do
-    lifecycle["status"] == "paused" or series_paused?(state, series_id)
   end
 
   defp maybe_arm_tick(%{auto_tick: true} = state) do

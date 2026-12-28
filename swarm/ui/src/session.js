@@ -199,6 +199,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       clearing: clearingCache,
       applying_sync: Boolean(mesh?.applyingSync),
       busy: busy || launching || initializing,
+      updating: updatePending(),
       has_ready_peers: Boolean(mesh?.ready.size),
     }]);
   }
@@ -1748,7 +1749,7 @@ function recordMatchesBody(record, type, body) {
       }
 
       const publishJob = () => publishDurable(key, type, body, {
-        authorize: () => !closed && vm === controlVm && (kind === "train" || !updatePending()) &&
+        authorize: () => !closed && vm === controlVm &&
           vm.call(sessionTarget, ["publish_learner_job", jobId], { timeoutMs: 5000 }),
       });
       const result = await (controller ? serializeControllerOp(publishJob) : publishJob());
