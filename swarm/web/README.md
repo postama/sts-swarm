@@ -62,11 +62,16 @@ returns unusable data. Gradient batches and their data are transient.
   retaining recent models and all compact `analytics_revision` rollups. The
   admin eagerly prefetches experience blobs as results arrive and uses
   per-series backoff to prevent head-of-line blocking.
-- **Encode-Board-Once Float32 campaign model (`SWC2`):** Both Tactical and
-  Strategic models use pre-RMSNorm board attention, catalog-generated 4-character
-  vocabularies, sparse action joins (`STI2`), and dynamic `(width, heads, layers,
-  learning_rate)` parameters. Tactical uses pure AlphaZero MCTS; Strategic uses
-  PPO-Clip (`ε = 0.2`, importance ratio capped at `10`), undiscounted GAE
+- **Encode-Board-Once Float32 campaign model (`SWC2`):** Recorded campaign
+  episode frames are compact JSON (`[board, actor_slots, candidates]`) with a
+  shared per-episode mechanics-token dictionary. `experience_inputs.mjs`
+  materializes them as in-memory tensors; sparse action joins are also in-memory
+  model data. Feature/tensor widths, `PAD=0`/`UNK=1`, and vocabulary generation
+  stay aligned with Rust. `SWC2` bundles Strategic and Tactical `STW2` weights
+  and Adam state. Both models use pre-RMSNorm board attention, catalog-generated
+  4-character vocabularies, and dynamic `(width, heads, layers, learning_rate)`
+  parameters. Tactical uses pure AlphaZero MCTS; Strategic uses PPO-Clip
+  (`ε = 0.2`, importance ratio capped at `10`), undiscounted GAE
   (`γ = 1.0, λ = 0.95`), and global L2 gradient clipping (`maxNorm = 5.0`) with
   atomic Float32 Adam updates.
 - **Round-rollup analytics (`analytics_revision`):** Each campaign training

@@ -46,8 +46,9 @@ representations, self-play, and peer-to-peer browser compute.
 
 ## Architecture
 
-The repository is organized into two sibling packages with explicit wire
-contracts (`STI2` tensors, `SWC2` checkpoints):
+The repository is organized into two sibling packages with two Rust ↔ JS wire
+contracts: recorded campaign episode frames with a shared per-episode
+mechanics-token dictionary, and `SWC2` campaign model checkpoints:
 
 - **[`sim/`](sim/AGENTS.md) — Deterministic simulator, features, and MCTS (`spire_core`, `spire_wasm`):**
   Complete solo board-game rules engine across all four characters and

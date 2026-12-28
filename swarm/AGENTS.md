@@ -5,7 +5,7 @@ Browser-native P2P compute and RL swarm combining Elixir/OTP/Popcorn (`lib/`), b
 ## Module map
 
 - `lib/spire_swarm/` — Authoritative OTP state & coordination (`application.ex`, `control.ex`, `session.ex`, `replica.ex`, `mesh.ex`, `peer.ex`, `peer_supervisor.ex`, `scheduler.ex`, `blob_coordinator.ex`, `protocol.ex`, `launch.ex`, `launch/`, `engine_version.ex`, `transport.ex`, `node_bridge.ex`).
-- `web/` ([README](web/README.md)) — Web Workers, `spire_wasm` rollouts, `SWC2`/`STI2` models, Tactical WebGPU/CPU & Strategic CPU trainers, WebRTC/IndexedDB adapters, build/dev scripts, and Chrome E2E tests/benchmarks.
+- `web/` ([README](web/README.md)) — Web Workers, `spire_wasm` rollouts, recorded campaign episode frames and `SWC2` campaign checkpoints, Tactical WebGPU/CPU & Strategic CPU trainers, WebRTC/IndexedDB adapters, build/dev scripts, and Chrome E2E tests/benchmarks.
 - `ui/` ([README](ui/README.md)) — Svelte 5 PWA (`src/`), Experiments, Run Inspector, Insights, Swarm workspace, and paired evaluation/training-behavior projections.
 - `cli/` ([README](cli/README.md)) — `bin/spire` CLI, observer/controller daemons, offline `research` archive, durable `watches`/`events`, and local MCP server.
 - `signaling/` ([README](signaling/README.md)) — Cloudflare Worker, SQLite `SignalingRoom` Durable Object, Ed25519 invites, and same-origin TURN.

@@ -10,7 +10,8 @@ coordinate via Elixir/OTP/Popcorn (`:spire_swarm`).
 ## Module Documentation
 
 - **[`web/README.md`](web/README.md)** — Web Workers, `spire_wasm` campaign rollouts,
-  WebRTC/IndexedDB protocol, `engine_version` isolation, `SWC2`/`STI2` models,
+  WebRTC/IndexedDB protocol, `engine_version` isolation, recorded campaign
+  episode frames, `SWC2` campaign checkpoints,
   WebGPU/CPU training, distributed gradient offload, benchmarks, and
   alternatives set aside.
 - **[`ui/README.md`](ui/README.md)** — Svelte 5 PWA views (Experiments, Run
