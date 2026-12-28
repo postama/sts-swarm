@@ -15,6 +15,22 @@ const d4 = "4".repeat(64);
 const dBad = "b".repeat(64);
 const dMiss = "f".repeat(64);
 
+
+test("public behavior planning enforces bounded ranges and characters", () => {
+  const entry = makeTrainEntry(1, { rounds: 80 });
+  const range = planBehaviorScope({ experiments: [entry] }, {
+    seriesId: "s-beh", fromRound: 1, toRound: MAX_BEHAVIOR_ROUND_SPAN + 1,
+  });
+  assert.equal(range.ok, false);
+  assert.equal(range.error.code, "RANGE_TOO_LARGE");
+  assert.equal(range.error.details.suggestedToRound, MAX_BEHAVIOR_ROUND_SPAN);
+
+  const character = planBehaviorScope({ experiments: [entry] }, { seriesId: "s-beh", character: "hermit" });
+  assert.equal(character.ok, false);
+  assert.equal(character.error.code, "BAD_ARGS");
+  assert.match(character.error.message, /character must be one of/);
+});
+
 function makeRollup(by_character) {
   return { version: 1, by_character };
 }
@@ -301,7 +317,7 @@ test("fetchBehaviorRollups deduplicates digests, bounds concurrency, and cancels
           return makeRollup({ ironclad: makeCharBucket() });
         }
         if (digest === d3) {
-          return { version: 99, by_character: {} };
+          return makeRollup({ ironclad: { ...makeCharBucket(), cards: { Strike: [1, 2] } } });
         }
         // Hang until aborted by timeout
         await new Promise((resolve, reject) => {
@@ -318,6 +334,7 @@ test("fetchBehaviorRollups deduplicates digests, bounds concurrency, and cancels
   assert.equal(res.rollupOutcomes.get(d1).status, "loaded");
   assert.equal(res.rollupOutcomes.get(d2).status, "loaded");
   assert.equal(res.rollupOutcomes.get(d3).status, "invalid");
+  assert.match(res.rollupOutcomes.get(d3).reason, /rollup|card/i);
   assert.equal(started.filter((x) => x === d1).length, 1, "duplicate digest must only be fetched once");
   assert.ok(
     ["timeout", "skipped_timeout"].includes(res.rollupOutcomes.get(dMiss).status),

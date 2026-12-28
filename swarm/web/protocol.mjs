@@ -22,8 +22,3 @@ export async function signAdmin(controlVm, type, body, room, privateKey) {
   const signature = await crypto.subtle.sign("Ed25519", privateKey, new TextEncoder().encode(prepared.payload));
   return { ...prepared.message, signature: toHex(signature) };
 }
-
-async function verifyAdmin(controlVm, message, authority) {
-  const result = await controlVm.controlCall(["verify_admin", message, authority.room, authority.publicHex]);
-  if (!result?.ok) throw new Error(result?.error ?? "invalid_admin_signature");
-}
