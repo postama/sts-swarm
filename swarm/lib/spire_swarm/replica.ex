@@ -417,7 +417,14 @@ defmodule SpireSwarm.Replica do
 
                 reissue_chunks =
                   if lifecycle["status"] == "active" and entry.training == nil do
-                    MapSet.new(reissue)
+                    reissue
+                    |> Enum.reject(fn index ->
+                      case :ets.lookup(state.results_tab, {id, index}) do
+                        [{_, result}] -> result["reissue_revision"] == lifecycle["revision"]
+                        [] -> false
+                      end
+                    end)
+                    |> MapSet.new()
                   else
                     MapSet.new()
                   end
@@ -500,43 +507,49 @@ defmodule SpireSwarm.Replica do
                 not Protocol.same_summary?(prior["summary"], result["summary"]) ->
                   {:error, :summary_conflict}
 
-                MapSet.member?(entry.reissue_chunks, index) ->
-                  updated = %{
-                    entry
-                    | reissue_chunks: MapSet.delete(entry.reissue_chunks, index),
-                      leases: Map.delete(entry.leases, index)
-                  }
-
-                  {:ok, :reissued, put_in(state.manifests[id], updated)}
+                Map.get(result, "reissue_revision", 0) > Map.get(prior, "reissue_revision", 0) ->
+                  store_result(state, entry, result, :reissued)
 
                 true ->
                   {:ok, :duplicate, state}
               end
 
             [] ->
-              :ets.insert(state.results_tab, {{id, index}, result})
-              next_count = entry.result_count + 1
-
-              next_reissue = MapSet.delete(entry.reissue_chunks, index)
-
-              next_leases =
-                if next_count >= entry.manifest["chunk_count"] and MapSet.size(next_reissue) == 0 do
-                  %{}
-                else
-                  Map.delete(entry.leases, index)
-                end
-
-              updated = %{
-                entry
-                | result_count: next_count,
-                  leases: next_leases,
-                  reissue_chunks: next_reissue
-              }
-
-              {:ok, :applied, put_in(state.manifests[id], updated)}
+              store_result(
+                state,
+                %{entry | result_count: entry.result_count + 1},
+                result,
+                :applied
+              )
           end
         end
     end
+  end
+
+  defp store_result(state, entry, result, outcome) do
+    id = result["manifest_id"]
+    index = result["chunk_index"]
+    :ets.insert(state.results_tab, {{id, index}, result})
+
+    reissue_chunks =
+      if result["reissue_revision"] == entry.lifecycle["revision"],
+        do: MapSet.delete(entry.reissue_chunks, index),
+        else: entry.reissue_chunks
+
+    leases =
+      cond do
+        entry.result_count == entry.manifest["chunk_count"] and MapSet.size(reissue_chunks) == 0 ->
+          %{}
+
+        MapSet.member?(reissue_chunks, index) ->
+          entry.leases
+
+        true ->
+          Map.delete(entry.leases, index)
+      end
+
+    updated = %{entry | reissue_chunks: reissue_chunks, leases: leases}
+    {:ok, outcome, put_in(state.manifests[id], updated)}
   end
 
   defp apply_training(state, report) do
@@ -578,7 +591,10 @@ defmodule SpireSwarm.Replica do
           if entry.result_count == 0 do
             []
           else
-            for idx <- 0..(chunk_count - 1), :ets.member(results_tab, {id, idx}), do: idx
+            for idx <- 0..(chunk_count - 1),
+                not MapSet.member?(entry.reissue_chunks, idx),
+                :ets.member(results_tab, {id, idx}),
+                do: idx
           end
 
         completed = Protocol.encode_completed_bitset(chunk_count, completed_indices)
@@ -604,7 +620,6 @@ defmodule SpireSwarm.Replica do
         |> Enum.flat_map(fn {id, entry} ->
           known = Map.get(remote, id)
           known_rev = if known, do: known["revision"], else: 0
-          known_completed = if known, do: known["completed"], else: nil
           known_trained = if known, do: known["trained"], else: false
           chunk_count = entry.manifest["chunk_count"]
 
@@ -613,8 +628,7 @@ defmodule SpireSwarm.Replica do
               []
             else
               for idx <- 0..(chunk_count - 1),
-                  not Protocol.chunk_completed?(known_completed, idx),
-                  {{^id, ^idx}, result} <- :ets.lookup(results_tab, {id, idx}) do
+                  result = missing_result(results_tab, id, idx, known) do
                 result
               end
             end
@@ -736,7 +750,6 @@ defmodule SpireSwarm.Replica do
     entry = Map.fetch!(manifests, id)
     known = Map.get(remote, id)
     known_rev = if known, do: known["revision"], else: 0
-    known_completed = if known, do: known["completed"], else: nil
     known_trained = if known, do: known["trained"], else: false
 
     {acc, remaining, next_stage} =
@@ -784,7 +797,7 @@ defmodule SpireSwarm.Replica do
             collect_manifest_results(
               id,
               results_tab,
-              known_completed,
+              known,
               start_idx,
               chunk_count,
               remaining,
@@ -818,7 +831,7 @@ defmodule SpireSwarm.Replica do
   defp collect_manifest_results(
          _id,
          _results_tab,
-         _known_completed,
+         _known,
          idx,
          chunk_count,
          remaining,
@@ -831,50 +844,35 @@ defmodule SpireSwarm.Replica do
   defp collect_manifest_results(
          id,
          results_tab,
-         known_completed,
+         known,
          idx,
          chunk_count,
          remaining,
          acc
        ) do
-    if Protocol.chunk_completed?(known_completed, idx) do
-      collect_manifest_results(
-        id,
-        results_tab,
-        known_completed,
-        idx + 1,
-        chunk_count,
-        remaining,
-        acc
-      )
-    else
-      case :ets.lookup(results_tab, {id, idx}) do
-        [{{^id, ^idx}, result}] ->
-          if remaining > 0 do
-            collect_manifest_results(
-              id,
-              results_tab,
-              known_completed,
-              idx + 1,
-              chunk_count,
-              remaining - 1,
-              [result | acc]
-            )
-          else
-            {acc, 0, {:halt, {id, :results, idx}}}
-          end
+    case missing_result(results_tab, id, idx, known) do
+      nil ->
+        collect_manifest_results(id, results_tab, known, idx + 1, chunk_count, remaining, acc)
 
-        [] ->
-          collect_manifest_results(
-            id,
-            results_tab,
-            known_completed,
-            idx + 1,
-            chunk_count,
-            remaining,
-            acc
-          )
-      end
+      result when remaining > 0 ->
+        collect_manifest_results(id, results_tab, known, idx + 1, chunk_count, remaining - 1, [
+          result | acc
+        ])
+
+      _result ->
+        {acc, 0, {:halt, {id, :results, idx}}}
+    end
+  end
+
+  defp missing_result(results_tab, id, index, known) do
+    case :ets.lookup(results_tab, {id, index}) do
+      [{_, result}] ->
+        if not Protocol.chunk_completed?(known["completed"], index) or
+             Map.get(result, "reissue_revision", 0) > known["revision"],
+           do: result
+
+      [] ->
+        nil
     end
   end
 

@@ -296,16 +296,27 @@ defmodule SpireSwarm.Scheduler do
   end
 
   def handle_call({:slot_complete, slot, manifest_id, chunk_index, digest, summary}, _from, state) do
+    job = state.busy_slots[slot]
     state = release_slot(state, slot)
 
-    {:ok, result} =
-      Protocol.wire_message("result", %{
-        "manifest_id" => manifest_id,
-        "chunk_index" => chunk_index,
-        "peer_id" => state.peer_id,
-        "digest" => digest,
-        "summary" => summary
-      })
+    body = %{
+      "manifest_id" => manifest_id,
+      "chunk_index" => chunk_index,
+      "peer_id" => state.peer_id,
+      "digest" => digest,
+      "summary" => summary
+    }
+
+    body =
+      case job do
+        %{manifest_id: ^manifest_id, chunk_index: ^chunk_index, reissue_revision: revision} ->
+          Map.put(body, "reissue_revision", revision)
+
+        _ ->
+          body
+      end
+
+    {:ok, result} = Protocol.wire_message("result", body)
 
     now_ms = state.clock_fun.()
 
@@ -585,6 +596,13 @@ defmodule SpireSwarm.Scheduler do
               end
 
             if job && better_job?(job, incumbent) do
+              job =
+                if job.chunk_index in Map.get(summary.lifecycle, "reissue_chunks", []) do
+                  Map.put(job, :reissue_revision, summary.lifecycle["revision"])
+                else
+                  job
+                end
+
               Map.put(acc, series, job)
             else
               acc

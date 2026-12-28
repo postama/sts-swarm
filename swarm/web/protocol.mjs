@@ -61,7 +61,7 @@ const validFields = {
   manifest: (m) => identifier(m.id) && ![".", ".."].includes(m.id) && identifier(m.engine_version) && validCampaign(m),
   claim: (m) => validChunkFields(m) && integerIn(m.ttl_ms, 1, maxLeaseMs),
   result: (m) => validChunkFields(m) && typeof m.digest === "string" && /^[0-9a-f]{64}(?![\s\S])/.test(m.digest) &&
-    validSummary(m.summary),
+    validSummary(m.summary) && (!Object.hasOwn(m, "reissue_revision") || positive(m.reissue_revision)),
   lifecycle: (m) => identifier(m.manifest_id) && validLifecycle(m) && positive(m.revision),
   training: (m) => identifier(m.manifest_id) && hex(m.model_revision, 32) &&
     positive(m.completed_at) && loss(m.initial_loss) && positive(m.examples) && positive(m.optimizer_steps) &&
@@ -176,6 +176,7 @@ export function validate(message) {
   }
   if (type === "training") extra = strategicReportFields;
   if (type === "lifecycle" && Object.hasOwn(message, "reissue_chunks")) extra = ["reissue_chunks"];
+  if (type === "result" && Object.hasOwn(message, "reissue_revision")) extra = ["reissue_revision"];
   if (!message || message.protocol_version !== protocolVersion || typeof type !== "string" || !Object.hasOwn(fields, type) ||
       !hasFields(message, ["type", "protocol_version", ...fields[type], ...extra, ...authFields]) || !validFields[type](message) ||
       (admin && (!validRoom(message.room) || !hex(message.signature, 64)))) {

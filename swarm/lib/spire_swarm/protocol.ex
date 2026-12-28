@@ -278,6 +278,9 @@ defmodule SpireSwarm.Protocol do
             "lifecycle" ->
               if Map.has_key?(m, "reissue_chunks"), do: ["reissue_chunks"], else: []
 
+            "result" ->
+              if Map.has_key?(m, "reissue_revision"), do: ["reissue_revision"], else: []
+
             _ ->
               []
           end
@@ -322,7 +325,8 @@ defmodule SpireSwarm.Protocol do
   end
 
   defp valid_fields?("result", m) do
-    valid_chunk_fields?(m) and hex?(m["digest"], 32) and valid_summary?(m["summary"])
+    valid_chunk_fields?(m) and hex?(m["digest"], 32) and valid_summary?(m["summary"]) and
+      positive?(Map.get(m, "reissue_revision", 1))
   end
 
   defp valid_fields?("lifecycle", m) do

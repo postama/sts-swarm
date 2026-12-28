@@ -387,7 +387,7 @@ defmodule SpireSwarm.ReplicaTest do
   end
 
   test "signed lifecycle reissue_chunks makes announced chunks claimable again and deduplicates late results" do
-    {pid, _authority, priv} = setup_replica()
+    {pid, authority, priv} = setup_replica()
 
     {:ok, m} =
       Protocol.sign_admin("manifest", train_body(%{"chunk_count" => 2}), @room, priv, 1_000)
@@ -423,6 +423,14 @@ defmodule SpireSwarm.ReplicaTest do
     assert {:ok, :applied} = Replica.apply_message(pid, reissue, 2_000)
     assert Replica.available?(pid, m["id"], 0, 2_000)
 
+    # A late joiner initially gets the old result along with the open reissue.
+    {:ok, joining} =
+      Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
+
+    assert {:ok, [^m, ^reissue, ^r0]} = Replica.delta(pid, Replica.inventory(joining))
+    for message <- [m, reissue, r0], do: Replica.apply_message(joining, message)
+    assert Replica.available?(joining, m["id"], 0, 2_000)
+
     # A surviving worker can claim chunk 0 and return the recomputed result.
     {:ok, claim} =
       Protocol.wire_message("claim", %{
@@ -434,12 +442,15 @@ defmodule SpireSwarm.ReplicaTest do
 
     assert {:ok, :applied} = Replica.apply_message(pid, claim, 2_100)
     refute Replica.available?(pid, m["id"], 0, 2_200)
+    assert {:ok, :duplicate} = Replica.apply_message(pid, r0, 2_300)
+    assert [%{"peer_id" => "survivor-worker"}] = Replica.leases(pid, m["id"], 2_300)
 
     {:ok, r0_recomputed} =
       Protocol.wire_message("result", %{
         "manifest_id" => m["id"],
         "chunk_index" => 0,
         "peer_id" => "survivor-worker",
+        "reissue_revision" => 1,
         "digest" => @revision,
         "summary" => sample_summary()
       })
@@ -447,6 +458,11 @@ defmodule SpireSwarm.ReplicaTest do
     assert {:ok, :reissued} = Replica.apply_message(pid, r0_recomputed, 2_500)
     refute Replica.available?(pid, m["id"], 0, 10_000)
     assert Replica.get_manifest_meta(pid, m["id"]).result_count == 1
+
+    assert {:ok, [^r0_recomputed], nil} = Replica.delta_chunk(pid, Replica.inventory(joining))
+    assert {:ok, :reissued} = Replica.apply_message(joining, r0_recomputed)
+    assert Replica.inventory(pid) == Replica.inventory(joining)
+    assert {:ok, []} = Replica.delta(joining, Replica.inventory(pid))
 
     # Original producer returning late is deduplicated and counted once.
     assert {:ok, :duplicate} = Replica.apply_message(pid, r0, 3_000)
