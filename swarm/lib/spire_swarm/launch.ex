@@ -205,6 +205,185 @@ defmodule SpireSwarm.Launch do
     end
   end
 
+  def build_launch_preview(opts) do
+    opts = Map.put(opts, "strictResumeArchitecture", true)
+
+    case resolve_launch_proposal(opts) do
+      {:error, error} ->
+        {:error, error}
+
+      {:ok, p} ->
+        s = p.settings
+        a = p.architecture
+        provenance = p.provenance
+        rounds = p.rounds
+
+        limit =
+          case opts["scheduleLimit"] do
+            n when is_integer(n) and n > 0 -> min(n, 50)
+            _ -> 20
+          end
+
+        summarized = rounds > limit
+        head = if summarized, do: div(limit + 1, 2), else: rounds
+        tail = if summarized, do: div(limit, 2), else: 0
+
+        chosen =
+          Enum.to_list(1..head) ++
+            if(tail > 0, do: Enum.to_list((rounds - tail + 1)..rounds), else: [])
+
+        schedule =
+          Enum.map(chosen, fn round ->
+            train_start = s["start_seed"] + s["chunk_count"] * (round - 1)
+            eval_runs = s["eval_runs"] || 0
+
+            %{
+              "round" => round,
+              "train" => %{
+                "startSeed" => train_start,
+                "endSeed" => train_start + s["chunk_count"] - 1,
+                "runs" => s["chunk_count"]
+              },
+              "eval" =>
+                if(eval_runs > 0,
+                  do: %{
+                    "startSeed" => s["eval_start_seed"],
+                    "endSeed" => s["eval_start_seed"] + eval_runs - 1,
+                    "runs" => eval_runs
+                  },
+                  else: nil
+                )
+            }
+          end)
+
+        omitted_start = head + 1
+        omitted_end = rounds - tail
+        coverage = p.seedCoverage
+        warnings = []
+
+        warnings =
+          if coverage.status == "unknown" or not coverage.ancestryComplete,
+            do: [
+              %{
+                "code" => "INCOMPLETE_ANCESTRY",
+                "message" =>
+                  "Checkpoint lineage is incomplete in the current replica; only known ancestor training ranges could be checked for overlap."
+              }
+              | warnings
+            ],
+            else: warnings
+
+        warnings =
+          if p.launchMode == "resume",
+            do: [
+              %{
+                "code" => "CHECKPOINT_BYTES_NOT_VERIFIED",
+                "message" =>
+                  "Preview resolves checkpoint metadata only and does not fetch or verify checkpoint bytes; launch must verify availability before publishing."
+              }
+              | warnings
+            ],
+            else: warnings
+
+        resolved = %{
+          "character" => s["character"],
+          "ascension" => s["ascension"],
+          "label" => s["label"],
+          "launchMode" => provenance["launch_mode"],
+          "optimizerState" => provenance["optimizer_state"],
+          "initSeed" => provenance["init_seed"],
+          "parentModelRevision" => provenance["parent_model_revision"],
+          "architecture" => a,
+          "learningRate" => s["learning_rate"],
+          "simulations" => s["simulations"],
+          "runsPerRound" => s["chunk_count"],
+          "chunkSize" => s["chunk_size"],
+          "rounds" => rounds,
+          "replay" => %{
+            "strategicReplayRounds" => s["strategic_replay_rounds"],
+            "tacticalReplayRounds" => s["tactical_replay_rounds"]
+          },
+          "evaluation" => %{
+            "enabled" => (s["eval_runs"] || 0) > 0,
+            "evalRuns" => s["eval_runs"],
+            "evalStartSeed" => if(s["eval_runs"] > 0, do: s["eval_start_seed"]),
+            "reuseSchedule" =>
+              if(s["eval_runs"] > 0, do: "same_seeds_each_round", else: "disabled")
+          }
+        }
+
+        checkpoint =
+          if p.launchMode == "fresh",
+            do: %{
+              "mode" => "fresh",
+              "source" => p.checkpointSource,
+              "initSeed" => provenance["init_seed"],
+              "revision" => nil,
+              "bytesVerifiedAvailable" => false
+            },
+            else: %{
+              "mode" => "resume",
+              "requested" => p.requestedStarting,
+              "source" => p.checkpointSource,
+              "revision" => p.target["digest"],
+              "seriesId" => p.target["series"],
+              "round" => p.target["round"],
+              "step" => p.target["step"],
+              "strategicStep" => p.target["strategicStep"],
+              "architecture" => Map.take(p.target, ["width", "layers", "heads"]),
+              "bytesVerifiedAvailable" => false
+            }
+
+        {:ok,
+         %{
+           "valid" => true,
+           "published" => false,
+           "publishAuthorized" => false,
+           "revalidationRequired" => true,
+           "seriesId" => nil,
+           "modelRevision" => nil,
+           "resolved" => resolved,
+           "checkpoint" => checkpoint,
+           "workload" => %{
+             "trainingRuns" => p.workload["training"],
+             "heldOutRuns" => p.workload["heldOut"],
+             "totalRuns" => p.workload["total"],
+             "simulationsPerDecision" => s["simulations"],
+             "rounds" => rounds,
+             "runsPerRound" => s["chunk_count"],
+             "evalRunsPerRound" => s["eval_runs"]
+           },
+           "schedule" => %{
+             "trainingRange" => %{
+               "start" => s["start_seed"],
+               "end" => s["start_seed"] + s["chunk_count"] * rounds - 1
+             },
+             "heldOutRange" =>
+               if(s["eval_runs"] > 0,
+                 do: %{
+                   "start" => s["eval_start_seed"],
+                   "end" => s["eval_start_seed"] + s["eval_runs"] - 1
+                 }
+               ),
+             "heldOutReuse" =>
+               if(s["eval_runs"] > 0, do: "same_seeds_each_round", else: "disabled"),
+             "roundsTotal" => rounds,
+             "returned" => length(schedule),
+             "summarized" => summarized,
+             "omittedRounds" =>
+               if(summarized, do: max(0, omitted_end - omitted_start + 1), else: 0),
+             "omittedRange" =>
+               if(summarized and omitted_end >= omitted_start,
+                 do: %{"startRound" => omitted_start, "endRound" => omitted_end}
+               ),
+             "rounds" => schedule
+           },
+           "seedCoverage" => coverage,
+           "warnings" => Enum.reverse(warnings)
+         }}
+    end
+  end
+
   defp do_resolve_launch(config, opts, experiments) do
     mode = config["launch_mode"] || if(config["starting"] == "fresh", do: "fresh", else: "resume")
 

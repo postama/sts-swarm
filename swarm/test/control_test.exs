@@ -199,6 +199,8 @@ defmodule SpireSwarm.ControlTest do
              GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => config}])
 
     assert proposal.launchMode == "fresh"
+    assert {:ok, preview} = GenServer.call(ctrl, ["preview_launch", %{"config" => config}])
+    assert preview["valid"]
 
     assert {:error, %{"code" => "INVALID_LAUNCH_CONFIG"}} =
              GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => %{"bad" => true}}])

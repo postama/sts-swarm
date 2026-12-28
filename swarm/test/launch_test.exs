@@ -124,4 +124,22 @@ defmodule SpireSwarm.LaunchTest do
     assert resumed.provenance["parent_model_revision"] == digest
     assert resumed.architecture["width"] == 16
   end
+
+  test "builds a bounded preview schedule and reports resume checkpoint limitations" do
+    config = %{
+      "launchMode" => "fresh",
+      "initSeed" => 8,
+      "rounds" => 8,
+      "runsPerRound" => 2,
+      "evalRuns" => 4
+    }
+
+    assert {:ok, preview} =
+             Launch.build_launch_preview(%{"config" => config, "scheduleLimit" => 4})
+
+    assert preview["valid"]
+    assert preview["schedule"]["summarized"]
+    assert length(preview["schedule"]["rounds"]) == 4
+    assert preview["schedule"]["omittedRounds"] == 4
+  end
 end
