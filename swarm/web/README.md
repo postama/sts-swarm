@@ -36,14 +36,12 @@ returns unusable data. Gradient batches and their data are transient.
   `.mjs`/`.wasm`/`.wgsl` files—excluding Svelte UI and signaling. Peers reject
   mismatched `engine_version` handshakes before sync, and IndexedDB `v3`
   (`spire-swarm`) scopes records by `[room, publicHex, engine_version]` and
-  prunes superseded engines on load. Changes to slicing, search, or manifest
+  prunes superseded engines on load. Changes to rollouts, search, or manifest
   validation start a new scope for browser peers and cached experiments.
-- **Bounded WASM campaign slices:** Each fresh VM advances at most
-  `max(4, div(128, simulations))` steps. The private checkpoint keeps live game
-  state, in-progress combat, counters, and the dictionary lookup. Completed
-  combats, strategic rows, new dictionary entries, and settled audit floors
-  accumulate in JavaScript. The final episode is assembled and gzipped there,
-  and the Run Inspector audits the exact uncompressed record.
+- **`spire_wasm` campaign rollouts:** One Rust WASM call runs the full Acts I–III
+  campaign with in-WASM Float32 inference. JavaScript gzips the returned episode
+  JSON, and the Run Inspector verifies playback against the exact uncompressed
+  record through `playback_campaign` / `run_campaign`.
 - **Leaderless WebRTC mesh & signed authority:** Protocol v3 signs manifests,
   lifecycle revisions (`active` / `paused` / `canceled`), and training reports
   with Ed25519 over canonical sorted-key JSON. Chunk claims use relative
