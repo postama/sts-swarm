@@ -4,6 +4,7 @@ Deterministic Rust simulator (`sim/`) and browser-native P2P RL swarm (`swarm/`)
 
 - [PROJECT_SPEC.md](PROJECT_SPEC.md) — durable goals, representation principles, and intended architecture
 - [README.md](README.md) & [swarm/README.md](swarm/README.md) — setup, operations, and verification commands
+- [todo.md](todo.md) — local follow-up backlog; remove entries as they are resolved or dropped, with the goal of deleting the file once it is empty
 - [sim/AGENTS.md](sim/AGENTS.md) — Rust simulator, mechanics wire contract, and WASM facade
 - [swarm/AGENTS.md](swarm/AGENTS.md) — OTP-vs-JS ownership, `engine_version` boundary, and swarm architecture
 
@@ -24,9 +25,6 @@ Skip standalone technical decision records. Keep `PROJECT_SPEC.md` focused on
 project goals and constraints. Keep operator instructions in the relevant
 README. Retire historical benchmark reports and retain only short notes that
 explain why an alternative was set aside.
-
-Capture follow-up ideas in the root `todo.md`. Remove entries as they are
-resolved or dropped, with the goal of deleting the file once it is empty.
 
 Commit frequently in small, atomic, verified commits: one logical change per
 commit (for example, a spec update, a single module/feature with its tests, or
