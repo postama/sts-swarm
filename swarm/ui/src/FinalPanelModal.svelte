@@ -59,7 +59,6 @@
     const panel = record?.panel ?? draftPanel;
     const options = {
       panel,
-      learnedModels: report.learnedModels,
       checkpoints: { baseline: baselineRevision || undefined, candidate: candidateRevision || undefined },
       record,
     };

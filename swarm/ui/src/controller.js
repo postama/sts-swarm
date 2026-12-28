@@ -29,6 +29,7 @@ export const controllerMethods = Object.freeze([
   "queryRoundsAnalyze",
   "queryExperimentPreview",
   "validateLaunchConfig",
+  "formatManifestId",
   "loadAnalytics",
   "setAuthorizedSeries",
   "setPausedSeries",
@@ -384,6 +385,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
       const preview = await session.previewLaunch({
         config: options?.config,
         scheduleLimit: options?.scheduleLimit,
+        ...(options?.configFormat ? { configFormat: options.configFormat } : {}),
         observation: options?.observation ?? {
           replicaState: controllerStatus.replica?.state,
           connectionState: controllerStatus.connection?.state,
@@ -399,6 +401,11 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
         details: reason?.details,
       } });
     }
+  }
+
+  function formatManifestId({ seriesId, round }) {
+    requireInitializedSnapshot();
+    return session.formatManifestId(seriesId, round);
   }
 
   async function validateLaunchConfig(options = {}) {
@@ -646,6 +653,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     queryRoundsAnalyze,
     queryExperimentPreview,
     validateLaunchConfig,
+    formatManifestId,
     loadAnalytics,
     setAuthorizedSeries,
     setPausedSeries,

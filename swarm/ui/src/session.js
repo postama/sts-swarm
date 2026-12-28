@@ -1313,7 +1313,15 @@ function recordMatchesBody(record, type, body) {
       const bytes = freshCampaignModel(proposal.provenance.init_seed, campaignSchemaFor(proposal.architecture));
       model_revision = await localStore.putBlob(bytes);
     } else {
-      await loadLearnedModel(proposal.target, { startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0 });
+      try {
+        await loadLearnedModel(proposal.target, { startTimeoutMs: mesh.ready.size ? prefetchStartTimeout : 0 });
+      } catch (cause) {
+        const message = cause?.message ?? "Checkpoint could not be loaded.";
+        const invalid = /Adam state|magic|schema|mismatch|invalid|corrupt|decode|version/i.test(message);
+        throw Object.assign(new Error(message, { cause }), {
+          code: invalid ? "CHECKPOINT_INVALID" : "CHECKPOINT_UNAVAILABLE", field: "starting",
+        });
+      }
       model_revision = proposal.target.digest;
     }
     const id = await controlVm.controlCall(["format_id", "round", seriesId, 1]);
@@ -1938,6 +1946,10 @@ function recordMatchesBody(record, type, body) {
     releaseRuntime();
   });
 
+  function formatManifestId(seriesId, round) {
+    return controlVm.controlCall(["format_id", "round", seriesId, round]);
+  }
+
   async function validateLaunchConfig(config, seriesId) {
     if (!controlVm) throw new Error("OTP control plane is not ready.");
     const request = ["validate_launch_config", config];
@@ -1982,7 +1994,7 @@ function recordMatchesBody(record, type, body) {
 
   return {
     snapshot, connect, start, stop, launch, extendSeries, reserveFinalPanel, startFinalComparison,
-    validateLaunchConfig, previewLaunch, inspectFinalPanel, heldOutSeedCoverage, validateLaunch,
+    validateLaunchConfig, formatManifestId, previewLaunch, inspectFinalPanel, heldOutSeedCoverage, validateLaunch,
     async reconnectAfterEngineUpdate() {
       await engineVersionPromise;
       return reconnectAfterUpdate;
