@@ -599,6 +599,7 @@ impl Combat {
     }
 
     /// Executes a legal action through the same next-turn pre-draw checkpoint as preview.
+    #[cfg(test)]
     pub(crate) fn step_turn_transition(
         mut self,
         action: &CombatAction,
@@ -617,7 +618,7 @@ impl Combat {
         Ok(self)
     }
 
-    #[allow(dead_code)]
+    #[cfg(test)]
     pub(crate) fn advance_turn_start(mut self) -> Result<Combat, String> {
         if self.phase != CombatPhase::Draw {
             return Err("combat must be at the draw phase".to_owned());
