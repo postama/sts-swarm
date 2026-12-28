@@ -502,10 +502,9 @@ import {
   freshCampaignModel,
 } from "./swarm/web/campaign_model.mjs";
 import {
-  createArrayTacticalModel,
+  TacticalTrainer,
   freshWeights,
-  prepareInputs,
-  random,
+  sparseInputs,
 } from "./swarm/web/tactical_trainer.mjs";
 
 if (!Uint8Array.fromBase64) {
@@ -513,6 +512,67 @@ if (!Uint8Array.fromBase64) {
 }
 
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const STI2_MAGIC = 0x32495453;
+
+function decodeSti2(base64) {
+  const bytes = Uint8Array.fromBase64(base64).buffer;
+  if (bytes.byteLength < 28) throw new Error("Invalid board-once inputs");
+  const [magic, batch, entities, actions, actors, tokens, joins] = new Uint32Array(bytes, 0, 7);
+  if (magic !== STI2_MAGIC || !batch || !entities || !actions || actors > 8) {
+    throw new Error("Invalid board-once input header");
+  }
+  let offset = 28;
+  const take = (Type, count) => {
+    const values = new Type(bytes, offset, count);
+    offset += count * 4;
+    return values;
+  };
+  const board = batch * entities;
+  const choices = batch * actions;
+  const actorCount = batch * actors;
+  const deltas = choices * actors;
+  const inputs = {
+    batch, entities, actions, actors,
+    tokens: take(Int32Array, tokens * 3),
+    token_owners: take(Int32Array, tokens),
+    entity_owners: take(Int32Array, board),
+    entity_fields: take(Float32Array, board * 28),
+    entity_mask: take(Float32Array, board),
+    actor_entity_idx: take(Int32Array, actorCount),
+    actor_mask: take(Float32Array, actorCount),
+    action_owners: take(Int32Array, choices),
+    action_scalars: take(Float32Array, choices * 24),
+    actor_deltas: take(Float32Array, deltas * 22),
+    actor_affected: take(Float32Array, deltas),
+    legal_mask: take(Float32Array, choices),
+  };
+  const start = offset;
+  const words = take(Int32Array, joins * 4);
+  const numbers = new Float32Array(tokens * 21);
+  const source = new Float32Array(bytes, offset);
+  let cursor = 0;
+  for (let token = 0; token < tokens; token++) {
+    const tail = Math.round(source[cursor + 2] * 16);
+    if (!(tail >= 0 && tail <= 16) || cursor + 5 + tail > source.length) {
+      throw new Error("Invalid mechanics token path");
+    }
+    numbers.set(source.subarray(cursor, cursor + 5 + tail), token * 21);
+    cursor += 5 + tail;
+  }
+  if (cursor !== source.length) throw new Error("Invalid board-once input length");
+  inputs.token_numbers = numbers;
+  return sparseInputs(inputs, words, new Float32Array(bytes, start, words.length));
+}
+
+function nextRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let bits = Math.imul(state ^ (state >>> 15), state | 1);
+    bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
+    return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 function decodeSummary(raw) {
   return {
@@ -533,20 +593,19 @@ function decodeSummary(raw) {
 const freshBuf = freshCampaignModel(1337);
 const freshDecoded = decodeCampaignModel(freshBuf);
 const defaultSchema = campaignSchemaFor({ width: 16, heads: 2, layers: 1 });
-const freshTacticalModel = createArrayTacticalModel(freshDecoded.tactical.weights, defaultSchema);
-const freshStrategicModel = createArrayTacticalModel(freshDecoded.strategic.weights, defaultSchema.strategic);
+const decodedTactical = decodeSti2(input.tactical_b64);
+const decodedStrategic = decodeSti2(input.strategic_b64);
 
-const decodedTactical = prepareInputs(input.tactical_b64, defaultSchema, true);
-const decodedStrategic = prepareInputs(input.strategic_b64, defaultSchema.strategic, true);
-
-const freshTactical = freshTacticalModel.predict(input.tactical_b64, true).predictions;
-const freshStrategic = freshStrategicModel.predict(input.strategic_b64, true).predictions;
+const freshTactical = new TacticalTrainer(defaultSchema, freshDecoded.tactical.weights)
+  .forward(decodedTactical).predictions;
+const freshStrategic = new TacticalTrainer(defaultSchema.strategic, freshDecoded.strategic.weights)
+  .forward(decodedStrategic).predictions;
 
 // 2. Non-zero / perturbed multi-layer campaign model (width=16, heads=4, layers=2)
 const deepSchema = campaignSchemaFor({ width: 16, heads: 4, layers: 2 });
 function perturbedWeights(schema, seed) {
   const w = freshWeights(schema, seed);
-  const next = random(seed ^ 0x55aa33cc);
+  const next = nextRandom(seed ^ 0x55aa33cc);
   for (let i = 0; i < w.length; i++) {
     w[i] = Math.fround(w[i] + (2 * next() - 1) * 0.35);
   }
@@ -563,10 +622,10 @@ const perturbedBuf = encodeCampaignModel(
   encodeBrowserModel(pStratW, pOpt(pStratW.length, 7), deepSchema.strategic),
   encodeBrowserModel(pTactW, pOpt(pTactW.length, 11), deepSchema),
 );
-const perturbedTacticalModel = createArrayTacticalModel(pTactW, deepSchema);
-const perturbedStrategicModel = createArrayTacticalModel(pStratW, deepSchema.strategic);
-const perturbedTactical = perturbedTacticalModel.predict(input.tactical_b64, true).predictions;
-const perturbedStrategic = perturbedStrategicModel.predict(input.strategic_b64, true).predictions;
+const perturbedTactical = new TacticalTrainer(deepSchema, pTactW)
+  .forward(decodedTactical).predictions;
+const perturbedStrategic = new TacticalTrainer(deepSchema.strategic, pStratW)
+  .forward(decodedStrategic).predictions;
 
 console.log(JSON.stringify({
   fresh_swc2_b64: Buffer.from(freshBuf).toString("base64"),
