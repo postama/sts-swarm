@@ -392,8 +392,26 @@ defmodule SpireSwarm.Launch do
       (initials ++ learned)
       |> Enum.uniq_by(& &1["digest"])
       |> Enum.filter(&(&1["width"] == width and &1["layers"] == layers and &1["heads"] == heads))
+      |> Enum.map(fn item ->
+        series = item["series"]
+        round = item["round"] || 0
+        digest = item["digest"]
+
+        label =
+          if round == 0,
+            do: "Initial fresh weights (#{String.slice(digest || "", 0, 8)})",
+            else: "Round #{round} (#{String.slice(digest || "", 0, 8)})"
+
+        Map.merge(item, %{
+          "model_revision" => digest,
+          "series_id" => series,
+          "source" => item["source"] || "trained",
+          "label" => label
+        })
+      end)
       |> Enum.sort_by(fn item ->
-        {if(item["series"] == current, do: 0, else: 1), item["series"] || "", item["round"] || 0}
+        {if(item["series_id"] == current, do: 0, else: 1), item["series_id"] || "",
+         item["round"] || 0}
       end)
     end
   end
@@ -604,7 +622,7 @@ defmodule SpireSwarm.Launch do
       latest["lifecycle"] && latest["lifecycle"]["status"] != "active" ->
         {:error, %{"code" => "SERIES_INCOMPLETE", "message" => "Series is not active."}}
 
-      latest["result_count"] != latest["manifest"]["chunk_count"] or not latest["training"] ->
+      latest["result_count"] != latest["manifest"]["chunk_count"] or is_nil(latest["training"]) ->
         {:error,
          %{"code" => "SERIES_INCOMPLETE", "message" => "Latest round has not completed training."}}
 
@@ -614,6 +632,23 @@ defmodule SpireSwarm.Launch do
          %{
            "code" => "SERIES_STATE_CHANGED",
            "message" => "Series changed while extension was being prepared."
+         }}
+
+      is_binary(opts["expectedModelRevision"]) and
+          opts["expectedModelRevision"] != latest["training"]["model_revision"] ->
+        {:error,
+         %{
+           "code" => "SERIES_STATE_CHANGED",
+           "message" => "Latest trained checkpoint changed while extension was being prepared."
+         }}
+
+      is_binary(opts["expectedNextManifestId"]) and
+          opts["expectedNextManifestId"] !=
+            Protocol.round_id(series_id, latest["manifest"]["round"] + 1) ->
+        {:error,
+         %{
+           "code" => "SERIES_STATE_CHANGED",
+           "message" => "Next manifest id changed while extension was being prepared."
          }}
 
       not is_integer(extra_rounds) or extra_rounds < 1 ->
@@ -666,7 +701,7 @@ defmodule SpireSwarm.Launch do
           end)
 
         cond do
-          reserved_overlap or final_overlap ->
+          reserved_overlap == true or final_overlap ->
             {:error,
              %{
                "code" => "FINAL_PANEL_OVERLAP",
@@ -899,6 +934,7 @@ defmodule SpireSwarm.Launch do
         },
         config
       )
+      |> Map.delete("starting")
 
     settings =
       if is_binary(settings["label"]),

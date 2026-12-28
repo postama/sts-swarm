@@ -139,13 +139,31 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_call(["validate_final_panel_reservation", series_id, panel], _from, state) do
-    issue = Launch.final_panel_issue(series_id, panel, launch_runs(state.replica))
+    runs = launch_runs(state.replica)
 
-    {:reply,
-     if(issue,
-       do: %{"ok" => false, "field" => elem(issue, 0), "message" => elem(issue, 1)},
-       else: %{"ok" => true}
-     ), state}
+    reply =
+      if is_nil(latest_series_manifest(series_id, runs)) do
+        %{
+          "ok" => false,
+          "error" => "SERIES_INCOMPLETE",
+          "message" => "Series training manifests are unavailable."
+        }
+      else
+        case Launch.final_panel_issue(series_id, panel, runs) do
+          nil ->
+            %{"ok" => true}
+
+          {field, message} ->
+            %{
+              "ok" => false,
+              "error" => "INVALID_FINAL_PANEL",
+              "field" => field,
+              "message" => message
+            }
+        end
+      end
+
+    {:reply, reply, state}
   end
 
   def handle_call(

@@ -240,7 +240,7 @@ defmodule SpireSwarm.ControlTest do
     assert inspected["suggestedStartSeed"] == 2_000_000
     assert inspected["coverage"].status == "unknown"
 
-    assert %{"ok" => true} =
+    assert %{"ok" => false, "error" => "SERIES_INCOMPLETE"} =
              GenServer.call(ctrl, ["validate_final_panel_reservation", "missing", panel])
 
     assert %{status: "idle"} = GenServer.call(ctrl, ["plan_final_reconciliation", %{}, "engine"])

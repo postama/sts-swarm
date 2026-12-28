@@ -223,4 +223,61 @@ defmodule SpireSwarm.LaunchTest do
              "engine"
            ).status == "publish"
   end
+
+  test "prepares a completed series extension and protects the reserved final panel" do
+    initial = String.duplicate("d", 64)
+    trained = String.duplicate("e", 64)
+
+    manifest = %{
+      "id" => "series:1",
+      "series_id" => "series",
+      "round" => 1,
+      "rounds" => 1,
+      "phase" => "train",
+      "workload" => "campaign_self_play",
+      "start_seed" => 201,
+      "chunk_size" => 1,
+      "chunk_count" => 4,
+      "engine_version" => String.duplicate("f", 64),
+      "model_revision" => initial,
+      "simulations" => 4,
+      "ascension" => 0,
+      "width" => 16,
+      "heads" => 2,
+      "layers" => 1,
+      "learning_rate" => 0.003,
+      "eval_runs" => 0,
+      "character" => "all",
+      "strategic_replay_rounds" => 1,
+      "tactical_replay_rounds" => 3,
+      "launch_mode" => "fresh",
+      "optimizer_state" => "fresh",
+      "init_seed" => 1,
+      "created_at" => 1_700_000_000_000,
+      "room" => "main",
+      "signature" => String.duplicate("0", 128)
+    }
+
+    run = %{
+      "manifest" => manifest,
+      "lifecycle" => %{"status" => "active"},
+      "result_count" => 4,
+      "training" => %{"model_revision" => trained}
+    }
+
+    assert {:ok, next} = Launch.prepare_extension("series", 1, nil, [run], %{})
+    assert next["id"] == "series:2"
+    assert next["round"] == 2
+    assert next["start_seed"] == 205
+    assert next["model_revision"] == trained
+
+    assert {:error, %{"code" => "FINAL_PANEL_OVERLAP"}} =
+             Launch.prepare_extension(
+               "series",
+               1,
+               %{"panel" => %{"start_seed" => 207, "eval_runs" => 2}},
+               [run],
+               %{}
+             )
+  end
 end
