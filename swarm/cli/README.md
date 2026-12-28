@@ -504,8 +504,7 @@ simulator, and never enter live browser replica storage or signing paths.
   after live caches are pruned or replaced, while unavailable recordings are
   explicitly labeled with their capture-time reason. A preserved decision window
   does not archive full model/engine binaries or guarantee full replay
-  reconstruction after an engine change (the separate `web/checkpoint_archive.mjs`
-  format covers bundled checkpoint bytes). Reading prior-engine archives never
+  reconstruction after an engine change. Reading prior-engine archives never
   hydrates a current browser replica or supplies a launch/extension checkpoint.
 
 ## Durable Round Watches & Follow-Up Decisions (`spire watches`, `spire events`)

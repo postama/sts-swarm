@@ -1,4 +1,5 @@
 <script>
+  const loadPairedEvaluation = () => import("./PairedEvaluation.svelte");
   import catalog from "virtual:replay-catalog";
   import CharacterMark from "./CharacterMark.svelte";
   import ReplayArt from "./ReplayArt.svelte";
@@ -260,7 +261,7 @@
     {/each}
   </section>
   {#if comparison}
-    {#await import("./PairedEvaluation.svelte") then { default: PairedEvaluation }}
+    {#await loadPairedEvaluation() then { default: PairedEvaluation }}
       <PairedEvaluation {session} {showDiagnostics} entries={evaluations.find(({ id }) => id === comparison.id)?.entries ?? comparison.entries}
         initial={comparison.initial} initialCharacter={comparison.character} title={comparison.label} close={() => { comparison = undefined; }} />
     {/await}

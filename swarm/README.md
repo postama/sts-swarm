@@ -39,8 +39,11 @@ Run from `swarm/`:
 
 ```sh
 mix deps.get
+npm ci
 npm ci --prefix ui
 npm ci --prefix signaling
+npm run knip
+npm run knip:prod
 node web/build_deploy.mjs
 node web/dev_server.mjs --skip-build --port 8787
 ```
@@ -73,6 +76,11 @@ Run from `swarm/` (headless suites require local Chrome or Chromium; set
 
 ```sh
 node web/build_deploy.mjs
+npm ci
+npm ci --prefix ui
+npm ci --prefix signaling
+npm run knip
+npm run knip:prod
 mix test
 mix format --check-formatted
 mix spire_swarm.dead_code

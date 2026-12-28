@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { pairedEvaluationReport, pairedReportMarkdown } from "../ui/src/evaluation_pairs.js";
-import { pinAuthority, verifyAdmin } from "./protocol.mjs";
+import { pinAuthority } from "./protocol.mjs";
+import { verifyAdminMessage } from "./test/admin.mjs";
 import { reports, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -225,8 +226,8 @@ async function verify(devtools, browser, origin) {
 
   // Verify both final manifests have identical settings and valid signatures.
   const { base, cand } = finalState;
-  await verifyAdmin(otpControlVm, base.manifest, authority);
-  await verifyAdmin(otpControlVm, cand.manifest, authority);
+  await verifyAdminMessage(otpControlVm, base.manifest, authority);
+  await verifyAdminMessage(otpControlVm, cand.manifest, authority);
   assert.equal(base.manifest.model_revision, baselineRev);
   assert.equal(cand.manifest.model_revision, candidateRev);
   assert.equal(base.manifest.eval_panel, "final");

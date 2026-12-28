@@ -4,7 +4,7 @@ import { exampleAt, tacticalBatches } from "./tactical_trainer.mjs";
 const persistentScalars = 2;
 const commandWords = 16;
 const workgroupSize = 64;
-export const gpuQueueDepth = 4;
+const gpuQueueDepth = 4;
 
 export async function openTacticalGpu() {
   const adapter = await globalThis.navigator?.gpu?.requestAdapter({ powerPreference: "high-performance" })
@@ -59,7 +59,7 @@ async function prepareDevice(gpu, adapterInfo) {
   Object.assign(gpu, { bindLayout, pipelines, info: { vendor, architecture, device: adapterDevice, description } });
 }
 
-export function tacticalGpuFrames(examples, indices) {
+function tacticalGpuFrames(examples, indices) {
   return Array.from(indices, (index) => {
     const { inputs, labels } = exampleAt(examples, index);
     return { inputs, label: labels[0] };

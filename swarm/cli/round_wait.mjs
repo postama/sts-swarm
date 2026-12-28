@@ -1,9 +1,9 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { DAEMON_SCHEMA_VERSION, SpireError } from "./config.mjs";
 
-export const DEFAULT_POLL_INTERVAL_MS = 250;
+const DEFAULT_POLL_INTERVAL_MS = 250;
 export const DEFAULT_STALL_WINDOW_MS = 30_000;
-export const MAX_POLL_TIMEOUT_MS = 10_000;
+const MAX_POLL_TIMEOUT_MS = 10_000;
 
 function isConnectedState(response) {
   const connState = response?.connection?.state;

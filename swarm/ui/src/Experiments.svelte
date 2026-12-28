@@ -1,4 +1,5 @@
 <script>
+  const loadPairedEvaluation = () => import("./PairedEvaluation.svelte");
   import { tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import CharacterMark from "./CharacterMark.svelte";
@@ -430,7 +431,7 @@
 {/if}
 
 {#if paired}
-  {#await import("./PairedEvaluation.svelte")}
+  {#await loadPairedEvaluation()}
     <p role="status" class="muted">Opening paired evaluation…</p>
   {:then { default: PairedEvaluation }}
     <PairedEvaluation {session} {showDiagnostics} entries={pairedEntries} initial={paired.initial} initialRun={paired.initialRun}

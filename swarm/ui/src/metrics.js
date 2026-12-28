@@ -50,7 +50,7 @@ export function gameplayStats(total) {
   ];
 }
 
-export function seedLabel(manifest, index) {
+function seedLabel(manifest, index) {
   return `Seed ${manifest.start_seed + index}`;
 }
 

@@ -4,15 +4,15 @@ import { cardResearch, trainingBehavior, trainingMetrics } from "./training_beha
 import { compareWindows } from "./trends.js";
 
 export const MAX_BEHAVIOR_ROUND_SPAN = 50;
-export const DEFAULT_BEHAVIOR_TABLE_LIMIT = 25;
+const DEFAULT_BEHAVIOR_TABLE_LIMIT = 25;
 export const MAX_BEHAVIOR_TABLE_LIMIT = 100;
-export const DEFAULT_BEHAVIOR_MIN_OFFERS = 1;
-export const MAX_BEHAVIOR_FETCH_CONCURRENCY = 4;
+const DEFAULT_BEHAVIOR_MIN_OFFERS = 1;
+const MAX_BEHAVIOR_FETCH_CONCURRENCY = 4;
 export const DEFAULT_BEHAVIOR_TIMEOUT_MS = 15_000;
 export const MAX_BEHAVIOR_TIMEOUT_MS = 60_000;
 export const VALID_BEHAVIOR_CHARACTERS = Object.freeze(["all", ...campaignCharacters]);
 
-export const LOSS_ATTRIBUTION_CAVEAT =
+const LOSS_ATTRIBUTION_CAVEAT =
   "Loss share divides attributed run-ending encounters or events by total losses across loaded rollups with complete result coverage (capped runs are excluded). Rollups do not retain encounter attempt counts, so loss share cannot establish the probability of losing an encounter.";
 
 const hex64 = /^[0-9a-f]{64}$/;
@@ -63,7 +63,7 @@ function addCountMap(map, key, counts) {
   map.set(key, existing);
 }
 
-export function validateCampaignRollup(rollup) {
+function validateCampaignRollup(rollup) {
   if (!isPlainObject(rollup)) {
     return { valid: false, reason: "Rollup payload must be a JSON object." };
   }
@@ -114,7 +114,7 @@ export function validateCampaignRollup(rollup) {
   return { valid: true };
 }
 
-export function manifestCharacters(manifest) {
+function manifestCharacters(manifest) {
   if (!manifest) return [];
   if (manifest.character && manifest.character !== "all") {
     return campaignCharacters.includes(manifest.character) ? [manifest.character] : [];
@@ -128,7 +128,7 @@ export function manifestCharacters(manifest) {
   return campaignCharacters.filter((c) => chars.has(c));
 }
 
-export function validateBehaviorParams(options = {}) {
+function validateBehaviorParams(options = {}) {
   const seriesId = typeof options.seriesId === "string" ? options.seriesId.trim() : "";
   if (!seriesId || seriesId.length > 128) {
     return { ok: false, error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string (at most 128 characters)." } };

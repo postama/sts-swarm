@@ -3,7 +3,8 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { decodeBrowserModel, encodeBrowserModel } from "./browser_model.mjs";
 import { tacticalSchema, tacticalSchemaFor } from "./tactical_schema.mjs";
-import { createArrayTacticalModel, freshWeights, prepareInputs, readWeights, TacticalTrainer } from "./tactical_trainer.mjs";
+import { freshWeights, readWeights, TacticalTrainer } from "./tactical_trainer.mjs";
+import { prepareTestInputs } from "./test/trainer_inputs.mjs";
 
 const bundle = new URL("../test/fixtures/tactical_exla/", import.meta.url);
 const [schema, fixture, bytes] = await Promise.all([
@@ -11,7 +12,7 @@ const [schema, fixture, bytes] = await Promise.all([
   readFile(new URL("parity_fixtures.json", bundle), "utf8").then(JSON.parse),
   readFile(new URL("weights.bin", bundle)),
 ]);
-const inputs = prepareInputs(fixture[fixture.adam.inputs_from].inputs, schema);
+const inputs = prepareTestInputs(fixture[fixture.adam.inputs_from].inputs, schema);
 const labels = fixture.adam.labels;
 const bundled = () => new TacticalTrainer(schema, readWeights(bytes, schema));
 
@@ -34,25 +35,11 @@ test("Float32 inference agrees with native EXLA for individual frames and the pa
     assert.deepEqual(tacticalSchema[key], schema[key], key);
   }
   assert.deepEqual(tacticalSchema.weights.slice(1), schema.weights.slice(1));
-  const runtime = createArrayTacticalModel(readWeights(bytes, schema), schema);
+  const runtime = new TacticalTrainer(schema, readWeights(bytes, schema));
   const errors = [];
   for (const expected of [...fixture.frames, fixture.batch]) {
-    const tensors = prepareInputs(expected.inputs, schema);
-    const order = [
-      "tokens", "token_owners", "entity_owners", "entity_fields",
-      "entity_mask", "actor_entity_idx", "actor_mask", "action_owners", "action_scalars",
-      "actor_deltas", "actor_affected", "legal_mask", "joinIndices",
-    ];
-    const header = Uint32Array.of(0x32495453, tensors.batch, tensors.entities, tensors.actions,
-      tensors.actors, tensors.token_owners.length, tensors.joinIndices.length / 4);
-    const numbers = [];
-    for (let offset = 0; offset < tensors.token_numbers.length; offset += 21) {
-      const tail = Math.round(tensors.token_numbers[offset + 2] * 16);
-      numbers.push(Buffer.from(tensors.token_numbers.subarray(offset, offset + 5 + tail).slice().buffer));
-    }
-    const packed = Buffer.concat([Buffer.from(header.buffer),
-      ...order.map((name) => Buffer.from(tensors[name].buffer)), ...numbers]).toString("base64");
-    errors.push(...compare((await runtime.predict(packed, true)).predictions, expected));
+    const prediction = runtime.forward(prepareTestInputs(expected.inputs, schema)).predictions;
+    errors.push(...compare(prediction, expected));
   }
   t.diagnostic(`maximum prediction error ${Math.max(...errors)}`);
 });

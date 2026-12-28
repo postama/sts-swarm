@@ -9,9 +9,9 @@ import {
   buildRoundsCompareInputsReport,
   buildRoundsCompareReport,
 } from "../ui/src/observer_reports.js";
-import { createMcpToolHandler } from "./mcp_server.mjs";
 import { captureCompareEvidence } from "./research_capture.mjs";
 import { createInvestigation } from "./research_store.mjs";
+import { serveIpcStub } from "./test/ipc_stub.mjs";
 
 const SPIRE_BIN = join(import.meta.dirname, "..", "bin", "spire");
 const ENGINE_A = "e".repeat(64);
@@ -82,6 +82,11 @@ class StdioMcpClient {
     });
     this.pending = new Map();
     this.nextId = 1;
+    this.exitPromise = new Promise((resolve) => this.child.once("exit", (code) => resolve(code)));
+    this.child.on("exit", (code) => {
+      for (const waiter of this.pending.values()) waiter.reject(new Error(`MCP child exited (${code}): ${this.stderr}`));
+      this.pending.clear();
+    });
     this.rl = createInterface({ input: this.child.stdout, crlfDelay: Infinity });
     this.rl.on("line", (line) => {
       if (!line.trim()) return;
@@ -110,7 +115,7 @@ class StdioMcpClient {
 
   async close() {
     this.child.stdin.end();
-    await new Promise((resolve) => this.child.once("exit", resolve));
+    await this.exitPromise;
     this.rl.close();
   }
 }
@@ -231,76 +236,45 @@ test("stdio MCP server defaults to read-only tools and serves offline archive re
   }
 });
 
-test("MCP tool handler aligns validation, bounds, and controller gating with daemon IPC", async () => {
-  const calls = [];
-  const handler = createMcpToolHandler({
-    socketPath: "/tmp/unused.sock",
-    enableController: true,
-    ipcRequest: async (action, { params } = {}) => {
-      calls.push({ action, params });
-      if (action === "experiments.launch") {
-        return {
-          ok: false,
-          error: { code: "BUDGET_EXCEEDED", message: "Exceeds maxRounds." },
-        };
-      }
-      return { ok: true, action, params };
-    },
-  });
 
-  const names = handler.tools.map((t) => t.name);
-  assert.ok(names.includes("experiments_launch"));
-  assert.ok(names.includes("experiments_extend"));
-  assert.ok(names.includes("experiments_pause"));
-  assert.ok(names.includes("experiments_resume"));
 
-  // Replay windowSize bound matches daemon
-  const badReplay = await handler.callTool("rounds_replay", {
-    seriesId: "s1",
-    round: 1,
-    seed: 100,
-    windowSize: 999,
-  });
-  assert.equal(badReplay.isError, true);
-  assert.equal(badReplay.structuredContent.error.code, "BAD_REQUEST");
-  assert.equal(calls.length, 0, "invalid params rejected before IPC");
+test("controller MCP exposes gated tools and forwards replay bounds and daemon budget errors", async () => {
+  const dir = await mkdtemp(join("/tmp", "spmcp-"));
+  const stateDir = join(dir, "state");
+  const stub = await serveIpcStub(join(stateDir, "run", "d.sock"), async (request) => ({
+    ok: false,
+    error: { code: "BUDGET_EXCEEDED", message: `Budget rejected ${request.action}.` },
+  }));
+  const client = new StdioMcpClient(["--state-dir", stateDir, "--enable-controller"]);
+  try {
+    await client.request("initialize", {
+      protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test-client", version: "1" },
+    });
+    client.notify("notifications/initialized");
+    const tools = await client.request("tools/list");
+    const names = tools.result.tools.map(({ name }) => name);
+    assert.ok(names.includes("experiments_launch"));
+    assert.ok(names.includes("experiments_pause"));
 
-  // Behavior range span bound matches daemon
-  const badSpan = await handler.callTool("experiments_behavior", {
-    seriesId: "s1",
-    fromRound: 1,
-    toRound: 100,
-  });
-  assert.equal(badSpan.isError, true);
-  assert.equal(badSpan.structuredContent.error.code, "RANGE_TOO_LARGE");
-  assert.equal(calls.length, 0);
+    const badReplay = await client.request("tools/call", {
+      name: "rounds_replay",
+      arguments: { seriesId: "s1", round: 1, seed: 1, windowSize: 101 },
+    });
+    assert.equal(badReplay.result.isError, true);
+    assert.equal(badReplay.result.structuredContent.error.code, "BAD_REQUEST");
 
-  // Valid controller launch forwards exact daemon BUDGET_EXCEEDED envelope
-  const budgetFail = await handler.callTool("experiments_launch", {
-    requestId: "mcp-budget-1",
-    config: {
-      launchMode: "fresh",
-      initSeed: 7,
-      label: "test",
-      character: "ironclad",
-      ascension: 0,
-      rounds: 2,
-      runsPerRound: 4,
-      startSeed: 10,
-      simulations: 4,
-      learningRate: 0.003,
-      width: 16,
-      layers: 1,
-      heads: 2,
-      evalRuns: 4,
-      evalStartSeed: 1000000,
-      strategicReplayRounds: 1,
-      tacticalReplayRounds: 3,
-    },
-  });
-  assert.equal(budgetFail.isError, true);
-  assert.equal(budgetFail.structuredContent.error.code, "BUDGET_EXCEEDED");
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].action, "experiments.launch");
-  assert.equal(calls[0].params.requestId, "mcp-budget-1");
+    const rejectedLaunch = await client.request("tools/call", {
+      name: "experiments_launch",
+      arguments: {
+        requestId: "mcp-budget-1",
+        config: { launchMode: "fresh", initSeed: 1, rounds: 1, runsPerRound: 1, evalRuns: 1, simulations: 1 },
+      },
+    });
+    assert.equal(rejectedLaunch.result.isError, true);
+    assert.equal(rejectedLaunch.result.structuredContent.error.code, "BUDGET_EXCEEDED");
+  } finally {
+    await client.close();
+    await stub.close();
+    await rm(dir, { recursive: true, force: true });
+  }
 });

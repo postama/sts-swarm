@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { pairedEvaluationReport } from "../ui/src/evaluation_pairs.js";
-import { pinAuthority, signAdmin, toHex, verifyAdmin } from "./protocol.mjs";
+import { pinAuthority, signAdmin, toHex } from "./protocol.mjs";
+import { verifyAdminMessage } from "./test/admin.mjs";
 import { inspectorPlayback, mobileInspectorLayout, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 
@@ -883,7 +884,7 @@ async function verify(devtools, browser, origin) {
       assert(train.training.completed_at >= train.manifest.created_at);
       assert.deepEqual(manifest, peer.manifest);
       assert.deepEqual(sorted(results), sorted(peer.results));
-      await verifyAdmin(otpControlVm, manifest, authority);
+      await verifyAdminMessage(otpControlVm, manifest, authority);
     }
 
     for (const [i, run] of a.experiments.entries()) {
@@ -897,10 +898,10 @@ async function verify(devtools, browser, origin) {
       assert.deepEqual(manifest, b.experiments[i].manifest);
       assert.deepEqual(training, b.experiments[i].training);
       assert.deepEqual(sorted(results), sorted(b.experiments[i].results));
-      await verifyAdmin(otpControlVm, manifest, authority);
-      await verifyAdmin(otpControlVm, training, authority);
+      await verifyAdminMessage(otpControlVm, manifest, authority);
+      await verifyAdminMessage(otpControlVm, training, authority);
       assert.match(training.analytics_revision, /^[0-9a-f]{64}$/);
-      await assert.rejects(verifyAdmin(otpControlVm, {
+      await assert.rejects(verifyAdminMessage(otpControlVm, {
         ...training, analytics_revision: training.analytics_revision.replace(/^./, (digit) => digit === "0" ? "1" : "0"),
       }, authority), /invalid_admin_signature/);
       const { hash, rollup } = await evaluate(peer,
@@ -1035,9 +1036,9 @@ async function verify(devtools, browser, origin) {
     assert.equal(thirdEval.manifest.start_seed, second.manifest.eval_start_seed);
     assert.deepEqual(peerThird.training, third.training);
     assert.deepEqual(sorted(peerThirdEval.results), sorted(thirdEval.results));
-    await verifyAdmin(otpControlVm, third.manifest, authority);
-    await verifyAdmin(otpControlVm, third.training, authority);
-    await verifyAdmin(otpControlVm, thirdEval.manifest, authority);
+    await verifyAdminMessage(otpControlVm, third.manifest, authority);
+    await verifyAdminMessage(otpControlVm, third.training, authority);
+    await verifyAdminMessage(otpControlVm, thirdEval.manifest, authority);
     await waitFor(() => evaluate(admin, `
       document.querySelectorAll("[data-experiment-series]").length === 1 &&
       document.querySelector(".round-track").textContent.includes("3 of 3 rounds trained") &&
@@ -1228,7 +1229,7 @@ async function verify(devtools, browser, origin) {
       const [state] = await reports(devtools, [admin]);
       return state.experiments.find(({ manifest }) => manifest.series_id !== first.manifest.series_id)?.manifest;
     }, "launch from a selected dual-brain revision");
-    await verifyAdmin(otpControlVm, continuation, authority);
+    await verifyAdminMessage(otpControlVm, continuation, authority);
     assert.equal(continuation.character, "watcher");
     assert.equal(continuation.launch_mode, "resume");
     assert.equal(continuation.optimizer_state, "restored");

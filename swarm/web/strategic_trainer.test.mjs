@@ -2,16 +2,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { frameInputs } from "./experience_inputs.mjs";
+import { frameInputs } from "./bench/frame_inputs.mjs";
 import { strategicSchema } from "./strategic_schema.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
-import { prepareInputs, readWeights } from "./tactical_trainer.mjs";
+import { readWeights } from "./tactical_trainer.mjs";
+import { prepareTestInputs } from "./test/trainer_inputs.mjs";
 
 const fixture = JSON.parse(gunzipSync(await readFile(new URL(
   "../test/fixtures/strategic_exla/parity.json.gz", import.meta.url))));
 const { vocabulary, vocab_size, weights } = fixture;
 const schema = { ...strategicSchema, vocabulary, vocab_size, weights };
-const inputs = prepareInputs(fixture.inputs, schema);
+const inputs = prepareTestInputs(fixture.inputs, schema);
 const trainer = () => new StrategicTrainer(schema, readWeights(Buffer.from(fixture.weight_data, "base64"), schema));
 
 const threshold = 1e-4;

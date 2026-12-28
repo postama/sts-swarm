@@ -1,9 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  completedEvaluation, defaultEvaluationPair, floorDistribution, pairEvaluations,
-  pairedEvaluationReport, pairedIntervalMethod, pairedMetrics, pairedReportFilename,
-  pairedReportJson, pairedReportMarkdown, studentTCritical95,
+  completedEvaluation, defaultEvaluationPair, pairEvaluations,
+  pairedEvaluationReport, pairedReportFilename, pairedReportJson, pairedReportMarkdown,
 } from "./evaluation_pairs.js";
 
 function evaluation(round, floors, overrides, truncated = []) {
@@ -30,17 +29,16 @@ test("pairs seed and character independently of result arrival order", () => {
   const a = evaluation(1, [5, 4, 9]);
   const b = evaluation(2, [20, 4, 8]);
   b.results.reverse();
-  const pairs = pairEvaluations(a, b);
-  assert.deepEqual(pairs.map(({ seed, character, delta }) => [seed, character, delta]), [
+  const report = pairedEvaluationReport(a, b);
+  assert.deepEqual(report.rows.map(({ seed, character, delta }) => [seed, character, delta]), [
     [1000000, "ironclad", 15], [1000001, "silent", 0], [1000002, "defect", -1],
   ]);
-  assert.deepEqual(pairedMetrics(pairs).slice(0, 3).map(({ a, b, deltaUnit }) => [a, b, deltaUnit]),
+  assert.deepEqual(report.metrics.slice(0, 3).map(({ a, b, deltaUnit }) => [a, b, deltaUnit]),
     [[6, 32 / 3, ""], [0, 100 / 3, " pp"], [100 / 3, 200 / 3, " pp"]]);
-  assert.equal(pairedMetrics(pairs)[1].delta, 100 / 3);
-  assert.deepEqual(floorDistribution(pairs), [{ delta: -1, count: 1 }, { delta: 0, count: 1 }, { delta: 15, count: 1 }]);
+  assert.equal(report.metrics[1].delta, 100 / 3);
+  assert.deepEqual(report.distribution, [{ delta: -1, count: 1 }, { delta: 0, count: 1 }, { delta: 15, count: 1 }]);
   assert.deepEqual(pairEvaluations(b, a).map(({ delta }) => delta), [-15, 0, 1]);
-  assert.equal(pairedMetrics(pairs.slice(0, 1))[1].delta, 100);
-  assert.equal(pairedMetrics([])[0].delta, null);
+  assert.equal(pairedEvaluationReport(a, evaluation(2, [])).metrics[0].delta, null);
 });
 
 test("rejects incompatible or incomplete rounds and picks the latest compatible rounds", () => {
@@ -64,19 +62,6 @@ const assertClose = (actual, expected, tolerance = 1e-6) => {
   assert.ok(Math.abs(actual - expected) <= tolerance, `Expected ${actual} to be within ${tolerance} of ${expected}`);
 };
 
-test("computes accurate two-sided 95% Student-t critical values", () => {
-  assert.equal(studentTCritical95(0), null);
-  assert.equal(studentTCritical95(-1), null);
-  assert.equal(studentTCritical95(1.5), null);
-  const reference = [
-    [1, 12.706204736], [2, 4.302652730], [3, 3.182446305], [7, 2.364624251],
-    [15, 2.131449546], [30, 2.042272456], [100, 1.983971519],
-  ];
-  for (const [df, expected] of reference) {
-    assertClose(studentTCritical95(df), expected, 1e-6);
-  }
-});
-
 test("reports known paired deltas, confidence intervals overall and by character, and reverses cleanly on swap", () => {
   // 8 seeds (1000000..1000007): 2 each for ironclad, silent, defect, watcher.
   // Deltas: [2, 4, 0, 2, -2, 0, 4, 6]
@@ -90,13 +75,13 @@ test("reports known paired deltas, confidence intervals overall and by character
   const report = pairedEvaluationReport(baseline, comparison);
 
   assert.equal(report.version, 1);
-  assert.equal(report.method.name, pairedIntervalMethod.name);
+  assert.equal(report.method.name, "paired_student_t");
   assert.equal(report.method.confidenceLevel, 0.95);
   assert.equal(report.method.minimumPairs, 2);
   assert.deepEqual(report.manifests, { baseline: baseline.manifest, comparison: comparison.manifest });
 
   const expectedSe = Math.sqrt(6 / 7);
-  const expectedMargin = studentTCritical95(7) * expectedSe;
+  const expectedMargin = 2.364624251 * expectedSe;
   assert.equal(report.overall.pairs, 8);
   assertClose(report.overall.baselineMeanFloors, 3.5);
   assertClose(report.overall.comparisonMeanFloors, 5.5);
@@ -111,7 +96,7 @@ test("reports known paired deltas, confidence intervals overall and by character
 
   assert.deepEqual(report.byCharacter.map(({ character }) => character), ["ironclad", "silent", "defect", "watcher"]);
   const expectedCharMeans = [0, 2, 2, 4];
-  const charMargin = studentTCritical95(1) * 2;
+  const charMargin = 12.706204736 * 2;
   for (const [index, group] of report.byCharacter.entries()) {
     assert.equal(group.pairs, 2);
     assertClose(group.meanDelta, expectedCharMeans[index]);

@@ -123,6 +123,6 @@ export function cardCounts(round, key) {
   return [picks, offers];
 }
 
-export function cardWindows(rounds, key) {
+function cardWindows(rounds, key) {
   return compareWindows(rounds, (round) => cardCounts(round, key));
 }

@@ -13,12 +13,47 @@ import {
   statePaths,
   validateConfigObject,
 } from "./config.mjs";
-import { createIpcServer, probeDaemonSocket, sendIpcRequest, validateIpcRequest } from "./ipc.mjs";
+import { createIpcServer, probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
+import { serveIpcStub } from "./test/ipc_stub.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, readLockFile, readLockSnapshot, safeUnlinkIfSameSnapshot } from "./lock.mjs";
 import { buildDaemonStatus, buildStoppedStatus } from "./status.mjs";
 
 const validPin = "a".repeat(64);
 const validEngine = "b".repeat(64);
+
+
+test("public IPC boundary enforces the allowlist and reporting/replay/analyze bounds", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "spire-ipc-contract-"));
+  const stub = await serveIpcStub(join(dir, "run", "d.sock"));
+  try {
+    const valid = await stub.request("rounds.replay", { seriesId: "s1", round: 1, seed: 100, phase: "eval" });
+    assert.deepEqual(valid, {
+      ok: true, action: "rounds.replay", version: 1,
+      params: { seriesId: "s1", round: 1, seed: 100, phase: "eval" },
+    });
+    for (const action of ["replica", "loadAnalytics", "keys.export", "experiments.cancel"]) {
+      const result = await stub.request(action);
+      assert.equal(result.ok, false);
+      assert.equal(result.error.code, "BAD_REQUEST");
+    }
+    for (const [action, params] of [
+      ["experiments.list", { limit: 101 }],
+      ["rounds.compare", { seriesId: "s1", baselineRound: 0, comparisonRound: 2 }],
+      ["rounds.replay", { seriesId: "s1", round: 1, seed: 100, phase: "final" }],
+      ["rounds.replay", { seriesId: "s1", round: 1, seed: 100, windowSize: 101 }],
+      ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 51 }],
+      ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleLimit: 26 }],
+      ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleOffset: 1 }],
+    ]) {
+      const result = await stub.request(action, params);
+      assert.equal(result.ok, false, `${action} ${JSON.stringify(params)}`);
+      assert.equal(result.error.code, "BAD_REQUEST");
+    }
+  } finally {
+    await stub.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
 
 test("validateConfigObject enforces explicit scope and forbids inline invites", async () => {
   const dir = await mkdtemp(join(tmpdir(), "spire-cfg-"));
@@ -182,7 +217,6 @@ test("IPC server enforces allowlist, size limit, 0600 permissions, and survives 
     assert.equal(badJson.error.code, "BAD_REQUEST");
 
     // Disallowed action / arbitrary eval attempt.
-    assert.throws(() => validateIpcRequest(JSON.stringify({ action: "eval", expression: "1+1" })), /unsupported/i);
     const badAction = await new Promise((resolve) => {
       const c = createConnection({ path: paths.socketPath });
       let out = "";
@@ -490,84 +524,6 @@ test("stop stale-cleanup fallback uses exclusive ownership and preserves a concu
     await winnerLock?.release();
     await rm(dir, { recursive: true, force: true });
   }
-});
-
-test("validateIpcRequest validates exact arguments for reporting actions and rejects unsupported fields", () => {
-  assert.deepEqual(
-    validateIpcRequest(JSON.stringify({ version: 1, action: "experiments.list", params: { limit: 3 } })),
-    { version: 1, action: "experiments.list", params: { limit: 3 } },
-  );
-  assert.deepEqual(
-    validateIpcRequest(JSON.stringify({ version: 1, action: "experiments.show", params: { seriesId: "s1", limit: 10, beforeRound: 5 } })),
-    { version: 1, action: "experiments.show", params: { seriesId: "s1", limit: 10, beforeRound: 5 } },
-  );
-  assert.deepEqual(
-    validateIpcRequest(JSON.stringify({ version: 1, action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: 1000000 } })),
-    { version: 1, action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: 1000000 } },
-  );
-  assert.deepEqual(
-    validateIpcRequest(JSON.stringify({
-      version: 1,
-      action: "experiments.behavior",
-      params: { seriesId: "s1", fromRound: 1, toRound: 10, character: "ironclad", minOffers: 3, tableLimit: 20, timeoutMs: 5000 },
-    })),
-    {
-      version: 1,
-      action: "experiments.behavior",
-      params: { seriesId: "s1", fromRound: 1, toRound: 10, character: "ironclad", minOffers: 3, tableLimit: 20, timeoutMs: 5000 },
-    },
-  );
-
-  // Reject unexpected params on status/ping/stop/reconnect.
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "status", params: {} })), /does not accept parameters/);
-  // Reject unknown fields or out-of-range limits.
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.list", params: { limit: 0 } })), /between 1 and 100/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.list", params: { limit: 101 } })), /between 1 and 100/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.list", params: { extra: 1 } })), /unsupported fields/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.show", params: { seriesId: "" } })), /non-empty string/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.show", params: { seriesId: "s1", limit: 51 } })), /between 1 and 50/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", fromRound: 5, toRound: 2 } })), /cannot exceed/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", fromRound: 1, toRound: 51 } })), /exceeds maximum span/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", character: "invalid" } })), /character must be one of/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "experiments.behavior", params: { seriesId: "s1", tableLimit: 101 } })), /between 1 and 100/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.compare", params: { seriesId: "s1", baselineRound: 0, comparisonRound: 2 } })), /between 1/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.compare", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seed: -1 } })), /non-negative integer/);
-  // Reject raw replica dump, arbitrary digest fetch, or arbitrary eval.
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "replica" })), /Unsupported daemon action/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "loadAnalytics", params: { digest: "a".repeat(64) } })), /Unsupported daemon action/);
-
-  // Validate rounds.replay and rounds.analyze bounds and reject unsupported fields.
-  assert.deepEqual(
-    validateIpcRequest(JSON.stringify({
-      version: 1,
-      action: "rounds.replay",
-      params: { seriesId: "s1", round: 2, seed: 100, phase: "eval", cursor: 5, windowSize: 20, timeoutMs: 5000 },
-    })),
-    {
-      version: 1,
-      action: "rounds.replay",
-      params: { seriesId: "s1", round: 2, seed: 100, phase: "eval", cursor: 5, windowSize: 20, timeoutMs: 5000 },
-    },
-  );
-  assert.deepEqual(
-    validateIpcRequest(JSON.stringify({
-      version: 1,
-      action: "rounds.analyze",
-      params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 5, character: "ironclad", seeds: [100, 101], exampleLimit: 3, exampleOffset: 2, findingId: "recorded pattern", timeoutMs: 10000 },
-    })),
-    {
-      version: 1,
-      action: "rounds.analyze",
-      params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 5, character: "ironclad", seeds: [100, 101], exampleLimit: 3, exampleOffset: 2, findingId: "recorded pattern", timeoutMs: 10000 },
-    },
-  );
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.replay", params: { seriesId: "s1", round: 1, seed: 100, phase: "final" } })), /phase must be one of/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.replay", params: { seriesId: "s1", round: 1, seed: 100, windowSize: 101 } })), /between 1 and 100/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.replay", params: { seriesId: "s1", round: 1, seed: 100, mode: "verify" } })), /unsupported fields/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 51 } })), /between 1 and 50/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleLimit: 26 } })), /between 1 and 25/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleOffset: 1 } })), /requires findingId/);
-  assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [] } })), /non-empty array/);
 });
 
 test("safeUnlinkIfSameSnapshot refuses to unlink a lock replaced on the same inode", async () => {

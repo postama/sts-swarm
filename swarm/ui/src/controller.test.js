@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { exportBackup, keyStorage, strictRoomCredentials } from "./authority.js";
 import {
-  controllerMethods,
   createControllerAdapter,
-  validateControllerConfig,
 } from "./controller.js";
 
 const PUB_A = "a".repeat(64);
@@ -55,7 +53,7 @@ function withMockBrowserGlobals(fn) {
 test("controller adapter exposes only the frozen bounded allowlist", () => {
   const adapter = createControllerAdapter({ createSession: () => { throw new Error("unused"); } });
   assert.equal(Object.isFrozen(adapter), true);
-  assert.deepEqual(Object.keys(adapter).sort(), [...controllerMethods].sort());
+  assert.deepEqual(Object.keys(adapter).sort(), ["applyLifecycleRevisions", "close", "enableProgression", "extendExperiment", "formatManifestId", "init", "launchExperiment", "loadAnalytics", "queryExperimentBehavior", "queryExperimentPreview", "queryExperimentShow", "queryExperimentsList", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryRoundsCompare", "queryRoundsCompareInputs", "reconcileLaunch", "reconcileLifecycleRevisions", "recoverOutbox", "replica", "setAuthorizedSeries", "setPausedSeries", "status", "validateLaunchConfig"].sort());
   for (const forbidden of [
     "invite", "importKey", "backup", "clearLocalCache",
     "reserveFinalPanel", "startFinalComparison", "lifecycle", "start", "stop",
@@ -83,22 +81,14 @@ test("controller status exposes the verified update and paused progression", asy
   assert.equal(status.workers, 0);
 });
 
-test("validateControllerConfig enforces required pins and rejects unknown keys or invites", () => {
-  const valid = validateControllerConfig({
-    room: "main",
-    admin: PUB_A,
-    engineVersion: ENG_A,
-    authorizedSeries: ["s2", "s1", "s2"],
-  });
-  assert.deepEqual(valid.authorizedSeries, ["s1", "s2"]);
-  assert.throws(
-    () => validateControllerConfig({ room: "main", admin: PUB_A, engineVersion: ENG_A, invite: "secret" }),
-    /Unexpected controller configuration keys: invite/,
-  );
-  assert.throws(
-    () => validateControllerConfig({ room: "main", admin: "bad", engineVersion: ENG_A }),
-    /Ed25519 public key/,
-  );
+test("controller adapter init enforces pins and rejects unknown keys", async () => {
+  let connected;
+  const adapter = createControllerAdapter({ createSession: () => ({ connect: async (config) => { connected = config; }, snapshot: () => ({ engineVersion: ENG_A, canSign: true, progressionEnabled: false, workers: 0 }), close() {} }) });
+  await assert.rejects(() => adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A, invite: "secret" }),
+    /Unexpected controller configuration keys: invite/);
+  await assert.rejects(() => adapter.init({ room: "main", admin: "bad", engineVersion: ENG_A }), /Ed25519 public key/);
+  await adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A, authorizedSeries: ["s2", "s1", "s2"] });
+  assert.deepEqual(connected.authorizedSeries, ["s1", "s2"]);
 });
 
 test("strictRoomCredentials fails on missing or mismatched key without generating any identity", async () => {

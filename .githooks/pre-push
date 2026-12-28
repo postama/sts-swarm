@@ -62,3 +62,11 @@ if printf '%s' "$changed" | grep -Eq '^swarm/(lib|test|config)/|^swarm/(mix\.exs
     mix test --warnings-as-errors
   )
 fi
+
+if printf '%s' "$changed" | grep -Eq '^swarm/(ui|web|signaling|cli|bin)/|^swarm/(package\.json|package-lock\.json|knip\.json)$'; then
+  (
+    cd "$repo_root/swarm"
+    npm run knip
+    npm run knip:prod
+  )
+fi

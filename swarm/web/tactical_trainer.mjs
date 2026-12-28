@@ -10,7 +10,7 @@ export function readWeights(bytes, schema) {
   return values;
 }
 
-export function random(seed) {
+function random(seed) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6D2B79F5) | 0;
@@ -54,7 +54,6 @@ export function freshWeights(schema, seed) {
   }));
 }
 
-const inputMagic = 0x32495453; // STI2
 
 export function sparseInputs(inputs, words, values) {
   const rows = inputs.batch * inputs.actions;
@@ -79,82 +78,6 @@ export function joinWords(entries) {
     values[i + 3] = entries[i + 3];
   }
   return [words, values];
-}
-
-function binaryInputs(base64) {
-  const bytes = Uint8Array.fromBase64(base64).buffer;
-  if (bytes.byteLength < 28) throw new Error("Invalid board-once inputs");
-  const [magic, batch, entities, actions, actors, tokens, joins] = new Uint32Array(bytes, 0, 7);
-  if (magic !== inputMagic || !batch || !entities || !actions || actors > 8) {
-    throw new Error("Invalid board-once input header");
-  }
-  let offset = 28;
-  const take = (Type, count) => {
-    const values = new Type(bytes, offset, count);
-    offset += count * 4;
-    return values;
-  };
-  const board = batch * entities;
-  const choices = batch * actions;
-  const actorCount = batch * actors;
-  const deltas = choices * actors;
-  const inputs = {
-    batch, entities, actions, actors,
-    tokens: take(Int32Array, tokens * 3),
-    token_owners: take(Int32Array, tokens),
-    entity_owners: take(Int32Array, board),
-    entity_fields: take(Float32Array, board * 28),
-    entity_mask: take(Float32Array, board),
-    actor_entity_idx: take(Int32Array, actorCount),
-    actor_mask: take(Float32Array, actorCount),
-    action_owners: take(Int32Array, choices),
-    action_scalars: take(Float32Array, choices * 24),
-    actor_deltas: take(Float32Array, deltas * 22),
-    actor_affected: take(Float32Array, deltas),
-    legal_mask: take(Float32Array, choices),
-  };
-  const start = offset;
-  const words = take(Int32Array, joins * 4);
-  const numbers = new Float32Array(tokens * 21);
-  const source = new Float32Array(bytes, offset);
-  let cursor = 0;
-  for (let token = 0; token < tokens; token++) {
-    const tail = Math.round(source[cursor + 2] * 16);
-    if (!(tail >= 0 && tail <= 16) || cursor + 5 + tail > source.length) {
-      throw new Error("Invalid mechanics token path");
-    }
-    numbers.set(source.subarray(cursor, cursor + 5 + tail), token * 21);
-    cursor += 5 + tail;
-  }
-  if (cursor !== source.length) throw new Error("Invalid board-once input length");
-  inputs.token_numbers = numbers;
-  return sparseInputs(inputs, words, new Float32Array(bytes, start, words.length));
-}
-
-export function prepareInputs(inputs, schema, packed = false) {
-  if (packed) return binaryInputs(inputs);
-
-  const result = {};
-  for (const [name, { type }] of Object.entries(schema.inputs)) {
-    if (name === "action_joins") continue;
-    const View = type === "int32" ? Int32Array : Float32Array;
-    result[name] = View.from(inputs[name].flat(Infinity));
-  }
-  const batch = inputs.legal_mask.length;
-  const actions = inputs.legal_mask[0].length;
-  const entities = inputs.entity_mask[0].length;
-  const actors = inputs.actor_mask[0].length;
-  const sparse = [];
-  for (const [frame, rows] of inputs.action_joins.entries()) {
-    for (const [action, slots] of rows.entries()) {
-      for (const [entity, channels] of slots.entries()) {
-        for (const [channel, weight] of channels.entries()) {
-          if (weight) sparse.push(frame * actions + action, entity, channel, weight);
-        }
-      }
-    }
-  }
-  return sparseInputs({ ...result, batch, actions, entities, actors }, ...joinWords(sparse));
 }
 
 function dense(layer, input, tanh = false) {
@@ -670,17 +593,4 @@ export class TacticalTrainer {
     }
     return sum / examples.length;
   }
-}
-
-export function createArrayTacticalModel(weights, schema) {
-  const trainer = new TacticalTrainer(schema, weights);
-  return {
-    predict(raw, packed = false) {
-      const start = performance.now();
-      const inputs = prepareInputs(raw, schema, packed);
-      const ready = performance.now();
-      const { predictions } = trainer.forward(inputs);
-      return { predictions, inferenceMs: performance.now() - ready, encodingMs: ready - start };
-    },
-  };
 }

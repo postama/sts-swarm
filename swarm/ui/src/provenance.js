@@ -1,7 +1,7 @@
 import { strategicSchema } from "../../web/strategic_schema.mjs";
 import { tacticalSchema } from "../../web/tactical_schema.mjs";
 
-export const unavailable = "unavailable";
+const unavailable = "unavailable";
 
 function findSeriesTrainRuns(seriesId, experiments) {
   if (!seriesId || !Array.isArray(experiments)) return [];

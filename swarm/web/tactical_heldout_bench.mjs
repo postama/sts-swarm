@@ -4,10 +4,20 @@ import { parseArgs } from "node:util";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { sha256 } from "./blobs.mjs";
 import { campaignSchemaFor, decodeCampaignModel } from "./campaign_model.mjs";
-import { random } from "./tactical_trainer.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
 const wasmUrl = new URL("./rust_wasm/spire_wasm_bg.wasm", import.meta.url);
+
+
+function random(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) | 0;
+    let bits = Math.imul(state ^ (state >>> 15), state | 1);
+    bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
+    return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 async function evaluatePanel(seeds, models, options, workerCount) {
   const panel = new Array(seeds.length);

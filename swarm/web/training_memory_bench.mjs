@@ -9,7 +9,7 @@ import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience, readCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { withChrome } from "./chrome.mjs";
-import { frameInputs } from "./experience_inputs.mjs";
+import { frameInputs } from "./bench/frame_inputs.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 import { StrategicTrainer } from "./strategic_trainer.mjs";

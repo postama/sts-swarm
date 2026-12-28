@@ -1,7 +1,7 @@
 import { DAEMON_SCHEMA_VERSION, redactSecret } from "./config.mjs";
 import { BUDGET_CAVEATS } from "./controller_budget.mjs";
 
-export function deriveOverallState({ daemonState, browserState, observerStatus, error }) {
+function deriveOverallState({ daemonState, browserState, observerStatus, error }) {
   if (daemonState === "stopped") return "stopped";
   if (daemonState === "stopping") return "stopping";
   if (daemonState === "starting" || daemonState === "reconnecting") return "starting";

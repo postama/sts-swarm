@@ -53,11 +53,14 @@ jobs:
       - name: Install npm dependencies
         working-directory: swarm
         run: |
+          npm ci
           npm ci --prefix ui
           npm ci --prefix signaling
       - name: Run Node tests & UI build
         working-directory: swarm
         run: |
+          npm run knip
+          npm run knip:prod
           node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
           npm run build --prefix ui
 

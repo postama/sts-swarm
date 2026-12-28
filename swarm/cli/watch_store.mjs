@@ -3,18 +3,18 @@ import { chmod, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { dirname } from "node:path";
 import { SpireError } from "./config.mjs";
 
-export const WATCH_STORE_VERSION = 1;
-export const DEFAULT_WATCH_POLL_INTERVAL_MS = 1_000;
+const WATCH_STORE_VERSION = 1;
+const DEFAULT_WATCH_POLL_INTERVAL_MS = 1_000;
 export const MIN_WATCH_POLL_INTERVAL_MS = 250;
 export const MAX_WATCH_POLL_INTERVAL_MS = 60_000;
-export const DEFAULT_WATCH_TIMEOUT_MS = 300_000;
+const DEFAULT_WATCH_TIMEOUT_MS = 300_000;
 export const MIN_WATCH_TIMEOUT_MS = 1_000;
 export const MAX_WATCH_TIMEOUT_MS = 86_400_000;
-export const DEFAULT_WATCH_STALL_MS = 30_000;
-export const MAX_WATCH_POLL_TIMEOUT_MS = 10_000;
+const DEFAULT_WATCH_STALL_MS = 30_000;
+const MAX_WATCH_POLL_TIMEOUT_MS = 10_000;
 export const MAX_WATCH_LIST_LIMIT = 100;
 export const MAX_EVENT_LIST_LIMIT = 100;
-export const MAX_ACTIVE_WATCHES = 32;
+const MAX_ACTIVE_WATCHES = 32;
 
 const ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
 
@@ -69,11 +69,11 @@ export function validateEventId(raw) {
   return raw.trim();
 }
 
-export function generateWatchId(now = Date.now()) {
+function generateWatchId(now = Date.now()) {
   return `watch-${now}-${randomBytes(4).toString("hex")}`;
 }
 
-export function deriveFollowUpRequestId(watchId, eventId) {
+function deriveFollowUpRequestId(watchId, eventId) {
   const digest = createHash("sha256").update(`${watchId}:${eventId}`).digest("hex").slice(0, 24);
   return `followup-${digest}`;
 }
@@ -85,7 +85,7 @@ function canonicalStringify(value) {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(value[k])}`).join(",")}}`;
 }
 
-export function computeDecisionHash({ eventId, watchId, action, summary, recommendation, launchConfig }) {
+function computeDecisionHash({ eventId, watchId, action, summary, recommendation, launchConfig }) {
   return createHash("sha256")
     .update(canonicalStringify({
       eventId,
@@ -108,7 +108,7 @@ function sameScope(left, right) {
   );
 }
 
-export function isConnectedWatchState(response) {
+function isConnectedWatchState(response) {
   const connState = response?.connection?.state;
   return connState === "synced" ||
     connState === "connected_peers" ||

@@ -59,7 +59,7 @@ function regularizedIncompleteBeta(x, a, b) {
   return 1 - bt * betaContinuedFraction(1 - x, b, a) / b;
 }
 
-export function studentTCritical95(df) {
+function studentTCritical95(df) {
   if (!Number.isInteger(df) || df < 1) return null;
   const alpha = 0.05;
   let low = 0;
@@ -75,7 +75,7 @@ export function studentTCritical95(df) {
 
 const cleanZero = (value) => value === 0 ? 0 : value;
 
-export const pairedIntervalMethod = {
+const pairedIntervalMethod = {
   name: "paired_student_t",
   label: "Two-sided 95% paired Student-t confidence interval",
   confidenceLevel: 0.95,
@@ -149,7 +149,7 @@ export function pairEvaluations(a, b) {
   }).sort((x, y) => x.seed - y.seed);
 }
 
-export function pairedMetrics(pairs) {
+function pairedMetrics(pairs) {
   const totals = ["baseline", "comparison"].map((side) => summary(pairs.map((pair) => pair[side].result)));
   return [
     ["Mean floors cleared", (total) => total.meanFloors, ""],
@@ -162,7 +162,7 @@ export function pairedMetrics(pairs) {
   });
 }
 
-export function floorDistribution(pairs) {
+function floorDistribution(pairs) {
   const counts = new Map();
   for (const { delta } of pairs) counts.set(delta, (counts.get(delta) ?? 0) + 1);
   return [...counts].sort(([a], [b]) => a - b).map(([delta, count]) => ({ delta, count }));
@@ -170,7 +170,7 @@ export function floorDistribution(pairs) {
 
 const isCapped = (run) => Boolean(run.result.summary.truncated);
 
-export function summarizeFloorPairs(pairs) {
+function summarizeFloorPairs(pairs) {
   const n = pairs.length;
   let baselineSum = 0;
   let comparisonSum = 0;
