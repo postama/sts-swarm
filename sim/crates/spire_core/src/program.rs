@@ -18,10 +18,11 @@ use crate::eval::{
     resolve_target_id, Bindings, EvalHost, PlayContext,
 };
 use crate::events::{bind_deferred_context, bind_deferred_targets, resolve_deferred};
+#[cfg(test)]
+use crate::resolver::PreviewResult;
 use crate::resolver::{
     BlockedEffect, DefeatBonusOps, EnemyRecoveryTrace, Hits, HitsOptions, HpLossGuardOps,
-    LethalRevival, PreviewResult, Resolver, SelectedHitsOps, TraceEvent, TransitionResult,
-    VirtualAttackOps,
+    LethalRevival, Resolver, SelectedHitsOps, TraceEvent, TransitionResult, VirtualAttackOps,
 };
 use crate::state::State;
 use crate::types::{Actor, Outcome, ReactionContinuation, RuntimeRule};
@@ -560,6 +561,7 @@ pub fn run(
     Ok(finalize_execution(state, trace, signal, mode))
 }
 
+#[cfg(test)]
 pub fn preview(
     state: State,
     rule: &RuntimeRule,

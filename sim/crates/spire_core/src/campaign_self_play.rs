@@ -21,10 +21,12 @@ use crate::rollout::{campaign_case, CharacterSelection};
 use crate::run_features::prepare_run_frame;
 use crate::run_map::ActRegion;
 use crate::runner::{
-    replay_actions, run_campaign_loop, CampaignDriver, CampaignRunResult, RolloutDiagnostics,
-    RunStatus, RunnerConfig, StrategicFrame, DEFAULT_COMBAT_LIMIT, DEFAULT_DECISION_LIMIT,
+    run_campaign_loop, CampaignDriver, CampaignRunResult, RolloutDiagnostics, RunStatus,
+    RunnerConfig, StrategicFrame, DEFAULT_COMBAT_LIMIT, DEFAULT_DECISION_LIMIT,
 };
-use crate::search::{SearchConfig, SearchGuideOutput, DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
+use crate::search::{SearchConfig, SearchGuideOutput};
+#[cfg(test)]
+use crate::search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 use crate::tensor::{strategic_vocab, tactical_vocab};
 
 /// Configuration for [`play_campaign`].
@@ -41,8 +43,8 @@ pub struct CampaignConfig {
 }
 
 impl CampaignConfig {
-    /// Creates a default training campaign configuration for `seed`.
-    pub fn new(seed: i64) -> Self {
+    #[cfg(test)]
+    pub(crate) fn new(seed: i64) -> Self {
         Self {
             seed,
             character: CharacterSelection::All,
@@ -59,21 +61,21 @@ impl CampaignConfig {
 /// 15-field per-campaign summary matching `SpireSwarm.CampaignSelfPlay.summary/2`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CampaignSummary {
-    pub act_ii: u64,
-    pub act_iii: u64,
-    pub card_claims: u64,
-    pub card_skips: u64,
-    pub combat_deck_size: u64,
-    pub combat_hp: i64,
-    pub combat_wins: u64,
-    pub combats: u64,
-    pub count: u64,
-    pub decisions: u64,
-    pub hp: i64,
-    pub losses: u64,
-    pub total_floors: u64,
-    pub truncated: u64,
-    pub wins: u64,
+    pub(crate) act_ii: u64,
+    pub(crate) act_iii: u64,
+    pub(crate) card_claims: u64,
+    pub(crate) card_skips: u64,
+    pub(crate) combat_deck_size: u64,
+    pub(crate) combat_hp: i64,
+    pub(crate) combat_wins: u64,
+    pub(crate) combats: u64,
+    pub(crate) count: u64,
+    pub(crate) decisions: u64,
+    pub(crate) hp: i64,
+    pub(crate) losses: u64,
+    pub(crate) total_floors: u64,
+    pub(crate) truncated: u64,
+    pub(crate) wins: u64,
 }
 
 impl CampaignSummary {
@@ -102,10 +104,10 @@ impl CampaignSummary {
 /// Timing and volume metrics from a single campaign self-play run.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub struct CampaignTiming {
-    pub total_ms: f64,
-    pub strategic_decisions: usize,
-    pub tactical_decisions: usize,
-    pub completed_combats: usize,
+    pub(crate) total_ms: f64,
+    pub(crate) strategic_decisions: usize,
+    pub(crate) tactical_decisions: usize,
+    pub(crate) completed_combats: usize,
 }
 
 /// Complete output of [`play_campaign`].
@@ -245,27 +247,6 @@ pub fn play_campaign(
             completed_combats,
         },
     })
-}
-
-/// Replays recorded Strategic and Tactical action index lists for a seeded campaign
-/// (`SpireSwarm.CampaignSelfPlay.replay/4`).
-pub fn replay_campaign(
-    catalog: Arc<BoardGameCatalog>,
-    seed: i64,
-    character: CharacterSelection,
-    ascension: u8,
-    strategic_selected: Vec<usize>,
-    combat_selected_lists: Vec<Vec<usize>>,
-) -> Result<CampaignRunResult<(), ()>, String> {
-    let _ = StaticObservationCache::init_global(&catalog)?;
-    let case = campaign_case(catalog, seed, character, ascension)?;
-    replay_actions(
-        case.run,
-        strategic_selected,
-        combat_selected_lists,
-        DEFAULT_DECISION_LIMIT,
-        DEFAULT_COMBAT_LIMIT,
-    )
 }
 
 fn encode_episode_json(

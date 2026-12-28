@@ -1,34 +1,32 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use spire_core::ast::{
-    Effect, EffectTarget, HitTargets, Program, Quantity, Rule, StructTag, Target,
-};
-use spire_core::campaign_self_play::{
+use crate::ast::{Effect, EffectTarget, HitTargets, Program, Quantity, Rule, StructTag, Target};
+use crate::campaign_self_play::{
     default_potion_pool, play_campaign, summary_from_result, CampaignConfig,
 };
-use spire_core::catalog::{BoardGameCatalog, Catalog, EnemyMove, EnemyPattern, Relic};
-use spire_core::combat::{CombatOptions, DecisionWindow};
-use spire_core::events::{simple_trigger, EventType, Reactions};
-use spire_core::model_observation::{
+use crate::catalog::{BoardGameCatalog, Catalog, EnemyMove, EnemyPattern, Relic};
+use crate::combat::{CombatOptions, DecisionWindow};
+use crate::events::{simple_trigger, EventType, Reactions};
+use crate::model_observation::{
     engine_combat_action_with_cache, CombatActionRef, StaticObservationCache,
 };
-use spire_core::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
-use spire_core::policy::{PolicyMode, PolicySelection};
-use spire_core::position::{self, ActionPreview, FrameOptions, PositionFrame};
-use spire_core::rng::Rng;
-use spire_core::rollout::CharacterSelection;
-use spire_core::run::{BoardGameOptions, Run, RunAction};
-use spire_core::run_decks::Character;
-use spire_core::runner::{
+use crate::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
+use crate::policy::{PolicyMode, PolicySelection};
+use crate::position::{self, ActionPreview, FrameOptions, PositionFrame};
+use crate::rng::Rng;
+use crate::rollout::CharacterSelection;
+use crate::run::{BoardGameOptions, Run, RunAction};
+use crate::run_decks::Character;
+use crate::runner::{
     replay_actions, run_campaign_loop, CampaignDriver, RunnerConfig, StrategicFrame,
 };
-use spire_core::search::{self, SearchConfig, SearchGuideOutput};
-use spire_core::state::{State, Zones};
-use spire_core::subsystems::PotionInventoryOps;
-use spire_core::tensor::{strategic_vocab, tactical_vocab};
-use spire_core::trace::campaign_playback;
-use spire_core::types::{
+use crate::search::{self, SearchConfig, SearchGuideOutput};
+use crate::state::{State, Zones};
+use crate::subsystems::PotionInventoryOps;
+use crate::tensor::{strategic_vocab, tactical_vocab};
+use crate::trace::campaign_playback;
+use crate::types::{
     Actor, ActorRole, Combat, CombatAction, CombatPhase, PotionInventory, RuntimeRule,
 };
 

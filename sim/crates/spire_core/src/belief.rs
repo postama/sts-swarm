@@ -102,6 +102,7 @@ pub fn sample_prepared(
 }
 
 /// Prepares a root belief and samples a determinized `Combat` in one call.
+#[cfg(test)]
 pub fn sample(
     combat: &Combat,
     potion_pool: Option<&[Potion]>,

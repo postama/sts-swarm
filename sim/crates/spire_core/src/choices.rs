@@ -17,7 +17,9 @@ use crate::program::{
     after_result, bind_rule_context, bind_rule_targets, preview_transition, run, RuleHost,
     RunOptions,
 };
-use crate::resolver::{PreviewResult, TraceEvent, TransitionResult};
+#[cfg(test)]
+use crate::resolver::PreviewResult;
+use crate::resolver::{TraceEvent, TransitionResult};
 use crate::state::State;
 use crate::types::{
     ActorRole, ChoiceCandidate, ChooseEnemyTarget, CombatAction, Outcome, PendingChoice,
@@ -319,6 +321,7 @@ impl Choices {
         Ok((state, tr))
     }
 
+    #[cfg(test)]
     pub fn action_tag(state: &State) -> Option<&'static str> {
         let choice = state.pending_choice.as_ref()?;
         match &choice.spec {
@@ -422,34 +425,6 @@ impl Choices {
     ) -> Result<TransitionResult, String> {
         let res = Self::resume(state, selected, options, true, host)?;
         after_result(res, options, true, host)
-    }
-
-    pub fn preview(
-        state: State,
-        selected: &CombatAction,
-        options: RunOptions<'_>,
-        host: &dyn RuleHost,
-    ) -> Result<PreviewResult, String> {
-        match Self::preview_transition(state, selected, options, host)? {
-            TransitionResult::Ok { state, trace } => Ok(Self::result(state, trace)),
-            TransitionResult::Chance {
-                state,
-                trace,
-                blocked_effect,
-            } => Ok(PreviewResult::RequiresChance {
-                state,
-                trace,
-                blocked_effect,
-            }),
-        }
-    }
-
-    pub fn result(state: State, trace: Vec<TraceEvent>) -> PreviewResult {
-        if state.pending_choice.is_some() {
-            PreviewResult::RequiresChoice { state, trace }
-        } else {
-            PreviewResult::Resolved { state, trace }
-        }
     }
 
     fn resume(
@@ -986,8 +961,13 @@ fn resume_choose_cards(
     Ok((marker, prefix, result))
 }
 
+#[cfg(test)]
 pub fn result(state: State, trace: Vec<TraceEvent>) -> PreviewResult {
-    Choices::result(state, trace)
+    if state.pending_choice.is_some() {
+        PreviewResult::RequiresChoice { state, trace }
+    } else {
+        PreviewResult::Resolved { state, trace }
+    }
 }
 
 fn candidate_ids(candidates: &[ChoiceCandidate]) -> Vec<String> {

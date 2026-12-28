@@ -3,6 +3,8 @@
 //! matching Elixir `:spire` (`Power`, `PowerChange`, `TimedPower`, `ActivePower`,
 //! `PowerRestriction`, `Relic`, `DieControl`, `DieAbilityCopy`, `RunItemHandoff`).
 
+#[cfg(test)]
+use crate::events::simple_trigger;
 use std::collections::BTreeMap;
 
 use crate::ast::{
@@ -22,7 +24,7 @@ use crate::eval::{
     bind_condition_play, bind_quantity_play, bind_quantity_targets, eval_condition, eval_quantity,
     resolve_target_id, Bindings, CardTraits, EvalHost, PlayContext,
 };
-use crate::events::{simple_trigger, Event, EventType, Reactions};
+use crate::events::{Event, EventType, Reactions};
 use crate::program::{bind_rule_targets, HostRuleOutcome, RuleHost, RunOptions};
 use crate::resolver::{
     apply_hp_loss_cap, eval_hit_bonus, EnemyRecoveryTrace, LethalRevival, Resolver, TraceEvent,
@@ -1116,26 +1118,6 @@ impl PowerOps {
 pub struct PowerRestrictionOps;
 
 impl PowerRestrictionOps {
-    pub fn validate(rule: &crate::ast::PowerRestriction) -> Result<(), String> {
-        let valid_op = matches!(rule.op.as_str(), "block_card_play" | "card_play_budget");
-        let valid_counts = rule.spend > 0 && rule.minimum_to_play >= rule.spend;
-        let mut sorted_tags = rule.exempt_tags.clone();
-        sorted_tags.sort();
-        sorted_tags.dedup();
-        let valid_tags = sorted_tags == rule.exempt_tags
-            && rule
-                .exempt_tags
-                .iter()
-                .all(|t| crate::eval::CARD_TAGS.contains(&t.as_str()));
-        let valid_block = rule.op != "block_card_play"
-            || (rule.spend == 1 && rule.minimum_to_play == 1 && rule.exempt_tags.is_empty());
-        if valid_op && valid_counts && valid_tags && valid_block {
-            Ok(())
-        } else {
-            Err("invalid Power restriction".to_owned())
-        }
-    }
-
     pub fn is_budget(rule: Option<&crate::ast::PowerRestriction>) -> bool {
         matches!(rule, Some(r) if r.op == "card_play_budget")
     }
@@ -2282,6 +2264,7 @@ impl RunItemHandoffOps {
 }
 
 /// Helper to construct an owner-scoped die trigger matching `Spire.Relic.die_trigger/3`.
+#[cfg(test)]
 pub fn die_trigger(owner: Target, faces: &[i64], body: RuntimeRule) -> Result<Trigger, String> {
     if faces.is_empty() || !faces.iter().all(|f| (1..=6).contains(f)) {
         return Err("die trigger requires valid faces 1..=6".to_owned());

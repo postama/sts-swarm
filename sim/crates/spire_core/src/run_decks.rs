@@ -315,6 +315,7 @@ impl RunDecks {
     }
 
     /// Builds a separately seeded physical potion reward deck, omitting supplied owned copies.
+    #[cfg(test)]
     pub fn potion_deck(catalog: &BoardGameCatalog, seed: u64, owned: &[String]) -> Vec<Potion> {
         Self::try_potion_deck(catalog, seed, owned).expect("invalid potion deck supply or catalog")
     }
@@ -331,15 +332,6 @@ impl RunDecks {
         let shared = Self::shuffled_relic_deck(catalog, false, relic_seed, owned)?;
         let boss = Self::shuffled_relic_deck(catalog, true, boss_seed, owned)?;
         Ok((shared, boss, rng))
-    }
-
-    /// Derives `:shared` and `:boss` relic seeds via `next53` in order and returns both shuffled decks + updated `Rng`.
-    pub fn relic_decks(
-        catalog: &BoardGameCatalog,
-        seed: u64,
-        owned: &[String],
-    ) -> (Vec<Relic>, Vec<Relic>, Rng) {
-        Self::try_relic_decks(catalog, seed, owned).expect("invalid relic deck catalog")
     }
 
     /// Builds a single shuffled relic deck (`boss == false` -> `:shared`, `boss == true` -> `:boss`).

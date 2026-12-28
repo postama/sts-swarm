@@ -1,7 +1,9 @@
 //! Strategic full-run loop, combat handoffs, and causal reward-to-go labeling,
 //! matching `SpireML.Strategic.Runner` (`ml/portable/strategic/runner.ex`).
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+#[cfg(test)]
+use crate::position::FrameOptions;
+use std::collections::{BTreeSet, HashSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -19,7 +21,7 @@ use crate::model_observation::{
     RunItemActionRef, StaticObservationCache, TriggerMemo,
 };
 use crate::policy::{self, PolicyMode, PolicySelection};
-use crate::position::{self, ActionPreview, FrameOptions, PositionFrame, PositionOutcome};
+use crate::position::{self, ActionPreview, PositionFrame, PositionOutcome};
 use crate::rng::Rng;
 use crate::run::{Run, RunAction, RunPhase};
 use crate::run_event::EventPayment;
@@ -88,6 +90,7 @@ pub struct DecisionMix {
 pub struct StrategicFrame {
     pub observation: Value,
     pub actions: Vec<RunActionRef>,
+    #[cfg(test)]
     pub engine_actions: Vec<RunAction>,
     pub previews: Vec<RunConsequence>,
 }
@@ -103,7 +106,6 @@ pub struct StrategicDecisionRecord<S> {
     pub done: bool,
     pub step_progress: f64,
     pub step_win: f64,
-    pub value: [f64; 2],
 }
 
 /// Recorded Tactical decision inside a completed combat.
@@ -112,7 +114,6 @@ pub struct TacticalDecisionRecord<T> {
     pub frame: T,
     pub policy: Vec<f64>,
     pub selected: usize,
-    pub value: [f64; 2],
 }
 
 /// Summary and tactical decision records of one completed combat.
@@ -199,16 +200,17 @@ pub struct StrategicDecisionCounts {
 /// Compact rollout termination and decision-source diagnostics.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RolloutDiagnostics {
-    pub status: RunStatus,
-    pub run_phase: RunPhase,
-    pub combat_phase: Option<CombatPhase>,
-    pub tactical: TacticalDecisionCounts,
-    pub strategic: StrategicDecisionCounts,
+    pub(crate) status: RunStatus,
+    pub(crate) run_phase: RunPhase,
+    pub(crate) combat_phase: Option<CombatPhase>,
+    pub(crate) tactical: TacticalDecisionCounts,
+    pub(crate) strategic: StrategicDecisionCounts,
 }
 
 impl RolloutDiagnostics {
     /// Total runner steps accounted for across tactical, handoff, combat-finish, and strategic moves.
-    pub const fn total_steps(&self) -> u64 {
+    #[cfg(test)]
+    pub(crate) const fn total_steps(&self) -> u64 {
         self.tactical.search
             + self.tactical.forced
             + self.tactical.belief_fallback
@@ -223,7 +225,7 @@ impl RolloutDiagnostics {
     /// repeated public combat states, handoffs, forced moves, strategic decision
     /// counts, total and unfinished multi-action tactical choices (`search + belief_fallback`),
     /// and training-row count consistency with completed combats and completed runs.
-    pub fn matches_replay(&self, replay: &Self) -> bool {
+    pub(crate) fn matches_replay(&self, replay: &Self) -> bool {
         let completed_forced = replay.tactical.forced - replay.tactical.unfinished_forced;
         let completed_choices = (replay.tactical.search + replay.tactical.belief_fallback)
             - (replay.tactical.unfinished_search + replay.tactical.unfinished_belief_fallback);
@@ -295,16 +297,15 @@ pub struct CampaignRunResult<S, T> {
     pub steps: usize,
     pub won: bool,
     pub floors: usize,
-    pub course_floors: usize,
-    pub boss_clears: BTreeMap<ActRegion, bool>,
-    pub value: [f64; 2],
     pub strategic: Vec<StrategicDecisionRecord<S>>,
     pub capped_strategic: Option<Vec<usize>>,
     pub pending_combat: Option<Vec<usize>>,
     pub combats: Vec<CompletedCombat<T>>,
     pub decision_mix: DecisionMix,
     pub analytics: FinishedRunAnalytics,
+    #[cfg(test)]
     pub preview_fallbacks: usize,
+    #[cfg(test)]
     pub handoff_decisions: usize,
     pub diagnostics: RolloutDiagnostics,
 }
@@ -438,6 +439,7 @@ pub fn run_campaign_loop<D: CampaignDriver>(
 
 /// Replays recorded public Strategic and Tactical action indices through the exact same
 /// transitions as self-play (`SpireML.Strategic.Runner.replay_actions/5`).
+#[cfg(test)]
 pub fn replay_actions(
     run: Run,
     strategic_selected: Vec<usize>,
@@ -465,8 +467,10 @@ pub fn replay_actions(
     run_campaign_inner(run, Rng::new(0), Some(&mut noop), Some(replay), &config)
 }
 
+#[cfg(test)]
 struct NoopDriver;
 
+#[cfg(test)]
 impl CampaignDriver for NoopDriver {
     type StrategicRecord = ();
     type TacticalRecord = ();
@@ -621,6 +625,7 @@ fn run_campaign_inner<D: CampaignDriver>(
     let mut decision_mix = DecisionMix::default();
     let mut analytics = RunAnalytics::start(&run);
     let initial_relics = run.items.relic_history.clone();
+    #[cfg(test)]
     let mut preview_fallbacks = 0usize;
     let mut handoff_decisions = 0usize;
     let mut seen_combat_states: HashSet<CombatObsKey> = HashSet::new();
@@ -661,14 +666,12 @@ fn run_campaign_inner<D: CampaignDriver>(
                     .as_ref()
                     .ok_or_else(|| "combat phase missing active combat".to_owned())?;
                 let outcome = position::outcome(combat)?;
-                let value = [if outcome.won { 1.0 } else { 0.0 }, outcome.hp_fraction];
                 let rows = combat_decisions
                     .drain(..)
                     .map(|row| TacticalDecisionRecord {
                         frame: row.frame,
                         policy: row.policy,
                         selected: row.selected,
-                        value,
                     })
                     .collect();
                 combats.push(CompletedCombat {
@@ -798,7 +801,10 @@ fn run_campaign_inner<D: CampaignDriver>(
                         engine_combat_action_with_cache(combat, &frame.actions[selected], cache)?;
                     combat_steps += 1;
                     if fallback {
-                        preview_fallbacks += 1;
+                        #[cfg(test)]
+                        {
+                            preview_fallbacks += 1;
+                        }
                     }
                     RunAction::Combat(engine_act)
                 }
@@ -850,6 +856,7 @@ fn run_campaign_inner<D: CampaignDriver>(
                         let frame = StrategicFrame {
                             observation,
                             actions: actions.clone(),
+                            #[cfg(test)]
                             engine_actions,
                             previews,
                         };
@@ -941,11 +948,6 @@ fn run_campaign_inner<D: CampaignDriver>(
         None
     };
 
-    let boss_clears: BTreeMap<ActRegion, bool> = CAMPAIGN_ACTS
-        .iter()
-        .map(|&act| (act, bosses.contains(&act)))
-        .collect();
-
     let finished_analytics = analytics.finish_with(
         &run,
         &initial_relics,
@@ -991,16 +993,15 @@ fn run_campaign_inner<D: CampaignDriver>(
         steps,
         won,
         floors,
-        course_floors: total_course_floors,
-        boss_clears,
-        value,
         strategic,
         capped_strategic,
         pending_combat,
         combats,
         decision_mix,
         analytics: finished_analytics,
+        #[cfg(test)]
         preview_fallbacks,
+        #[cfg(test)]
         handoff_decisions,
         diagnostics,
     })
@@ -1048,14 +1049,6 @@ fn label_decisions<S>(
             course_floors,
         );
         let step_win = if done { win } else { 0.0 };
-        let value = [
-            progress(
-                floors.saturating_sub(decision.floors),
-                bosses.saturating_sub(decision.boss_clears),
-                course_floors,
-            ),
-            win,
-        ];
         next_floors = decision.floors;
         next_bosses = decision.boss_clears;
         rows.push(StrategicDecisionRecord {
@@ -1067,7 +1060,6 @@ fn label_decisions<S>(
             done,
             step_progress,
             step_win,
-            value,
         });
         done = false;
     }
@@ -1769,11 +1761,6 @@ fn run_action_ref_elixir_term(r: &RunActionRef) -> ElixirTerm {
     }
 }
 
-/// Convenience helper returning `FrameOptions::default()`.
-pub fn default_frame_options() -> FrameOptions {
-    FrameOptions::default()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1837,7 +1824,7 @@ mod tests {
         zones.discard.extend(zones.hand.drain(..3));
         c.state.put_zones(&c.player, zones.clone()).unwrap();
 
-        let raw = crate::mechanics::combat_observe(&c).unwrap();
+        let raw = crate::model_observation::observe_combat_with_cache(&c, cache).unwrap();
         let frame = position::frame_with_cache(&c, cache, FrameOptions::default()).unwrap();
         let prepared = prepare_position_frame(&frame).unwrap();
         let fast = prepare_combat_fast_frame(&c, &frame.actions, &frame.previews, cache).unwrap();
@@ -1876,7 +1863,10 @@ mod tests {
             }
             variant.state.put_zones(&c.player, variant_zones).unwrap();
             assert_ne!(variant.state, c.state);
-            assert_eq!(raw, crate::mechanics::combat_observe(&variant).unwrap());
+            assert_eq!(
+                raw,
+                crate::model_observation::observe_combat_with_cache(&variant, cache).unwrap()
+            );
             let other_frame =
                 position::frame_with_cache(&variant, cache, FrameOptions::default()).unwrap();
             assert_eq!(frame, other_frame);
@@ -1943,8 +1933,8 @@ mod tests {
             assert_eq!(combat.legal_actions().unwrap().len(), 3);
         }
         assert_eq!(
-            crate::mechanics::combat_observe(&choice).unwrap(),
-            crate::mechanics::combat_observe(&choice_permuted).unwrap()
+            crate::model_observation::observe_combat_with_cache(&choice, cache).unwrap(),
+            crate::model_observation::observe_combat_with_cache(&choice_permuted, cache).unwrap()
         );
         assert_eq!(
             position::frame_with_cache(&choice, cache, FrameOptions::default()).unwrap(),
@@ -1988,8 +1978,8 @@ mod tests {
             position::frame_with_cache(&other_hidden, cache, FrameOptions::default()).unwrap();
         assert_eq!(partial_frame, other_frame);
         assert_eq!(
-            crate::mechanics::combat_observe(&partial).unwrap(),
-            crate::mechanics::combat_observe(&other_hidden).unwrap()
+            crate::model_observation::observe_combat_with_cache(&partial, cache).unwrap(),
+            crate::model_observation::observe_combat_with_cache(&other_hidden, cache).unwrap()
         );
         assert!(other_frame.observation["cards"].get(&hidden_card).is_none());
         assert_eq!(

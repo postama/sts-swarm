@@ -5,6 +5,7 @@ use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
+#[cfg(test)]
 pub const STI2_MAGIC: u32 = 0x3249_5453; // "STI2" little-endian
 pub const TOKEN_NUMBER_WIDTH: usize = 21;
 pub const ENTITY_FIELD_WIDTH: usize = 28;
@@ -12,7 +13,6 @@ pub const ACTION_SCALAR_WIDTH: usize = 24;
 pub const ACTOR_DELTA_WIDTH: usize = 22;
 pub const MAX_ACTORS: usize = 8;
 pub const JOIN_CHANNELS: usize = 3;
-pub const PAD_TOKEN_ID: i32 = 0;
 pub const UNKNOWN_TOKEN_ID: i32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -70,14 +70,6 @@ pub struct FastPreparedEntity {
 }
 
 impl FastPreparedEntity {
-    pub fn new(fields: [f32; ENTITY_FIELD_WIDTH], tokens: Vec<EncodedToken>) -> Self {
-        Self {
-            fields,
-            tokens,
-            dedup_key: None,
-        }
-    }
-
     pub(crate) fn with_dedup_key(
         fields: [f32; ENTITY_FIELD_WIDTH],
         tokens: Vec<EncodedToken>,
@@ -94,7 +86,7 @@ impl FastPreparedEntity {
         &self.tokens
     }
 
-    /// Mutable access to tokens, invalidating any cached static `dedup_key`.
+    #[cfg(test)]
     pub fn tokens_mut(&mut self) -> &mut Vec<EncodedToken> {
         self.dedup_key = None;
         &mut self.tokens
@@ -170,11 +162,11 @@ impl Vocab {
         Self { map, vocab_size }
     }
 
-    pub fn lookup(&self, key: &str) -> i32 {
+    pub(crate) fn lookup(&self, key: &str) -> i32 {
         self.map.get(key).copied().unwrap_or(UNKNOWN_TOKEN_ID)
     }
 
-    pub fn encode_token(&self, spec: &TokenSpec) -> EncodedToken {
+    pub(crate) fn encode_token(&self, spec: &TokenSpec) -> EncodedToken {
         let tail = (spec.numbers[2] * 16.0).round().clamp(0.0, 16.0) as usize;
         let live = 5 + tail;
         let mut numbers = [0.0f32; TOKEN_NUMBER_WIDTH];
@@ -190,7 +182,7 @@ impl Vocab {
         }
     }
 
-    pub fn encode_tokens(&self, specs: &[TokenSpec]) -> Vec<EncodedToken> {
+    pub(crate) fn encode_tokens(&self, specs: &[TokenSpec]) -> Vec<EncodedToken> {
         specs.iter().map(|s| self.encode_token(s)).collect()
     }
 
@@ -198,18 +190,9 @@ impl Vocab {
         self.vocab_size
     }
 
-    pub fn len(&self) -> usize {
+    #[cfg(test)]
+    pub(crate) fn len(&self) -> usize {
         self.map.len()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.map.is_empty()
-    }
-
-    pub fn entries(&self) -> Vec<(&'static str, i32)> {
-        let mut items: Vec<(&'static str, i32)> = self.map.iter().map(|(&k, &v)| (k, v)).collect();
-        items.sort_by_key(|&(_, id)| id);
-        items
     }
 }
 
@@ -447,6 +430,7 @@ pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Sti2Batc
 
 /// Pack prepared frames into the flat little-endian `STI2` wire format matching
 /// `SpireSwarm.Tensor.pack/2` and `tactical_trainer.mjs` `binaryInputs()`.
+#[cfg(test)]
 pub fn pack_sti2(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Vec<u8>, String> {
     let b = prepare_batch(frames, vocab)?;
     let token_count = b.token_owners.len();
@@ -539,6 +523,7 @@ pub fn pack_sti2(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Vec<u8>, Str
 }
 
 /// Unpack `STI2` binary bytes into a `Sti2Batch`, matching `tactical_trainer.mjs` `binaryInputs()`.
+#[cfg(test)]
 pub fn unpack_sti2(bytes: &[u8]) -> Result<Sti2Batch, String> {
     if bytes.len() < 28 || bytes.len() % 4 != 0 {
         return Err("Invalid board-once inputs".to_string());

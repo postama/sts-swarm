@@ -4,10 +4,12 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use crate::tensor::{
-    prepare_batch, strategic_vocab, tactical_vocab, unpack_sti2, EncodedToken, FastPreparedFrame,
-    PreparedFrame, Sti2Batch, Vocab, ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH,
-    JOIN_CHANNELS, MAX_ACTORS, TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
+    prepare_batch, EncodedToken, FastPreparedFrame, PreparedFrame, Sti2Batch, Vocab,
+    ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, JOIN_CHANNELS, MAX_ACTORS,
+    TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
 };
+#[cfg(test)]
+use crate::tensor::{strategic_vocab, tactical_vocab, unpack_sti2};
 
 pub const STW2_MAGIC: u32 = 0x3257_5453; // "STW2" little-endian
 pub const SWC2_MAGIC: u32 = 0x3243_5753; // "SWC2" little-endian
@@ -30,7 +32,7 @@ pub struct ModelConfig {
     pub heads: usize,
     pub layers: usize,
     pub vocab_size: usize,
-    pub adam_step: u32,
+    pub(crate) adam_step: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -112,6 +114,7 @@ pub fn checked_expected_weight_count(
 
 /// Expected number of `f32` weight parameters for an architecture matching
 /// `modelWeights` in `swarm/web/tactical_schema.mjs` and `strategic_schema.mjs`.
+#[cfg(test)]
 pub fn expected_weight_count(width: usize, layers: usize, vocab_size: usize) -> usize {
     checked_expected_weight_count(width, layers, vocab_size)
         .expect("model architecture weight count overflow")
@@ -119,7 +122,7 @@ pub fn expected_weight_count(width: usize, layers: usize, vocab_size: usize) -> 
 
 impl Stw2Model {
     /// Parse an `STW2` binary model (28-byte header + weights + Adam 1st/2nd moments).
-    pub fn from_stw2_bytes(bytes: &[u8]) -> Result<Self, String> {
+    pub(crate) fn from_stw2_bytes(bytes: &[u8]) -> Result<Self, String> {
         if bytes.len() < STW2_HEADER_BYTES {
             return Err("Invalid browser model: too short".to_string());
         }
@@ -192,7 +195,7 @@ impl Stw2Model {
     }
 
     /// Construct a model directly from a `ModelConfig` and flat weight slice.
-    pub fn from_weights(config: ModelConfig, weights: &[f32]) -> Result<Self, String> {
+    pub(crate) fn from_weights(config: ModelConfig, weights: &[f32]) -> Result<Self, String> {
         let ModelConfig {
             width,
             heads,
@@ -296,7 +299,7 @@ impl Stw2Model {
     }
 
     /// Run Float32 inference on an unpacked `Sti2Batch`, returning one `Prediction` per frame.
-    pub fn predict_batch(&self, batch: &Sti2Batch) -> Vec<Prediction> {
+    pub(crate) fn predict_batch(&self, batch: &Sti2Batch) -> Vec<Prediction> {
         let pool = self.pool_mechanics(batch);
         let mut scratch = ForwardScratch::new();
         let mut predictions = Vec::with_capacity(batch.batch);
@@ -307,7 +310,7 @@ impl Stw2Model {
     }
 
     /// Fallible Float32 batch inference validating that all predictions are finite.
-    pub fn try_predict_batch(&self, batch: &Sti2Batch) -> Result<Vec<Prediction>, String> {
+    pub(crate) fn try_predict_batch(&self, batch: &Sti2Batch) -> Result<Vec<Prediction>, String> {
         let predictions = self.predict_batch(batch);
         for (i, pred) in predictions.iter().enumerate() {
             if !pred.value[0].is_finite()
@@ -323,13 +326,14 @@ impl Stw2Model {
     }
 
     /// Run Float32 inference on a single `PreparedFrame`.
-    pub fn predict_frame(&self, frame: &PreparedFrame, vocab: &Vocab) -> Prediction {
+    #[cfg(test)]
+    pub(crate) fn predict_frame(&self, frame: &PreparedFrame, vocab: &Vocab) -> Prediction {
         self.try_predict_frame(frame, vocab)
             .expect("valid PreparedFrame")
     }
 
     /// Fallible version of `predict_frame`.
-    pub fn try_predict_frame(
+    pub(crate) fn try_predict_frame(
         &self,
         frame: &PreparedFrame,
         vocab: &Vocab,
@@ -343,7 +347,7 @@ impl Stw2Model {
     ///
     /// Produces bit-for-bit identical Float32 outputs to `try_predict_frame` on the equivalent
     /// `PreparedFrame`.
-    pub fn predict_fast_frame(
+    pub(crate) fn predict_fast_frame(
         &self,
         frame: &FastPreparedFrame,
         ctx: &mut FastInferenceContext,
@@ -653,7 +657,8 @@ impl Stw2Model {
     }
 
     /// Unpack `STI2` bytes and run Float32 batch inference.
-    pub fn predict_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
+    #[cfg(test)]
+    pub(crate) fn predict_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
         let batch = unpack_sti2(bytes)?;
         self.try_predict_batch(&batch)
     }
@@ -951,19 +956,23 @@ impl CampaignModel {
         })
     }
 
-    pub fn predict_tactical_frame(&self, frame: &PreparedFrame) -> Prediction {
+    #[cfg(test)]
+    pub(crate) fn predict_tactical_frame(&self, frame: &PreparedFrame) -> Prediction {
         self.tactical.predict_frame(frame, tactical_vocab())
     }
 
-    pub fn predict_strategic_frame(&self, frame: &PreparedFrame) -> Prediction {
+    #[cfg(test)]
+    pub(crate) fn predict_strategic_frame(&self, frame: &PreparedFrame) -> Prediction {
         self.strategic.predict_frame(frame, strategic_vocab())
     }
 
-    pub fn predict_tactical_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
+    #[cfg(test)]
+    pub(crate) fn predict_tactical_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
         self.tactical.predict_sti2(bytes)
     }
 
-    pub fn predict_strategic_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
+    #[cfg(test)]
+    pub(crate) fn predict_strategic_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
         self.strategic.predict_sti2(bytes)
     }
 }
@@ -984,7 +993,7 @@ impl Default for FastInferenceContext {
 }
 
 impl FastInferenceContext {
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             model_id: None,
             scratch: ForwardScratch::new(),

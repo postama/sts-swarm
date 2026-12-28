@@ -1,41 +1,8 @@
 //! Seeded uniform legal play and one-step public preview heuristic,
 //! matching `SpireML.Tactical.Baseline` (`ml/portable/tactical/baseline.ex`).
 
-use serde_json::Value;
-
 use crate::model_observation::CombatActionRef;
-use crate::position::{self, ActionPreview, PositionFrame};
-use crate::rng::Rng;
-use crate::types::Combat;
-
-/// Picks a uniformly random legal action from `combat`, advancing `rng`
-/// identically to `SpireML.Tactical.Baseline.random/2`.
-pub fn random_action(combat: &Combat, rng: &mut Rng) -> Result<CombatActionRef, String> {
-    let obs = position::observe(combat)?;
-    if obs.actions.is_empty() {
-        return Err("no legal combat actions available".to_owned());
-    }
-    let value = rng.random();
-    let idx = (value * (obs.actions.len() as f64)) as usize;
-    Ok(obs.actions[idx.min(obs.actions.len() - 1)].clone())
-}
-
-/// Frames `combat` and selects the greedy preview action (`SpireML.Tactical.Baseline.greedy/2`).
-pub fn greedy(combat: &Combat) -> Result<CombatActionRef, String> {
-    let frame = position::frame(combat)?;
-    greedy_action(&frame)
-}
-
-/// Selects the highest-scoring action from `frame` with first-wins tie-breaking,
-/// matching `SpireML.Tactical.Baseline.greedy_action/1`.
-pub fn greedy_action(frame: &PositionFrame) -> Result<CombatActionRef, String> {
-    let player = frame
-        .observation
-        .get("player")
-        .and_then(Value::as_str)
-        .ok_or_else(|| "position frame observation missing player".to_owned())?;
-    greedy_action_direct(player, &frame.actions, &frame.previews)
-}
+use crate::position::ActionPreview;
 
 /// Selects the highest-scoring action directly from `(player, actions, previews)`
 /// without requiring a materialized JSON observation.
@@ -61,16 +28,6 @@ pub fn greedy_action_direct(
         }
     }
     Ok(actions[best_idx].clone())
-}
-
-/// Computes the one-step heuristic score for each action in `frame`.
-pub fn action_scores(frame: &PositionFrame) -> Result<Vec<f64>, String> {
-    let player = frame
-        .observation
-        .get("player")
-        .and_then(Value::as_str)
-        .ok_or_else(|| "position frame observation missing player".to_owned())?;
-    action_scores_direct(player, &frame.actions, &frame.previews)
 }
 
 fn action_scores_direct(

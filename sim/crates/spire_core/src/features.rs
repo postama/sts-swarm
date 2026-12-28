@@ -26,7 +26,6 @@ use crate::types::{
     OrbBoard, OrbType, Stance, Status,
 };
 
-pub const FEATURES_VERSION: u32 = 3;
 const ORDERED_PATH_WIDTH: usize = 16;
 
 const ROLES: [&str; 6] = ["context", "player", "enemy", "card", "relic", "power"];
@@ -475,17 +474,6 @@ pub(crate) fn build_board(
     (entities, slots)
 }
 
-pub fn build_entity_fields(
-    role: &str,
-    zone: Option<&str>,
-    position: Option<usize>,
-    count: usize,
-    actor: Option<&Value>,
-) -> [f32; ENTITY_FIELD_WIDTH] {
-    let snap = actor.map(ActorResourceSnapshot::from_value);
-    build_entity_fields_inner(role, zone, position, count, snap.as_ref())
-}
-
 fn build_entity_fields_inner(
     role: &str,
     zone: Option<&str>,
@@ -629,15 +617,6 @@ impl PrewalkedEnemyMove {
     #[inline]
     pub fn can_reuse(&self, roles: &HashMap<String, String>) -> bool {
         self.before_idle.can_reuse(roles) && self.after_idle.can_reuse(roles)
-    }
-
-    pub fn idle_status_token(status: &str) -> TokenSpec {
-        let path = [PathSegment::Field("entity"), PathSegment::Field("intent")];
-        make_token("idle_status", &prefixed("enum/", status), &path, 2, 0.0)
-    }
-
-    pub fn idle_status_encoded(status: &str) -> EncodedToken {
-        tactical_vocab().encode_token(&Self::idle_status_token(status))
     }
 }
 

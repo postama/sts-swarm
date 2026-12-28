@@ -36,7 +36,6 @@ pub struct FinishedRunAnalytics {
 }
 
 impl FinishedRunAnalytics {
-    /// Serializes the finished analytics into a canonical `serde_json::Value`.
     pub fn to_json_value(&self) -> Value {
         json!({
             "campfire": self.campfire,
@@ -69,11 +68,6 @@ impl RunAnalytics {
             None => build_base_keys_from_cards(run.items.catalog.definitions.values()),
         };
         Self::start_with_base_keys(run, base_keys)
-    }
-
-    /// Initializes analytics with an explicit `BoardGameCatalog` for upgrade-to-base key mapping.
-    pub fn start_with_catalog(run: &Run, catalog: &BoardGameCatalog) -> Self {
-        Self::start_with_base_keys(run, build_base_keys(catalog))
     }
 
     fn start_with_base_keys(run: &Run, base_keys: BTreeMap<String, String>) -> Self {
@@ -121,11 +115,6 @@ impl RunAnalytics {
         }
     }
 
-    /// Finalizes analytics using the captured `initial_relics` and accumulated `mix`.
-    pub fn finish(&self, run: &Run) -> FinishedRunAnalytics {
-        self.finish_with(run, &self.initial_relics, self.mix)
-    }
-
     /// Finalizes analytics with explicit `initial_relics` and `mix`
     /// (`SpireML.Strategic.Analytics.finish/4`).
     pub fn finish_with(
@@ -151,11 +140,6 @@ impl RunAnalytics {
             relics,
             shops: [mix.shop_buys, mix.shop_removals],
         }
-    }
-
-    /// Convenience shortcut: finalizes using internal `initial_relics`/`mix` and converts to JSON.
-    pub fn to_json_value(&self, run: &Run) -> Value {
-        self.finish(run).to_json_value()
     }
 
     fn record_mix(&mut self, action: &RunAction) {

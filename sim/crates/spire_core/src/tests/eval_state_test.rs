@@ -1,23 +1,23 @@
 use std::collections::BTreeMap;
 
-use spire_core::ast::{
+use crate::ast::{
     CardFilter, CardRef, Condition, EnemySelection, Quantity, QuantityExpr, StructTag, Target,
 };
-use spire_core::catalog::{BoardGameCatalog, Catalog};
-use spire_core::eval::{
+use crate::catalog::{BoardGameCatalog, Catalog};
+use crate::eval::{
     bind_card_ref, bind_quantity_play, bind_quantity_targets, bind_target, defeated_ally,
     eval_card_filter, eval_card_filter_traits, eval_condition, eval_quantity,
     resolve_enemy_selection, Bindings, CardBonusContext, CardTraits, NoopEvalHost, PlayContext,
 };
-use spire_core::rng::Rng;
-use spire_core::state::{State, Zones};
-use spire_core::types::{
+use crate::rng::Rng;
+use crate::state::{State, Zones};
+use crate::types::{
     Actor, ActorRole, EnemyLayout, EnemyTrait, HpLossGuardEntry, OrbBoard, OrbType, Outcome,
     PotionInventory, Stance,
 };
 
 fn load_bg_catalog() -> BoardGameCatalog {
-    BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json")).unwrap()
+    BoardGameCatalog::from_json(include_str!("../../../../data/board_game_catalog.json")).unwrap()
 }
 
 fn q_res(unit: &str, target: Target, resource: &str) -> Quantity {

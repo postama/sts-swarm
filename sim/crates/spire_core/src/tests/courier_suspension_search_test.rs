@@ -1,19 +1,19 @@
 use std::sync::Arc;
 
-use spire_core::campaign_self_play::default_potion_pool;
-use spire_core::catalog::BoardGameCatalog;
-use spire_core::model_observation::{CombatActionRef, StaticObservationCache};
-use spire_core::policy::{PolicyMode, PolicySelection};
-use spire_core::position::{ActionPreview, FrameOptions, PositionFrame};
-use spire_core::rng::Rng;
-use spire_core::run::{BoardGameOptions, Run, RunAction, RunPhase};
-use spire_core::run_decks::Character;
-use spire_core::runner::{
+use crate::campaign_self_play::default_potion_pool;
+use crate::catalog::BoardGameCatalog;
+use crate::model_observation::{CombatActionRef, StaticObservationCache};
+use crate::policy::{PolicyMode, PolicySelection};
+use crate::position::{ActionPreview, FrameOptions, PositionFrame};
+use crate::rng::Rng;
+use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+use crate::run_decks::Character;
+use crate::runner::{
     replay_actions, run_campaign_loop, CampaignDriver, RunStatus, RunnerConfig, StrategicFrame,
 };
-use spire_core::search::{SearchConfig, SearchGuideOutput};
-use spire_core::subsystems::PotionInventoryOps;
-use spire_core::types::{Combat, PotionInventory};
+use crate::search::{SearchConfig, SearchGuideOutput};
+use crate::subsystems::PotionInventoryOps;
+use crate::types::{Combat, PotionInventory};
 
 fn load_catalog() -> Arc<BoardGameCatalog> {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

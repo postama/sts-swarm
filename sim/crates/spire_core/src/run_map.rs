@@ -1,15 +1,14 @@
 //! Immutable room topology and public projection for a single Act
 //! (`Spire.RunMap` + `Spire.Content.BoardGame.Maps`).
 
+#[cfg(test)]
+use crate::catalog::{RunMap as CatalogRunMap, RunMapRoom as CatalogRunMapRoom};
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::catalog::{
-    BoardGameCatalog, MapLayout, MapTokenPools, RunMap as CatalogRunMap,
-    RunMapRoom as CatalogRunMapRoom,
-};
+use crate::catalog::{BoardGameCatalog, MapLayout, MapTokenPools};
 use crate::rng::Rng;
 
 /// Back color of a hidden map token (`:dark` | `:light`).
@@ -21,13 +20,7 @@ pub enum TokenColor {
 }
 
 impl TokenColor {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Dark => "dark",
-            Self::Light => "light",
-        }
-    }
-
+    #[cfg(test)]
     pub fn from_str(s: &str) -> Result<Self, String> {
         match s {
             "dark" => Ok(Self::Dark),
@@ -101,16 +94,6 @@ impl ActRegion {
         }
     }
 
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "exordium" => Ok(Self::Exordium),
-            "city" => Ok(Self::City),
-            "beyond" => Ok(Self::Beyond),
-            "ending" => Ok(Self::Ending),
-            other => Err(format!("unknown act region: {other}")),
-        }
-    }
-
     pub const fn next(self) -> Option<Self> {
         match self {
             Self::Exordium => Some(Self::City),
@@ -133,6 +116,7 @@ pub struct RunMapRoom {
 }
 
 impl RunMapRoom {
+    #[cfg(test)]
     pub fn from_catalog_room(room: &CatalogRunMapRoom) -> Result<Self, String> {
         let token_back = match &room.token_back {
             Some(s) => Some(TokenColor::from_str(s)?),
@@ -220,6 +204,7 @@ impl RunMap {
     }
 
     /// Converts a printed `MapLayout` (no unresolved `"dark"` / `"light"` token slots) into a `RunMap`.
+    #[cfg(test)]
     pub fn from_layout(layout: &MapLayout) -> Result<Self, String> {
         let mut rooms = Vec::with_capacity(layout.rooms.len());
         for entry in &layout.rooms {
@@ -247,6 +232,7 @@ impl RunMap {
     }
 
     /// Converts an exported catalog `RunMap` (such as an ending layout) into `RunMap`.
+    #[cfg(test)]
     pub fn from_catalog_map(map: &CatalogRunMap) -> Result<Self, String> {
         let mut rooms = Vec::with_capacity(map.rooms.len());
         for room in map.rooms.values() {

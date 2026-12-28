@@ -4,6 +4,8 @@
 //! `CardRetention`, `CardMove`, `CardAbilities`, `CardHistory`, `CardCopy`, `CardReplay`,
 //! `HistoryCopy`, `Autoplay`, `CardAttachment`, `CardSupply`, `CardEconomy`, `FinishCard`).
 
+#[cfg(test)]
+use crate::resolver::PreviewResult;
 use std::collections::BTreeSet;
 
 use crate::ast::{
@@ -24,7 +26,7 @@ use crate::program::{
     append_completion, bind_quantity_counts, bind_rule_context, bind_rule_targets,
     preview_transition, run, HostRuleOutcome, RuleHost, RunOptions,
 };
-use crate::resolver::{BlockedEffect, PreviewResult, Resolver, TraceEvent, TransitionResult};
+use crate::resolver::{BlockedEffect, Resolver, TraceEvent, TransitionResult};
 use crate::state::{State, Zones};
 use crate::types::{
     Action, ActorRole, AttachmentPhase, CardAttachmentEntry, CardCompletion, CardCopyEntry,
@@ -1169,27 +1171,6 @@ impl CardPlayOps {
         trace.extend(body_trace);
         trace.push(cleanup);
         Ok((state, trace))
-    }
-
-    pub fn preview(
-        state: State,
-        catalog: &Catalog,
-        player: &str,
-        action: &Action,
-        host: &dyn RuleHost,
-    ) -> Result<PreviewResult, String> {
-        match Self::preview_transition(state, catalog, player, action, host)? {
-            TransitionResult::Ok { state, trace } => Ok(crate::choices::result(state, trace)),
-            TransitionResult::Chance {
-                state,
-                trace,
-                blocked_effect,
-            } => Ok(PreviewResult::RequiresChance {
-                state,
-                trace,
-                blocked_effect,
-            }),
-        }
     }
 
     pub fn preview_transition(

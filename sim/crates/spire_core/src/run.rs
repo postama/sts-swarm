@@ -8,11 +8,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use crate::ast::{Effect, EffectTarget, Quantity, Rule, Target};
 use crate::card_play::{CardAbilitiesOps, CardSupplyOps};
-use crate::catalog::{BoardGameCatalog, Card, Catalog, EnemyDefinition, RunEventOption};
+#[cfg(test)]
+use crate::catalog::Card;
+use crate::catalog::{BoardGameCatalog, Catalog, EnemyDefinition, RunEventOption};
 use crate::combat::CombatTransition;
 use crate::enemies::EnemyPoolOps;
 use crate::merchant::{Merchant, ShopAction, ShopSource};
@@ -21,14 +23,17 @@ use crate::rng::Rng;
 use crate::run_decks::{Character, DealOptions, RunDecks};
 use crate::run_encounter_deck::{EncounterCategory, RunEncounterDeck};
 use crate::run_event::{EncounterCategoryShort, EventAction, EventAdvance, RunEventState};
-use crate::run_items::{RunEncounter, RunItemAction, RunItems, RunItemsOptions, RunQueueItem};
+#[cfg(test)]
+use crate::run_items::RunItemsOptions;
+use crate::run_items::{RunEncounter, RunItemAction, RunItems, RunQueueItem};
 use crate::run_map::{ActRegion, RoomKind, RunMap};
 use crate::run_rewards::{RewardAction, RewardClaim, RewardKind, RunRewards};
+#[cfg(test)]
 use crate::state::State;
 use crate::subsystems::PotionInventoryOps;
-use crate::types::{
-    Actor, ActorRole, Combat, CombatAction, CombatPhase, OrbBoard, PotionInventory,
-};
+#[cfg(test)]
+use crate::types::Actor;
+use crate::types::{ActorRole, Combat, CombatAction, CombatPhase, OrbBoard, PotionInventory};
 
 /// Run lifecycle phase (`Spire.Run` `@phases`, all 13 phases).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -50,22 +55,6 @@ pub enum RunPhase {
 }
 
 impl RunPhase {
-    pub const ALL: [Self; 13] = [
-        Self::Entry,
-        Self::Encounter,
-        Self::Room,
-        Self::Travel,
-        Self::BossDefeated,
-        Self::Combat,
-        Self::Lost,
-        Self::Won,
-        Self::EventEntry,
-        Self::Event,
-        Self::EventCombat,
-        Self::OpeningStart,
-        Self::OpeningChoice,
-    ];
-
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Entry => "entry",
@@ -81,25 +70,6 @@ impl RunPhase {
             Self::EventCombat => "event_combat",
             Self::OpeningStart => "opening_start",
             Self::OpeningChoice => "opening_choice",
-        }
-    }
-
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "entry" => Ok(Self::Entry),
-            "encounter" => Ok(Self::Encounter),
-            "room" => Ok(Self::Room),
-            "travel" => Ok(Self::Travel),
-            "boss_defeated" => Ok(Self::BossDefeated),
-            "combat" => Ok(Self::Combat),
-            "lost" => Ok(Self::Lost),
-            "won" => Ok(Self::Won),
-            "event_entry" => Ok(Self::EventEntry),
-            "event" => Ok(Self::Event),
-            "event_combat" => Ok(Self::EventCombat),
-            "opening_start" => Ok(Self::OpeningStart),
-            "opening_choice" => Ok(Self::OpeningChoice),
-            other => Err(format!("unknown run phase: {other}")),
         }
     }
 }
@@ -123,15 +93,6 @@ impl ActKey {
             Self::Emerald => "emerald",
         }
     }
-
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "ruby" => Ok(Self::Ruby),
-            "sapphire" => Ok(Self::Sapphire),
-            "emerald" => Ok(Self::Emerald),
-            other => Err(format!("unknown act key: {other}")),
-        }
-    }
 }
 
 /// Active encounter provenance tracked across combat start and finish.
@@ -146,16 +107,6 @@ pub enum ActiveEncounterKind {
 }
 
 impl ActiveEncounterKind {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::First => "first",
-            Self::Combat => "combat",
-            Self::Elite => "elite",
-            Self::Boss => "boss",
-            Self::Event => "event",
-        }
-    }
-
     pub fn from_str(s: &str) -> Result<Self, String> {
         match s {
             "first" => Ok(Self::First),
@@ -310,12 +261,6 @@ impl PartialEq for Run {
 }
 
 impl Run {
-    /// Attaches a `BoardGameCatalog` to a decoded `Run` so catalog-dependent transitions work.
-    pub fn attach_catalog(mut self, catalog: Arc<BoardGameCatalog>) -> Self {
-        self.catalog = Some(catalog);
-        self
-    }
-
     fn require_catalog(&self) -> Result<&BoardGameCatalog, String> {
         self.catalog
             .as_deref()
@@ -332,6 +277,7 @@ impl Run {
 
     /// Builds starter `RunItems` (starter deck cards, player HP/orb board, potion slots) for `character`.
     #[inline(never)]
+    #[cfg(test)]
     pub fn starter_items(
         catalog: &BoardGameCatalog,
         character: Character,
@@ -452,6 +398,7 @@ impl Run {
     }
 
     /// Convenience seeded constructor that generates `starter_items` and Act I–III `maps` from `seed`.
+    #[cfg(test)]
     pub fn board_game_seeded(
         catalog: Arc<BoardGameCatalog>,
         character: Character,
@@ -868,60 +815,6 @@ impl Run {
             updated.phase = RunPhase::Lost;
         }
         Ok(updated)
-    }
-
-    /// Previews one legal `RunAction`, returning public observation & boundary metadata
-    /// (`Spire.Run.preview/2`).
-    #[inline(never)]
-    pub fn preview(&self, action: &RunAction) -> Result<Value, String> {
-        match self.clone().preview_transition(action)? {
-            RunTransition::Combat { transition } => {
-                let mut map = Map::new();
-                map.insert("scope".to_owned(), json!("combat"));
-                let combat = match *transition {
-                    CombatTransition::Resolved { combat, .. } => combat,
-                    CombatTransition::RequiresChoice { combat, .. } => {
-                        map.insert("status".to_owned(), json!("requires_choice"));
-                        combat
-                    }
-                    CombatTransition::RequiresRunChoice { combat, .. } => {
-                        map.insert("status".to_owned(), json!("requires_run_choice"));
-                        combat
-                    }
-                    CombatTransition::RequiresChance {
-                        combat,
-                        blocked_effect,
-                        ..
-                    } => {
-                        map.insert("status".to_owned(), json!("requires_chance"));
-                        map.insert(
-                            "blocked_effect".to_owned(),
-                            serde_json::to_value(&blocked_effect)
-                                .map_err(|e| format!("serialize blocked_effect: {e}"))?,
-                        );
-                        combat
-                    }
-                };
-                map.insert("observation".to_owned(), Self::observe_combat(&combat)?);
-                Ok(Value::Object(map))
-            }
-            RunTransition::RunResolved { run, trace } => Ok(json!({
-                "scope": "run",
-                "trace": trace,
-                "observation": run.observe()?,
-            })),
-            RunTransition::RunBlocked {
-                run,
-                boundary,
-                trace,
-            } => Ok(json!({
-                "scope": "run",
-                "status": "requires_resolution",
-                "trace": trace,
-                "blocked_effect": { "op": boundary },
-                "observation": run.observe()?,
-            })),
-        }
     }
 
     /// Previews one legal `RunAction` up to its private transition boundary
@@ -1966,13 +1859,10 @@ impl Run {
         }
     }
 
-    /// Public player-visible observation matching `Spire.Run.observe/1`.
-    #[inline(never)]
-    pub fn observe(&self) -> Result<Value, String> {
+    pub(crate) fn observe_for_model(&self) -> Result<Value, String> {
         let visible_map = self.current_map()?.observe();
         let current_room = self.current_room()?;
         let boss = self.observe_boss(&visible_map)?;
-        let combat = self.combat.as_ref().map(Self::observe_combat).transpose()?;
         let shop = self
             .shop
             .as_ref()
@@ -1987,33 +1877,14 @@ impl Run {
             .as_ref()
             .map(|o| o.observe(&self.items, self.character))
             .transpose()?;
-
-        let legal_actions: Vec<Value> = self
-            .legal_actions()?
-            .iter()
-            .map(observe_run_action)
-            .collect::<Result<Vec<_>, _>>()?;
-
         Ok(json!({
-            "region": self.region.as_str(),
-            "character": self.character.map(Character::as_str),
-            "floor": self.floor,
-            "ascension": self.ascension,
-            "bosses_defeated": self.bosses_defeated,
+            "region": self.region.as_str(), "character": self.character.map(Character::as_str),
+            "floor": self.floor, "ascension": self.ascension, "bosses_defeated": self.bosses_defeated,
             "act_keys": self.act_keys.iter().map(|k| k.as_str()).collect::<Vec<_>>(),
-            "act_four_unlocked": self.act_four_unlocked,
-            "position": self.position,
-            "room": current_room.map(RoomKind::as_str),
-            "map": visible_map,
-            "boss": boss,
-            "phase": self.phase.as_str(),
-            "items": self.items.observe()?,
-            "rewards": self.rewards.observe(Some(&self.items))?,
-            "combat": combat,
-            "shop": shop,
-            "event": event,
-            "opening": opening,
-            "legal_actions": legal_actions,
+            "act_four_unlocked": self.act_four_unlocked, "position": self.position,
+            "room": current_room.map(RoomKind::as_str), "map": visible_map, "boss": boss,
+            "phase": self.phase.as_str(), "items": self.items.observe_for_model()?,
+            "rewards": self.rewards.observe(Some(&self.items))?, "shop": shop, "event": event, "opening": opening,
         }))
     }
 
@@ -2078,18 +1949,6 @@ impl Run {
             "members": members,
         }))
     }
-
-    /// Public combat observation matching `Spire.Combat.observe/1`.
-    #[inline(never)]
-    pub fn observe_combat(combat: &Combat) -> Result<Value, String> {
-        crate::mechanics::combat_observe(combat)
-    }
-
-    /// Public combat-state observation matching `Spire.State.observe/1`.
-    #[inline(never)]
-    pub fn observe_state(state: &State) -> Result<Value, String> {
-        crate::mechanics::state_observe(state)
-    }
 }
 
 fn resource_changes(before: &RunItems, after: &RunItems) -> Result<Vec<RunTraceEvent>, String> {
@@ -2117,11 +1976,6 @@ fn resource_changes(before: &RunItems, after: &RunItems) -> Result<Vec<RunTraceE
 
 fn literal_q(unit: &str, value: i64) -> Value {
     crate::mechanics::literal_q(unit, value)
-}
-
-fn observe_run_action(action: &RunAction) -> Result<Value, String> {
-    let encoded = crate::codec::encode_run_action(action)?;
-    serde_json::from_str(&encoded).map_err(|e| format!("parse encoded run action: {e}"))
 }
 
 pub(crate) fn validate_run_items(items: &RunItems) -> Result<(), String> {
@@ -2784,10 +2638,9 @@ mod tests {
     }
 
     #[test]
-    fn preview_and_observe_cover_boundaries_and_combat() {
-        let cat = bg_catalog();
+    fn model_observation_and_preview_transition_cover_boundaries_and_combat() {
         let run = Run::board_game_seeded(
-            cat,
+            bg_catalog(),
             Character::Ironclad,
             BoardGameOptions {
                 seed: 11,
@@ -2796,27 +2649,31 @@ mod tests {
             },
         )
         .unwrap();
-
-        let obs = run.observe().unwrap();
+        let obs = crate::model_observation::observe_run(&run).unwrap();
         assert_eq!(obs["phase"], "entry");
         assert_eq!(obs["region"], "exordium");
         assert!(obs["boss"].is_object());
-        assert!(obs["legal_actions"].as_array().unwrap().len() == 1);
-
-        let enter_action = run.legal_actions().unwrap().into_iter().next().unwrap();
-        let p = run.preview(&enter_action).unwrap();
-        assert_eq!(p["scope"], "run");
-        assert!(p["status"].is_null());
-        assert_eq!(p["observation"]["phase"], "encounter");
-
-        let run = run.step(&enter_action).unwrap();
-        let p_combat = run.preview(&RunAction::BeginCombat).unwrap();
-        assert_eq!(p_combat["scope"], "run");
-        assert_eq!(p_combat["status"], "requires_resolution");
-        assert_eq!(p_combat["blocked_effect"]["op"], "encounter_setup");
-
+        let legal = run.legal_actions().unwrap();
+        assert_eq!(legal.len(), 1);
+        let enter = legal.into_iter().next().unwrap();
+        let run = match run.clone().preview_transition(&enter).unwrap() {
+            RunTransition::RunResolved { run, .. } => run,
+            other => panic!("unexpected transition: {other:?}"),
+        };
+        assert_eq!(
+            crate::model_observation::observe_run(&run).unwrap()["phase"],
+            "encounter"
+        );
+        match run
+            .clone()
+            .preview_transition(&RunAction::BeginCombat)
+            .unwrap()
+        {
+            RunTransition::RunBlocked { boundary, .. } => assert_eq!(boundary, "encounter_setup"),
+            other => panic!("unexpected transition: {other:?}"),
+        }
         let run = run.step(&RunAction::BeginCombat).unwrap();
-        let obs_c = run.observe().unwrap();
+        let obs_c = crate::model_observation::observe_run(&run).unwrap();
         assert_eq!(obs_c["phase"], "combat");
         assert!(obs_c["combat"].is_object());
     }

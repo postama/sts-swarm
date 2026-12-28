@@ -34,22 +34,7 @@ pub enum EncounterCategoryShort {
     Elite,
 }
 
-impl EncounterCategoryShort {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Combat => "combat",
-            Self::Elite => "elite",
-        }
-    }
-
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "combat" => Ok(Self::Combat),
-            "elite" => Ok(Self::Elite),
-            other => Err(format!("unknown short encounter category: {other}")),
-        }
-    }
-}
+impl EncounterCategoryShort {}
 
 /// Legal choice produced by `RunEventState::actions` (maps to `RunAction::Event`).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -94,6 +79,7 @@ pub struct RunEventState {
 
 impl RunEventState {
     /// Constructs a synthetic single-option Event script (matching `RunEvent.script/2`).
+    #[cfg(test)]
     pub fn script(key: impl Into<String>, effects: Vec<RunEventRule>) -> Self {
         let option = RunEventOption {
             struct_tag: StructTag::default(),
@@ -282,6 +268,7 @@ impl RunEventState {
 
     /// Executes queued Event rules until waiting on `RunItems`/next stage or done (`RunEvent.advance/3`).
     #[inline(never)]
+    #[cfg(test)]
     pub fn advance(self, items: RunItems, rng: Rng) -> Result<EventAdvance, String> {
         self.advance_with_catalog(items, rng, None)
     }
