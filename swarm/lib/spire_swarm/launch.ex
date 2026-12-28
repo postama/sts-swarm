@@ -157,6 +157,194 @@ defmodule SpireSwarm.Launch do
          }
        }}
 
+  def learned_models(experiments) do
+    experiments
+    |> Enum.flat_map(fn run ->
+      m = run["manifest"] || %{}
+      t = run["training"] || %{}
+
+      if m["phase"] == "train" and is_binary(t["model_revision"]) do
+        [
+          %{
+            "digest" => t["model_revision"],
+            "step" => t["optimizer_steps"] || 0,
+            "strategicStep" => t["strategic_optimizer_steps"] || 0,
+            "series" => m["series_id"],
+            "round" => m["round"],
+            "width" => m["width"],
+            "layers" => m["layers"],
+            "heads" => m["heads"]
+          }
+        ]
+      else
+        []
+      end
+    end)
+    |> Enum.uniq_by(& &1["digest"])
+    |> Enum.sort_by(fn model -> {model["series"], model["round"]} end, :desc)
+  end
+
+  def resolve_launch_proposal(opts) do
+    raw = opts["config"] || %{}
+    experiments = opts["experiments"] || []
+
+    {config, invalid} =
+      if not Map.has_key?(raw, "launch_mode") and not Map.has_key?(raw, "start_seed") do
+        case validate_cli_launch_config(raw) do
+          {:ok, _normalized, manifest} -> {manifest, nil}
+          {:error, error} -> {nil, error}
+        end
+      else
+        {raw, nil}
+      end
+
+    if invalid do
+      {:error, invalid}
+    else
+      do_resolve_launch(config, opts, experiments)
+    end
+  end
+
+  defp do_resolve_launch(config, opts, experiments) do
+    mode = config["launch_mode"] || if(config["starting"] == "fresh", do: "fresh", else: "resume")
+
+    settings =
+      Map.merge(
+        %{
+          "ascension" => 0,
+          "learning_rate" => 0.003,
+          "eval_runs" => 8,
+          "eval_start_seed" => 1_000_000,
+          "character" => "all",
+          "strategic_replay_rounds" => 1,
+          "tactical_replay_rounds" => 3,
+          "workload" => "campaign_self_play",
+          "chunk_size" => 1
+        },
+        config
+      )
+
+    settings =
+      if is_binary(settings["label"]),
+        do: Map.update!(settings, "label", &String.trim/1),
+        else: settings
+
+    revisions = opts["revisions"] || learned_models(experiments)
+
+    target =
+      cond do
+        mode == "fresh" ->
+          nil
+
+        config["starting"] == "latest" ->
+          List.first(revisions)
+
+        true ->
+          Enum.find(
+            revisions,
+            &(&1["digest"] == (config["parent_model_revision"] || config["starting"]))
+          )
+      end
+
+    architecture =
+      if mode == "fresh" do
+        %{
+          "width" => config["width"] || 16,
+          "heads" => config["heads"] || 2,
+          "layers" => config["layers"] || 1
+        }
+      else
+        if target, do: Map.take(target, ["width", "heads", "layers"]), else: %{}
+      end
+
+    cond do
+      mode not in ["fresh", "resume"] ->
+        {:error,
+         launch_error(
+           "launch-mode",
+           "Choose either fresh weights or a checkpoint to resume.",
+           nil
+         )}
+
+      mode == "resume" and opts["requireConcreteCheckpoint"] == true and
+          config["starting"] == "latest" ->
+        {:error,
+         launch_error(
+           "starting",
+           "Resumed launch requires a concrete 64-hex checkpoint revision; 'latest' is only allowed in preview.",
+           "CONCRETE_CHECKPOINT_REQUIRED"
+         )}
+
+      mode == "resume" and is_nil(target) ->
+        {:error, launch_error("starting", "Choose a learned revision.", "CHECKPOINT_UNAVAILABLE")}
+
+      mode == "resume" and opts["strictResumeArchitecture"] == true and
+          Enum.any?(
+            ["width", "layers", "heads"],
+            &(config[&1] != nil and config[&1] != target[&1])
+          ) ->
+        {:error,
+         launch_error(
+           "architecture",
+           "Resumed launch architecture must match the checkpoint.",
+           "ARCHITECTURE_MISMATCH"
+         )}
+
+      true ->
+        provenance =
+          if mode == "fresh",
+            do: %{
+              "launch_mode" => "fresh",
+              "optimizer_state" => "fresh",
+              "init_seed" => config["init_seed"]
+            },
+            else: %{
+              "launch_mode" => "resume",
+              "optimizer_state" => "restored",
+              "parent_model_revision" => target["digest"]
+            }
+
+        resolved = Map.merge(Map.merge(settings, architecture), provenance)
+
+        case launch_issue(resolved, experiments) do
+          nil ->
+            rounds = settings["rounds"]
+
+            workload = %{
+              "training" => rounds * settings["chunk_count"],
+              "heldOut" => rounds * settings["eval_runs"],
+              "total" => rounds * (settings["chunk_count"] + settings["eval_runs"])
+            }
+
+            coverage = held_out_seed_coverage(resolved, experiments)
+
+            {:ok,
+             %{
+               launchMode: mode,
+               rounds: rounds,
+               settings: settings,
+               architecture: architecture,
+               provenance: provenance,
+               target: target,
+               checkpointSource:
+                 if(mode == "fresh",
+                   do: "fresh",
+                   else: if(config["starting"] == "latest", do: "latest", else: "explicit")
+                 ),
+               requestedStarting: config["starting"],
+               workload: workload,
+               seedCoverage: coverage
+             }}
+
+          {field, message} ->
+            {:error, launch_error(field, message, nil)}
+        end
+    end
+  end
+
+  defp launch_error(field, message, code),
+    do: %{"field" => field, "message" => message, "code" => code}
+
   def collect_ancestor_training_ranges(parent_revision, experiments) when is_list(experiments) do
     if parent_revision in [nil, ""] do
       %{ranges: [], complete: true, missing: []}
@@ -350,7 +538,7 @@ defmodule SpireSwarm.Launch do
           (not is_integer(config["init_seed"]) or config["init_seed"] < 0) ->
         {"init-seed", "Enter a non-negative whole number for the initialization seed."}
 
-      config["launch_mode"] == "resume" and not config["parent_model_revision"] ->
+      config["launch_mode"] == "resume" and is_nil(config["parent_model_revision"]) ->
         {"starting", "Choose a learned checkpoint to resume."}
 
       not safe_range?(

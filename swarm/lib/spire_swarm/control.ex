@@ -115,6 +115,11 @@ defmodule SpireSwarm.Control do
     {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
   end
 
+  def handle_call(["resolve_launch_proposal", opts], _from, state) do
+    opts = Map.put(opts, "experiments", launch_runs(state.replica))
+    {:reply, Launch.resolve_launch_proposal(opts), state}
+  end
+
   def handle_call(["held_out_seed_coverage", config], _from, state) do
     {:reply, Launch.held_out_seed_coverage(config, launch_runs(state.replica)), state}
   end

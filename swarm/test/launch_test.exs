@@ -83,4 +83,45 @@ defmodule SpireSwarm.LaunchTest do
     assert ancestry.complete
     assert [%{"seriesId" => "old", "start" => 500, "end" => 509}] = ancestry.ranges
   end
+
+  test "resolves fresh and resumed launch proposals using concrete learned checkpoints" do
+    fresh = %{
+      "launchMode" => "fresh",
+      "initSeed" => 8,
+      "rounds" => 2,
+      "runsPerRound" => 4,
+      "evalRuns" => 0
+    }
+
+    assert {:ok, proposal} = Launch.resolve_launch_proposal(%{"config" => fresh})
+    assert proposal.launchMode == "fresh"
+    assert proposal.workload["training"] == 8
+
+    digest = String.duplicate("c", 64)
+
+    checkpoint = %{
+      "digest" => digest,
+      "series" => "old",
+      "round" => 4,
+      "width" => 16,
+      "layers" => 1,
+      "heads" => 2,
+      "step" => 100,
+      "strategicStep" => 50
+    }
+
+    resume = %{
+      "launchMode" => "resume",
+      "starting" => digest,
+      "rounds" => 1,
+      "runsPerRound" => 2,
+      "evalRuns" => 0
+    }
+
+    assert {:ok, resumed} =
+             Launch.resolve_launch_proposal(%{"config" => resume, "revisions" => [checkpoint]})
+
+    assert resumed.provenance["parent_model_revision"] == digest
+    assert resumed.architecture["width"] == 16
+  end
 end

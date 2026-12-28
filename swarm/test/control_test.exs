@@ -183,6 +183,30 @@ defmodule SpireSwarm.ControlTest do
     GenServer.stop(replica)
   end
 
+  test "control resolves launch proposals against replica checkpoints" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    config = %{
+      "launchMode" => "fresh",
+      "initSeed" => 3,
+      "rounds" => 1,
+      "runsPerRound" => 2,
+      "evalRuns" => 0
+    }
+
+    assert {:ok, proposal} =
+             GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => config}])
+
+    assert proposal.launchMode == "fresh"
+
+    assert {:error, %{"code" => "INVALID_LAUNCH_CONFIG"}} =
+             GenServer.call(ctrl, ["resolve_launch_proposal", %{"config" => %{"bad" => true}}])
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
   test "control process emits events through configured Transport" do
     {:ok, pid} = Control.start_link(name: nil)
     :ok = GenServer.cast(pid, {:emit, %{type: "ready"}})
