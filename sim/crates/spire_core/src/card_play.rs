@@ -521,14 +521,19 @@ pub struct CardMoveOps;
 
 impl CardMoveOps {
     pub fn uncertain(state: &State, move_rule: &CardMove) -> Result<bool, String> {
-        if move_rule.from != "draw" {
-            return Ok(false);
-        }
         let owner = resolve_target_id(&move_rule.owner)?;
         let copy = resolve_card_copy(&move_rule.card)?;
         let zones = state.zones(owner)?;
-        Ok(!zones.known_top.iter().any(|c| c == copy)
-            && !zones.known_draw.iter().any(|c| c == copy))
+        if move_rule.from == "discard" {
+            return Ok(
+                zones.discard.len() >= 3 && zones.discard.last().is_some_and(|top| top == copy)
+            );
+        }
+        if move_rule.from == "draw" {
+            return Ok(!zones.known_top.iter().any(|c| c == copy)
+                && !zones.known_draw.iter().any(|c| c == copy));
+        }
+        Ok(false)
     }
 
     pub fn resolve(
@@ -2913,7 +2918,9 @@ impl CardEconomyOps {
                     .ok_or_else(|| "recover_discard_cost missing cost".to_owned())?;
                 let threshold = eval_quantity(cost_q, &state, Some(cat), host)?;
                 let mut moves = Vec::new();
-                for copy in &state.zones(owner)?.discard {
+                let mut discard = state.zones(owner)?.discard.clone();
+                discard.sort();
+                for copy in &discard {
                     if Self::current_cost(&state, owner, copy, cat, host)?
                         == CardCostResult::Fixed(threshold)
                     {

@@ -584,6 +584,9 @@ impl Combat {
         do_preview_transition(self, action, None)
     }
 
+    /// Previews through the next-turn pre-draw checkpoint when `turn` is the root turn.
+    /// The checkpoint is `CombatPhase::Draw` at `turn + 1`, after enemy turns, death arrivals,
+    /// regrowth, turn reset, power expiry, and `TurnStartBeforeDraw` reaction registration.
     pub(crate) fn preview_turn_transition(
         self,
         action: &CombatAction,
@@ -595,7 +598,27 @@ impl Combat {
         do_preview_transition(self, action, Some(turn))
     }
 
-    pub fn advance_turn_start(mut self) -> Result<Combat, String> {
+    /// Executes a legal action through the same next-turn pre-draw checkpoint as preview.
+    pub(crate) fn step_turn_transition(
+        mut self,
+        action: &CombatAction,
+        turn: usize,
+    ) -> Result<Combat, String> {
+        if !self.is_legal_action(action)? {
+            return Err("illegal combat action".to_owned());
+        }
+        let mut trace = Vec::new();
+        if act_mut(&mut self, action, Mode::Execute, &mut trace)?.is_some() {
+            return Err("unexpected chance boundary during combat step".to_owned());
+        }
+        if settle_mut(&mut self, &mut trace, Mode::Execute, Some(turn))?.is_some() {
+            return Err("unexpected chance boundary during combat execution".to_owned());
+        }
+        Ok(self)
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn advance_turn_start(mut self) -> Result<Combat, String> {
         if self.phase != CombatPhase::Draw {
             return Err("combat must be at the draw phase".to_owned());
         }
@@ -1163,6 +1186,9 @@ fn run_mode_inner(
     }
 }
 
+/// `stop_after_turn` stops at the next-turn pre-draw checkpoint (`Draw`, root turn + 1),
+/// after enemy turns, death arrivals, regrowth, turn reset, power expiry, and
+/// `TurnStartBeforeDraw` reaction registration.
 #[inline(never)]
 fn settle_mut(
     combat: &mut Combat,
