@@ -199,6 +199,15 @@ pub(crate) fn combat_obs_key(
 }
 
 /// Projects an existing legal list to the sorted public action space used by search.
+pub(crate) fn combat_action_pairs_from_legal(
+    legal: &[CombatAction],
+) -> Result<Vec<(CombatActionRef, CombatAction)>, String> {
+    legal
+        .iter()
+        .map(|action| Ok((combat_action_ref(action, None)?, action.clone())))
+        .collect()
+}
+
 pub(crate) fn combat_action_refs_with_legal(
     combat: &Combat,
     legal: &[CombatAction],
@@ -2119,7 +2128,16 @@ pub fn observe_combat_with_cache(
     combat: &Combat,
     cache: &StaticObservationCache,
 ) -> Result<Value, String> {
-    project_combat(combat, cache)
+    let legal = combat.legal_actions()?;
+    project_combat_with_legal(combat, &legal, cache)
+}
+
+pub(crate) fn observe_combat_with_legal(
+    combat: &Combat,
+    legal: &[CombatAction],
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
+    project_combat_with_legal(combat, legal, cache)
 }
 
 /// Projects a `Run` to public model observation JSON (`Spire.ModelObservation.observe(%Run{})`).
@@ -3528,6 +3546,14 @@ fn project_reactions(state: &State, hslots: &HashMap<i64, usize>) -> Result<Valu
 
 fn project_combat(combat: &Combat, cache: &StaticObservationCache) -> Result<Value, String> {
     let legal = combat.legal_actions()?;
+    project_combat_with_legal(combat, &legal, cache)
+}
+
+fn project_combat_with_legal(
+    combat: &Combat,
+    legal: &[CombatAction],
+    cache: &StaticObservationCache,
+) -> Result<Value, String> {
     let (slots, activations) = build_combat_slots(combat, &legal, cache)?;
 
     let mut activation_sources = Map::new();

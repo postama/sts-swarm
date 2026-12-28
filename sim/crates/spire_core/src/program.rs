@@ -1064,7 +1064,7 @@ fn exec_program_transfer_all(
         });
     }
     let mut copies = zones.zone(from)?.clone();
-    if matches!(from, "hand" | "discard") {
+    if matches!(from, "hand" | "discard" | "exhaust") {
         copies.sort();
     }
     if from == "draw" {
@@ -1080,19 +1080,6 @@ fn exec_program_transfer_all(
             }
         }
         copies = filtered;
-    }
-    if mode.preview && from == "discard" {
-        let refs: Vec<_> = copies.iter().map(String::as_str).collect();
-        if crate::card_play::CardMoveOps::exposes_concealed_discard(zones, &refs) {
-            return Ok(ExecSignal::Chance {
-                blocked_effect: Box::new(BlockedEffect {
-                    op: "transfer_all".to_owned(),
-                    target: Some(owner_id.to_owned()),
-                    unknown_source: true,
-                    ..BlockedEffect::default()
-                }),
-            });
-        }
     }
     if order_by == "energy_desc" {
         let cat = mode
@@ -1110,6 +1097,18 @@ fn exec_program_transfer_all(
             reason: reason.to_owned(),
         })
         .collect();
+    if mode.preview
+        && crate::card_play::CardMoveOps::batch_exposes_concealed_discard(state, &moves)?
+    {
+        return Ok(ExecSignal::Chance {
+            blocked_effect: Box::new(BlockedEffect {
+                op: "transfer_all".to_owned(),
+                target: Some(owner_id.to_owned()),
+                unknown_source: true,
+                ..BlockedEffect::default()
+            }),
+        });
+    }
     run_state_traces_call(state, trace, |s| {
         host.move_card_batch(s, &moves, mode.catalog)
     })?;

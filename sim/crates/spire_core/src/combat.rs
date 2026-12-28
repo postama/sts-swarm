@@ -547,6 +547,9 @@ impl Combat {
 
     /// Checks whether `action` is currently legal (`Spire.Combat.legal_action?/2`).
     pub fn is_legal_action(&self, action: &CombatAction) -> Result<bool, String> {
+        if self.decision_window() == DecisionWindow::Choice {
+            return Ok(Choices::is_legal(&self.state, action));
+        }
         match action {
             CombatAction::EndTurn => Ok(self.decision_window() == DecisionWindow::Play),
             CombatAction::Play(a) => Ok(self.decision_window() == DecisionWindow::Play

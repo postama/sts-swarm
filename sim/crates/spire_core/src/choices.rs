@@ -117,7 +117,7 @@ impl Choices {
     ) -> Result<Vec<String>, String> {
         let owner = resolve_target_id(&spec.owner)?;
         let mut copies = state.zones(owner)?.zone(&spec.zone)?.clone();
-        if matches!(spec.zone.as_str(), "draw" | "discard") {
+        if matches!(spec.zone.as_str(), "draw" | "discard" | "hand" | "exhaust") {
             copies.sort();
         }
         let empty_filter = matches!(spec.filter, CardFilter::All(ref v) if v.is_empty());
@@ -337,74 +337,153 @@ impl Choices {
         }
     }
 
-    pub fn available(state: &State) -> Vec<CombatAction> {
+    pub fn is_legal(state: &State, selected: &CombatAction) -> bool {
         let Some(choice) = state.pending_choice.as_ref() else {
-            return Vec::new();
+            return false;
+        };
+        let ids = candidate_ids(&choice.candidates);
+        let selected_ids = |selected: &[String]| {
+            selected.len() >= choice.minimum
+                && selected.len() <= choice.maximum
+                && is_subsequence(selected, &ids)
+        };
+        match (&choice.spec, selected) {
+            (RuntimeRule::Ast(Rule::ChooseCards(_)), CombatAction::ChooseCards(cards))
+            | (RuntimeRule::Ast(Rule::Scry(_)), CombatAction::ChooseScryDiscards(cards)) => {
+                selected_ids(cards)
+            }
+            (RuntimeRule::Ast(Rule::Shivs(spec)), CombatAction::ChooseShivOverflow(cards))
+                if spec.op == "shiv_overflow" =>
+            {
+                selected_ids(cards)
+            }
+            (RuntimeRule::Ast(Rule::ChooseEnemy(spec)), CombatAction::ChooseEnemy(target)) => {
+                match target {
+                    ChooseEnemyTarget::Single(id) => !spec.optional && ids.contains(id),
+                    ChooseEnemyTarget::Optional(chosen) => {
+                        spec.optional
+                            && (chosen.is_empty()
+                                || (chosen.len() == 1 && ids.contains(&chosen[0])))
+                    }
+                }
+            }
+            (RuntimeRule::Ast(Rule::ChoosePlayer(_)), CombatAction::ChoosePlayer(id)) => {
+                ids.contains(id)
+            }
+            (RuntimeRule::Ast(Rule::ChooseOption(_)), CombatAction::ChooseOption(index)) => {
+                choice.candidates.contains(&ChoiceCandidate::Index(*index))
+            }
+            _ => false,
+        }
+    }
+
+    pub fn available_bounded(state: &State, limit: usize) -> (Vec<CombatAction>, bool) {
+        let Some(choice) = state.pending_choice.as_ref() else {
+            return (Vec::new(), false);
+        };
+        if limit == 0 {
+            let ids = candidate_ids(&choice.candidates);
+            let has_actions = match &choice.spec {
+                RuntimeRule::Ast(Rule::ChooseCards(_)) | RuntimeRule::Ast(Rule::Scry(_)) => {
+                    choice.minimum <= choice.maximum
+                        && (choice.minimum == 0 || choice.minimum <= ids.len())
+                }
+                RuntimeRule::Ast(Rule::Shivs(s)) if s.op == "shiv_overflow" => {
+                    choice.minimum <= choice.maximum
+                        && (choice.minimum == 0 || choice.minimum <= ids.len())
+                }
+                RuntimeRule::Ast(Rule::ChooseEnemy(spec)) => spec.optional || !ids.is_empty(),
+                RuntimeRule::Ast(Rule::ChoosePlayer(_)) => !ids.is_empty(),
+                RuntimeRule::Ast(Rule::ChooseOption(_)) => choice
+                    .candidates
+                    .iter()
+                    .any(|candidate| matches!(candidate, ChoiceCandidate::Index(_))),
+                _ => false,
+            };
+            return (Vec::new(), has_actions);
+        }
+        let ids = candidate_ids(&choice.candidates);
+        let mut actions = Vec::new();
+        let mut truncated = false;
+        let mut push = |action| {
+            if actions.len() == limit {
+                truncated = true;
+                false
+            } else {
+                actions.push(action);
+                true
+            }
         };
         match &choice.spec {
-            RuntimeRule::Ast(Rule::ChooseEnemy(ce)) => {
-                let ids = candidate_ids(&choice.candidates);
-                if ce.optional {
-                    let mut out = Vec::with_capacity(ids.len() + 1);
-                    out.push(CombatAction::ChooseEnemy(ChooseEnemyTarget::Optional(
-                        Vec::new(),
-                    )));
-                    for id in ids {
-                        out.push(CombatAction::ChooseEnemy(ChooseEnemyTarget::Optional(
-                            vec![id],
-                        )));
-                    }
-                    out
-                } else {
-                    ids.into_iter()
-                        .map(|id| CombatAction::ChooseEnemy(ChooseEnemyTarget::Single(id)))
-                        .collect()
-                }
-            }
-            RuntimeRule::Ast(Rule::ChoosePlayer(_)) => candidate_ids(&choice.candidates)
-                .into_iter()
-                .map(CombatAction::ChoosePlayer)
-                .collect(),
-            RuntimeRule::Ast(Rule::ChooseOption(_)) => choice
-                .candidates
-                .iter()
-                .filter_map(|c| match c {
-                    ChoiceCandidate::Index(i) => Some(CombatAction::ChooseOption(*i)),
-                    ChoiceCandidate::Id(_) => None,
-                })
-                .collect(),
             RuntimeRule::Ast(Rule::ChooseCards(_)) => {
-                let ids = candidate_ids(&choice.candidates);
-                let mut out = Vec::new();
-                for count in choice.minimum..=choice.maximum {
-                    for combo in combinations(&ids, count) {
-                        out.push(CombatAction::ChooseCards(combo));
-                    }
-                }
-                out
+                truncated = bounded_combinations(
+                    &ids,
+                    choice.minimum,
+                    choice.maximum,
+                    limit,
+                    &mut actions,
+                    |v| CombatAction::ChooseCards(v),
+                )
             }
             RuntimeRule::Ast(Rule::Scry(_)) => {
-                let ids = candidate_ids(&choice.candidates);
-                let mut out = Vec::new();
-                for count in choice.minimum..=choice.maximum {
-                    for combo in combinations(&ids, count) {
-                        out.push(CombatAction::ChooseScryDiscards(combo));
-                    }
-                }
-                out
+                truncated = bounded_combinations(
+                    &ids,
+                    choice.minimum,
+                    choice.maximum,
+                    limit,
+                    &mut actions,
+                    |v| CombatAction::ChooseScryDiscards(v),
+                )
             }
             RuntimeRule::Ast(Rule::Shivs(s)) if s.op == "shiv_overflow" => {
-                let ids = candidate_ids(&choice.candidates);
-                let mut out = Vec::new();
-                for count in choice.minimum..=choice.maximum {
-                    for combo in combinations(&ids, count) {
-                        out.push(CombatAction::ChooseShivOverflow(combo));
+                truncated = bounded_combinations(
+                    &ids,
+                    choice.minimum,
+                    choice.maximum,
+                    limit,
+                    &mut actions,
+                    |v| CombatAction::ChooseShivOverflow(v),
+                )
+            }
+            RuntimeRule::Ast(Rule::ChooseEnemy(spec)) => {
+                if spec.optional {
+                    push(CombatAction::ChooseEnemy(ChooseEnemyTarget::Optional(
+                        Vec::new(),
+                    )));
+                }
+                for id in ids {
+                    if !push(CombatAction::ChooseEnemy(if spec.optional {
+                        ChooseEnemyTarget::Optional(vec![id])
+                    } else {
+                        ChooseEnemyTarget::Single(id)
+                    })) {
+                        break;
                     }
                 }
-                out
             }
-            _ => Vec::new(),
+            RuntimeRule::Ast(Rule::ChoosePlayer(_)) => {
+                for id in ids {
+                    if !push(CombatAction::ChoosePlayer(id)) {
+                        break;
+                    }
+                }
+            }
+            RuntimeRule::Ast(Rule::ChooseOption(_)) => {
+                for c in &choice.candidates {
+                    if let ChoiceCandidate::Index(i) = c {
+                        if !push(CombatAction::ChooseOption(*i)) {
+                            break;
+                        }
+                    }
+                }
+            }
+            _ => {}
         }
+        (actions, truncated)
+    }
+
+    pub fn available(state: &State) -> Vec<CombatAction> {
+        Self::available_bounded(state, usize::MAX).0
     }
 
     pub fn resolve(
@@ -435,8 +514,7 @@ impl Choices {
         host: &dyn RuleHost,
     ) -> Result<TransitionResult, String> {
         Self::validate_state(&state, host)?;
-        let legal = Self::available(&state);
-        if !legal.contains(selected) {
+        if !Self::is_legal(&state, selected) {
             return Err("illegal pending choice selection".to_owned());
         }
 
@@ -936,47 +1014,37 @@ fn resume_choose_cards(
                 _ => Err("simultaneous choice requires CardMove body".to_owned()),
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let (s, tr) =
-            if moves.is_empty() || (run_opts.combat && state.outcome() != Outcome::Ongoing) {
-                (state, Vec::new())
-            } else {
-                if preview_mode && spec.zone == "discard" {
-                    let moved: Vec<_> = moves
-                        .iter()
-                        .filter(|m| m.from == "discard")
-                        .filter_map(|m| match &m.card {
-                            CardRef::Copy(copy) => Some(copy.as_str()),
-                            _ => None,
-                        })
-                        .collect();
-                    if crate::card_play::CardMoveOps::exposes_concealed_discard(
-                        state.zones(&owner)?,
-                        &moved,
-                    ) {
-                        return Ok((
-                            {
-                                let mut marker = TraceEvent::new("cards_chosen");
-                                marker.owner = Some(owner.clone());
-                                marker.zone = Some(spec.zone.clone());
-                                marker.cards = cards.to_vec();
-                                marker
-                            },
-                            Vec::new(),
-                            TransitionResult::Chance {
-                                state,
-                                trace: Vec::new(),
-                                blocked_effect: BlockedEffect {
-                                    op: "move_card".to_owned(),
-                                    target: Some(owner),
-                                    unknown_source: true,
-                                    ..Default::default()
-                                },
-                            },
-                        ));
-                    }
-                }
-                host.move_card_batch(state, &moves, eff_catalog)?
-            };
+        let (s, tr) = if moves.is_empty()
+            || (run_opts.combat && state.outcome() != Outcome::Ongoing)
+        {
+            (state, Vec::new())
+        } else {
+            if preview_mode
+                && crate::card_play::CardMoveOps::batch_exposes_concealed_discard(&state, &moves)?
+            {
+                return Ok((
+                    {
+                        let mut marker = TraceEvent::new("cards_chosen");
+                        marker.owner = Some(owner.clone());
+                        marker.zone = Some(spec.zone.clone());
+                        marker.cards = cards.to_vec();
+                        marker
+                    },
+                    Vec::new(),
+                    TransitionResult::Chance {
+                        state,
+                        trace: Vec::new(),
+                        blocked_effect: BlockedEffect {
+                            op: "move_card".to_owned(),
+                            target: Some(owner),
+                            unknown_source: true,
+                            ..Default::default()
+                        },
+                    },
+                ));
+            }
+            host.move_card_batch(state, &moves, eff_catalog)?
+        };
         (s, continuation, tr)
     } else {
         rules.extend(continuation);
@@ -1015,24 +1083,65 @@ fn candidate_ids(candidates: &[ChoiceCandidate]) -> Vec<String> {
         .collect()
 }
 
-fn combinations(items: &[String], count: usize) -> Vec<Vec<String>> {
-    if count == 0 {
-        return vec![Vec::new()];
+fn is_subsequence(selected: &[String], candidates: &[String]) -> bool {
+    let mut next = 0;
+    for candidate in candidates {
+        if selected.get(next) == Some(candidate) {
+            next += 1;
+        }
     }
-    if items.is_empty() || count > items.len() {
-        return Vec::new();
+    next == selected.len()
+}
+
+fn bounded_combinations<F>(
+    ids: &[String],
+    minimum: usize,
+    maximum: usize,
+    limit: usize,
+    out: &mut Vec<CombatAction>,
+    mut wrap: F,
+) -> bool
+where
+    F: FnMut(Vec<String>) -> CombatAction,
+{
+    fn visit<F>(
+        ids: &[String],
+        start: usize,
+        need: usize,
+        chosen: &mut Vec<String>,
+        out: &mut Vec<CombatAction>,
+        limit: usize,
+        wrap: &mut F,
+    ) -> bool
+    where
+        F: FnMut(Vec<String>) -> CombatAction,
+    {
+        if need == 0 {
+            if out.len() == limit {
+                return false;
+            }
+            out.push(wrap(chosen.clone()));
+            return true;
+        }
+        if ids.len().saturating_sub(start) < need {
+            return true;
+        }
+        for i in start..=ids.len() - need {
+            chosen.push(ids[i].clone());
+            if !visit(ids, i + 1, need - 1, chosen, out, limit, wrap) {
+                chosen.pop();
+                return false;
+            }
+            chosen.pop();
+        }
+        true
     }
-    let first = &items[0];
-    let rest = &items[1..];
-    let mut out = Vec::new();
-    for mut sub in combinations(rest, count - 1) {
-        let mut with_first = Vec::with_capacity(sub.len() + 1);
-        with_first.push(first.clone());
-        with_first.append(&mut sub);
-        out.push(with_first);
+    for count in minimum..=maximum.min(ids.len()) {
+        if !visit(ids, 0, count, &mut Vec::new(), out, limit, &mut wrap) {
+            return true;
+        }
     }
-    out.extend(combinations(rest, count));
-    out
+    false
 }
 
 #[cfg(test)]
@@ -1098,6 +1207,68 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(prev, PreviewResult::RequiresChance { .. }));
+    }
+
+    #[test]
+    fn simultaneous_hand_choice_guards_bound_discard_move() {
+        let host = MockRuleHost::default();
+        let mut state = multi_player_state();
+        state.zones.get_mut("p1").unwrap().discard = vec![
+            "hidden_a".to_owned(),
+            "hidden_b".to_owned(),
+            "fixed_top".to_owned(),
+        ];
+        let spec = ChooseCards {
+            owner: Target::Id("p1".to_owned()),
+            zone: "hand".to_owned(),
+            filter: CardFilter::All(Vec::new()),
+            minimum: Quantity::literal("count", 1),
+            maximum: Quantity::literal("count", 1),
+            order_by: "source".to_owned(),
+            timing: "simultaneous".to_owned(),
+            condition: Condition::always(),
+            body: Box::new(Rule::CardMove(CardMove {
+                owner: Target::Id("p1".to_owned()),
+                card: CardRef::Copy("fixed_top".to_owned()),
+                from: "discard".to_owned(),
+                to: "exhaust".to_owned(),
+                reason: "effect".to_owned(),
+            })),
+            after_selection: None,
+        };
+        let (state, _) = Choices::suspend_choose_cards(state, &spec, None, &host).unwrap();
+        let result = Choices::preview_transition(
+            state,
+            &CombatAction::ChooseCards(vec!["c1".to_owned()]),
+            RunOptions::default(),
+            &host,
+        )
+        .unwrap();
+        assert!(
+            matches!(result, TransitionResult::Chance { blocked_effect, .. } if blocked_effect.op == "move_card")
+        );
+    }
+
+    #[test]
+    fn hand_choice_candidates_ignore_physical_hand_order() {
+        let host = MockRuleHost::default();
+        let mut state = multi_player_state();
+        let spec = ChooseCards {
+            owner: Target::Id("p1".to_owned()),
+            zone: "hand".to_owned(),
+            filter: CardFilter::All(Vec::new()),
+            minimum: Quantity::literal("count", 1),
+            maximum: Quantity::literal("count", 2),
+            order_by: "source".to_owned(),
+            timing: "sequential".to_owned(),
+            condition: Condition::always(),
+            body: Box::new(Rule::empty_sequence()),
+            after_selection: None,
+        };
+        let first = Choices::choose_cards_candidates(&state, &spec, None, &host).unwrap();
+        state.zones.get_mut("p1").unwrap().hand.reverse();
+        let second = Choices::choose_cards_candidates(&state, &spec, None, &host).unwrap();
+        assert_eq!(first, second);
     }
 
     #[test]

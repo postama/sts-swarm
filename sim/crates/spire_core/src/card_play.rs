@@ -6,7 +6,7 @@
 
 #[cfg(test)]
 use crate::resolver::PreviewResult;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::ast::{
     Autoplay, CardAttachment, CardCopy, CardCost, CardCostGrant, CardCostSpec, CardEconomy,
@@ -520,6 +520,24 @@ impl CardRetentionOps {
 pub struct CardMoveOps;
 
 impl CardMoveOps {
+    pub(crate) fn batch_exposes_concealed_discard(
+        state: &State,
+        moves: &[CardMove],
+    ) -> Result<bool, String> {
+        let mut by_owner: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for move_rule in moves.iter().filter(|move_rule| move_rule.from == "discard") {
+            let owner = resolve_target_id(&move_rule.owner)?;
+            let copy = resolve_card_copy(&move_rule.card)?;
+            by_owner.entry(owner).or_default().push(copy);
+        }
+        for (owner, copies) in by_owner {
+            if Self::exposes_concealed_discard(state.zones(owner)?, &copies) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     /// True when removing copies from discard exposes concealed order underneath.
     pub(crate) fn exposes_concealed_discard(zones: &Zones, moved_copies: &[&str]) -> bool {
         let top_moved = zones
@@ -3093,6 +3111,24 @@ mod tests {
         z.draw = vec!["dz1".to_owned()];
         state.put_zones("p", z).unwrap();
         (state, catalog, bg)
+    }
+
+    #[test]
+    fn batch_discard_guard_uses_bound_move_source_and_owner() {
+        let (mut state, _, _) = test_state_with_catalog();
+        state.zones.get_mut("p").unwrap().discard = vec![
+            "concealed_a".to_owned(),
+            "concealed_b".to_owned(),
+            "fixed_top".to_owned(),
+        ];
+        let moves = vec![CardMove {
+            owner: Target::Id("p".to_owned()),
+            card: CardRef::Copy("fixed_top".to_owned()),
+            from: "discard".to_owned(),
+            to: "exhaust".to_owned(),
+            reason: "test".to_owned(),
+        }];
+        assert!(CardMoveOps::batch_exposes_concealed_discard(&state, &moves).unwrap());
     }
 
     #[test]

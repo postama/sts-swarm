@@ -65,7 +65,7 @@ pub use search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 pub use tensor::{strategic_vocab, tactical_vocab, Vocab};
 pub use trace::campaign_playback_with_diagnostics_json;
 pub use turn_lines::{
-    enumerate_turn_lines, replay_sampled_turn, TurnLineBoundary, TurnLineConfig,
-    TurnLineEnumeration, TurnLineStats, TurnPlayLine,
+    advance_sampled_turn_start, enumerate_turn_lines, replay_sampled_turn, TurnLineBoundary,
+    TurnLineConfig, TurnLineEnumeration, TurnLineStats, TurnPlayLine,
 };
 pub use types::{Combat, Outcome};
