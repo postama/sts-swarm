@@ -212,19 +212,15 @@ export async function pinAuthority(room, publicHex) {
   return Object.freeze({ room, key, publicHex });
 }
 
-export async function signAdmin(type, body, room, privateKey) {
-  if (!adminTypes.includes(type)) throw new Error("invalid_admin_message");
-  const timestamp = type === "training" ? { completed_at: Date.now() } :
-    type === "manifest" ? { created_at: Date.now() } : {};
-  const message = wireMessage(type, { ...body, ...timestamp, room, signature: "0".repeat(128) });
-  const signature = await crypto.subtle.sign("Ed25519", privateKey, canonical(message));
+export async function signAdmin(controlVm, type, body, room, privateKey) {
+  const prepared = await controlVm.controlCall(["prepare_admin", type, body, room, Date.now()]);
+  if (!prepared?.ok) throw new Error(prepared?.error ?? "invalid_admin_message");
+  const message = prepared.message;
+  const signature = await crypto.subtle.sign("Ed25519", privateKey, new TextEncoder().encode(prepared.payload));
   return { ...message, signature: toHex(signature) };
 }
 
-export async function verifyAdmin(message, authority) {
-  validate(message);
-  if (!adminTypes.includes(message.type) || message.room !== authority.room ||
-      !await crypto.subtle.verify("Ed25519", authority.key, fromHex(message.signature), canonical(message))) {
-    throw new Error("invalid_admin_signature");
-  }
+export async function verifyAdmin(controlVm, message, authority) {
+  const result = await controlVm.controlCall(["verify_admin", message, authority.room, authority.publicHex]);
+  if (!result?.ok) throw new Error(result?.error ?? "invalid_admin_signature");
 }

@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -212,7 +213,7 @@ async function buildParityFixture(room, engineVersion) {
   eval1Eps[2].summary = { ...eval1Eps[2].summary, wins: 0, losses: 0, truncated: 1 };
   eval2Eps[2].summary = { ...eval2Eps[2].summary, wins: 0, losses: 1, truncated: 0 };
 
-  const train1Manifest = await signAdmin("manifest", {
+  const train1Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common, series_id: seriesId, label: "parity-fixture", id: roundId(seriesId, 1),
     round: 1, rounds: 2, phase: "train", start_seed: 100, chunk_count: 1,
     model_revision: model1Digest, created_at: 1_700_000_001_000,
@@ -223,14 +224,14 @@ async function buildParityFixture(room, engineVersion) {
     manifest_id: train1Manifest.id, chunk_index: 0, peer_id: "fixture-pub",
     digest: train1Blob.digest, summary: train1Ep.summary,
   });
-  const train1Report = await signAdmin("training", {
+  const train1Report = await signAdmin(otpControlVm, "training", {
     manifest_id: train1Manifest.id, model_revision: model2Digest,
     initial_loss: 1.2, epochs: [[1.1, 0.2], [1.0, 0.18], [0.95, 0.16]], examples: 20, optimizer_steps: 4,
     completed_at: 1_700_000_001_500, strategic_initial_loss: 0.4, strategic_epochs: [[0.3, 0.1], [0.28, 0.09], [0.25, 0.08]],
     strategic_examples: 10, strategic_optimizer_steps: 2, analytics_revision: rollup1Digest,
   }, room, keys.privateKey);
 
-  const eval1Manifest = await signAdmin("manifest", {
+  const eval1Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common, series_id: seriesId, label: "parity-fixture", id: evalId(seriesId, 1),
     round: 1, rounds: 2, phase: "eval", start_seed: 3000, chunk_count: evalSeeds.length,
     model_revision: model1Digest, created_at: 1_700_000_002_000,
@@ -245,7 +246,7 @@ async function buildParityFixture(room, engineVersion) {
     }));
   }
 
-  const train2Manifest = await signAdmin("manifest", {
+  const train2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common, series_id: seriesId, label: "parity-fixture", id: roundId(seriesId, 2),
     round: 2, rounds: 2, phase: "train", start_seed: 101, chunk_count: 1,
     model_revision: model2Digest, created_at: 1_700_000_003_000,
@@ -254,14 +255,14 @@ async function buildParityFixture(room, engineVersion) {
     manifest_id: train2Manifest.id, chunk_index: 0, peer_id: "fixture-pub",
     digest: train1Blob.digest, summary: train1Ep.summary,
   });
-  const train2Report = await signAdmin("training", {
+  const train2Report = await signAdmin(otpControlVm, "training", {
     manifest_id: train2Manifest.id, model_revision: model2Digest,
     initial_loss: 1.0, epochs: [[0.9, 0.18], [0.85, 0.16], [0.8, 0.15]], examples: 20, optimizer_steps: 4,
     completed_at: 1_700_000_003_500, strategic_initial_loss: 0.3, strategic_epochs: [[0.25, 0.07], [0.22, 0.06], [0.19, 0.05]],
     strategic_examples: 10, strategic_optimizer_steps: 2, analytics_revision: rollup2Digest,
   }, room, keys.privateKey);
 
-  const eval2Manifest = await signAdmin("manifest", {
+  const eval2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common, series_id: seriesId, label: "parity-fixture", id: evalId(seriesId, 2),
     round: 2, rounds: 2, phase: "eval", start_seed: 3000, chunk_count: evalSeeds.length,
     model_revision: model2Digest, created_at: 1_700_000_004_000,

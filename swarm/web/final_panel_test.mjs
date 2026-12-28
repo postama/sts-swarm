@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -216,8 +217,8 @@ async function verify(devtools, browser, origin) {
 
   // Verify both final manifests have identical settings and valid signatures.
   const { base, cand } = finalState;
-  await verifyAdmin(base.manifest, authority);
-  await verifyAdmin(cand.manifest, authority);
+  await verifyAdmin(otpControlVm, base.manifest, authority);
+  await verifyAdmin(otpControlVm, cand.manifest, authority);
   assert.equal(base.manifest.model_revision, baselineRev);
   assert.equal(cand.manifest.model_revision, candidateRev);
   assert.equal(base.manifest.eval_panel, "final");

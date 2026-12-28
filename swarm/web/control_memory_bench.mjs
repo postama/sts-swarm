@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
@@ -553,7 +554,7 @@ async function runFixtureMatrixScenario(devtools, origin) {
     for (let s = 0; s < series; s++) {
       const seriesId = `fx-s${s + 1}`;
       for (let r = 1; r <= roundCount; r++) {
-        const manifest = await signAdmin(
+        const manifest = await signAdmin(otpControlVm, 
           "manifest",
           {
             id: `${seriesId}:${r}`,
@@ -599,7 +600,7 @@ async function runFixtureMatrixScenario(devtools, origin) {
           );
         }
         if (r < roundCount) {
-          const training = await signAdmin(
+          const training = await signAdmin(otpControlVm, 
             "training",
             {
               manifest_id: manifest.id,
@@ -720,7 +721,7 @@ async function runSyncScaleScenario(devtools, origin) {
     for (let r = 1; r <= roundCount; r++) {
       const chunkCount = Math.min(1024, remaining);
       remaining -= chunkCount;
-      const manifest = await signAdmin(
+      const manifest = await signAdmin(otpControlVm, 
         "manifest",
         {
           id: `sync:${r}`,

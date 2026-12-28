@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -125,7 +126,7 @@ async function scenario(devtools, origin) {
   await evaluate(peer, `(${installPeer})(${JSON.stringify(scope)})`);
   await waitFor(() => evaluate(peer, "fixture.ready()"), "fixture peer sync");
 
-  const signedManifest = (series_id, round, rounds, model, chunk_count = 1) => signAdmin("manifest", {
+  const signedManifest = (series_id, round, rounds, model, chunk_count = 1) => signAdmin(otpControlVm, "manifest", {
     id: `${series_id}:${round}`, series_id, round, rounds, phase: "train", workload: "campaign_self_play",
     start_seed: 100 + (round - 1) * chunk_count, chunk_size: 1, chunk_count, engine_version: scope.engineVersion, model_revision: hash(model),
     simulations: 1, ascension: 0, width: 8, heads: 1, layers: 1, learning_rate: 0.001, eval_runs: 0, character: "ironclad",
@@ -133,7 +134,7 @@ async function scenario(devtools, origin) {
   }, room, key);
   const blocked = await signedManifest("blocked", 1, 1, "blocked input");
   const history = await Promise.all([1, 2, 3, 4].map((r) => signedManifest("history", r, 4, `history model ${r - 1}`, r === 4 ? 2 : 1)));
-  const done = await Promise.all([1, 2, 3].map((r) => signAdmin("training", {
+  const done = await Promise.all([1, 2, 3].map((r) => signAdmin(otpControlVm, "training", {
     manifest_id: `history:${r}`, model_revision: hash(`history model ${r}`), analytics_revision: hash(`history analytics ${r}`),
     initial_loss: 1, epochs: [[1, 1], [1, 1], [1, 1]], examples: 1, optimizer_steps: 1,
     strategic_initial_loss: 1, strategic_epochs: [[1, 1], [1, 1], [1, 1]], strategic_examples: 1, strategic_optimizer_steps: 1,
@@ -189,7 +190,7 @@ async function scenario(devtools, origin) {
   await send([canceled]);
   const canceledRun = async () => (await status()).experiments.find(({ manifest }) => manifest.id === canceled.id);
   await waitFor(async () => (await canceledRun())?.modelReady, "active round loads its input model");
-  await send([await signAdmin("lifecycle", { manifest_id: canceled.id, status: "canceled", revision: 1 }, room, key)]);
+  await send([await signAdmin(otpControlVm, "lifecycle", { manifest_id: canceled.id, status: "canceled", revision: 1 }, room, key)]);
   await waitFor(async () => (await canceledRun())?.lifecycle.status === "canceled", "canceled lifecycle applied");
   assert.equal((await canceledRun()).modelReady, false);
   return { pruned: ["old experience", "superseded model"], retained: ["replay window", "latest model", "all analytics"], concurrent: "both series trained" };

@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
@@ -128,13 +129,13 @@ async function setup({ sender, pin, manifest, training }) {
 
 const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
 const { publicHex: pin } = await pinAuthority("endurance", toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));
-const manifest = await signAdmin("manifest", {
+const manifest = await signAdmin(otpControlVm, "manifest", {
   id: "endurance:1", series_id: "endurance", round: 1, rounds: 1, phase: "train", workload: "campaign_self_play",
   start_seed: 1, chunk_size: 1, chunk_count: 1024, engine_version: "endurance", model_revision: "b".repeat(64),
   simulations: 1, ascension: 0, width: 8, heads: 1, layers: 1, learning_rate: 0.001, eval_runs: 0,
   character: "all", strategic_replay_rounds: 1, tactical_replay_rounds: 3,
 }, "endurance", keys.privateKey);
-const training = await signAdmin("training", {
+const training = await signAdmin(otpControlVm, "training", {
   manifest_id: manifest.id, model_revision: "c".repeat(64), initial_loss: 1, epochs: [[1, 1], [1, 1], [1, 1]],
   examples: 1, optimizer_steps: 1, analytics_revision: "d".repeat(64),
   strategic_initial_loss: 0, strategic_epochs: [], strategic_examples: 0, strategic_optimizer_steps: 0,

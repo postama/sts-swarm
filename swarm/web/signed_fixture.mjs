@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import { evalId, finalEvalId, roundId, signAdmin, toHex, wireMessage } from "./protocol.mjs";
 
 function makeChunkSummary(total_floors, isCapped) {
@@ -50,7 +51,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
 
   const makeEval = async (round, floors, cappedIndices, modelRevision) => {
     const capped = new Set(cappedIndices);
-    const manifest = await signAdmin("manifest", {
+    const manifest = await signAdmin(otpControlVm, "manifest", {
       ...baseManifest,
       id: evalId(seriesId, round),
       round,
@@ -79,7 +80,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
   const eval2 = await makeEval(2, [8, 6, 3, 10, 7, 7, 9], [], "2".repeat(64));
   // Add a signed Round 5 training manifest + training report so Rounds 1 & 2 age out of the 3-round replay window.
   // Round 5 has eval_runs: 7 and no eval manifest, so when train5 results are present a normal signer would auto-advance.
-  const train5 = await signAdmin("manifest", {
+  const train5 = await signAdmin(otpControlVm, "manifest", {
     ...baseManifest,
     id: roundId(seriesId, 5),
     round: 5,
@@ -98,7 +99,7 @@ export async function buildSignedFixture(room, engineVersion, { includeTrainResu
       summary: makeChunkSummary(total_floors, false),
     }))
     : [];
-  const training5 = await signAdmin("training", {
+  const training5 = await signAdmin(otpControlVm, "training", {
     manifest_id: train5.id,
     model_revision: "5".repeat(64),
     initial_loss: 1.5,

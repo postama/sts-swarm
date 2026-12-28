@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -25,7 +26,7 @@ const { engine_version: engineVersion } = JSON.parse(assets.get("/engine-version
 const { keys, pin, train5: manifest, train5Results: results, training5: report } =
   await buildSignedFixture(room, engineVersion, { includeTrainResults: true });
 const id = manifest.id;
-const reissue = (revision, chunk_index) => signAdmin("lifecycle", {
+const reissue = (revision, chunk_index) => signAdmin(otpControlVm, "lifecycle", {
   manifest_id: id, status: "active", revision, reissue_chunks: [chunk_index],
 }, room, keys.privateKey);
 const claim = (chunk_index) => wireMessage("claim", {

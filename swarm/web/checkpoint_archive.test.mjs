@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
@@ -33,7 +34,7 @@ test("exports, loads, and verifies a trained checkpoint archive with Adam state,
   const startModelBytes = new Uint8Array(startModel);
   const startRevision = await sha256(startModelBytes);
 
-  const manifest = await signAdmin("manifest", {
+  const manifest = await signAdmin(otpControlVm, "manifest", {
     id: "archive-test:1",
     series_id: "archive-test",
     round: 1,
@@ -106,7 +107,7 @@ test("exports, loads, and verifies a trained checkpoint archive with Adam state,
   const trainedBytes = new Uint8Array(trained.bytes);
   const analyticsBytes = new Uint8Array(trained.analyticsBytes);
   const { bytes: _b, analyticsBytes: _a, ...reportFields } = trained;
-  const training = await signAdmin("training", {
+  const training = await signAdmin(otpControlVm, "training", {
     manifest_id: manifest.id,
     model_revision: await sha256(trainedBytes),
     analytics_revision: await sha256(analyticsBytes),

@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
@@ -120,7 +121,7 @@ async function openPublisher(devtools, origin, room, pin, engineVersion, validIn
 async function buildExtraRoundMessages(fixture, room, engineVersion) {
   const { type: _t, protocol_version: _pv, room: _r, signature: _s, ...fields } = fixture.eval2.manifest;
   const floorsList = [9, 10, 7, 11, 8, 9, 10];
-  const manifest = await signAdmin("manifest", {
+  const manifest = await signAdmin(otpControlVm, "manifest", {
     ...fields,
     id: evalId(fields.series_id, 3),
     round: 3,

@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -171,7 +172,7 @@ async function buildRealReplayFixture(room, engineVersion) {
   const train1Ep = await generateRealEpisode(100, model1Bytes, { evaluation: false });
 
   // Build Round 1 train + training report + eval
-  const train1Manifest = await signAdmin("manifest", {
+  const train1Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
@@ -193,7 +194,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     summary: train1Ep.summary,
   });
   blobs.push(train1Blob);
-  const train1Report = await signAdmin("training", {
+  const train1Report = await signAdmin(otpControlVm, "training", {
     manifest_id: train1Manifest.id,
     model_revision: model2Digest,
     initial_loss: 1.3,
@@ -208,7 +209,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     analytics_revision: rollupDigest,
   }, room, keys.privateKey);
 
-  const eval1Manifest = await signAdmin("manifest", {
+  const eval1Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
@@ -237,7 +238,7 @@ async function buildRealReplayFixture(room, engineVersion) {
   }
 
   // Round 2 train + training report + eval
-  const train2Manifest = await signAdmin("manifest", {
+  const train2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
@@ -257,7 +258,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     digest: train1Blob.digest,
     summary: train1Ep.summary,
   });
-  const train2Report = await signAdmin("training", {
+  const train2Report = await signAdmin(otpControlVm, "training", {
     manifest_id: train2Manifest.id,
     model_revision: model2Digest,
     initial_loss: 1.1,
@@ -272,7 +273,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     analytics_revision: rollupDigest,
   }, room, keys.privateKey);
 
-  const eval2Manifest = await signAdmin("manifest", {
+  const eval2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...common,
     series_id: seriesId,
     label: "replay-real",
@@ -325,7 +326,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     rounds: 5,
   };
   for (let r = 1; r <= 5; r++) {
-    const tm = await signAdmin("manifest", {
+    const tm = await signAdmin(otpControlVm, "manifest", {
       ...edgeCommon,
       id: roundId(edgeSeriesId, r),
       round: r,
@@ -345,7 +346,7 @@ async function buildRealReplayFixture(room, engineVersion) {
       digest: trDigest,
       summary: train1Ep.summary,
     });
-    const trep = await signAdmin("training", {
+    const trep = await signAdmin(otpControlVm, "training", {
       manifest_id: tm.id,
       model_revision: model2Digest,
       initial_loss: 1.2,
@@ -367,7 +368,7 @@ async function buildRealReplayFixture(room, engineVersion) {
   const edgeEp2000R5 = await generateRealEpisode(2000, model2Bytes, { evaluation: true });
   const edgeEp2001R5 = await generateRealEpisode(2001, model2Bytes, { evaluation: true });
 
-  const edgeEval2Manifest = await signAdmin("manifest", {
+  const edgeEval2Manifest = await signAdmin(otpControlVm, "manifest", {
     ...edgeCommon,
     id: evalId(edgeSeriesId, 4),
     round: 4,
@@ -384,7 +385,7 @@ async function buildRealReplayFixture(room, engineVersion) {
     wireMessage("result", { manifest_id: edgeEval2Manifest.id, chunk_index: 0, peer_id: "fixture-pub", digest: edge2Blob0.digest, summary: edgeEp2000R4.summary }),
     wireMessage("result", { manifest_id: edgeEval2Manifest.id, chunk_index: 1, peer_id: "fixture-pub", digest: edge2Blob1.digest, summary: edgeEp2001R4.summary }),
   ];
-  const edgeEval3Manifest = await signAdmin("manifest", {
+  const edgeEval3Manifest = await signAdmin(otpControlVm, "manifest", {
     ...edgeCommon,
     id: evalId(edgeSeriesId, 5),
     round: 5,

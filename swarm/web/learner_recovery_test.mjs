@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -21,7 +22,7 @@ const { keys, pin, backup, train5, train5Results, training5 } =
 const id = roundId(train5.series_id, 1);
 const bytes = [1, 2, 3];
 const digest = await sha256(Uint8Array.from(bytes));
-const manifest = await signAdmin("manifest", {
+const manifest = await signAdmin(otpControlVm, "manifest", {
   ...train5, id, round: 1, rounds: 1, eval_runs: 0, eval_start_seed: 0, chunk_count: 1, model_revision: digest,
 }, room, keys.privateKey);
 const chunk = { ...train5Results[0], manifest_id: id, digest };

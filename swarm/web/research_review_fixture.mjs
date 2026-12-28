@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import { spawn } from "node:child_process";
 import { chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -168,7 +169,7 @@ for (const seed of evalSeeds) {
 eval1Eps[2].summary = { ...eval1Eps[2].summary, wins: 0, losses: 0, truncated: 1 };
 eval2Eps[2].summary = { ...eval2Eps[2].summary, wins: 0, losses: 1, truncated: 0 };
 
-const train1Manifest = await signAdmin("manifest", {
+const train1Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",
@@ -190,7 +191,7 @@ const train1Result = wireMessage("result", {
   digest: train1Blob.digest,
   summary: train1Ep.summary,
 });
-const train1Report = await signAdmin("training", {
+const train1Report = await signAdmin(otpControlVm, "training", {
   manifest_id: train1Manifest.id,
   model_revision: model2Digest,
   initial_loss: 1.3,
@@ -205,7 +206,7 @@ const train1Report = await signAdmin("training", {
   analytics_revision: rollup1Digest,
 }, options.room, keys.privateKey);
 
-const eval1Manifest = await signAdmin("manifest", {
+const eval1Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",
@@ -231,7 +232,7 @@ for (let i = 0; i < eval1Eps.length; i += 1) {
   }));
 }
 
-const train2Manifest = await signAdmin("manifest", {
+const train2Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",
@@ -251,7 +252,7 @@ const train2Result = wireMessage("result", {
   digest: train1Blob.digest,
   summary: train1Ep.summary,
 });
-const train2Report = await signAdmin("training", {
+const train2Report = await signAdmin(otpControlVm, "training", {
   manifest_id: train2Manifest.id,
   model_revision: model2Digest,
   initial_loss: 1.0,
@@ -266,7 +267,7 @@ const train2Report = await signAdmin("training", {
   analytics_revision: rollup2Digest,
 }, options.room, keys.privateKey);
 
-const eval2Manifest = await signAdmin("manifest", {
+const eval2Manifest = await signAdmin(otpControlVm, "manifest", {
   ...common,
   series_id: seriesId,
   label: "act1-review",

@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -107,7 +108,7 @@ async function instrumentWorker() {
     const { signAdmin } = await import("./protocol.mjs");
     const room = new URLSearchParams(location.search).get("room");
     const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
-    const message = await signAdmin(type, body, room, keys.privateKey);
+    const message = await signAdmin(otpControlVm, type, body, room, keys.privateKey);
     window.sendAsWorker(message);
     delete message.signature;
     window.sendAsWorker(message);

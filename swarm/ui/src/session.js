@@ -1098,7 +1098,7 @@ function recordMatchesBody(record, type, body) {
           if (faultHook === "before_outbox_write") {
             throw new Error("Injected storage failure before durable outbox write.");
           }
-          const signed = await signAdmin(type, body, authority.room, credentials.privateKey);
+          const signed = await signAdmin(controlVm, type, body, authority.room, credentials.privateKey);
           const stored = await localStore.putOutboxRecord(transitionKey, signed);
           if (!stored.written && !recordMatchesBody(stored.record.message, type, body)) {
             return {
@@ -1258,7 +1258,7 @@ function recordMatchesBody(record, type, body) {
       const channel = mesh;
       await channel.enqueue(async () => {
         check?.();
-        const message = await signAdmin(type, body, authority.room, credentials.privateKey);
+        const message = await signAdmin(controlVm, type, body, authority.room, credentials.privateKey);
         if (!await apply(message)) return;
         channel.broadcast(message);
         if (message.type === "manifest" && message.phase !== "eval" && !(message.round > 1)) selectedId = message.id;
@@ -1680,7 +1680,7 @@ function recordMatchesBody(record, type, body) {
     const scope = peerBlobs.openTransient(id);
     scope.offer(digest, bytes);
     try {
-      const batch = await signAdmin("gradient_batch", body, authority.room, credentials.privateKey);
+      const batch = await signAdmin(controlVm, "gradient_batch", body, authority.room, credentials.privateKey);
       const output = await vm.call(sessionTarget, ["run_gradient_batch", jobId, batch], {
         timeoutMs: body.ttl_ms + 5000,
       });

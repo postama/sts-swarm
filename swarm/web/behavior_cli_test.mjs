@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -129,7 +130,7 @@ async function buildBehaviorFixture(room, engineVersion) {
   const seriesCompleteEntries = [];
 
   async function addRound(seriesId, round, opts) {
-    const manifest = await signAdmin("manifest", {
+    const manifest = await signAdmin(otpControlVm, "manifest", {
       ...common,
       series_id: seriesId,
       label: opts.label,
@@ -168,7 +169,7 @@ async function buildBehaviorFixture(room, engineVersion) {
         analyticsRevision = await sha256(opts.rawInvalidBlobBytes);
         blobs.push({ digest: analyticsRevision, base64: opts.rawInvalidBlobBytes.toBase64() });
       }
-      training = await signAdmin("training", {
+      training = await signAdmin(otpControlVm, "training", {
         manifest_id: manifest.id,
         model_revision: `${round + 1}`.repeat(64),
         initial_loss: 1.4,

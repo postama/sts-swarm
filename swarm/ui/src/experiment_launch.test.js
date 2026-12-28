@@ -1,3 +1,4 @@
+import { otpControlVm } from "../../web/otp_bridge.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { sha256 } from "../../web/blobs.mjs";
@@ -300,7 +301,7 @@ test("series extension preserves launch provenance and rechecks own and ancestor
     start_seed: 101, chunk_count: 4, rounds: 1, trained_revision: parentDigest,
     launch_mode: "fresh", init_seed: 55, optimizer_state: "fresh",
   });
-  const resumedRound1 = await signAdmin("manifest", {
+  const resumedRound1 = await signAdmin(otpControlVm, "manifest", {
     id: "child:1", series_id: "child", round: 1, rounds: 1, phase: "train",
     workload: "campaign_self_play", start_seed: 201, chunk_size: 1, chunk_count: 4,
     engine_version: "a".repeat(64), model_revision: parentDigest, simulations: 4,
@@ -425,7 +426,7 @@ test("final panel coverage checks disjointness, dev/training/ancestor overlaps, 
   assert.equal(suggestedFinalStartSeed("child", 4, experiments), 2_000_000);
 
   // Series extension rechecks reserved final panel and rejects consuming reserved seeds.
-  const signedRound1 = await signAdmin("manifest", {
+  const signedRound1 = await signAdmin(otpControlVm, "manifest", {
     id: "child:1", series_id: "child", round: 1, rounds: 1, phase: "train",
     workload: "campaign_self_play", start_seed: 201, chunk_size: 1, chunk_count: 4,
     engine_version: "a".repeat(64), model_revision: rootR1, simulations: 4,
@@ -445,7 +446,7 @@ test("final panel coverage checks disjointness, dev/training/ancestor overlaps, 
   );
 
   // Even without a local reservation, a published baseline-only final manifest protects its seeds (105..108).
-  const freshRound1 = await signAdmin("manifest", {
+  const freshRound1 = await signAdmin(otpControlVm, "manifest", {
     id: "pub:1", series_id: "pub", round: 1, rounds: 1, phase: "train",
     workload: "campaign_self_play", start_seed: 101, chunk_size: 1, chunk_count: 4,
     engine_version: "a".repeat(64), model_revision: freshInit, simulations: 4,
@@ -454,7 +455,7 @@ test("final panel coverage checks disjointness, dev/training/ancestor overlaps, 
     strategic_replay_rounds: 1, tactical_replay_rounds: 3,
     launch_mode: "fresh", optimizer_state: "fresh", init_seed: 55,
   }, "experiments", privateKey);
-  const publishedBaselineOnly = await signAdmin("manifest", {
+  const publishedBaselineOnly = await signAdmin(otpControlVm, "manifest", {
     id: "pub:final:baseline", series_id: "pub", round: 1, rounds: 1, phase: "eval",
     eval_panel: "final", eval_role: "baseline",
     workload: "campaign_self_play", start_seed: 105, chunk_size: 1, chunk_count: 4,

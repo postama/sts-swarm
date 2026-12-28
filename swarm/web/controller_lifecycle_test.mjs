@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -492,7 +493,7 @@ try {
       const s = await devtools.evaluate(dashTab.sessionId, "swarmStatus()");
       return s.experiments.find((e) => e.manifest.id === splitEval1Id)?.manifest ?? null;
     }, "dashboard observes split:1:eval manifest", 20_000);
-    const reissueLifecycle = await signAdmin("lifecycle", {
+    const reissueLifecycle = await signAdmin(otpControlVm, "lifecycle", {
       manifest_id: splitEval1Id,
       status: "active",
       revision: 1,

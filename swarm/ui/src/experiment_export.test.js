@@ -1,3 +1,4 @@
+import { otpControlVm } from "../../web/otp_bridge.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { decode, encode, signAdmin } from "../../web/protocol.mjs";
@@ -98,7 +99,7 @@ test("fresh and resumed exports survive persistence reload and series extension"
   const trainedParent = "2".repeat(64);
   const childAfterRound1 = "3".repeat(64);
 
-  const freshManifest = await signAdmin("manifest", {
+  const freshManifest = await signAdmin(otpControlVm, "manifest", {
     id: "fresh:1", series_id: "fresh", round: 1, rounds: 1, phase: "train",
     workload: "campaign_self_play", start_seed: 101, chunk_size: 1, chunk_count: 4,
     engine_version: engineVersion, model_revision: freshInitModel, simulations: 8,
@@ -108,7 +109,7 @@ test("fresh and resumed exports survive persistence reload and series extension"
     launch_mode: "fresh", optimizer_state: "fresh", init_seed: 777,
   }, "experiments", privateKey);
 
-  const resumedManifest = await signAdmin("manifest", {
+  const resumedManifest = await signAdmin(otpControlVm, "manifest", {
     id: "resumed:1", series_id: "resumed", round: 1, rounds: 1, phase: "train",
     workload: "campaign_self_play", start_seed: 201, chunk_size: 1, chunk_count: 4,
     engine_version: engineVersion, model_revision: trainedParent, simulations: 8,
@@ -136,7 +137,7 @@ test("fresh and resumed exports survive persistence reload and series extension"
   const extendedRaw = prepareExtensionManifest(
     reloadedResumed.manifest, reloadedResumed.training, 1, [reloadedFresh, reloadedResumed],
   );
-  const extendedSigned = await signAdmin("manifest", extendedRaw, "experiments", privateKey);
+  const extendedSigned = await signAdmin(otpControlVm, "manifest", extendedRaw, "experiments", privateKey);
   const reloadedExtended = {
     manifest: decode(encode(extendedSigned)),
     lifecycle: { status: "active", revision: 0 },

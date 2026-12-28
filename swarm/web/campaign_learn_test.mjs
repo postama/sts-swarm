@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -634,8 +635,8 @@ async function checkTrendsConcurrency(devtools, origin, { manifest, training }) 
     return {
       rollup,
       messages: [
-        await signAdmin("manifest", { ...manifest, id, series_id, rounds: 1 }, fixtureRoom, keys.privateKey),
-        await signAdmin("training", { ...training, manifest_id: id, analytics_revision }, fixtureRoom, keys.privateKey),
+        await signAdmin(otpControlVm, "manifest", { ...manifest, id, series_id, rounds: 1 }, fixtureRoom, keys.privateKey),
+        await signAdmin(otpControlVm, "training", { ...training, manifest_id: id, analytics_revision }, fixtureRoom, keys.privateKey),
       ],
     };
   }));
@@ -882,7 +883,7 @@ async function verify(devtools, browser, origin) {
       assert(train.training.completed_at >= train.manifest.created_at);
       assert.deepEqual(manifest, peer.manifest);
       assert.deepEqual(sorted(results), sorted(peer.results));
-      await verifyAdmin(manifest, authority);
+      await verifyAdmin(otpControlVm, manifest, authority);
     }
 
     for (const [i, run] of a.experiments.entries()) {
@@ -896,10 +897,10 @@ async function verify(devtools, browser, origin) {
       assert.deepEqual(manifest, b.experiments[i].manifest);
       assert.deepEqual(training, b.experiments[i].training);
       assert.deepEqual(sorted(results), sorted(b.experiments[i].results));
-      await verifyAdmin(manifest, authority);
-      await verifyAdmin(training, authority);
+      await verifyAdmin(otpControlVm, manifest, authority);
+      await verifyAdmin(otpControlVm, training, authority);
       assert.match(training.analytics_revision, /^[0-9a-f]{64}$/);
-      await assert.rejects(verifyAdmin({
+      await assert.rejects(verifyAdmin(otpControlVm, {
         ...training, analytics_revision: training.analytics_revision.replace(/^./, (digit) => digit === "0" ? "1" : "0"),
       }, authority), /invalid_admin_signature/);
       const { hash, rollup } = await evaluate(peer,
@@ -1033,9 +1034,9 @@ async function verify(devtools, browser, origin) {
     assert.equal(thirdEval.manifest.start_seed, second.manifest.eval_start_seed);
     assert.deepEqual(peerThird.training, third.training);
     assert.deepEqual(sorted(peerThirdEval.results), sorted(thirdEval.results));
-    await verifyAdmin(third.manifest, authority);
-    await verifyAdmin(third.training, authority);
-    await verifyAdmin(thirdEval.manifest, authority);
+    await verifyAdmin(otpControlVm, third.manifest, authority);
+    await verifyAdmin(otpControlVm, third.training, authority);
+    await verifyAdmin(otpControlVm, thirdEval.manifest, authority);
     await waitFor(() => evaluate(admin, `
       document.querySelectorAll("[data-experiment-series]").length === 1 &&
       document.querySelector(".round-track").textContent.includes("3 of 3 rounds trained") &&
@@ -1226,7 +1227,7 @@ async function verify(devtools, browser, origin) {
       const [state] = await reports(devtools, [admin]);
       return state.experiments.find(({ manifest }) => manifest.series_id !== first.manifest.series_id)?.manifest;
     }, "launch from a selected dual-brain revision");
-    await verifyAdmin(continuation, authority);
+    await verifyAdmin(otpControlVm, continuation, authority);
     assert.equal(continuation.character, "watcher");
     assert.equal(continuation.launch_mode, "resume");
     assert.equal(continuation.optimizer_state, "restored");

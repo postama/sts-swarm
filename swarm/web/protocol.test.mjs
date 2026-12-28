@@ -1,3 +1,4 @@
+import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { evalId, finalEvalId, maxLeaseMs, pinAuthority, signAdmin, toHex, validate, verifyAdmin, wireMessage } from "./protocol.mjs";
@@ -14,7 +15,7 @@ const train = {
 
 test("learned manifests validate signed settings and the entire training seed span", async () => {
   const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
-  const manifest = await signAdmin("manifest", { ...train, eval_runs: 8, eval_start_seed: 115 }, room, privateKey);
+  const manifest = await signAdmin(otpControlVm, "manifest", { ...train, eval_runs: 8, eval_start_seed: 115 }, room, privateKey);
   assert(manifest.created_at > 0);
   assert.equal(validate({ ...manifest, eval_start_seed: 92 }).eval_runs, 8);
   const { eval_start_seed, ...withoutSeed } = manifest;
@@ -37,7 +38,7 @@ test("learned manifests validate signed settings and the entire training seed sp
 test("signed series can reach round 200", async () => {
   const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const fields = { ...train, id: "series:200", round: 200, rounds: 200, start_seed: 1095 };
-  const manifest = await signAdmin("manifest", fields, room, privateKey);
+  const manifest = await signAdmin(otpControlVm, "manifest", fields, room, privateKey);
   assert.equal(validate(manifest).round, 200);
   assert.throws(() => validate({ ...manifest, rounds: 201 }), /invalid_message/);
 });
@@ -45,15 +46,15 @@ test("signed series can reach round 200", async () => {
 test("signed evaluation manifests and training reports verify signatures and timestamps", async () => {
   const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", keys.publicKey)));
-  const manifest = await signAdmin("manifest", train, room, keys.privateKey);
-  const report = await signAdmin("training", {
+  const manifest = await signAdmin(otpControlVm, "manifest", train, room, keys.privateKey);
+  const report = await signAdmin(otpControlVm, "training", {
     manifest_id: train.id, model_revision: "b".repeat(64), initial_loss: 1, examples: 3, optimizer_steps: 3,
     epochs: [[1, 1], [0.9, 1], [0.8, 1]], analytics_revision: "c".repeat(64),
     strategic_initial_loss: 0, strategic_epochs: [], strategic_examples: 0, strategic_optimizer_steps: 0,
   }, room, keys.privateKey);
   const { analytics_revision, ...withoutAnalytics } = report;
   assert.throws(() => validate(withoutAnalytics), /invalid_message/);
-  const evaluation = await signAdmin("manifest", {
+  const evaluation = await signAdmin(otpControlVm, "manifest", {
     ...train, eval_runs: 8, eval_start_seed: 115, id: evalId(train.series_id, train.round), phase: "eval", model_revision: report.model_revision,
     start_seed: 115, chunk_count: 8,
   }, room, keys.privateKey);
@@ -61,24 +62,24 @@ test("signed evaluation manifests and training reports verify signatures and tim
   assert.throws(() => validate({ ...evaluation, chunk_count: evaluation.chunk_count + 1 }), /invalid_message/);
   assert.throws(() => validate({ ...report, completed_at: 0 }), /invalid_message/);
 
-  await verifyAdmin(manifest, authority);
-  await verifyAdmin(report, authority);
-  await verifyAdmin(evaluation, authority);
+  await verifyAdmin(otpControlVm, manifest, authority);
+  await verifyAdmin(otpControlVm, report, authority);
+  await verifyAdmin(otpControlVm, evaluation, authority);
   assert(report.completed_at >= manifest.created_at);
   assert(evaluation.created_at >= report.completed_at);
-  await assert.rejects(verifyAdmin({ ...report, examples: 4 }, authority), /invalid_admin_signature/);
+  await assert.rejects(verifyAdmin(otpControlVm, { ...report, examples: 4 }, authority), /invalid_admin_signature/);
 });
 
 test("extending a signed manifest checks the entire expanded seed plan", async () => {
   const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const original = { ...train, rounds: 2, eval_runs: 8, eval_start_seed: 115 };
   const extension = { ...original, id: "series:3", round: 3, rounds: 3, start_seed: 110 };
-  await signAdmin("manifest", original, room, privateKey);
-  await signAdmin("manifest", extension, room, privateKey);
-  await signAdmin("manifest", { ...extension, eval_start_seed: 92 }, room, privateKey);
-  await assert.rejects(signAdmin("manifest", { ...extension, rounds: 4 }, room, privateKey), /invalid_message/);
-  await assert.rejects(signAdmin("manifest", { ...extension, eval_start_seed: 114 }, room, privateKey), /invalid_message/);
-  await assert.rejects(signAdmin("manifest", { ...extension, eval_start_seed: 93 }, room, privateKey), /invalid_message/);
+  await signAdmin(otpControlVm, "manifest", original, room, privateKey);
+  await signAdmin(otpControlVm, "manifest", extension, room, privateKey);
+  await signAdmin(otpControlVm, "manifest", { ...extension, eval_start_seed: 92 }, room, privateKey);
+  await assert.rejects(signAdmin(otpControlVm, "manifest", { ...extension, rounds: 4 }, room, privateKey), /invalid_message/);
+  await assert.rejects(signAdmin(otpControlVm, "manifest", { ...extension, eval_start_seed: 114 }, room, privateKey), /invalid_message/);
+  await assert.rejects(signAdmin(otpControlVm, "manifest", { ...extension, eval_start_seed: 93 }, room, privateKey), /invalid_message/);
 });
 
 test("claim messages require bounded relative ttl_ms and reject expires_at", () => {
@@ -93,9 +94,9 @@ test("signed gradient batches carry a bounded relative TTL", async () => {
   const { publicKey, privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const authority = await pinAuthority(room, toHex(await crypto.subtle.exportKey("raw", publicKey)));
   const body = { id: revision, parent_id: train.id, parent_revision: 0, input_digest: revision };
-  const batch = await signAdmin("gradient_batch", { ...body, ttl_ms: 35_000 }, room, privateKey);
-  await verifyAdmin(batch, authority);
-  await assert.rejects(verifyAdmin({ ...batch, ttl_ms: 34_999 }, authority), /invalid_admin_signature/);
+  const batch = await signAdmin(otpControlVm, "gradient_batch", { ...body, ttl_ms: 35_000 }, room, privateKey);
+  await verifyAdmin(otpControlVm, batch, authority);
+  await assert.rejects(verifyAdmin(otpControlVm, { ...batch, ttl_ms: 34_999 }, authority), /invalid_admin_signature/);
   for (const ttl_ms of [0, 35_001, 1.5]) {
     assert.throws(() => validate({ ...batch, ttl_ms }), /invalid_message/);
   }
@@ -123,23 +124,23 @@ test("launch provenance fields enforce fresh and resume consistency while allowi
   const round1 = { ...train, id: "series:1", round: 1, start_seed: 100 };
   const parent = "b".repeat(64);
 
-  const fresh = await signAdmin("manifest", {
+  const fresh = await signAdmin(otpControlVm, "manifest", {
     ...round1, launch_mode: "fresh", optimizer_state: "fresh", init_seed: 777,
   }, room, privateKey);
   assert.equal(validate(fresh).init_seed, 777);
 
-  const resumed = await signAdmin("manifest", {
+  const resumed = await signAdmin(otpControlVm, "manifest", {
     ...round1, model_revision: parent, launch_mode: "resume", optimizer_state: "restored",
     parent_model_revision: parent,
   }, room, privateKey);
   assert.equal(validate(resumed).parent_model_revision, parent);
 
-  const resumedRound2 = await signAdmin("manifest", {
+  const resumedRound2 = await signAdmin(otpControlVm, "manifest", {
     ...train, launch_mode: "resume", optimizer_state: "restored", parent_model_revision: parent,
   }, room, privateKey);
   assert.equal(validate(resumedRound2).parent_model_revision, parent);
 
-  const historical = await signAdmin("manifest", round1, room, privateKey);
+  const historical = await signAdmin(otpControlVm, "manifest", round1, room, privateKey);
   assert.equal(validate(historical).launch_mode, undefined);
 
   for (const invalid of [
@@ -174,13 +175,13 @@ test("final panel evaluation manifests validate role, id, and reject misuse on t
     start_seed: 2_000_000,
     chunk_count: 4,
   };
-  const baseline = await signAdmin("manifest", {
+  const baseline = await signAdmin(otpControlVm, "manifest", {
     ...baseFields,
     id: finalEvalId(train.series_id, "baseline"),
     eval_role: "baseline",
     model_revision: baselineRev,
   }, room, privateKey);
-  const candidate = await signAdmin("manifest", {
+  const candidate = await signAdmin(otpControlVm, "manifest", {
     ...baseFields,
     id: finalEvalId(train.series_id, "candidate"),
     eval_role: "candidate",
@@ -208,7 +209,7 @@ test("final panel evaluation manifests validate role, id, and reject misuse on t
 
 test("signed lifecycle reissue_chunks requires active status and strictly ascending chunk indices", async () => {
   const { privateKey } = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
-  const valid = await signAdmin("lifecycle", {
+  const valid = await signAdmin(otpControlVm, "lifecycle", {
     manifest_id: "series-1:1",
     status: "active",
     revision: 1,
@@ -222,6 +223,6 @@ test("signed lifecycle reissue_chunks requires active status and strictly ascend
     { manifest_id: "series-1:1", status: "active", revision: 2, reissue_chunks: [2, 2] },
     { manifest_id: "series-1:1", status: "active", revision: 2, reissue_chunks: [3, 1] },
   ]) {
-    await assert.rejects(() => signAdmin("lifecycle", body, "main", privateKey), /invalid_message/);
+    await assert.rejects(() => signAdmin(otpControlVm, "lifecycle", body, "main", privateKey), /invalid_message/);
   }
 });
