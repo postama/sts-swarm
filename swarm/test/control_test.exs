@@ -220,6 +220,32 @@ defmodule SpireSwarm.ControlTest do
     GenServer.stop(replica)
   end
 
+  test "control bridges final panel inspection, reservation, and reconciliation" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica)
+
+    panel = %{
+      "start_seed" => 2_000_000,
+      "eval_runs" => 4,
+      "simulations" => 4,
+      "character" => "all",
+      "ascension" => 0
+    }
+
+    inspected = GenServer.call(ctrl, ["inspect_final_panel", "missing", %{"panel" => panel}])
+    assert inspected["checkpoints"] == []
+    assert inspected["suggestedStartSeed"] == 2_000_000
+    assert inspected["coverage"].status == "unknown"
+
+    assert %{"ok" => true} =
+             GenServer.call(ctrl, ["validate_final_panel_reservation", "missing", panel])
+
+    assert %{status: "idle"} = GenServer.call(ctrl, ["plan_final_reconciliation", %{}, "engine"])
+    assert %{} = GenServer.call(ctrl, ["final_panel_conflicts", %{}])
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
   test "control process emits events through configured Transport" do
     {:ok, pid} = Control.start_link(name: nil)
     :ok = GenServer.cast(pid, {:emit, %{type: "ready"}})
