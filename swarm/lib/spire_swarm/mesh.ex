@@ -125,10 +125,6 @@ defmodule SpireSwarm.Mesh do
     GenServer.cast(mesh, {:publish_presence, rates})
   end
 
-  def compute_peers(mesh, now_ms \\ System.monotonic_time(:millisecond)) do
-    GenServer.call(mesh, {:compute_peers, now_ms})
-  end
-
   def snapshot(mesh) do
     GenServer.call(mesh, :snapshot)
   end
@@ -196,6 +192,7 @@ defmodule SpireSwarm.Mesh do
       reconnect_delay_ms: Keyword.get(opts, :reconnect_delay_ms, @reconnect_delay_ms),
       presence_interval_ms: Keyword.get(opts, :presence_interval_ms, @presence_interval_ms),
       presence_timeout_ms: Keyword.get(opts, :presence_timeout_ms, @presence_timeout_ms),
+      presence_checked_at_ms: System.monotonic_time(:millisecond),
       heartbeat_timer: nil,
       reconcile_timer: nil,
       reconnect_timer: nil,
@@ -208,29 +205,6 @@ defmodule SpireSwarm.Mesh do
   end
 
   @impl true
-  def handle_call({:compute_peers, now_ms}, _from, state) do
-    peers =
-      state.peers
-      |> Enum.flat_map(fn
-        {remote_id, %{phase: :ready, hello: %{"workers" => w} = h, last_seen: seen, rates: rates}}
-        when w > 0 and now_ms - seen <= state.presence_timeout_ms ->
-          [
-            %{
-              peer_id: remote_id,
-              runtime: h["runtime"],
-              engine_version: h["engine_version"],
-              workers: w,
-              slot_sims_per_sec: Enum.map(rates, &(&1 / 1000))
-            }
-          ]
-
-        _ ->
-          []
-      end)
-
-    {:reply, peers, state}
-  end
-
   def handle_call(:snapshot, _from, state) do
     ready_ids =
       for {id, %{phase: :ready}} <- state.peers, do: id
@@ -471,6 +445,11 @@ defmodule SpireSwarm.Mesh do
   end
 
   def handle_info(:presence_tick, state) do
+    now = System.monotonic_time(:millisecond)
+
+    expired? =
+      compute_peer_ids(state, state.presence_checked_at_ms) != compute_peer_ids(state, now)
+
     {:ok, presence} =
       Protocol.wire_message("presence", %{
         "peer_id" => state.peer_id,
@@ -479,7 +458,9 @@ defmodule SpireSwarm.Mesh do
 
     do_broadcast(state, presence, nil)
     timer = Process.send_after(self(), :presence_tick, state.presence_interval_ms)
-    {:noreply, %{state | presence_timer: timer}}
+    state = %{state | presence_timer: timer, presence_checked_at_ms: now}
+    if expired?, do: emit_state(state)
+    {:noreply, state}
   end
 
   # --- Peer notifications ---
@@ -744,25 +725,7 @@ defmodule SpireSwarm.Mesh do
   defp emit_state(state) do
     now_ms = System.monotonic_time(:millisecond)
     ready_ids = for {id, %{phase: :ready}} <- state.peers, do: id
-
-    compute =
-      state.peers
-      |> Enum.flat_map(fn
-        {remote_id, %{phase: :ready, hello: %{"workers" => w} = h, last_seen: seen, rates: rates}}
-        when w > 0 and now_ms - seen <= state.presence_timeout_ms ->
-          [
-            %{
-              "peerId" => remote_id,
-              "runtime" => h["runtime"],
-              "engineVersion" => h["engine_version"],
-              "workers" => w,
-              "slotSimsPerSec" => Enum.map(rates, &(&1 / 1000))
-            }
-          ]
-
-        _ ->
-          []
-      end)
+    compute = compute_peers(state, now_ms)
 
     state.on_event.(
       {:mesh_state,
@@ -780,6 +743,34 @@ defmodule SpireSwarm.Mesh do
          }
        }}
     )
+  end
+
+  defp compute_peers(state, now_ms) do
+    state.peers
+    |> Enum.flat_map(fn
+      {remote_id,
+       %{phase: :ready, hello: %{"workers" => workers} = hello, last_seen: seen, rates: rates}}
+      when workers > 0 and now_ms - seen <= state.presence_timeout_ms ->
+        [
+          %{
+            "peerId" => remote_id,
+            "runtime" => hello["runtime"],
+            "engineVersion" => hello["engine_version"],
+            "workers" => workers,
+            "slotSimsPerSec" => Enum.map(rates, &(&1 / 1000))
+          }
+        ]
+
+      _ ->
+        []
+    end)
+  end
+
+  defp compute_peer_ids(state, now_ms) do
+    state
+    |> compute_peers(now_ms)
+    |> Enum.map(& &1["peerId"])
+    |> Enum.sort()
   end
 
   defp current_rates(%{latest_rates: rates}) when is_list(rates), do: rates

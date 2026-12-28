@@ -38,7 +38,6 @@ defmodule Mix.Tasks.SpireSwarm.DeadCode do
                             {SpireSwarm.Protocol, :canonical_payload},
                             {SpireSwarm.Replica, :get_manifest},
                             {SpireSwarm.Replica, :available?},
-                            {SpireSwarm.Mesh, :compute_peers},
                             {SpireSwarm.Mesh, :snapshot},
                             {SpireSwarm.Scheduler, :status}
                           ])

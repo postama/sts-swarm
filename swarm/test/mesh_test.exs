@@ -12,7 +12,7 @@ defmodule SpireSwarm.MeshTest do
     use Agent
 
     def start_link do
-      Agent.start_link(fn -> %{sockets: %{}, rtc: %{}} end)
+      Agent.start_link(fn -> %{sockets: %{}, rtc: %{}, presence_enabled: true} end)
     end
 
     def register_socket(fabric, mesh_pid, peer_id) do
@@ -29,6 +29,14 @@ defmodule SpireSwarm.MeshTest do
 
     def all_sockets(fabric) do
       Agent.get(fabric, & &1.sockets)
+    end
+
+    def set_presence_enabled(fabric, enabled?) do
+      Agent.update(fabric, &%{&1 | presence_enabled: enabled?})
+    end
+
+    def presence_enabled?(fabric) do
+      Agent.get(fabric, & &1.presence_enabled)
     end
 
     def unregister_socket(fabric, peer_id) do
@@ -159,8 +167,12 @@ defmodule SpireSwarm.MeshTest do
 
     @impl true
     def send_data(%{fabric: fabric, local_id: local_id, remote_id: remote_id}, json) do
+      presence? = JSON.decode!(json)["type"] == "presence"
+
       if remote_pid = InMemoryFabric.lookup_rtc(fabric, remote_id, local_id) do
-        send(remote_pid, {:rtc_message, json})
+        if not presence? or InMemoryFabric.presence_enabled?(fabric) do
+          send(remote_pid, {:rtc_message, json})
+        end
       end
 
       :ok
@@ -231,7 +243,6 @@ defmodule SpireSwarm.MeshTest do
     {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
     {:ok, authority} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
     ev = "engine-v1"
-
     test = self()
 
     [replica_a, replica_b] =
@@ -265,7 +276,10 @@ defmodule SpireSwarm.MeshTest do
         peer_driver: TestPeerDriver,
         ice_servers: [fabric_key],
         rates_fun: fn -> [1500, 2000] end,
-        notify_pid: self()
+        notify_pid: self(),
+        presence_interval_ms: 20,
+        presence_timeout_ms: 100,
+        on_event: fn event -> send(test, {"peer-a", event}) end
       )
 
     assert_receive {:mesh_joined, "peer-a"}
@@ -280,7 +294,10 @@ defmodule SpireSwarm.MeshTest do
         signaling_driver: TestSignalingDriver,
         peer_driver: TestPeerDriver,
         ice_servers: [fabric_key],
-        notify_pid: self()
+        notify_pid: self(),
+        presence_interval_ms: 20,
+        presence_timeout_ms: 100,
+        on_event: fn event -> send(test, {"peer-b", event}) end
       )
 
     assert_receive {:mesh_joined, "peer-b"}
@@ -297,7 +314,27 @@ defmodule SpireSwarm.MeshTest do
     assert Replica.get_manifest(replica_b, "series:1").manifest["id"] == "series:1"
     assert Mesh.snapshot(mesh_a).connected == 1
     assert Mesh.snapshot(mesh_b).connected == 1
-    assert [%{peer_id: "peer-a", workers: 2}] = Mesh.compute_peers(mesh_b)
+
+    assert_receive {"peer-b",
+                    {:mesh_state,
+                     %{
+                       "ready" => ["peer-a"],
+                       "computePeers" => [
+                         %{
+                           "peerId" => "peer-a",
+                           "workers" => 2,
+                           "slotSimsPerSec" => [1.5, 2.0]
+                         }
+                       ]
+                     }}},
+                   1_000
+
+    InMemoryFabric.set_presence_enabled(fabric, false)
+
+    assert_receive {"peer-b", {:mesh_state, %{"ready" => ["peer-a"], "computePeers" => []}}},
+                   1_000
+
+    assert Mesh.snapshot(mesh_b).ready_peers == ["peer-a"]
 
     # Live gossip: Peer B broadcasts a signed lifecycle pause -> Peer A receives & applies it
     {:ok, pause} =
