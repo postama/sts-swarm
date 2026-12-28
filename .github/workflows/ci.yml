@@ -48,7 +48,7 @@ jobs:
       - name: Run Node tests & UI build
         working-directory: swarm
         run: |
-          node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js
+          node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
           npm run build --prefix ui
 
   rust-engine:
