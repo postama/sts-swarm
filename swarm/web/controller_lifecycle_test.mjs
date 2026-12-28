@@ -11,7 +11,7 @@ import { attachRelay } from "../signaling/local.mjs";
 import { roomName } from "../signaling/room.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
-import { encode, signAdmin } from "./protocol.mjs";
+import { signAdmin } from "./protocol.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
 
 const { values: options } = parseArgs({

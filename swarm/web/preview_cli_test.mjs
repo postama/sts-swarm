@@ -402,7 +402,7 @@ try {
       assert.equal(offlinePreview.json.state, "cached_offline");
       assert.equal(offlinePreview.json.coverage.state, "cached_offline");
       assert.equal(offlinePreview.json.preview.checkpoint.revision, rp.checkpoint.revision);
-      assert.ok(offlinePreview.json.preview.warnings.some((w) => w.code === "OFFLINE_CACHED_OBSERVATION"));
+      assert.ok(offlinePreview.json.preview.warnings.some((w) => w.code === "OFFLINE_CACHED_OBSERVATION"), JSON.stringify(offlinePreview.json.preview.warnings));
 
       const finalStop = await runSpire(["swarm", "stop", "--state-dir", stateDir, "--json"]);
       assert.equal(finalStop.code, 0, finalStop.stdout);

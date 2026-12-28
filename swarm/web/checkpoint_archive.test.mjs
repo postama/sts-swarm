@@ -7,7 +7,7 @@ import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { exportCheckpointArchive, verifyCheckpointArchive } from "./checkpoint_archive.mjs";
-import { signAdmin, wireMessage } from "./protocol.mjs";
+import { signAdmin } from "./protocol.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 
 let wasmReady = false;
@@ -74,13 +74,15 @@ test("exports, loads, and verifies a trained checkpoint archive with Adam state,
     gzipSync(Buffer.from(raw, "utf8")).toString("base64"),
   );
   const expDigest = await sha256(expBytes);
-  const result = wireMessage("result", {
+  const result = {
+    type: "result",
+    protocol_version: 3,
     manifest_id: manifest.id,
     chunk_index: 0,
     peer_id: "worker-1",
     digest: expDigest,
     summary,
-  });
+  };
 
   // Train one round through train_worker.mjs.
   let listener;
