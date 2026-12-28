@@ -416,7 +416,11 @@ defmodule SpireSwarm.ReplicaTest do
         "summary" => sample_summary()
       })
 
+    premature = Map.put(r0, "reissue_revision", 1)
+    assert {:ok, :ignored} = Replica.apply_message(pid, premature, 900)
+    assert Replica.get_manifest_meta(pid, m["id"]).result_count == 0
     assert {:ok, :applied} = Replica.apply_message(pid, r0, 1_000)
+    assert {:ok, :ignored} = Replica.apply_message(pid, premature, 1_100)
     assert_receive {:change, %{"changes" => [%{"message" => ^r0}]}}
     refute Replica.available?(pid, m["id"], 0, 2_000)
 
@@ -441,6 +445,10 @@ defmodule SpireSwarm.ReplicaTest do
                     %{"changes" => [%{"lifecycle" => ^reissue, "reissue_chunks" => [0]}]}}
 
     assert Replica.available?(pid, m["id"], 0, 2_000)
+
+    other_result = %{r0 | "chunk_index" => 1}
+    unauthorized = Map.put(other_result, "reissue_revision", 1)
+    assert {:ok, :ignored} = Replica.apply_message(pid, unauthorized, 2_000)
 
     # A late joiner initially gets the old result along with the open reissue.
     {:ok, joining} =
@@ -501,10 +509,14 @@ defmodule SpireSwarm.ReplicaTest do
     assert Replica.inventory(pid) == Replica.inventory(joining)
     assert {:ok, []} = Replica.delta(joining, Replica.inventory(pid))
 
+    assert {:ok, :applied} = Replica.apply_message(pid, other_result, 2_800)
+    assert_receive {:change, %{"changes" => [%{"message" => ^other_result}]}}
+    assert {:ok, :ignored} = Replica.apply_message(pid, unauthorized, 2_900)
+
     # Original producer returning late is deduplicated and counted once.
     assert {:ok, :duplicate} = Replica.apply_message(pid, r0, 3_000)
     assert_receive {:change, %{"changes" => [%{"message" => ^r0, "duplicate" => true}]}}
-    assert Replica.get_manifest_meta(pid, m["id"]).result_count == 1
+    assert Replica.get_manifest_meta(pid, m["id"]).result_count == 2
 
     {:ok, reissue_again} =
       Protocol.sign_admin(
@@ -537,6 +549,63 @@ defmodule SpireSwarm.ReplicaTest do
                       ]
                     }}
 
+    after_training = %{r0_recomputed | "reissue_revision" => 2}
+    assert {:ok, :duplicate} = Replica.apply_message(pid, after_training, 4_300)
+
+    assert_receive {:change,
+                    %{"changes" => [%{"message" => ^after_training, "duplicate" => true}]}}
+
+    assert Replica.get_manifest(pid, m["id"]).results == %{0 => r0_recomputed, 1 => other_result}
+
     refute_receive {:change, _}, 0
+  end
+
+  test "catch-up accepts a missing historical result after a later signed lifecycle" do
+    {sender, authority, priv} = setup_replica()
+
+    {:ok, manifest} = Protocol.sign_admin("manifest", train_body(), @room, priv, 1_000)
+    id = manifest["id"]
+
+    {:ok, reissue} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{"manifest_id" => id, "status" => "active", "revision" => 1, "reissue_chunks" => [0]},
+        @room,
+        priv
+      )
+
+    {:ok, pause} =
+      Protocol.sign_admin(
+        "lifecycle",
+        %{"manifest_id" => id, "status" => "paused", "revision" => 2},
+        @room,
+        priv
+      )
+
+    {:ok, result} =
+      Protocol.wire_message("result", %{
+        "manifest_id" => id,
+        "chunk_index" => 0,
+        "peer_id" => "worker",
+        "reissue_revision" => 1,
+        "digest" => @revision,
+        "summary" => sample_summary()
+      })
+
+    for message <- [manifest, reissue, result, pause] do
+      assert {:ok, :applied} = Replica.apply_message(sender, message)
+    end
+
+    {:ok, receiver} =
+      Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
+
+    assert {:ok, [^manifest, ^pause, ^result]} =
+             Replica.delta(sender, Replica.inventory(receiver))
+
+    for message <- [manifest, pause, result] do
+      assert {:ok, :applied} = Replica.apply_message(receiver, message)
+    end
+
+    assert Replica.get_manifest(receiver, id) == Replica.get_manifest(sender, id)
   end
 end

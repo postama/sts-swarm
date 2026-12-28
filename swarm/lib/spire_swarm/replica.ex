@@ -487,18 +487,7 @@ defmodule SpireSwarm.Replica do
                 leases = if lifecycle["status"] == "active", do: entry.leases, else: %{}
 
                 reissue_chunks =
-                  if lifecycle["status"] == "active" and entry.training == nil do
-                    reissue
-                    |> Enum.reject(fn index ->
-                      case :ets.lookup(state.results_tab, {id, index}) do
-                        [{_, result}] -> result["reissue_revision"] == lifecycle["revision"]
-                        [] -> false
-                      end
-                    end)
-                    |> MapSet.new()
-                  else
-                    MapSet.new()
-                  end
+                  if entry.training == nil, do: MapSet.new(reissue), else: MapSet.new()
 
                 updated = %{
                   entry
@@ -565,34 +554,44 @@ defmodule SpireSwarm.Replica do
 
       {:ok, entry} ->
         index = result["chunk_index"]
+        revision = Map.get(result, "reissue_revision", 0)
+        current_revision = entry.lifecycle["revision"]
 
-        if index >= entry.manifest["chunk_count"] do
-          {:error, :invalid_chunk}
-        else
-          case :ets.lookup(state.results_tab, {id, index}) do
-            [{{^id, ^index}, prior}] ->
-              cond do
-                prior["digest"] != result["digest"] ->
-                  {:error, :digest_conflict}
+        cond do
+          index >= entry.manifest["chunk_count"] ->
+            {:error, :invalid_chunk}
 
-                not Protocol.same_summary?(prior["summary"], result["summary"]) ->
-                  {:error, :summary_conflict}
+          revision > current_revision or
+              (revision > 0 and revision == current_revision and
+                 index not in Map.get(entry.lifecycle, "reissue_chunks", [])) ->
+            {:ok, :ignored, state}
 
-                Map.get(result, "reissue_revision", 0) > Map.get(prior, "reissue_revision", 0) ->
-                  store_result(state, entry, result, :reissued)
+          true ->
+            case :ets.lookup(state.results_tab, {id, index}) do
+              [{_, prior}] ->
+                cond do
+                  prior["digest"] != result["digest"] ->
+                    {:error, :digest_conflict}
 
-                true ->
-                  {:ok, :duplicate, state}
-              end
+                  not Protocol.same_summary?(prior["summary"], result["summary"]) ->
+                    {:error, :summary_conflict}
 
-            [] ->
-              store_result(
-                state,
-                %{entry | result_count: entry.result_count + 1},
-                result,
-                :applied
-              )
-          end
+                  revision == current_revision and MapSet.member?(entry.reissue_chunks, index) ->
+                    store_result(state, entry, result, :reissued)
+
+                  true ->
+                    {:ok, :duplicate, state}
+                end
+
+              [] ->
+                # Catch-up can carry a result from before the latest signed lifecycle.
+                store_result(
+                  state,
+                  %{entry | result_count: entry.result_count + 1},
+                  result,
+                  :applied
+                )
+            end
         end
     end
   end
