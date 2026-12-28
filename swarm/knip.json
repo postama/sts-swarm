@@ -1,0 +1,110 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "workspaces": {
+    "ui": {
+      "entry": [
+        "src/main.js!",
+        "src/observer_main.js!",
+        "src/controller_main.js!",
+        "src/*.test.js",
+        "vite.config.js"
+      ],
+      "project": [
+        "src/**/*.{js,svelte}!",
+        "src/*.test.js",
+        "replay_catalog.js",
+        "vite.config.js",
+        "src/**/*.css"
+      ],
+      "ignoreUnresolved": [
+        "^virtual:replay-catalog$"
+      ]
+    },
+    "signaling": {
+      "entry": [
+        "worker.js!",
+        "local.mjs!",
+        "*.test.mjs"
+      ],
+      "project": [
+        "*.{js,mjs}!",
+        "*.test.mjs"
+      ],
+      "ignoreUnresolved": [
+        "^cloudflare:workers$"
+      ],
+      "ignoreDependencies": [
+        "cloudflare"
+      ]
+    },
+    ".": {
+      "entry": [
+        "cli/spire.mjs!",
+        "cli/daemon.mjs!",
+        "web/control_vm.mjs!",
+        "web/replay.mjs!",
+        "web/replay_worker.mjs!",
+        "web/tactical_experience.mjs!",
+        "web/tactical_experience_worker.mjs!",
+        "web/train_worker.mjs!",
+        "web/build_deploy.mjs!",
+        "web/dev_server.mjs!",
+        "cli/*.test.mjs",
+        "web/*.test.mjs",
+        "web/*_test.mjs",
+        "web/*_bench.mjs",
+        "web/bench/tactical_fit.mjs",
+        "web/tactical_shard_worker.mjs",
+        "web/tactical_shard_bench_worker.mjs",
+        "web/report_fixture_server.mjs",
+        "web/research_review_fixture.mjs"
+      ],
+      "project": [
+        "cli/**/*.mjs!",
+        "web/**/*.mjs!",
+        "cli/**/*.mjs!",
+        "web/**/*.mjs!",
+        "!cli/*.test.mjs",
+        "!cli/*.test.mjs!",
+        "!web/*.test.mjs",
+        "!web/*.test.mjs!",
+        "!web/*_test.mjs",
+        "!web/*_test.mjs!",
+        "!web/*_bench.mjs",
+        "!web/*_bench.mjs!",
+        "!web/bench/**/*.mjs",
+        "!web/bench/**/*.mjs!",
+        "!web/*fixture*.mjs",
+        "!web/*fixture*.mjs!",
+        "!web/chrome.mjs",
+        "!web/chrome.mjs!",
+        "!web/otp_bridge.mjs",
+        "!web/otp_bridge.mjs!",
+        "!web/tactical_shards.mjs",
+        "!web/tactical_shards.mjs!",
+        "!web/tactical_shard_worker.mjs",
+        "!web/tactical_shard_worker.mjs!",
+        "!web/tactical_shard_bench_worker.mjs",
+        "!web/tactical_shard_bench_worker.mjs!",
+        "cli/*.test.mjs",
+        "web/*.test.mjs",
+        "web/*_test.mjs",
+        "web/*_bench.mjs",
+        "web/bench/**/*.mjs",
+        "web/*fixture*.mjs"
+      ],
+      "ignore": [
+        "dist/**",
+        "web/out/**",
+        "web/rust_wasm/**",
+        "_build/**",
+        "deps/**"
+      ],
+      "ignoreUnresolved": [
+        "^\\./out/index\\.mjs$",
+        "^\\./rust_wasm/spire_wasm\\.js$",
+        "^/(protocol|blobs|control_vm|otp_mesh|peer_blobs|local_store|room_config|tactical_experience)\\.mjs$"
+      ]
+    }
+  }
+}

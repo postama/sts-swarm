@@ -14,3 +14,5 @@
 /web/board-once-report.json
 /ui/node_modules/
 /dist.tmp-*/
+
+/node_modules/
