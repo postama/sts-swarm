@@ -286,6 +286,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       trainingManifestId: learnerView?.manifestId,
       learnedModels: revisions(),
       protocol: otpStatus?.protocol ? {
+        maxLeaseMs: otpStatus.protocol.max_lease_ms,
         maxSeriesRounds: otpStatus.protocol.max_series_rounds,
         maxChunks: otpStatus.protocol.max_chunks,
         campaignCharacters: otpStatus.protocol.campaign_characters,
