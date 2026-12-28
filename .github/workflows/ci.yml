@@ -23,6 +23,7 @@ jobs:
         run: |
           mix format --check-formatted
           mix compile --force --warnings-as-errors
+          mix spire_swarm.dead_code
           mix test --warnings-as-errors
 
   swarm-js-ui:

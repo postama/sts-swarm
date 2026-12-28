@@ -861,6 +861,7 @@ Run from `swarm/` (headless suites require local Chrome or Chromium; set
 node web/build_deploy.mjs
 mix test
 mix format --check-formatted
+mix spire_swarm.dead_code
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
 node web/observer_test.mjs --headless --skip-build
 node web/observer_daemon_test.mjs --headless --skip-build

@@ -58,6 +58,7 @@ if printf '%s' "$changed" | grep -Eq '^swarm/(lib|test|config)/|^swarm/(mix\.exs
     cd "$repo_root/swarm"
     mix format --check-formatted
     mix compile --warnings-as-errors
+    mix spire_swarm.dead_code
     mix test --warnings-as-errors
   )
 fi

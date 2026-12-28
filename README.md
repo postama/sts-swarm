@@ -42,6 +42,7 @@ cd swarm
 mix deps.get
 mix test
 mix format --check-formatted
+mix spire_swarm.dead_code
 npm ci --prefix ui
 npm ci --prefix signaling
 cargo fetch --manifest-path ../sim/Cargo.toml
