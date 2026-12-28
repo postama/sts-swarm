@@ -2,7 +2,6 @@
 //! (`Spire.RunMap` + `Spire.Content.BoardGame.Maps`).
 
 #[cfg(test)]
-#[cfg(test)]
 use crate::catalog::{RunMap as CatalogRunMap, RunMapRoom as CatalogRunMapRoom};
 use std::collections::{BTreeMap, BTreeSet};
 

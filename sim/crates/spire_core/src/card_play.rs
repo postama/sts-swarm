@@ -5,7 +5,6 @@
 //! `HistoryCopy`, `Autoplay`, `CardAttachment`, `CardSupply`, `CardEconomy`, `FinishCard`).
 
 #[cfg(test)]
-#[cfg(test)]
 use crate::resolver::PreviewResult;
 use std::collections::BTreeSet;
 

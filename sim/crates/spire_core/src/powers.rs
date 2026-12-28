@@ -4,7 +4,6 @@
 //! `PowerRestriction`, `Relic`, `DieControl`, `DieAbilityCopy`, `RunItemHandoff`).
 
 #[cfg(test)]
-#[cfg(test)]
 use crate::events::simple_trigger;
 use std::collections::BTreeMap;
 

@@ -2,7 +2,6 @@
 //! matching `SpireML.Tactical.Position` (`ml/portable/tactical/position.ex`).
 
 #[cfg(test)]
-#[cfg(test)]
 use crate::model_observation::observe_combat_with_cache;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

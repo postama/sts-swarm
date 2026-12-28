@@ -6,7 +6,6 @@
 //! [`CombatObsKey`] (never hidden state or RNG).
 
 #[cfg(test)]
-#[cfg(test)]
 use crate::features::prepare_combat_fast_frame;
 #[cfg(test)]
 use crate::model_observation::observe_combat_with_cache;

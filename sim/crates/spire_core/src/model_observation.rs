@@ -58,7 +58,6 @@ pub struct ObservationKey(pub String);
 
 #[cfg(test)]
 impl ObservationKey {
-    #[cfg(test)]
     pub fn from_value(value: &Value) -> Self {
         Self(canonical_json(value))
     }
@@ -4659,7 +4658,6 @@ fn bag_from_val(v: Value) -> Value {
     }
 }
 
-// Keep unused import check clean if DieControl is only referenced via mechanics
 #[cfg(test)]
 mod tests {
     use super::*;

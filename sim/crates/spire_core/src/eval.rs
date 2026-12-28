@@ -122,7 +122,6 @@ pub trait EvalHost {
 /// Trivial `EvalHost` implementation returning zero/false for standalone M1 usage and unit tests.
 #[derive(Debug, Clone, Copy, Default)]
 #[cfg(test)]
-#[cfg(test)]
 pub struct NoopEvalHost;
 
 #[cfg(test)]

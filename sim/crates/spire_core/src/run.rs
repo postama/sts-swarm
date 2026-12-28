@@ -261,7 +261,6 @@ impl PartialEq for Run {
 }
 
 impl Run {
-    /// Attaches a `BoardGameCatalog` to a decoded `Run` so catalog-dependent transitions work.
     fn require_catalog(&self) -> Result<&BoardGameCatalog, String> {
         self.catalog
             .as_deref()

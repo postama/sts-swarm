@@ -2594,8 +2594,6 @@ fn copy_player_resources(dest: &mut State, source: &State, owner: &str) -> Resul
     Ok(())
 }
 
-// --- Mechanics / State observation projection for `RunItems::observe` & `observe_offer` ---
-
 #[cfg(test)]
 mod tests {
     use super::*;

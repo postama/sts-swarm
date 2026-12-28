@@ -1341,7 +1341,6 @@ impl EncounterRewardOps {
     }
 
     #[cfg(test)]
-    #[cfg(test)]
     pub fn new(
         key: impl Into<String>,
         gold: i64,
