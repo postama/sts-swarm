@@ -540,13 +540,13 @@ enum ActionGroup<'a> {
     Potion(&'static str, usize),
 }
 
-struct ActionGroups {
-    representatives: Vec<usize>,
+pub(crate) struct ActionGroups {
+    pub(crate) representatives: Vec<usize>,
     group_indices: Vec<usize>,
 }
 
 impl ActionGroups {
-    fn new(
+    pub(crate) fn new(
         combat: &Combat,
         actions: &[CombatActionRef],
         bottled: &[String],
@@ -751,7 +751,7 @@ fn outcome_value(combat: &Combat) -> Result<[f64; 2], String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::catalog::BoardGameCatalog;
     use crate::model_observation::combat_obs_key;
@@ -978,7 +978,7 @@ mod tests {
         );
     }
 
-    fn load_board_game_catalog() -> BoardGameCatalog {
+    pub(crate) fn load_board_game_catalog() -> BoardGameCatalog {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap()
@@ -992,7 +992,7 @@ mod tests {
 
     /// Builds a started Courier combat modeled on
     /// `run_items.rs::combat_item_courier_handoff_roundtrip_with_full_potion_belt`.
-    fn courier_combat_fixture(
+    pub(crate) fn courier_combat_fixture(
         cat: &BoardGameCatalog,
         deck_keys: &[&str],
         player_hp: i64,

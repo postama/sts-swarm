@@ -122,7 +122,7 @@ struct CardPlayKey {
 ///
 /// Retains public state needed for both legal action mapping and continuation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub(crate) struct CombatObsKey {
+pub struct CombatObsKey {
     phase: crate::types::CombatPhase,
     turn: usize,
     player: String,
@@ -169,6 +169,24 @@ pub(crate) struct CombatObsKey {
     state_enemy_intents_json: Option<String>,
     run_item_request_json: Option<String>,
     encounter_reward_json: Option<String>,
+}
+
+impl CombatObsKey {
+    pub(crate) fn into_turn_dedup_key(
+        mut self,
+        preserve_history: bool,
+        preserve_discard_top: bool,
+    ) -> Self {
+        if !preserve_history {
+            self.card_history.clear();
+        }
+        if !preserve_discard_top {
+            for (_, zone) in &mut self.zones {
+                zone.discard_top = None;
+            }
+        }
+        self
+    }
 }
 
 /// Memo table for serialized reaction-trigger signatures keyed by `(Arc pointer, one_shots,

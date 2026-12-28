@@ -324,6 +324,21 @@ pub(crate) fn commits_die_lock(combat: &Combat, action: &CombatAction) -> bool {
     }
 }
 
+pub(crate) fn preview_turn_action(
+    combat: &Combat,
+    action: &CombatAction,
+    turn: usize,
+) -> Result<CombatTransition, String> {
+    if !commits_die_lock(combat, action) {
+        return combat.clone().preview_turn_transition(action, turn);
+    }
+    let first = combat.clone().preview_turn_transition(action, turn)?;
+    let CombatTransition::Resolved { combat: mid, .. } = first else {
+        return Ok(first);
+    };
+    mid.preview_turn_transition(&CombatAction::LockDie, turn)
+}
+
 fn preview_action(
     combat: &Combat,
     action: &CombatAction,

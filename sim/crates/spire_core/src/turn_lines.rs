@@ -1,0 +1,839 @@
+//! Deterministic, public-information enumeration of full-turn play lines.
+
+use std::collections::HashSet;
+
+use serde::{Deserialize, Serialize};
+
+use crate::combat::{CombatTransition, DecisionWindow};
+use crate::events::EventType;
+use crate::model_observation::{
+    combat_action_pairs_with_cache, combat_action_refs_with_legal, combat_obs_key_with_actions,
+    CombatActionRef, CombatObsKey, StaticObservationCache, TriggerMemo,
+};
+use crate::position;
+use crate::resolver::BlockedEffect;
+use crate::search::ActionGroups;
+use crate::types::{Combat, CombatPhase, Outcome};
+
+pub const DEFAULT_TURN_MAX_DEPTH: usize = 24;
+pub const DEFAULT_TURN_BEAM_WIDTH: usize = 64;
+pub const DEFAULT_TURN_MAX_TRANSITIONS: usize = 512;
+pub const DEFAULT_TURN_MAX_LINES: usize = 128;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TurnLineConfig {
+    pub max_depth: usize,
+    pub beam_width: usize,
+    pub max_transitions: usize,
+    pub max_lines: usize,
+}
+
+impl Default for TurnLineConfig {
+    fn default() -> Self {
+        Self {
+            max_depth: DEFAULT_TURN_MAX_DEPTH,
+            beam_width: DEFAULT_TURN_BEAM_WIDTH,
+            max_transitions: DEFAULT_TURN_MAX_TRANSITIONS,
+            max_lines: DEFAULT_TURN_MAX_LINES,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum TurnLineBoundary {
+    TurnComplete,
+    Terminal(Outcome),
+    Chance(BlockedEffect),
+    Suspended,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TurnPlayLine {
+    pub actions: Vec<CombatActionRef>,
+    pub combat: Combat,
+    pub obs_key: CombatObsKey,
+    pub boundary: TurnLineBoundary,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TurnLineStats {
+    pub transitions: usize,
+    pub states_expanded: usize,
+    pub deduplicated: usize,
+    pub beam_pruned: usize,
+    pub truncated: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TurnLineEnumeration {
+    pub lines: Vec<TurnPlayLine>,
+    pub stats: TurnLineStats,
+}
+
+struct Node {
+    combat: Combat,
+    actions: Vec<CombatActionRef>,
+}
+
+fn unique_action_pairs(
+    combat: &Combat,
+    cache: &StaticObservationCache,
+) -> Result<Vec<(CombatActionRef, crate::types::CombatAction)>, String> {
+    let mut pairs = combat_action_pairs_with_cache(combat, cache)?;
+    pairs.dedup_by(|a, b| a.0 == b.0);
+    Ok(pairs)
+}
+
+fn beam_priority(root: &Combat, state: &Combat) -> f64 {
+    let mut score = 0.0;
+    for id in &root.enemy_order {
+        let Some(before) = root.state.actors.get(id) else {
+            continue;
+        };
+        let Some(after) = state.state.actors.get(id) else {
+            score += 100.0;
+            continue;
+        };
+        score += (before.hp - after.hp) as f64 * 2.0;
+        score += (before.block - after.block) as f64 * 0.25;
+        score += (after.hp <= 0) as u8 as f64 * 100.0;
+        score += state.state.poison.get(id).copied().unwrap_or_default() as f64 * 1.2;
+        score += after.weak as f64 * 2.0 + after.vulnerable as f64 * 2.5;
+    }
+    if let (Some(before), Some(after)) = (
+        root.state.actors.get(&root.player),
+        state.state.actors.get(&state.player),
+    ) {
+        score += (after.hp - before.hp) as f64 * 3.0;
+        score += after.block as f64 * 0.5;
+        score += after.strength as f64 * 2.0;
+        score += after.orbs.len() as f64 * 1.5;
+        score += state
+            .state
+            .shivs
+            .get(&state.player)
+            .copied()
+            .unwrap_or_default() as f64;
+        score += after.energy as f64 * 0.5 + after.miracles as f64 * 0.5;
+    }
+    score += state
+        .state
+        .powers
+        .get(&state.player)
+        .into_iter()
+        .flat_map(|powers| powers.values())
+        .map(|power| power.stacks)
+        .sum::<i64>() as f64;
+    score += state
+        .state
+        .zones
+        .get(&state.player)
+        .map_or(0, |zones| zones.hand.len()) as f64
+        * 0.1;
+    score
+}
+
+pub fn enumerate_turn_lines(
+    combat: &Combat,
+    bottled: &[String],
+    config: &TurnLineConfig,
+    cache: &StaticObservationCache,
+) -> Result<TurnLineEnumeration, String> {
+    if config.max_depth == 0
+        || config.beam_width == 0
+        || config.max_transitions == 0
+        || config.max_lines == 0
+    {
+        return Err("turn line limits must be greater than zero".to_owned());
+    }
+    if position::is_terminal(combat) {
+        return Err("cannot enumerate a terminal combat".to_owned());
+    }
+    if position::is_suspended(combat) {
+        return Err("cannot enumerate a suspended combat".to_owned());
+    }
+    if combat.legal_actions()?.is_empty() {
+        return Err("combat has no legal actions".to_owned());
+    }
+
+    let (preserve_history, preserve_discard_top) = order_sensitivity(combat, cache)?;
+    let mut search = TurnEnumerator {
+        root: combat,
+        root_turn: combat.turn,
+        bottled,
+        config,
+        cache,
+        preserve_history,
+        preserve_discard_top,
+        lines: Vec::new(),
+        seen_lines: HashSet::new(),
+        visited_mid: HashSet::new(),
+        stats: TurnLineStats::default(),
+        trigger_memo: TriggerMemo::new(),
+    };
+    let root_actions = combat.legal_actions()?;
+    let root_refs = combat_action_refs_with_legal(combat, &root_actions, cache)?;
+    search.visited_mid.insert(
+        combat_obs_key_with_actions(combat, root_refs, cache, &mut search.trigger_memo)?
+            .into_turn_dedup_key(preserve_history, preserve_discard_top),
+    );
+
+    let mut frontier = vec![Node {
+        combat: combat.clone(),
+        actions: Vec::new(),
+    }];
+    for _depth in 0..config.max_depth {
+        if frontier.is_empty() {
+            break;
+        }
+        let mut next = Vec::new();
+        for node in frontier {
+            search.stats.states_expanded += 1;
+            if can_collapse_discard(&node.combat, search.root_turn) {
+                search.collapse_discard(node, Some(&mut next))?;
+                continue;
+            }
+            let pairs = unique_action_pairs(&node.combat, cache)?;
+            let refs: Vec<_> = pairs
+                .iter()
+                .map(|(reference, _)| reference.clone())
+                .collect();
+            let groups = ActionGroups::new(&node.combat, &refs, bottled, cache)?;
+            for &ix in &groups.representatives {
+                if search.stats.transitions >= config.max_transitions {
+                    search.stats.truncated = true;
+                    break;
+                }
+                let (action_ref, action) = &pairs[ix];
+                search.stats.transitions += 1;
+                let mut path = node.actions.clone();
+                path.push(action_ref.clone());
+                let transition =
+                    position::preview_turn_action(&node.combat, action, search.root_turn)?;
+                search.route_transition(transition, path, Some(&mut next))?;
+                if search.lines.len() >= config.max_lines {
+                    search.stats.truncated = true;
+                    break;
+                }
+            }
+            if search.stats.transitions >= config.max_transitions
+                || search.lines.len() >= config.max_lines
+            {
+                break;
+            }
+        }
+        if next.len() > config.beam_width {
+            let dropped = next.len() - config.beam_width;
+            let mut ranked: Vec<_> = next.drain(..).enumerate().collect();
+            ranked.sort_by(|(ai, a), (bi, b)| {
+                beam_priority(search.root, &b.combat)
+                    .total_cmp(&beam_priority(search.root, &a.combat))
+                    .then_with(|| ai.cmp(bi))
+            });
+            next = ranked.into_iter().map(|(_, node)| node).collect();
+            search.stats.beam_pruned += dropped;
+            search.stats.truncated = true;
+            next.truncate(config.beam_width);
+        }
+        frontier = next;
+        if search.stats.transitions >= config.max_transitions
+            || search.lines.len() >= config.max_lines
+        {
+            break;
+        }
+    }
+    if !frontier.is_empty() {
+        for node in frontier {
+            if node.combat.decision_window() != DecisionWindow::Play {
+                search.stats.truncated = true;
+                continue;
+            }
+            let pairs = unique_action_pairs(&node.combat, cache)?;
+            if pairs
+                .iter()
+                .any(|(reference, _)| *reference != CombatActionRef::EndTurn)
+            {
+                search.stats.truncated = true;
+            }
+            let Some((action_ref, action)) = pairs
+                .iter()
+                .find(|(reference, _)| *reference == CombatActionRef::EndTurn)
+            else {
+                continue;
+            };
+            if search.stats.transitions >= config.max_transitions
+                || search.lines.len() >= config.max_lines
+            {
+                search.stats.truncated = true;
+                break;
+            }
+            search.stats.transitions += 1;
+            let mut path = node.actions;
+            path.push(action_ref.clone());
+            let transition = position::preview_turn_action(&node.combat, action, search.root_turn)?;
+            search.route_transition(transition, path, None)?;
+        }
+    }
+    Ok(TurnLineEnumeration {
+        lines: search.lines,
+        stats: search.stats,
+    })
+}
+
+fn can_collapse_discard(combat: &Combat, root_turn: usize) -> bool {
+    combat.turn == root_turn
+        && combat.decision_window() == DecisionWindow::Discard
+        && !combat
+            .state
+            .reactions
+            .triggers
+            .values()
+            .any(|trigger| trigger.event == EventType::CardDiscarded.as_str())
+}
+
+struct TurnEnumerator<'a> {
+    root: &'a Combat,
+    root_turn: usize,
+    bottled: &'a [String],
+    config: &'a TurnLineConfig,
+    cache: &'a StaticObservationCache,
+    preserve_history: bool,
+    preserve_discard_top: bool,
+    lines: Vec<TurnPlayLine>,
+    seen_lines: HashSet<(CombatObsKey, TurnLineBoundary)>,
+    visited_mid: HashSet<CombatObsKey>,
+    stats: TurnLineStats,
+    trigger_memo: TriggerMemo,
+}
+
+impl TurnEnumerator<'_> {
+    fn route_transition(
+        &mut self,
+        transition: CombatTransition,
+        path: Vec<CombatActionRef>,
+        mut next_frontier: Option<&mut Vec<Node>>,
+    ) -> Result<(), String> {
+        match transition {
+            CombatTransition::RequiresChance {
+                combat,
+                blocked_effect,
+                ..
+            } => self.emit(combat, path, TurnLineBoundary::Chance(blocked_effect)),
+            CombatTransition::RequiresRunChoice { combat, .. } => {
+                self.emit(combat, path, TurnLineBoundary::Suspended)
+            }
+            CombatTransition::RequiresChoice { combat, .. }
+            | CombatTransition::Resolved { combat, .. } => {
+                let boundary = if combat.phase == CombatPhase::Won {
+                    Some(TurnLineBoundary::Terminal(Outcome::Won))
+                } else if combat.phase == CombatPhase::Lost {
+                    Some(TurnLineBoundary::Terminal(Outcome::Lost))
+                } else if position::is_suspended(&combat) {
+                    Some(TurnLineBoundary::Suspended)
+                } else if combat.turn > self.root_turn {
+                    Some(TurnLineBoundary::TurnComplete)
+                } else {
+                    None
+                };
+                if let Some(boundary) = boundary {
+                    return self.emit(combat, path, boundary);
+                }
+                if can_collapse_discard(&combat, self.root_turn) {
+                    return self.collapse_discard(
+                        Node {
+                            combat,
+                            actions: path,
+                        },
+                        next_frontier,
+                    );
+                }
+                if let Some(frontier) = next_frontier.as_deref_mut() {
+                    let engine_actions = combat.legal_actions()?;
+                    let actions =
+                        combat_action_refs_with_legal(&combat, &engine_actions, self.cache)?;
+                    let key = combat_obs_key_with_actions(
+                        &combat,
+                        actions,
+                        self.cache,
+                        &mut self.trigger_memo,
+                    )?
+                    .into_turn_dedup_key(self.preserve_history, self.preserve_discard_top);
+                    if self.visited_mid.insert(key) {
+                        frontier.push(Node {
+                            combat,
+                            actions: path,
+                        });
+                    } else {
+                        self.stats.deduplicated += 1;
+                    }
+                } else {
+                    self.stats.truncated = true;
+                }
+                Ok(())
+            }
+        }
+    }
+
+    fn collapse_discard(
+        &mut self,
+        node: Node,
+        mut next_frontier: Option<&mut Vec<Node>>,
+    ) -> Result<(), String> {
+        let pairs = unique_action_pairs(&node.combat, self.cache)?
+            .into_iter()
+            .filter(|(reference, _)| matches!(reference, CombatActionRef::Discard(_)))
+            .collect::<Vec<_>>();
+        if pairs.is_empty() {
+            return self.route_transition(
+                CombatTransition::Resolved {
+                    combat: node.combat,
+                    trace: Vec::new(),
+                },
+                node.actions,
+                next_frontier,
+            );
+        }
+        let refs: Vec<_> = pairs
+            .iter()
+            .map(|(reference, _)| reference.clone())
+            .collect();
+        let groups = ActionGroups::new(&node.combat, &refs, self.bottled, self.cache)?;
+        let branch_reps: Vec<Option<usize>> = if self.preserve_discard_top {
+            groups.representatives.iter().copied().map(Some).collect()
+        } else {
+            vec![None]
+        };
+        for last_ix in branch_reps {
+            let sequence: Vec<usize> = match last_ix {
+                None => (0..pairs.len()).collect(),
+                Some(last_ix) => pairs
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(ix, _)| (ix != last_ix).then_some(ix))
+                    .chain(std::iter::once(last_ix))
+                    .collect(),
+            };
+            let mut current = node.combat.clone();
+            let mut path = node.actions.clone();
+            let mut final_transition = None;
+            for ix in sequence {
+                if self.stats.transitions >= self.config.max_transitions
+                    || self.lines.len() >= self.config.max_lines
+                {
+                    self.stats.truncated = true;
+                    return Ok(());
+                }
+                let (action_ref, action) = &pairs[ix];
+                self.stats.transitions += 1;
+                path.push(action_ref.clone());
+                let transition = position::preview_turn_action(&current, action, self.root_turn)?;
+                match transition {
+                    CombatTransition::Resolved {
+                        combat: after,
+                        trace,
+                    } if after.decision_window() == DecisionWindow::Discard
+                        && after.turn == self.root_turn =>
+                    {
+                        current = after;
+                        final_transition = Some(CombatTransition::Resolved {
+                            combat: current.clone(),
+                            trace,
+                        });
+                    }
+                    other => {
+                        final_transition = Some(other);
+                        break;
+                    }
+                }
+            }
+            if let Some(transition) = final_transition {
+                self.route_transition(transition, path, next_frontier.as_deref_mut())?;
+            }
+        }
+        Ok(())
+    }
+
+    fn emit(
+        &mut self,
+        combat: Combat,
+        actions: Vec<CombatActionRef>,
+        boundary: TurnLineBoundary,
+    ) -> Result<(), String> {
+        if self.lines.len() >= self.config.max_lines {
+            self.stats.truncated = true;
+            return Ok(());
+        }
+        let legal = if matches!(boundary, TurnLineBoundary::Chance(_)) {
+            Vec::new()
+        } else {
+            let engine_legal = combat.legal_actions()?;
+            combat_action_refs_with_legal(&combat, &engine_legal, self.cache)?
+        };
+        let key = combat_obs_key_with_actions(&combat, legal, self.cache, &mut self.trigger_memo)?;
+        let dedup = key
+            .clone()
+            .into_turn_dedup_key(self.preserve_history, self.preserve_discard_top);
+        if !self.seen_lines.insert((dedup, boundary.clone())) {
+            self.stats.deduplicated += 1;
+            return Ok(());
+        }
+        self.lines.push(TurnPlayLine {
+            actions,
+            combat,
+            obs_key: key,
+            boundary,
+        });
+        Ok(())
+    }
+}
+
+fn value_has_op(value: &serde_json::Value, needle: &str) -> bool {
+    match value {
+        serde_json::Value::Object(map) => map
+            .iter()
+            .any(|(k, v)| (k == "op" && v == needle) || value_has_op(v, needle)),
+        serde_json::Value::Array(values) => values.iter().any(|v| value_has_op(v, needle)),
+        _ => false,
+    }
+}
+
+fn order_sensitivity(
+    combat: &Combat,
+    cache: &StaticObservationCache,
+) -> Result<(bool, bool), String> {
+    let mut history = combat
+        .state
+        .card_copies
+        .values()
+        .any(|copy| copy.history.is_some());
+    let mut discard_top = false;
+    let mut seen_cards = HashSet::new();
+    for piles in combat.state.zones.values() {
+        for copy in piles
+            .hand
+            .iter()
+            .chain(&piles.discard)
+            .chain(&piles.exhaust)
+            .chain(&piles.supply)
+            .chain(&piles.playing)
+            .chain(&piles.powers)
+            .chain(&piles.scry)
+            .chain(&piles.attached)
+            .chain(&piles.known_top)
+            .chain(&piles.known_draw)
+        {
+            let card = combat.catalog.card_in_state(&combat.state, copy)?;
+            let cached = cache.cached_card(card)?;
+            if seen_cards.insert(cached.id) {
+                history |= value_has_op(&cached.normalized, "copy_last_matching_history");
+                discard_top |= value_has_op(&cached.normalized, "on_discard_top_cost");
+            }
+        }
+    }
+    for potion in combat
+        .state
+        .potions
+        .get(&combat.player)
+        .into_iter()
+        .flat_map(|inventory| &inventory.items)
+        .chain(combat.state.potion_offers.values().flatten())
+    {
+        let normalized = cache.cached_potion(potion)?;
+        if value_has_op(&normalized.normalized, "copy_last_matching_history") {
+            history = true;
+        }
+        if value_has_op(&normalized.normalized, "on_discard_top_cost") {
+            discard_top = true;
+        }
+    }
+    let mut seen_powers = HashSet::new();
+    for powers in combat.state.powers.values() {
+        for entry in powers.values() {
+            let cached = cache.cached_power(&entry.definition)?;
+            if seen_powers.insert(cached.id) {
+                history |= value_has_op(&cached.normalized, "copy_last_matching_history");
+                discard_top |= value_has_op(&cached.normalized, "on_discard_top_cost");
+            }
+        }
+    }
+    Ok((history, discard_top))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ast::{RunItemEffect, RunItemHandoff, StructTag, Target};
+    use crate::catalog::BoardGameCatalog;
+    use crate::combat::tests::{bg_catalog, catalog_play_combat};
+    use crate::search::tests::{courier_combat_fixture, load_board_game_catalog};
+
+    fn simple_combat(cards: &[&str]) -> (BoardGameCatalog, Combat) {
+        let catalog = load_board_game_catalog();
+        let combat = catalog_play_combat(cards, &[], &[("e", 20, 0)]);
+        (catalog, combat)
+    }
+
+    #[test]
+    fn deterministic_turn_enumerates_distinct_afterstates() {
+        let catalog = bg_catalog().clone();
+        let combat = catalog_play_combat(&["BGStrike_R", "BGDefend_R"], &[], &[("e", 20, 0)]);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert_eq!(result.lines.len(), 4);
+        assert!(result.stats.deduplicated >= 1);
+        let sequences: HashSet<Vec<String>> = result
+            .lines
+            .iter()
+            .map(|line| {
+                line.actions
+                    .iter()
+                    .filter_map(|action| match action {
+                        CombatActionRef::Play(play) => Some(play.copy.clone()),
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .collect();
+        assert_eq!(
+            sequences,
+            HashSet::from([
+                Vec::new(),
+                vec!["BGDefend_R".to_owned()],
+                vec!["BGStrike_R".to_owned()],
+                vec!["BGDefend_R".to_owned(), "BGStrike_R".to_owned()],
+            ])
+        );
+        for line in &result.lines {
+            assert_eq!(line.boundary, TurnLineBoundary::TurnComplete);
+            assert!(line.actions.contains(&CombatActionRef::EndTurn));
+            assert_eq!(line.combat.phase, CombatPhase::Draw);
+            assert_eq!(line.combat.turn, combat.turn + 1);
+            line.combat.validate().unwrap();
+            let replayed = line
+                .actions
+                .iter()
+                .try_fold(combat.clone(), |state, action| {
+                    position::step_owned_with_cache(state, action, &cache)
+                })
+                .unwrap();
+            assert_eq!(replayed.turn, line.combat.turn);
+            assert!(replayed.validate().is_ok());
+        }
+        let no_play = result
+            .lines
+            .iter()
+            .find(|line| {
+                line.actions
+                    .iter()
+                    .all(|action| !matches!(action, CombatActionRef::Play(_)))
+            })
+            .unwrap();
+        assert_eq!(
+            no_play.combat.state.actor("p").unwrap().hp,
+            combat.state.actor("p").unwrap().hp - 1
+        );
+    }
+
+    #[test]
+    fn identical_cards_are_grouped() {
+        let catalog = load_board_game_catalog();
+        let (combat, _) = courier_combat_fixture(
+            &catalog,
+            &["BGStrike_R", "BGStrike_R", "BGDefend_R"],
+            10,
+            None,
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result.stats.deduplicated > 0);
+    }
+
+    #[test]
+    fn non_commutative_cards_retain_order() {
+        let (catalog, combat) = simple_combat(&["BGBash", "BGStrike_R"]);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result.lines.len() >= 4);
+        let played = |line: &TurnPlayLine| {
+            line.actions
+                .iter()
+                .filter_map(|action| match action {
+                    CombatActionRef::Play(play) => Some(play.copy.clone()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let bash_first = result
+            .lines
+            .iter()
+            .find(|line| played(line) == ["BGBash".to_owned(), "BGStrike_R".to_owned()])
+            .unwrap();
+        let strike_first = result
+            .lines
+            .iter()
+            .find(|line| played(line) == ["BGStrike_R".to_owned(), "BGBash".to_owned()])
+            .unwrap();
+        let enemy = &combat.enemy_order[0];
+        assert!(
+            bash_first.combat.state.actor(enemy).unwrap().hp
+                < strike_first.combat.state.actor(enemy).unwrap().hp
+        );
+    }
+
+    #[test]
+    fn order_sensitive_catalog_cards_are_detected() {
+        let (catalog, combat) = simple_combat(&["BGDoppelganger", "BGClaw"]);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        assert_eq!(order_sensitivity(&combat, &cache).unwrap(), (true, true));
+    }
+
+    #[test]
+    fn boundary_and_budget_types_are_stable() {
+        let (catalog, combat) = simple_combat(&["BGStrike_R"]);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let mut config = TurnLineConfig::default();
+        config.max_transitions = 1;
+        let result = enumerate_turn_lines(&combat, &[], &config, &cache).unwrap();
+        assert!(result.stats.truncated);
+        assert!(result.stats.transitions <= 1);
+        assert!(
+            TurnLineBoundary::Terminal(Outcome::Won) != TurnLineBoundary::Terminal(Outcome::Lost)
+        );
+    }
+
+    #[test]
+    fn enumeration_is_deterministic_under_beam_pruning() {
+        let catalog = load_board_game_catalog();
+        let (combat, _) = courier_combat_fixture(
+            &catalog,
+            &["BGStrike_R", "BGDefend_R", "BGStrike_R"],
+            10,
+            None,
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let config = TurnLineConfig {
+            beam_width: 1,
+            ..TurnLineConfig::default()
+        };
+        let a = enumerate_turn_lines(&combat, &[], &config, &cache).unwrap();
+        let b = enumerate_turn_lines(&combat, &[], &config, &cache).unwrap();
+        assert_eq!(a.stats, b.stats);
+        assert_eq!(
+            a.lines.iter().map(|line| &line.actions).collect::<Vec<_>>(),
+            b.lines.iter().map(|line| &line.actions).collect::<Vec<_>>()
+        );
+        assert!(a.stats.truncated);
+        assert!(a.stats.beam_pruned > 0);
+    }
+
+    #[test]
+    fn turn_config_rejects_zero_limits() {
+        let (catalog, combat) = simple_combat(&["BGStrike_R"]);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let config = TurnLineConfig {
+            max_depth: 0,
+            ..TurnLineConfig::default()
+        };
+        assert!(enumerate_turn_lines(&combat, &[], &config, &cache).is_err());
+    }
+
+    #[test]
+    fn turn_complete_afterstate_can_resume() {
+        let (catalog, combat) = simple_combat(&["BGStrike_R"]);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        let line = result
+            .lines
+            .iter()
+            .find(|line| line.boundary == TurnLineBoundary::TurnComplete)
+            .unwrap();
+        let belief = crate::belief::prepare(&line.combat, None).unwrap();
+        let sampled =
+            crate::belief::sample_prepared(&line.combat, &belief, &mut crate::rng::Rng::new(17))
+                .unwrap();
+        let resumed = sampled.advance_turn_start().unwrap();
+        assert_eq!(resumed.turn, combat.turn + 1);
+        assert_eq!(resumed.decision_window(), DecisionWindow::Play);
+    }
+
+    #[test]
+    fn concealed_draw_order_does_not_enter_chance_key() {
+        let catalog = bg_catalog().clone();
+        let combat = catalog_play_combat(
+            &["BGPommel Strike"],
+            &["BGDefend_R", "BGStrike_R"],
+            &[("e", 20, 0)],
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result
+            .lines
+            .iter()
+            .any(|line| matches!(line.boundary, TurnLineBoundary::Chance(_))));
+        let mut known = combat.clone();
+        let piles = known.state.zones.get_mut("p").unwrap();
+        piles.known_top = vec![piles.draw.last().unwrap().clone()];
+        let known_result =
+            enumerate_turn_lines(&known, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(!known_result
+            .lines
+            .iter()
+            .any(|line| matches!(line.boundary, TurnLineBoundary::Chance(_))));
+    }
+
+    #[test]
+    fn terminal_win_and_loss_boundaries_are_emitted() {
+        let catalog = load_board_game_catalog();
+        let (win, _) = courier_combat_fixture(&catalog, &["BGStrike_R"], 10, Some(1));
+        let (loss, _) = courier_combat_fixture(&catalog, &["BGStrike_R"], 1, None);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let win_result =
+            enumerate_turn_lines(&win, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(win_result
+            .lines
+            .iter()
+            .any(|line| line.boundary == TurnLineBoundary::Terminal(Outcome::Won)));
+        let loss_result =
+            enumerate_turn_lines(&loss, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(loss_result
+            .lines
+            .iter()
+            .any(|line| line.boundary == TurnLineBoundary::Terminal(Outcome::Lost)));
+    }
+
+    #[test]
+    fn suspended_root_is_rejected() {
+        let (catalog, mut combat) = simple_combat(&["BGStrike_R"]);
+        combat.state.run_item_request = Some(RunItemHandoff {
+            owner: Target::Binding("self".to_owned()),
+            effect: RunItemEffect {
+                struct_tag: StructTag::default(),
+                op: "upgrade_first".to_owned(),
+                amount: None,
+                filter: None,
+                minimum: 0,
+            },
+            suspended_frames: 0,
+        });
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        assert!(enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).is_err());
+    }
+
+    #[test]
+    fn courier_action_emits_suspended_boundary() {
+        let catalog = load_board_game_catalog();
+        let (combat, _) = courier_combat_fixture(&catalog, &["BGStrike_R"], 10, None);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result
+            .lines
+            .iter()
+            .any(|line| line.boundary == TurnLineBoundary::Suspended));
+    }
+}

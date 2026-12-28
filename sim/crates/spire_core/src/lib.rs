@@ -45,6 +45,7 @@ pub(crate) mod state;
 pub(crate) mod subsystems;
 pub(crate) mod tensor;
 pub(crate) mod trace;
+pub(crate) mod turn_lines;
 pub(crate) mod types;
 
 pub use campaign_self_play::{
@@ -52,9 +53,16 @@ pub use campaign_self_play::{
 };
 pub use catalog::BoardGameCatalog;
 pub use model_observation::StaticObservationCache;
+pub use model_observation::{CombatActionRef, CombatObsKey};
 pub use nn::{CampaignModel, ModelConfig, Stw2Model};
+pub use resolver::BlockedEffect;
 pub use rollout::CharacterSelection;
 pub use runner::RolloutDiagnostics;
 pub use search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 pub use tensor::{strategic_vocab, tactical_vocab, Vocab};
 pub use trace::campaign_playback_with_diagnostics_json;
+pub use turn_lines::{
+    enumerate_turn_lines, TurnLineBoundary, TurnLineConfig, TurnLineEnumeration, TurnLineStats,
+    TurnPlayLine,
+};
+pub use types::{Combat, Outcome};
