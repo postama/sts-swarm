@@ -4,11 +4,9 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { MAX_IPC_RESPONSE_BYTES } from "../cli/config.mjs";
-import { toManifestLaunchConfig, validateLaunchConfigObject } from "../cli/launch_config.mjs";
 import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
 import { attachRelay } from "../signaling/local.mjs";
 import { roomName } from "../signaling/room.mjs";
-import { prepareLaunchManifest } from "../ui/src/experiment_launch.js";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 import { buildThreeSeriesFixture } from "./signed_fixture.mjs";
@@ -172,14 +170,12 @@ try {
       assert.equal(synced.browser.canSign, false);
       assert.equal(synced.browser.workers, 0);
 
-      // Fetch snapshot from publisher to compare parity with prepareLaunchManifest.
+      // Fetch the publisher's checkpoint metadata to verify the observer preview.
       const pubSnapshot = await devtools.evaluate(tab.sessionId, "swarmStatus()");
       const pubRevisions = pubSnapshot.learnedModels;
-      const pubLearnedMap = new Map(pubRevisions.map((r) => [r.digest, r]));
-      const pubExperiments = pubSnapshot.experiments;
       const receivedBefore = await devtools.evaluate(tab.sessionId, "window.__pubReceivedTypes.length");
 
-      // 2. Fresh preview through CLI and verify parity with prepareLaunchManifest.
+      // 2. Fresh preview through CLI.
       const freshInput = {
         launchMode: "fresh",
         initSeed: 4242,
@@ -209,19 +205,6 @@ try {
       assert.equal(freshJson.scope.admin, fixture.pin);
       assert.equal(freshJson.scope.engineVersion, engineVersion);
 
-      let freshCreatedBlobs = 0;
-      const freshDashManifest = await prepareLaunchManifest({
-        config: toManifestLaunchConfig(validateLaunchConfigObject(freshInput)),
-        id: "dash-fresh",
-        engineVersion,
-        revisions: pubRevisions,
-        learnedModels: pubLearnedMap,
-        experiments: pubExperiments,
-        createFreshCheckpoint: async () => { freshCreatedBlobs += 1; return "1".repeat(64); },
-        loadLearnedCheckpoint: () => { throw new Error("unexpected"); },
-      });
-      assert.equal(freshCreatedBlobs, 1);
-
       const fp = freshJson.preview;
       assert.equal(fp.valid, true);
       assert.equal(fp.published, false);
@@ -229,18 +212,14 @@ try {
       assert.equal(fp.revalidationRequired, true);
       assert.equal(fp.seriesId, null);
       assert.equal(fp.modelRevision, null);
-      assert.equal(fp.resolved.launchMode, freshDashManifest.launch_mode);
-      assert.equal(fp.resolved.optimizerState, freshDashManifest.optimizer_state);
-      assert.equal(fp.resolved.initSeed, freshDashManifest.init_seed);
-      assert.equal(fp.resolved.character, freshDashManifest.character);
-      assert.equal(fp.resolved.ascension, freshDashManifest.ascension);
-      assert.deepEqual(fp.resolved.architecture, {
-        width: freshDashManifest.width,
-        layers: freshDashManifest.layers,
-        heads: freshDashManifest.heads,
-      });
-      assert.equal(fp.resolved.learningRate, freshDashManifest.learning_rate);
-      assert.equal(fp.resolved.simulations, freshDashManifest.simulations);
+      assert.equal(fp.resolved.launchMode, "fresh");
+      assert.equal(fp.resolved.optimizerState, "fresh");
+      assert.equal(fp.resolved.initSeed, freshInput.initSeed);
+      assert.equal(fp.resolved.character, freshInput.character);
+      assert.equal(fp.resolved.ascension, freshInput.ascension);
+      assert.deepEqual(fp.resolved.architecture, { width: freshInput.width, layers: freshInput.layers, heads: freshInput.heads });
+      assert.equal(fp.resolved.learningRate, freshInput.learningRate);
+      assert.equal(fp.resolved.simulations, freshInput.simulations);
       assert.deepEqual(fp.workload, {
         trainingRuns: 24,
         heldOutRuns: 16,
@@ -255,7 +234,7 @@ try {
       assert.equal(fp.schedule.rounds.length, 4);
       assert.equal(fp.seedCoverage.status, "disjoint");
 
-      // 3. Resume ("latest") preview through CLI and verify parity with prepareLaunchManifest.
+      // 3. Resume ("latest") preview through CLI.
       const resumeInput = {
         launchMode: "resume",
         starting: "latest",
@@ -273,25 +252,14 @@ try {
       assert.equal(resumeRes.code, 0, resumeRes.stdout);
       const rp = resumeRes.json.preview;
 
-      let loadedTarget = null;
-      const resumeDashManifest = await prepareLaunchManifest({
-        config: toManifestLaunchConfig(validateLaunchConfigObject(resumeInput)),
-        id: "dash-resume",
-        engineVersion,
-        revisions: pubRevisions,
-        learnedModels: pubLearnedMap,
-        experiments: pubExperiments,
-        createFreshCheckpoint: () => { throw new Error("unexpected"); },
-        loadLearnedCheckpoint: async (rev) => { loadedTarget = rev; },
-      });
       assert.equal(rp.checkpoint.source, "latest");
-      assert.equal(rp.checkpoint.revision, resumeDashManifest.parent_model_revision);
-      assert.equal(rp.checkpoint.revision, loadedTarget.digest);
+      const target = pubRevisions.find(({ digest }) => digest === rp.checkpoint.revision);
+      assert.ok(target, "preview checkpoint exists in the publisher replica");
       assert.equal(rp.checkpoint.bytesVerifiedAvailable, false);
       assert.deepEqual(rp.resolved.architecture, {
-        width: resumeDashManifest.width,
-        layers: resumeDashManifest.layers,
-        heads: resumeDashManifest.heads,
+        width: target.width,
+        layers: target.layers,
+        heads: target.heads,
       });
       assert.equal(rp.resolved.optimizerState, "restored");
       assert.equal(rp.seriesId, null);

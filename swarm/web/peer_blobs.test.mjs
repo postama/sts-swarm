@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sha256 } from "./blobs.mjs";
 import { PeerBlobs } from "./peer_blobs.mjs";
-import { blobPartBytes, maxBlobParts, wireMessage } from "./protocol.mjs";
+import { blobPartBytes, maxBlobParts, protocolVersion } from "./protocol.mjs";
+
+const blobPart = (fields) => ({ type: "blob_part", protocol_version: protocolVersion, ...fields });
 
 const turn = () => new Promise(setImmediate);
 
@@ -45,7 +47,7 @@ async function fixture({ quota = false } = {}) {
     blobs, bytes, digest, peers, requests, calls, casts,
     request(peer) { onEvent({ event: "blob_request", peer_id: peer.remoteId, digest }); },
     part(peer, index, data = bytes.subarray(index * blobPartBytes, (index + 1) * blobPartBytes)) {
-      blobs.receive(peer, wireMessage("blob_part", { digest, parts: 2, index, data: data.toBase64() }));
+      blobs.receive(peer, blobPart({ digest, parts: 2, index, data: data.toBase64() }));
     },
     timeout() { for (const call of calls.splice(0)) call.resolve("timeout"); },
     allowWrites() { quota = false; },
@@ -62,7 +64,7 @@ test("shared callers see the same cache failure, then a retry verifies and cache
   assert.equal(calls.length, 2); // Separate deadlines in OTP, one data stream.
   assert.deepEqual(blobs.activity(), { prefetch: 1, replay: 1 });
   request(peer);
-  const firstPart = wireMessage("blob_part", {
+  const firstPart = blobPart({
     digest, parts: 2, index: 0, data: bytes.subarray(0, blobPartBytes).toBase64(),
   });
   for (const invalid of [{ parts: maxBlobParts + 1 }, { parts: 0 }, { parts: 1.5 }, { data: "_" }]) {
@@ -192,10 +194,10 @@ test("sole holder last behind silent peers succeeds on retry when coordinator pr
         onEvent({ event: "blob_request", peer_id: next.remoteId, digest: reqDigest });
         if (next.remoteId === holder.remoteId) {
           pendingCall = Promise.withResolvers();
-          blobs.receive(holder, wireMessage("blob_part", {
+          blobs.receive(holder, blobPart({
             digest: reqDigest, parts: 2, index: 0, data: bytes.subarray(0, blobPartBytes).toBase64(),
           }));
-          blobs.receive(holder, wireMessage("blob_part", {
+          blobs.receive(holder, blobPart({
             digest: reqDigest, parts: 2, index: 1, data: bytes.subarray(blobPartBytes).toBase64(),
           }));
           return pendingCall.promise;

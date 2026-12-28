@@ -210,7 +210,7 @@ export class LocalStore {
     if (await sha256(entry.bytes) !== entry.hash) {
       throw new Error("Cached controller outbox record SHA-256 mismatch");
     }
-    const message = decode(decoder.decode(entry.bytes));
+    const message = JSON.parse(decoder.decode(entry.bytes));
     if (!tierOne.has(message.type)) throw new Error("Invalid cached controller outbox record type");
     return {
       transitionKey: entry.transitionKey,
@@ -228,7 +228,7 @@ export class LocalStore {
       return Promise.reject(new Error("Invalid controller outbox record type"));
     }
     return this.#write(async () => {
-      const bytes = encoder.encode(encode(message));
+      const bytes = encoder.encode(JSON.stringify(message));
       const hash = await sha256(bytes);
       const key = [...this.#scope, transitionKey];
       const storedAt = Date.now();
@@ -240,7 +240,7 @@ export class LocalStore {
       prior.onsuccess = () => {
         if (prior.result?.bytes) {
           try {
-            const existingMessage = decode(decoder.decode(prior.result.bytes));
+            const existingMessage = JSON.parse(decoder.decode(prior.result.bytes));
             if (tierOne.has(existingMessage.type)) {
               outcome = {
                 written: false,
@@ -274,7 +274,7 @@ export class LocalStore {
         if (await sha256(entry.bytes) !== entry.hash) {
           throw new Error("Cached controller outbox record SHA-256 mismatch");
         }
-        const message = decode(decoder.decode(entry.bytes));
+        const message = JSON.parse(decoder.decode(entry.bytes));
         if (!tierOne.has(message.type)) throw new Error("Invalid cached controller outbox record type");
         return {
           transitionKey: entry.transitionKey,
