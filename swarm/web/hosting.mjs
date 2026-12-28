@@ -12,7 +12,7 @@ const swarm = join(web, "..");
 export function mix(...args) {
   const result = spawnSync("mix", args, {
     cwd: swarm,
-    env: { ...process.env, MIX_ENV: "prod", MIX_OS_CONCURRENCY_LOCK: "0" },
+    env: { ...process.env, MIX_ENV: "prod" },
     stdio: "inherit",
   });
   if (result.error) throw result.error;

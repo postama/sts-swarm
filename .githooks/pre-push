@@ -54,7 +54,7 @@ fi
 if printf '%s' "$changed" | grep -Eq '^swarm/(lib|test|config|portable)/|^swarm/(mix\.exs|mix\.lock|\.formatter\.exs)$'; then
   (
     cd "$repo_root/swarm"
-    MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
-    MIX_OS_CONCURRENCY_LOCK=0 mix test
+    mix format --check-formatted
+    mix test
   )
 fi

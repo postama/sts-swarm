@@ -72,7 +72,7 @@ On a clean checkout, ensure the Cargo dependency cache is populated (`cargo fetc
 Run from `swarm/`:
 
 ```sh
-MIX_OS_CONCURRENCY_LOCK=0 mix deps.get
+mix deps.get
 npm ci --prefix ui
 npm ci --prefix signaling
 node web/build_deploy.mjs
@@ -859,8 +859,8 @@ Run from `swarm/` (headless suites require local Chrome or Chromium; set
 
 ```sh
 node web/build_deploy.mjs
-MIX_OS_CONCURRENCY_LOCK=0 mix test
-MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+mix test
+mix format --check-formatted
 node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
 node web/observer_test.mjs --headless --skip-build
 node web/observer_daemon_test.mjs --headless --skip-build

@@ -1,0 +1,2 @@
+[shell_environment_policy.set]
+MIX_OS_CONCURRENCY_LOCK = "0"

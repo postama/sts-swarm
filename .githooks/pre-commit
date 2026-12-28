@@ -25,6 +25,6 @@ fi
 if printf '%s\n' "$staged" | grep -Eq '^swarm/.*\.exs?$'; then
   (
     cd "$repo_root/swarm"
-    MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+    mix format --check-formatted
   )
 fi

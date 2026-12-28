@@ -67,15 +67,6 @@ uncommitted. Routine commits for the requested work are already authorized.
 Run `git add` and `git commit` as separate commands so each uses its saved
 command approval.
 
-For shell commands in the Codex sandbox, set `MIX_OS_CONCURRENCY_LOCK=0` on
-every Mix invocation from the first attempt in `swarm/`.
-For example, run `MIX_OS_CONCURRENCY_LOCK=0 mix test`. Mix can build and
-run this project inside the sandbox without its local TCP build lock.
-Serialize Mix commands that can write to the same build directory. Treat
-`failed to subscribe to Mix events using TCP` as informational when the
-command succeeds. Keep routine Mix commands in the sandbox and do not
-request escalation for Mix's local TCP lock or event subscription.
-
 Run `mix format` as a standalone command from the relevant Mix project.
 When formatting specific files, pass their paths as literal arguments.
 

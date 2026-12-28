@@ -3,7 +3,7 @@
 Run from `swarm/` with a production build and Chrome installed.
 
 ```sh
-MIX_OS_CONCURRENCY_LOCK=0 node web/build_deploy.mjs
+node web/build_deploy.mjs
 node web/monitoring_bench.mjs --skip-build --output /tmp/swarm-monitoring.json
 node web/monitoring_bench.mjs --skip-build --views background,experiments,swarm,diagnostics \
   --slots 1,2 --simulations 16 --warmup 60 --duration 60 --repetitions 2 \

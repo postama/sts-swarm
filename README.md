@@ -39,9 +39,9 @@ the `wasm32-unknown-unknown` target and `wasm-pack`.
 
 ```sh
 cd swarm
-MIX_OS_CONCURRENCY_LOCK=0 mix deps.get
-MIX_OS_CONCURRENCY_LOCK=0 mix test
-MIX_OS_CONCURRENCY_LOCK=0 mix format --check-formatted
+mix deps.get
+mix test
+mix format --check-formatted
 npm ci --prefix ui
 npm ci --prefix signaling
 cargo fetch --manifest-path ../sim/Cargo.toml
