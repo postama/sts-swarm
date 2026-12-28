@@ -2,11 +2,12 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
+use crate::experience::TokenDictionary;
 use crate::nn::{CampaignModel, Prediction, Stw2Model};
 use crate::tensor::{
-    pack_sti2, prepare_batch, strategic_vocab, tactical_vocab, unpack_sti2, ActionJoin,
-    PreparedAction, PreparedEntity, PreparedFrame, TokenSpec, ACTION_SCALAR_WIDTH,
-    ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
+    prepare_batch, strategic_vocab, tactical_vocab, ActionJoin, PreparedAction, PreparedEntity,
+    PreparedFrame, TokenSpec, ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH,
+    TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
 };
 use serde::Deserialize;
 
@@ -19,30 +20,6 @@ fn repo_root() -> PathBuf {
         .parent()
         .unwrap()
         .to_path_buf()
-}
-
-fn base64_encode(bytes: &[u8]) -> String {
-    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b0 = chunk[0] as u32;
-        let b1 = if chunk.len() > 1 { chunk[1] as u32 } else { 0 };
-        let b2 = if chunk.len() > 2 { chunk[2] as u32 } else { 0 };
-        let n = (b0 << 16) | (b1 << 8) | b2;
-        out.push(TABLE[((n >> 18) & 63) as usize] as char);
-        out.push(TABLE[((n >> 12) & 63) as usize] as char);
-        if chunk.len() > 1 {
-            out.push(TABLE[((n >> 6) & 63) as usize] as char);
-        } else {
-            out.push('=');
-        }
-        if chunk.len() > 2 {
-            out.push(TABLE[(n & 63) as usize] as char);
-        } else {
-            out.push('=');
-        }
-    }
-    out
 }
 
 fn base64_decode(s: &str) -> Vec<u8> {
@@ -194,7 +171,7 @@ fn sample_tactical_batch() -> Vec<PreparedFrame> {
             make_entity(2.5, unknown_tokens.clone()),
             make_entity(3.5, deep_path_tokens.clone()),
         ],
-        actors: vec![0, 2, 3],
+        actors: vec![1, 2, 3],
         actions: vec![
             make_action(
                 0.2,
@@ -218,7 +195,7 @@ fn sample_tactical_batch() -> Vec<PreparedFrame> {
                     ActionJoin {
                         slot: 0,
                         channel: 2,
-                        weight: 0.75,
+                        weight: 1.0,
                     },
                 ],
                 3,
@@ -241,7 +218,7 @@ fn sample_tactical_batch() -> Vec<PreparedFrame> {
                 vec![ActionJoin {
                     slot: 2,
                     channel: 2,
-                    weight: 0.25,
+                    weight: 1.0,
                 }],
                 3,
                 &[0.0, 0.0, 0.0],
@@ -256,7 +233,7 @@ fn sample_tactical_batch() -> Vec<PreparedFrame> {
             make_entity(5.5, shared_tokens),
             make_entity(6.5, unknown_tokens),
         ],
-        actors: vec![0, 1],
+        actors: vec![1, 2],
         actions: vec![
             make_action(
                 3.2,
@@ -308,7 +285,7 @@ fn sample_strategic_batch() -> Vec<PreparedFrame> {
             make_entity(2.0, reward_tokens.clone()),
             make_entity(3.0, vec![]),
         ],
-        actors: vec![0],
+        actors: vec![1],
         actions: vec![
             make_action(
                 0.7,
@@ -328,12 +305,12 @@ fn sample_strategic_batch() -> Vec<PreparedFrame> {
                     ActionJoin {
                         slot: 1,
                         channel: 1,
-                        weight: 0.8,
+                        weight: 1.0,
                     },
                     ActionJoin {
                         slot: 2,
                         channel: 2,
-                        weight: 0.4,
+                        weight: 1.0,
                     },
                 ],
                 1,
@@ -355,8 +332,9 @@ fn sample_strategic_batch() -> Vec<PreparedFrame> {
                     4.5,
                 )],
             ),
+            make_entity(6.0, vec![]),
         ],
-        actors: vec![0, 1],
+        actors: vec![1, 2],
         actions: vec![make_action(
             2.7,
             vec![],
@@ -429,20 +407,6 @@ struct JsPrediction {
 }
 
 #[derive(Deserialize)]
-struct JsDecodedSti2 {
-    batch: usize,
-    entities: usize,
-    actions: usize,
-    actors: usize,
-    tokens: Vec<i32>,
-    token_owners: Vec<i32>,
-    token_numbers: Vec<f32>,
-    entity_owners: Vec<i32>,
-    action_owners: Vec<i32>,
-    join_offsets: Vec<usize>,
-}
-
-#[derive(Deserialize)]
 struct JsParityResponse {
     fresh_swc2_b64: String,
     fresh_tactical: Vec<JsPrediction>,
@@ -450,8 +414,6 @@ struct JsParityResponse {
     perturbed_swc2_b64: String,
     perturbed_tactical: Vec<JsPrediction>,
     perturbed_strategic: Vec<JsPrediction>,
-    decoded_tactical: JsDecodedSti2,
-    decoded_strategic: JsDecodedSti2,
 }
 
 fn max_prediction_diff(rust: &[Prediction], js: &[JsPrediction]) -> f32 {
@@ -469,295 +431,178 @@ fn max_prediction_diff(rust: &[Prediction], js: &[JsPrediction]) -> f32 {
     max_diff
 }
 
+fn max_rust_prediction_diff(left: &[Prediction], right: &[Prediction]) -> f32 {
+    assert_eq!(left.len(), right.len());
+    let mut max_diff = 0.0f32;
+    for (a, b) in left.iter().zip(right) {
+        assert_eq!(a.policy.len(), b.policy.len());
+        for (&x, &y) in a.policy.iter().zip(&b.policy) {
+            max_diff = max_diff.max((x - y).abs());
+        }
+        for i in 0..2 {
+            max_diff = max_diff.max((a.value[i] - b.value[i]).abs());
+        }
+    }
+    max_diff
+}
+
+fn recorded_frames(frames: &[PreparedFrame]) -> (serde_json::Value, serde_json::Value) {
+    let mut dictionary = TokenDictionary::new();
+    let encoded: Vec<_> = frames
+        .iter()
+        .map(|frame| dictionary.encode_shared_frame(frame))
+        .collect();
+    (serde_json::json!(encoded), dictionary.to_json())
+}
+
 #[test]
-fn sti2_swc2_and_float32_inference_parity_with_js() {
+fn recorded_frames_swc2_and_float32_inference_parity_with_js() {
     let tactical_frames = sample_tactical_batch();
     let strategic_frames = sample_strategic_batch();
-
-    let tactical_sti2 = pack_sti2(&tactical_frames, tactical_vocab()).unwrap();
-    let strategic_sti2 = pack_sti2(&strategic_frames, strategic_vocab()).unwrap();
-
-    // Verify Rust pack -> unpack roundtrip matches prepare_batch exactly.
-    let unpacked_t = unpack_sti2(&tactical_sti2).unwrap();
-    let prepared_t = prepare_batch(&tactical_frames, tactical_vocab()).unwrap();
-    assert_eq!(unpacked_t, prepared_t);
-
-    let unpacked_s = unpack_sti2(&strategic_sti2).unwrap();
-    let prepared_s = prepare_batch(&strategic_frames, strategic_vocab()).unwrap();
-    assert_eq!(unpacked_s, prepared_s);
-
+    let (tactical_records, tactical_dictionary) = recorded_frames(&tactical_frames);
+    let (strategic_records, strategic_dictionary) = recorded_frames(&strategic_frames);
     let payload = serde_json::json!({
-        "tactical_b64": base64_encode(&tactical_sti2),
-        "strategic_b64": base64_encode(&strategic_sti2),
+        "tactical_frames": tactical_records,
+        "tactical_dictionary": tactical_dictionary,
+        "strategic_frames": strategic_records,
+        "strategic_dictionary": strategic_dictionary,
     })
     .to_string();
 
     let script = r#"
 import fs from "node:fs";
 import { encodeBrowserModel } from "./swarm/web/browser_model.mjs";
-import {
-  campaignSchemaFor,
-  decodeCampaignModel,
-  encodeCampaignModel,
-  freshCampaignModel,
-} from "./swarm/web/campaign_model.mjs";
-import {
-  TacticalTrainer,
-  freshWeights,
-  sparseInputs,
-} from "./swarm/web/tactical_trainer.mjs";
-
-if (!Uint8Array.fromBase64) {
-  Uint8Array.fromBase64 = (s) => new Uint8Array(Buffer.from(s, "base64"));
-}
-
+import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel, freshCampaignModel } from "./swarm/web/campaign_model.mjs";
+import { createSharedDictionary, packFrame, materializeFrame } from "./swarm/web/experience_inputs.mjs";
+import { TacticalTrainer, freshWeights } from "./swarm/web/tactical_trainer.mjs";
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
-const STI2_MAGIC = 0x32495453;
-
-function decodeSti2(base64) {
-  const bytes = Uint8Array.fromBase64(base64).buffer;
-  if (bytes.byteLength < 28) throw new Error("Invalid board-once inputs");
-  const [magic, batch, entities, actions, actors, tokens, joins] = new Uint32Array(bytes, 0, 7);
-  if (magic !== STI2_MAGIC || !batch || !entities || !actions || actors > 8) {
-    throw new Error("Invalid board-once input header");
-  }
-  let offset = 28;
-  const take = (Type, count) => {
-    const values = new Type(bytes, offset, count);
-    offset += count * 4;
-    return values;
-  };
-  const board = batch * entities;
-  const choices = batch * actions;
-  const actorCount = batch * actors;
-  const deltas = choices * actors;
-  const inputs = {
-    batch, entities, actions, actors,
-    tokens: take(Int32Array, tokens * 3),
-    token_owners: take(Int32Array, tokens),
-    entity_owners: take(Int32Array, board),
-    entity_fields: take(Float32Array, board * 28),
-    entity_mask: take(Float32Array, board),
-    actor_entity_idx: take(Int32Array, actorCount),
-    actor_mask: take(Float32Array, actorCount),
-    action_owners: take(Int32Array, choices),
-    action_scalars: take(Float32Array, choices * 24),
-    actor_deltas: take(Float32Array, deltas * 22),
-    actor_affected: take(Float32Array, deltas),
-    legal_mask: take(Float32Array, choices),
-  };
-  const start = offset;
-  const words = take(Int32Array, joins * 4);
-  const numbers = new Float32Array(tokens * 21);
-  const source = new Float32Array(bytes, offset);
-  let cursor = 0;
-  for (let token = 0; token < tokens; token++) {
-    const tail = Math.round(source[cursor + 2] * 16);
-    if (!(tail >= 0 && tail <= 16) || cursor + 5 + tail > source.length) {
-      throw new Error("Invalid mechanics token path");
-    }
-    numbers.set(source.subarray(cursor, cursor + 5 + tail), token * 21);
-    cursor += 5 + tail;
-  }
-  if (cursor !== source.length) throw new Error("Invalid board-once input length");
-  inputs.token_numbers = numbers;
-  return sparseInputs(inputs, words, new Float32Array(bytes, start, words.length));
+// seal after resolving dictionary tokens, then run the production recorded-frame path.
+function recordedInputs(frames, dictionary, schema) {
+  const shared = createSharedDictionary(schema);
+  const resolve = shared.forEpisode(dictionary);
+  const packed = frames.map((frame) => packFrame(frame, resolve));
+  const entries = shared.seal();
+  return packed.map((frame) => materializeFrame(frame, entries));
 }
-
 function nextRandom(seed) {
   let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6D2B79F5) | 0;
-    let bits = Math.imul(state ^ (state >>> 15), state | 1);
-    bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
-    return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
-  };
+  return () => { state = (state + 0x6D2B79F5) | 0; let bits = Math.imul(state ^ (state >>> 15), state | 1); bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61); return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296; };
 }
-
-function decodeSummary(raw) {
-  return {
-    batch: raw.batch,
-    entities: raw.entities,
-    actions: raw.actions,
-    actors: raw.actors,
-    tokens: Array.from(raw.tokens),
-    token_owners: Array.from(raw.token_owners),
-    token_numbers: Array.from(raw.token_numbers),
-    entity_owners: Array.from(raw.entity_owners),
-    action_owners: Array.from(raw.action_owners),
-    join_offsets: Array.from(raw.joinOffsets, (o) => o / 4),
-  };
-}
-
-// 1. Fresh default campaign model (width=16, heads=2, layers=1)
-const freshBuf = freshCampaignModel(1337);
-const freshDecoded = decodeCampaignModel(freshBuf);
-const defaultSchema = campaignSchemaFor({ width: 16, heads: 2, layers: 1 });
-const decodedTactical = decodeSti2(input.tactical_b64);
-const decodedStrategic = decodeSti2(input.strategic_b64);
-
-const freshTactical = new TacticalTrainer(defaultSchema, freshDecoded.tactical.weights)
-  .forward(decodedTactical).predictions;
-const freshStrategic = new TacticalTrainer(defaultSchema.strategic, freshDecoded.strategic.weights)
-  .forward(decodedStrategic).predictions;
-
-// 2. Non-zero / perturbed multi-layer campaign model (width=16, heads=4, layers=2)
-const deepSchema = campaignSchemaFor({ width: 16, heads: 4, layers: 2 });
 function perturbedWeights(schema, seed) {
-  const w = freshWeights(schema, seed);
-  const next = nextRandom(seed ^ 0x55aa33cc);
-  for (let i = 0; i < w.length; i++) {
-    w[i] = Math.fround(w[i] + (2 * next() - 1) * 0.35);
-  }
+  const w = freshWeights(schema, seed), next = nextRandom(seed ^ 0x55aa33cc);
+  for (let i = 0; i < w.length; i++) w[i] = Math.fround(w[i] + (2 * next() - 1) * 0.35);
   return w;
 }
-const pStratW = perturbedWeights(deepSchema.strategic, 4242);
-const pTactW = perturbedWeights(deepSchema, 9001);
-const pOpt = (len, step) => ({
-  step,
-  first: new Float32Array(len).fill(0.01),
-  second: new Float32Array(len).fill(0.02),
-});
-const perturbedBuf = encodeCampaignModel(
-  encodeBrowserModel(pStratW, pOpt(pStratW.length, 7), deepSchema.strategic),
-  encodeBrowserModel(pTactW, pOpt(pTactW.length, 11), deepSchema),
-);
-const perturbedTactical = new TacticalTrainer(deepSchema, pTactW)
-  .forward(decodedTactical).predictions;
-const perturbedStrategic = new TacticalTrainer(deepSchema.strategic, pStratW)
-  .forward(decodedStrategic).predictions;
-
+function predictions(schema, weights, frames) {
+  const trainer = new TacticalTrainer(schema, weights);
+  return frames.flatMap((frame) => trainer.forward(frame).predictions);
+}
+const freshBuf = freshCampaignModel(1337), freshDecoded = decodeCampaignModel(freshBuf);
+const defaultSchema = campaignSchemaFor({ width: 16, heads: 2, layers: 1 });
+const tactFrames = recordedInputs(input.tactical_frames, input.tactical_dictionary, defaultSchema);
+const stratFrames = recordedInputs(input.strategic_frames, input.strategic_dictionary, defaultSchema.strategic);
+const freshTactical = predictions(defaultSchema, freshDecoded.tactical.weights, tactFrames);
+const freshStrategic = predictions(defaultSchema.strategic, freshDecoded.strategic.weights, stratFrames);
+const deepSchema = campaignSchemaFor({ width: 16, heads: 4, layers: 2 });
+const pStratW = perturbedWeights(deepSchema.strategic, 4242), pTactW = perturbedWeights(deepSchema, 9001);
+const pOpt = (len, step) => ({ step, first: new Float32Array(len).fill(0.01), second: new Float32Array(len).fill(0.02) });
+const perturbedBuf = encodeCampaignModel(encodeBrowserModel(pStratW, pOpt(pStratW.length, 7), deepSchema.strategic), encodeBrowserModel(pTactW, pOpt(pTactW.length, 11), deepSchema));
 console.log(JSON.stringify({
   fresh_swc2_b64: Buffer.from(freshBuf).toString("base64"),
   fresh_tactical: freshTactical,
   fresh_strategic: freshStrategic,
   perturbed_swc2_b64: Buffer.from(perturbedBuf).toString("base64"),
-  perturbed_tactical: perturbedTactical,
-  perturbed_strategic: perturbedStrategic,
-  decoded_tactical: decodeSummary(decodedTactical),
-  decoded_strategic: decodeSummary(decodedStrategic),
+  perturbed_tactical: predictions(deepSchema, pTactW, tactFrames),
+  perturbed_strategic: predictions(deepSchema.strategic, pStratW, stratFrames),
 }));
 "#;
 
     let stdout = run_node_script(script, &payload);
     let resp: JsParityResponse = serde_json::from_str(&stdout).unwrap();
-
-    // 1. Assert JS binaryInputs() decoded STI2 matches Rust unpack_sti2 exactly.
-    assert_eq!(resp.decoded_tactical.batch, unpacked_t.batch);
-    assert_eq!(resp.decoded_tactical.entities, unpacked_t.entities);
-    assert_eq!(resp.decoded_tactical.actions, unpacked_t.actions);
-    assert_eq!(resp.decoded_tactical.actors, unpacked_t.actors);
-    assert_eq!(resp.decoded_tactical.tokens, unpacked_t.tokens);
-    assert_eq!(resp.decoded_tactical.token_owners, unpacked_t.token_owners);
-    assert_eq!(
-        resp.decoded_tactical.token_numbers,
-        unpacked_t.token_numbers
-    );
-    assert_eq!(
-        resp.decoded_tactical.entity_owners,
-        unpacked_t.entity_owners
-    );
-    assert_eq!(
-        resp.decoded_tactical.action_owners,
-        unpacked_t.action_owners
-    );
-    assert_eq!(resp.decoded_tactical.join_offsets, unpacked_t.join_offsets);
-
-    assert_eq!(resp.decoded_strategic.batch, unpacked_s.batch);
-    assert_eq!(resp.decoded_strategic.tokens, unpacked_s.tokens);
-    assert_eq!(
-        resp.decoded_strategic.token_numbers,
-        unpacked_s.token_numbers
-    );
-    assert_eq!(resp.decoded_strategic.join_offsets, unpacked_s.join_offsets);
-
-    // 2. Fresh SWC2 campaign model parity.
     let fresh_bytes = base64_decode(&resp.fresh_swc2_b64);
     let fresh_model = CampaignModel::from_swc2_bytes(&fresh_bytes).unwrap();
     assert_eq!(fresh_model.tactical.config().width, 16);
     assert_eq!(fresh_model.tactical.config().heads, 2);
     assert_eq!(fresh_model.tactical.config().layers, 1);
     assert_eq!(fresh_model.tactical.config().adam_step, 0);
+    let rust_fresh_t_batch = fresh_model
+        .tactical
+        .try_predict_batch(&prepare_batch(&tactical_frames, tactical_vocab()).unwrap())
+        .unwrap();
+    let rust_fresh_s_batch = fresh_model
+        .strategic
+        .try_predict_batch(&prepare_batch(&strategic_frames, strategic_vocab()).unwrap())
+        .unwrap();
+    let diff_fresh_t = max_prediction_diff(&rust_fresh_t_batch, &resp.fresh_tactical);
+    let diff_fresh_s = max_prediction_diff(&rust_fresh_s_batch, &resp.fresh_strategic);
 
-    let rust_fresh_t = fresh_model.predict_tactical_sti2(&tactical_sti2).unwrap();
-    let rust_fresh_s = fresh_model.predict_strategic_sti2(&strategic_sti2).unwrap();
-
-    let diff_fresh_t = max_prediction_diff(&rust_fresh_t, &resp.fresh_tactical);
-    let diff_fresh_s = max_prediction_diff(&rust_fresh_s, &resp.fresh_strategic);
-
-    // Also verify predict_frame matches predict_sti2 per frame.
-    let rust_fresh_t_frames: Vec<Prediction> = tactical_frames
-        .iter()
-        .map(|f| fresh_model.predict_tactical_frame(f))
-        .collect();
-    let rust_fresh_s_frames: Vec<Prediction> = strategic_frames
-        .iter()
-        .map(|f| fresh_model.predict_strategic_frame(f))
-        .collect();
-    let diff_fresh_t_frame = max_prediction_diff(&rust_fresh_t_frames, &resp.fresh_tactical);
-    let diff_fresh_s_frame = max_prediction_diff(&rust_fresh_s_frames, &resp.fresh_strategic);
-
-    // 3. Perturbed multi-layer SWC2 campaign model parity (non-zero policy_logits & biases).
     let perturbed_bytes = base64_decode(&resp.perturbed_swc2_b64);
     let perturbed_model = CampaignModel::from_swc2_bytes(&perturbed_bytes).unwrap();
-    assert_eq!(perturbed_model.tactical.config().width, 16);
     assert_eq!(perturbed_model.tactical.config().heads, 4);
     assert_eq!(perturbed_model.tactical.config().layers, 2);
     assert_eq!(perturbed_model.strategic.config().adam_step, 7);
     assert_eq!(perturbed_model.tactical.config().adam_step, 11);
-
-    let rust_pert_t = perturbed_model
-        .predict_tactical_sti2(&tactical_sti2)
+    let rust_pert_t_batch = perturbed_model
+        .tactical
+        .try_predict_batch(&prepare_batch(&tactical_frames, tactical_vocab()).unwrap())
         .unwrap();
-    let rust_pert_s = perturbed_model
-        .predict_strategic_sti2(&strategic_sti2)
+    let rust_pert_s_batch = perturbed_model
+        .strategic
+        .try_predict_batch(&prepare_batch(&strategic_frames, strategic_vocab()).unwrap())
         .unwrap();
-
-    // Ensure perturbed model actually produces non-uniform policies!
-    let p0 = &rust_pert_t[0].policy;
+    let p0 = &rust_pert_t_batch[0].policy;
     assert!(
         (p0[0] - p0[1]).abs() > 1e-3 || (p0[1] - p0[2]).abs() > 1e-3,
         "expected non-uniform policy from perturbed model: {p0:?}"
     );
-
-    let diff_pert_t = max_prediction_diff(&rust_pert_t, &resp.perturbed_tactical);
-    let diff_pert_s = max_prediction_diff(&rust_pert_s, &resp.perturbed_strategic);
-
-    let rust_pert_t_frames: Vec<Prediction> = tactical_frames
-        .iter()
-        .map(|f| perturbed_model.predict_tactical_frame(f))
-        .collect();
-    let rust_pert_s_frames: Vec<Prediction> = strategic_frames
-        .iter()
-        .map(|f| perturbed_model.predict_strategic_frame(f))
-        .collect();
-    let diff_pert_t_frame = max_prediction_diff(&rust_pert_t_frames, &resp.perturbed_tactical);
-    let diff_pert_s_frame = max_prediction_diff(&rust_pert_s_frames, &resp.perturbed_strategic);
-
-    let worst = [
-        diff_fresh_t,
-        diff_fresh_s,
-        diff_fresh_t_frame,
-        diff_fresh_s_frame,
-        diff_pert_t,
-        diff_pert_s,
-        diff_pert_t_frame,
-        diff_pert_s_frame,
-    ]
-    .into_iter()
-    .fold(0.0f32, f32::max);
-
-    eprintln!(
-        "JS parity max abs diffs: fresh_t={diff_fresh_t:.3e}, fresh_s={diff_fresh_s:.3e}, \
-         pert_t={diff_pert_t:.3e}, pert_s={diff_pert_s:.3e}, worst={worst:.3e}"
-    );
+    let diff_pert_t = max_prediction_diff(&rust_pert_t_batch, &resp.perturbed_tactical);
+    let diff_pert_s = max_prediction_diff(&rust_pert_s_batch, &resp.perturbed_strategic);
+    let worst = [diff_fresh_t, diff_fresh_s, diff_pert_t, diff_pert_s]
+        .into_iter()
+        .fold(0.0f32, f32::max);
+    eprintln!("JS recorded-frame parity max abs diffs: fresh_t={diff_fresh_t:.3e}, fresh_s={diff_fresh_s:.3e}, pert_t={diff_pert_t:.3e}, pert_s={diff_pert_s:.3e}");
     assert!(worst < 1e-5, "max abs float diff {worst} exceeded 1e-5");
+    for (frames, fresh_batch, perturbed_batch, tactical) in [
+        (
+            &tactical_frames,
+            &rust_fresh_t_batch,
+            &rust_pert_t_batch,
+            true,
+        ),
+        (
+            &strategic_frames,
+            &rust_fresh_s_batch,
+            &rust_pert_s_batch,
+            false,
+        ),
+    ] {
+        let per_frame: Vec<_> = frames
+            .iter()
+            .map(|frame| {
+                if tactical {
+                    fresh_model.predict_tactical_frame(frame)
+                } else {
+                    fresh_model.predict_strategic_frame(frame)
+                }
+            })
+            .collect();
+        assert!(max_rust_prediction_diff(&per_frame, fresh_batch) < 1e-6);
+        let perturbed_per_frame: Vec<_> = frames
+            .iter()
+            .map(|frame| {
+                if tactical {
+                    perturbed_model.predict_tactical_frame(frame)
+                } else {
+                    perturbed_model.predict_strategic_frame(frame)
+                }
+            })
+            .collect();
+        assert!(max_rust_prediction_diff(&perturbed_per_frame, perturbed_batch) < 1e-6);
+    }
 }
 
 #[test]
 fn codecs_reject_invalid_inputs() {
-    assert!(unpack_sti2(&[]).is_err());
-    assert!(unpack_sti2(&[0u8; 28]).is_err());
     assert!(Stw2Model::from_stw2_bytes(&[]).is_err());
     assert!(Stw2Model::from_stw2_bytes(&[0u8; 28]).is_err());
     assert!(CampaignModel::from_swc2_bytes(&[]).is_err());

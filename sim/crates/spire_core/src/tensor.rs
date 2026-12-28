@@ -1,12 +1,10 @@
-//! Prepared feature frame structures, model vocabularies, and STI2 binary tensor codec.
+//! Prepared feature frame structures and model vocabularies.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 
-#[cfg(test)]
-pub const STI2_MAGIC: u32 = 0x3249_5453; // "STI2" little-endian
 pub const TOKEN_NUMBER_WIDTH: usize = 21;
 pub const ENTITY_FIELD_WIDTH: usize = 28;
 pub const ACTION_SCALAR_WIDTH: usize = 24;
@@ -103,7 +101,7 @@ pub struct FastPreparedAction {
     pub affected: Vec<f32>,
 }
 
-/// Pre-tokenized tactical frame ready for direct `B=1` inference without `Sti2Batch` packing.
+/// Pre-tokenized tactical frame ready for direct `B=1` inference without batch packing.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FastPreparedFrame {
     pub entities: Vec<FastPreparedEntity>,
@@ -120,7 +118,7 @@ pub struct SparseJoin {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Sti2Batch {
+pub struct PreparedBatch {
     pub batch: usize,
     pub entities: usize,
     pub actions: usize,
@@ -262,18 +260,18 @@ fn validate_path_tail(numbers: &[f32; TOKEN_NUMBER_WIDTH]) -> Result<usize, Stri
     Ok(rounded as usize)
 }
 
-/// Build an unpacked `Sti2Batch` directly from prepared frames and vocabulary.
-pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Sti2Batch, String> {
+/// Build a padded batch directly from prepared frames and vocabulary.
+pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<PreparedBatch, String> {
     let batch = frames.len();
     if batch == 0 {
-        return Err("STI2 batch must contain at least one frame".to_string());
+        return Err("Prepared batch must contain at least one frame".to_string());
     }
     let entities = frames.iter().map(|f| f.entities.len()).max().unwrap_or(0);
     let actions = frames.iter().map(|f| f.actions.len()).max().unwrap_or(0);
     let actors = frames.iter().map(|f| f.actors.len()).max().unwrap_or(0);
     if entities == 0 || actions == 0 || actors > MAX_ACTORS {
         return Err(format!(
-            "Invalid STI2 dimensions: batch={batch}, entities={entities}, actions={actions}, actors={actors}"
+            "Invalid batch dimensions: batch={batch}, entities={entities}, actions={actions}, actors={actors}"
         ));
     }
 
@@ -405,383 +403,7 @@ pub fn prepare_batch(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Sti2Batc
     }
     join_offsets[choices] = joins.len();
 
-    Ok(Sti2Batch {
-        batch,
-        entities,
-        actions,
-        actors,
-        tokens,
-        token_owners,
-        token_numbers,
-        entity_owners,
-        entity_fields,
-        entity_mask,
-        actor_entity_idx,
-        actor_mask,
-        action_owners,
-        action_scalars,
-        actor_deltas,
-        actor_affected,
-        legal_mask,
-        joins,
-        join_offsets,
-    })
-}
-
-/// Pack prepared frames into the flat little-endian `STI2` wire format matching
-/// `SpireSwarm.Tensor.pack/2` and `tactical_trainer.mjs` `binaryInputs()`.
-#[cfg(test)]
-pub fn pack_sti2(frames: &[PreparedFrame], vocab: &Vocab) -> Result<Vec<u8>, String> {
-    let b = prepare_batch(frames, vocab)?;
-    let token_count = b.token_owners.len();
-    let nnz = b.joins.len();
-
-    let mut compressed_numbers = Vec::with_capacity(token_count * 8);
-    for t in 0..token_count {
-        let base = t * TOKEN_NUMBER_WIDTH;
-        let path = b.token_numbers[base + 2];
-        let tail = (path * 16.0).round() as usize;
-        compressed_numbers.extend_from_slice(&b.token_numbers[base..base + 5 + tail]);
-    }
-
-    let total_words = 7
-        + b.tokens.len()
-        + b.token_owners.len()
-        + b.entity_owners.len()
-        + b.entity_fields.len()
-        + b.entity_mask.len()
-        + b.actor_entity_idx.len()
-        + b.actor_mask.len()
-        + b.action_owners.len()
-        + b.action_scalars.len()
-        + b.actor_deltas.len()
-        + b.actor_affected.len()
-        + b.legal_mask.len()
-        + nnz * 4
-        + compressed_numbers.len();
-
-    let mut out = Vec::with_capacity(total_words * 4);
-    let push_u32 = |buf: &mut Vec<u8>, v: u32| buf.extend_from_slice(&v.to_le_bytes());
-    let push_i32 = |buf: &mut Vec<u8>, v: i32| buf.extend_from_slice(&v.to_le_bytes());
-    let push_f32 = |buf: &mut Vec<u8>, v: f32| buf.extend_from_slice(&v.to_le_bytes());
-
-    push_u32(&mut out, STI2_MAGIC);
-    push_u32(&mut out, b.batch as u32);
-    push_u32(&mut out, b.entities as u32);
-    push_u32(&mut out, b.actions as u32);
-    push_u32(&mut out, b.actors as u32);
-    push_u32(&mut out, token_count as u32);
-    push_u32(&mut out, nnz as u32);
-
-    for &v in &b.tokens {
-        push_i32(&mut out, v);
-    }
-    for &v in &b.token_owners {
-        push_i32(&mut out, v);
-    }
-    for &v in &b.entity_owners {
-        push_i32(&mut out, v);
-    }
-    for &v in &b.entity_fields {
-        push_f32(&mut out, v);
-    }
-    for &v in &b.entity_mask {
-        push_f32(&mut out, v);
-    }
-    for &v in &b.actor_entity_idx {
-        push_i32(&mut out, v);
-    }
-    for &v in &b.actor_mask {
-        push_f32(&mut out, v);
-    }
-    for &v in &b.action_owners {
-        push_i32(&mut out, v);
-    }
-    for &v in &b.action_scalars {
-        push_f32(&mut out, v);
-    }
-    for &v in &b.actor_deltas {
-        push_f32(&mut out, v);
-    }
-    for &v in &b.actor_affected {
-        push_f32(&mut out, v);
-    }
-    for &v in &b.legal_mask {
-        push_f32(&mut out, v);
-    }
-    for j in &b.joins {
-        push_i32(&mut out, j.row);
-        push_i32(&mut out, j.slot);
-        push_i32(&mut out, j.channel);
-        push_f32(&mut out, j.weight);
-    }
-    for &v in &compressed_numbers {
-        push_f32(&mut out, v);
-    }
-
-    Ok(out)
-}
-
-/// Unpack `STI2` binary bytes into a `Sti2Batch`, matching `tactical_trainer.mjs` `binaryInputs()`.
-#[cfg(test)]
-pub fn unpack_sti2(bytes: &[u8]) -> Result<Sti2Batch, String> {
-    if bytes.len() < 28 || bytes.len() % 4 != 0 {
-        return Err("Invalid board-once inputs".to_string());
-    }
-    let read_u32 = |off: usize| -> u32 {
-        u32::from_le_bytes([bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]])
-    };
-    let read_i32 = |off: usize| -> i32 {
-        i32::from_le_bytes([bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]])
-    };
-    let read_f32 = |off: usize| -> f32 {
-        f32::from_le_bytes([bytes[off], bytes[off + 1], bytes[off + 2], bytes[off + 3]])
-    };
-
-    let magic = read_u32(0);
-    let batch = read_u32(4) as usize;
-    let entities = read_u32(8) as usize;
-    let actions = read_u32(12) as usize;
-    let actors = read_u32(16) as usize;
-    let token_count = read_u32(20) as usize;
-    let nnz = read_u32(24) as usize;
-
-    if magic != STI2_MAGIC || batch == 0 || entities == 0 || actions == 0 || actors > MAX_ACTORS {
-        return Err("Invalid board-once input header".to_string());
-    }
-
-    let board = batch
-        .checked_mul(entities)
-        .ok_or_else(|| "STI2 board size overflow".to_string())?;
-    let choices = batch
-        .checked_mul(actions)
-        .ok_or_else(|| "STI2 choices size overflow".to_string())?;
-    let actor_count = batch
-        .checked_mul(actors)
-        .ok_or_else(|| "STI2 actor count overflow".to_string())?;
-    let deltas = choices
-        .checked_mul(actors)
-        .ok_or_else(|| "STI2 deltas size overflow".to_string())?;
-
-    let mut offset = 28usize;
-    let take_i32 = |off: &mut usize, count: usize| -> Result<Vec<i32>, String> {
-        let byte_len = count
-            .checked_mul(4)
-            .ok_or_else(|| "STI2 buffer size overflow".to_string())?;
-        let end = off
-            .checked_add(byte_len)
-            .ok_or_else(|| "STI2 offset overflow".to_string())?;
-        if end > bytes.len() {
-            return Err("Truncated STI2 input buffer".to_string());
-        }
-        let mut out = Vec::with_capacity(count);
-        for i in 0..count {
-            out.push(read_i32(*off + i * 4));
-        }
-        *off = end;
-        Ok(out)
-    };
-    let take_f32 = |off: &mut usize, count: usize| -> Result<Vec<f32>, String> {
-        let byte_len = count
-            .checked_mul(4)
-            .ok_or_else(|| "STI2 buffer size overflow".to_string())?;
-        let end = off
-            .checked_add(byte_len)
-            .ok_or_else(|| "STI2 offset overflow".to_string())?;
-        if end > bytes.len() {
-            return Err("Truncated STI2 input buffer".to_string());
-        }
-        let mut out = Vec::with_capacity(count);
-        for i in 0..count {
-            let v = read_f32(*off + i * 4);
-            if !v.is_finite() {
-                return Err("Non-finite float in STI2 buffer".to_string());
-            }
-            out.push(v);
-        }
-        *off = end;
-        Ok(out)
-    };
-
-    let token_triples = token_count
-        .checked_mul(3)
-        .ok_or_else(|| "STI2 token count overflow".to_string())?;
-    let entity_field_floats = board
-        .checked_mul(ENTITY_FIELD_WIDTH)
-        .ok_or_else(|| "STI2 entity fields overflow".to_string())?;
-    let action_scalar_floats = choices
-        .checked_mul(ACTION_SCALAR_WIDTH)
-        .ok_or_else(|| "STI2 action scalars overflow".to_string())?;
-    let actor_delta_floats = deltas
-        .checked_mul(ACTOR_DELTA_WIDTH)
-        .ok_or_else(|| "STI2 actor deltas overflow".to_string())?;
-
-    let tokens = take_i32(&mut offset, token_triples)?;
-    let token_owners = take_i32(&mut offset, token_count)?;
-    let entity_owners = take_i32(&mut offset, board)?;
-    let entity_fields = take_f32(&mut offset, entity_field_floats)?;
-    let entity_mask = take_f32(&mut offset, board)?;
-    let actor_entity_idx = take_i32(&mut offset, actor_count)?;
-    let actor_mask = take_f32(&mut offset, actor_count)?;
-    let action_owners = take_i32(&mut offset, choices)?;
-    let action_scalars = take_f32(&mut offset, action_scalar_floats)?;
-    let actor_deltas = take_f32(&mut offset, actor_delta_floats)?;
-    let actor_affected = take_f32(&mut offset, deltas)?;
-    let legal_mask = take_f32(&mut offset, choices)?;
-
-    // Validate owner domains: owners must be non-negative and bounded.
-    let max_expected_owner = board
-        .checked_add(choices)
-        .ok_or_else(|| "STI2 owner domain overflow".to_string())?;
-    for &o in token_owners
-        .iter()
-        .chain(entity_owners.iter())
-        .chain(action_owners.iter())
-    {
-        if o < 0 || (o as usize) > max_expected_owner {
-            return Err(format!(
-                "Invalid STI2 owner id {o} (max={max_expected_owner})"
-            ));
-        }
-    }
-
-    // Validate contiguous prefix masks and frame-local entity/action/actor references.
-    let validate_prefix = |slice: &[f32], min_live: usize, label: &str| -> Result<usize, String> {
-        let mut live = 0usize;
-        let mut saw_zero = false;
-        for &m in slice {
-            if m == 1.0 {
-                if saw_zero {
-                    return Err(format!("Non-contiguous STI2 {label} mask"));
-                }
-                live += 1;
-            } else if m == 0.0 {
-                saw_zero = true;
-            } else {
-                return Err(format!("Invalid STI2 {label} mask value {m}"));
-            }
-        }
-        if live < min_live {
-            return Err(format!("STI2 {label} live count {live} < {min_live}"));
-        }
-        Ok(live)
-    };
-
-    let mut frame_live_entities = Vec::with_capacity(batch);
-    let mut frame_live_actions = Vec::with_capacity(batch);
-    for b in 0..batch {
-        let live_e = validate_prefix(&entity_mask[b * entities..(b + 1) * entities], 1, "entity")?;
-        let live_a = validate_prefix(
-            &legal_mask[b * actions..(b + 1) * actions],
-            1,
-            "legal_action",
-        )?;
-        let live_m = validate_prefix(&actor_mask[b * actors..(b + 1) * actors], 0, "actor")?;
-        for m in 0..live_m {
-            let idx = actor_entity_idx[b * actors + m];
-            if idx < 0 || (idx as usize) >= live_e {
-                return Err(format!(
-                    "Invalid STI2 frame[{b}] actor[{m}] entity index {idx} for live_entities={live_e}"
-                ));
-            }
-        }
-        for a in 0..live_a {
-            let row = b * actions + a;
-            for m in live_m..actors {
-                if actor_affected[row * actors + m] != 0.0 {
-                    return Err(format!(
-                        "Invalid STI2 frame[{b}] action[{a}] affected padded actor {m}"
-                    ));
-                }
-            }
-        }
-        frame_live_entities.push(live_e);
-        frame_live_actions.push(live_a);
-    }
-
-    let join_bytes = nnz
-        .checked_mul(16)
-        .ok_or_else(|| "STI2 joins size overflow".to_string())?;
-    let join_end = offset
-        .checked_add(join_bytes)
-        .ok_or_else(|| "STI2 joins offset overflow".to_string())?;
-    if join_end > bytes.len() {
-        return Err("Truncated STI2 sparse joins".to_string());
-    }
-    let mut joins = Vec::with_capacity(nnz);
-    for i in 0..nnz {
-        let base = offset + i * 16;
-        let row = read_i32(base);
-        let slot = read_i32(base + 4);
-        let channel = read_i32(base + 8);
-        let weight = read_f32(base + 12);
-        if row < 0
-            || (row as usize) >= choices
-            || channel < 0
-            || (channel as usize) >= JOIN_CHANNELS
-            || !weight.is_finite()
-        {
-            return Err(format!(
-                "Invalid STI2 sparse join[{i}]: row={row}, slot={slot}, channel={channel}"
-            ));
-        }
-        let b = (row as usize) / actions;
-        let a = (row as usize) % actions;
-        if a >= frame_live_actions[b] || slot < 0 || (slot as usize) >= frame_live_entities[b] {
-            return Err(format!(
-                "Invalid STI2 sparse join[{i}]: frame[{b}] action={a} slot={slot} out of frame bounds"
-            ));
-        }
-        joins.push(SparseJoin {
-            row,
-            slot,
-            channel,
-            weight,
-        });
-    }
-    offset = join_end;
-
-    let mut join_offsets = vec![0usize; choices + 1];
-    let mut join_cursor = 0usize;
-    for row in 0..choices {
-        join_offsets[row] = join_cursor;
-        while join_cursor < joins.len() && joins[join_cursor].row == row as i32 {
-            join_cursor += 1;
-        }
-    }
-    if join_cursor != joins.len() {
-        return Err("Invalid sparse action join rows".to_string());
-    }
-    join_offsets[choices] = join_cursor;
-
-    let remaining_floats = (bytes.len() - offset) / 4;
-    let mut token_numbers = vec![0.0f32; token_count * TOKEN_NUMBER_WIDTH];
-    let mut cursor = 0usize;
-    for token in 0..token_count {
-        if cursor + 3 > remaining_floats {
-            return Err("Invalid mechanics token path".to_string());
-        }
-        let raw_path = read_f32(offset + (cursor + 2) * 4);
-        let rounded = (raw_path * 16.0).round();
-        if !raw_path.is_finite() || !(0.0..=16.0).contains(&rounded) {
-            return Err("Invalid mechanics token path".to_string());
-        }
-        let tail = rounded as usize;
-        let live = 5 + tail;
-        if cursor + live > remaining_floats {
-            return Err("Invalid mechanics token path".to_string());
-        }
-        let dst = token * TOKEN_NUMBER_WIDTH;
-        for i in 0..live {
-            token_numbers[dst + i] = read_f32(offset + (cursor + i) * 4);
-        }
-        cursor += live;
-    }
-    if cursor != remaining_floats {
-        return Err("Invalid board-once input length".to_string());
-    }
-
-    Ok(Sti2Batch {
+    Ok(PreparedBatch {
         batch,
         entities,
         actions,

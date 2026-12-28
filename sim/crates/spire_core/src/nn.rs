@@ -4,12 +4,12 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use crate::tensor::{
-    prepare_batch, EncodedToken, FastPreparedFrame, PreparedFrame, Sti2Batch, Vocab,
+    prepare_batch, EncodedToken, FastPreparedFrame, PreparedBatch, PreparedFrame, Vocab,
     ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, JOIN_CHANNELS, MAX_ACTORS,
     TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
 };
 #[cfg(test)]
-use crate::tensor::{strategic_vocab, tactical_vocab, unpack_sti2};
+use crate::tensor::{strategic_vocab, tactical_vocab};
 
 pub const STW2_MAGIC: u32 = 0x3257_5453; // "STW2" little-endian
 pub const SWC2_MAGIC: u32 = 0x3243_5753; // "SWC2" little-endian
@@ -298,8 +298,8 @@ impl Stw2Model {
         self.config
     }
 
-    /// Run Float32 inference on an unpacked `Sti2Batch`, returning one `Prediction` per frame.
-    pub(crate) fn predict_batch(&self, batch: &Sti2Batch) -> Vec<Prediction> {
+    /// Run Float32 inference on an unpacked `PreparedBatch`, returning one `Prediction` per frame.
+    pub(crate) fn predict_batch(&self, batch: &PreparedBatch) -> Vec<Prediction> {
         let pool = self.pool_mechanics(batch);
         let mut scratch = ForwardScratch::new();
         let mut predictions = Vec::with_capacity(batch.batch);
@@ -310,7 +310,10 @@ impl Stw2Model {
     }
 
     /// Fallible Float32 batch inference validating that all predictions are finite.
-    pub(crate) fn try_predict_batch(&self, batch: &Sti2Batch) -> Result<Vec<Prediction>, String> {
+    pub(crate) fn try_predict_batch(
+        &self,
+        batch: &PreparedBatch,
+    ) -> Result<Vec<Prediction>, String> {
         let predictions = self.predict_batch(batch);
         for (i, pred) in predictions.iter().enumerate() {
             if !pred.value[0].is_finite()
@@ -656,14 +659,7 @@ impl Stw2Model {
         Ok(())
     }
 
-    /// Unpack `STI2` bytes and run Float32 batch inference.
-    #[cfg(test)]
-    pub(crate) fn predict_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
-        let batch = unpack_sti2(bytes)?;
-        self.try_predict_batch(&batch)
-    }
-
-    fn pool_mechanics(&self, batch: &Sti2Batch) -> Vec<f32> {
+    fn pool_mechanics(&self, batch: &PreparedBatch) -> Vec<f32> {
         let mut count = 0usize;
         let mut max_owner = 0usize;
         for &owner in &batch.token_owners {
@@ -734,7 +730,7 @@ impl Stw2Model {
 
     fn predict_batch_frame(
         &self,
-        batch: &Sti2Batch,
+        batch: &PreparedBatch,
         frame: usize,
         pool: &[f32],
         scratch: &mut ForwardScratch,
@@ -964,16 +960,6 @@ impl CampaignModel {
     #[cfg(test)]
     pub(crate) fn predict_strategic_frame(&self, frame: &PreparedFrame) -> Prediction {
         self.strategic.predict_frame(frame, strategic_vocab())
-    }
-
-    #[cfg(test)]
-    pub(crate) fn predict_tactical_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
-        self.tactical.predict_sti2(bytes)
-    }
-
-    #[cfg(test)]
-    pub(crate) fn predict_strategic_sti2(&self, bytes: &[u8]) -> Result<Vec<Prediction>, String> {
-        self.strategic.predict_sti2(bytes)
     }
 }
 
