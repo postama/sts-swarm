@@ -1,13 +1,9 @@
 # Instructions for agents
 
-Read [PROJECT_SPEC.md](PROJECT_SPEC.md) before planning or changing this project.
-Use it to understand the goals, architectural boundaries, and representation
-principles. Read the README and relevant code and tests to establish what is
-actually implemented; the specification describes the intended system.
+Deterministic Rust simulator (`sim/`) and browser-native P2P RL swarm (`swarm/`).
 
-Follow the current user request. The long-term scope in the specification is
-not an instruction to resume paused work or expand the current task. Explicit
-user instructions take precedence over these project documents.
+- [PROJECT_SPEC.md](PROJECT_SPEC.md) — durable goals, representation principles, and intended architecture
+- [README.md](README.md) & [swarm/README.md](swarm/README.md) — setup, operations, and verification commands
 
 Preserve the shared structured mechanics representation, meaningful numerical
 inputs, and deterministic simulator. Before changing an effect or its encoding,
