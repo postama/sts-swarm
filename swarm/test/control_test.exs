@@ -133,6 +133,31 @@ defmodule SpireSwarm.ControlTest do
     GenServer.stop(ctrl)
   end
 
+  test "control validates CLI config through Launch and formats the proposal id" do
+    {:ok, ctrl} = Control.start_link(name: nil)
+    raw = %{"launchMode" => "fresh", "initSeed" => 7}
+
+    assert %{
+             "ok" => true,
+             "normalizedConfig" => normalized,
+             "manifestConfig" => manifest,
+             "manifestId" => "series:1"
+           } =
+             GenServer.call(ctrl, ["validate_launch_config", raw, "series"])
+
+    assert normalized["initSeed"] == 7
+    assert manifest["init_seed"] == 7
+
+    assert %{
+             "ok" => false,
+             "error" => "INVALID_LAUNCH_CONFIG",
+             "details" => %{"issues" => [_ | _]}
+           } =
+             GenServer.call(ctrl, ["validate_launch_config", %{"bad" => true}])
+
+    GenServer.stop(ctrl)
+  end
+
   test "control process emits events through configured Transport" do
     {:ok, pid} = Control.start_link(name: nil)
     :ok = GenServer.cast(pid, {:emit, %{type: "ready"}})

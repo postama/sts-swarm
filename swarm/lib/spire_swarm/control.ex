@@ -12,6 +12,7 @@ defmodule SpireSwarm.Control do
   use GenServer
 
   alias SpireSwarm.EngineVersion
+  alias SpireSwarm.Launch
   alias SpireSwarm.Mesh
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
@@ -112,6 +113,16 @@ defmodule SpireSwarm.Control do
 
   def handle_call(["available", manifest_id, chunk_index, now_ms], _from, state) do
     {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
+  end
+
+  def handle_call(["validate_launch_config", raw], _from, state) do
+    reply = launch_config_reply(raw, nil)
+    {:reply, reply, state}
+  end
+
+  def handle_call(["validate_launch_config", raw, series_id], _from, state) do
+    reply = launch_config_reply(raw, series_id)
+    {:reply, reply, state}
   end
 
   def handle_call(["wire_message", type, body], _from, state) do
@@ -427,5 +438,24 @@ defmodule SpireSwarm.Control do
       "memory" => memory,
       "top_processes" => top_processes
     }
+  end
+
+  defp launch_config_reply(raw, series_id) do
+    case Launch.validate_cli_launch_config(raw) do
+      {:ok, normalized, manifest} ->
+        result = %{"ok" => true, "normalizedConfig" => normalized, "manifestConfig" => manifest}
+
+        if is_binary(series_id),
+          do: Map.put(result, "manifestId", Protocol.round_id(series_id, 1)),
+          else: result
+
+      {:error, error} ->
+        %{
+          "ok" => false,
+          "error" => error["code"],
+          "message" => error["message"],
+          "details" => error["details"]
+        }
+    end
   end
 end
