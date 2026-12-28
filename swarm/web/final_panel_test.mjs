@@ -77,6 +77,12 @@ async function verify(devtools, browser, origin) {
   const init = `(${trackIndexedDbWrites.toString()})()`;
   const admin = await devtools.open(`${origin}/?room=${room}&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);
+  const clickWhenReady = (tab, selector, label) => waitFor(() => evaluate(tab, `(() => {
+    const button = document.querySelector(${JSON.stringify(selector)});
+    if (!button || button.disabled) return false;
+    button.click();
+    return true;
+  })()`), label);
   const setInput = (selector, value) => evaluate(admin, `(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
     el.value = ${JSON.stringify(String(value))};
@@ -146,7 +152,7 @@ async function verify(devtools, browser, origin) {
   const authority = await pinAuthority(room, trainedState.publicKey);
 
   // Open Final panel modal and verify overlapping seed range is rejected.
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#final-panel-modal[open]")'), "final panel modal opens");
 
   await setInput("#final-start-seed", 1000001);
@@ -159,7 +165,7 @@ async function verify(devtools, browser, origin) {
   await setInput("#final-eval-runs", 4);
   await setInput("#final-simulations", 1);
   await waitFor(() => evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage === "disjoint"'), "OTP reports disjoint final panel seeds");
-  await evaluate(admin, 'document.querySelector("#reserve-final-panel").click()');
+  await clickWhenReady(admin, "#reserve-final-panel", "reservation form is ready");
 
   await waitFor(async () => {
     const [status] = await reports(devtools, [admin]);
@@ -188,17 +194,17 @@ async function verify(devtools, browser, origin) {
     form.requestSubmit();
   })()`);
   await waitFor(
-    () => evaluate(admin, 'document.querySelector(".notebook-actions [role=alert]")?.textContent.includes("overlap a protected final panel")'),
+    () => evaluate(admin, 'document.querySelector(".notebook-actions [role=alert]")?.textContent.includes("reserved final panel (105–108)")'),
     "series extension consuming reserved seeds is rejected",
   );
 
   // Re-open modal, select baseline (R1) and candidate (R2), freeze and schedule final comparison.
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#start-final-comparison")'), "freeze form visible");
   await setInput("#final-baseline", baselineRev);
   await setInput("#final-candidate", candidateRev);
   await waitFor(() => evaluate(admin, 'document.querySelector("[data-final-coverage]")?.dataset.finalCoverage === "disjoint"'), "OTP reports compatible comparison coverage");
-  await evaluate(admin, 'document.querySelector("#start-final-comparison").click()');
+  await clickWhenReady(admin, "#start-final-comparison", "comparison form is ready");
 
   const finalState = await waitFor(async () => {
     const [status] = await reports(devtools, [admin]);
@@ -267,7 +273,7 @@ async function verify(devtools, browser, origin) {
   }, "reload restores frozen final comparison and results");
 
   // Open Final panel modal after reload: verify no reservation or checkpoint selection controls exist (cannot overwrite).
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#final-panel-modal[open]")'), "final modal opens after reload");
   assert.equal(await evaluate(admin, 'document.querySelector("#reserve-final-panel")'), null);
   assert.equal(await evaluate(admin, 'document.querySelector("#start-final-comparison")'), null);
@@ -277,6 +283,7 @@ async function verify(devtools, browser, origin) {
   assert.equal(await evaluate(admin, 'document.querySelector("[data-frozen-candidate]")?.dataset.frozenCandidate'), candidateRev);
 
   // Reproduce the final report after reload and assert bit-for-bit equality.
+  await waitFor(() => evaluate(admin, '!!document.querySelector("#export-final-report")'), "reloaded final report is ready");
   const reloadedExport = await captureJsonExport(evaluate, admin, "#export-final-report");
   assert.deepEqual(reloadedExport, initialExport);
 
@@ -291,7 +298,7 @@ async function verify(devtools, browser, origin) {
     const deleted = await evaluate(tab, `(async () => {
       const status = swarmStatus();
       const db = await new Promise((resolve, reject) => {
-        const req = indexedDB.open("spire-swarm", 4);
+        const req = indexedDB.open("spire-swarm");
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve(req.result);
       });
@@ -370,7 +377,7 @@ async function verify(devtools, browser, origin) {
   await evaluate(admin, `(async () => {
     const status = swarmStatus();
     const db = await new Promise((resolve, reject) => {
-      const req = indexedDB.open("spire-swarm", 4);
+      const req = indexedDB.open("spire-swarm");
       req.onerror = () => reject(req.error);
       req.onsuccess = () => resolve(req.result);
     });
@@ -395,12 +402,12 @@ async function verify(devtools, browser, origin) {
   await waitFor(async () => (await reports(devtools, [admin]))[0]?.joined, "tab A joins room");
 
   // Reserve an unfrozen final panel in tab A.
-  await evaluate(admin, `document.querySelector('[data-final-panel=${JSON.stringify(seriesId)}]').click()`);
+  await clickWhenReady(admin, `[data-final-panel=${JSON.stringify(seriesId)}]`, "final panel button is ready");
   await waitFor(() => evaluate(admin, '!!document.querySelector("#reserve-final-panel")'), "tab A reserve form opens");
   await setInput("#final-start-seed", 300);
   await setInput("#final-eval-runs", 2);
   await setInput("#final-simulations", 1);
-  await evaluate(admin, 'document.querySelector("#reserve-final-panel").click()');
+  await clickWhenReady(admin, "#reserve-final-panel", "reservation form is ready");
   await waitFor(async () => Boolean((await reports(devtools, [admin]))[0]?.finalPanels?.[seriesId]?.panel), "tab A reserves panel");
 
   const tabB = await devtools.open(adminUrl);
@@ -451,6 +458,9 @@ async function verify(devtools, browser, origin) {
     c.dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
 
+  await Promise.all([admin, tabB].map((tab) =>
+    waitFor(() => evaluate(tab, '!!document.querySelector("#start-final-comparison:enabled")'), "OTP validates the selected checkpoints"),
+  ));
   // Trigger both freezes concurrently!
   await Promise.all([
     evaluate(admin, 'document.querySelector("#start-final-comparison").click()'),
