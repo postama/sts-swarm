@@ -3234,3 +3234,635 @@ pub fn prepare_combat_fast_frame(
         actions,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::catalog::BoardGameCatalog;
+    use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+    use crate::run_decks::Character;
+    use crate::types::{OrbBoard, OrbType, PotionInventory, PowerEntry, Shared};
+    use std::sync::Arc;
+
+    fn board_catalog() -> Arc<BoardGameCatalog> {
+        let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .parent()
+            .unwrap()
+            .join("data/board_game_catalog.json");
+        let raw = std::fs::read_to_string(path).expect("read catalog");
+        Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"))
+    }
+
+    #[test]
+    fn walk_value_paths_scopes_bags_and_actor_refs_match_fast_sink() {
+        let roles = HashMap::from([("player-1".to_owned(), "self".to_owned())]);
+        let vocab = tactical_vocab();
+        let fast_sink = FastSink { vocab };
+
+        let value = json!({"wrapper": {"condition": {"items": [0, 2]}}});
+        let specs = walk_value(&value, "root", 2, &roles);
+        let mut fast_tokens = Vec::new();
+        fast_sink.push_walked_value(&mut fast_tokens, &value, "root", &[], 2, &roles);
+        let encoded = vocab.encode_tokens(&specs);
+        assert_eq!(encoded, fast_tokens);
+        let item = specs
+            .iter()
+            .find(|token| token.field == "field/item" && token.tag == "atom/number")
+            .unwrap_or_else(|| panic!("walked specs: {specs:?}"));
+        assert_eq!(item.numbers[1], 6.0 / 16.0);
+        assert_eq!(item.numbers[2], 1.0 / 16.0);
+        assert_eq!(item.numbers[5], scale_value("count", 1.0));
+        assert_eq!(item.numbers[6], 0.0);
+        assert_eq!(item.scope, "scope/condition");
+        assert_eq!(
+            encoded[specs.iter().position(|t| t == item).unwrap()].live,
+            6
+        );
+
+        for scope in SCOPE_ANCESTORS {
+            let scoped = walk_value(&json!({(scope): {"leaf": 1}}), "parent", 1, &roles);
+            let leaf = scoped
+                .iter()
+                .find(|token| token.field == "field/leaf")
+                .unwrap();
+            assert_eq!(leaf.scope, prefixed("scope/", scope));
+        }
+        let regular = walk_value(&json!({"leaf": 1}), "parent", 1, &roles);
+        assert_eq!(regular[1].scope, "scope/parent");
+        assert_eq!(
+            walk_value(&json!(1), "root", 1, &roles)[0].scope,
+            "scope/nil"
+        );
+
+        let bag = walk_value(
+            &json!({"ordering": "unordered", "multiplicities": [{"key": "lightning", "count": 2}]}),
+            "orbs",
+            1,
+            &roles,
+        );
+        let lightning = bag
+            .iter()
+            .find(|token| token.tag == "enum/lightning")
+            .expect("lightning member");
+        assert_eq!(lightning.numbers[4], scale_value("count", 2.0));
+        let actor = walk_value(&json!({"owner": "player-1"}), "power", 1, &roles);
+        assert_eq!(actor[1].tag, "actor_ref/self");
+
+        let mut move_value = json!({"amount": 2, "idle_status": null, "zeta": true});
+        for status in [None, Some("sleeping")] {
+            let prewalked = prewalk_enemy_move(&move_value);
+            let mut spec_tokens = Vec::new();
+            SpecSink.push_prewalked(&mut spec_tokens, &prewalked.before_idle);
+            if let Some(status) = status {
+                SpecSink.push_raw_prefixed_tag(
+                    &mut spec_tokens,
+                    "idle_status",
+                    "enum/",
+                    status,
+                    &[PathSegment::Field("entity"), PathSegment::Field("intent")],
+                    2,
+                    0.0,
+                );
+                move_value["idle_status"] = json!(status);
+            } else {
+                move_value["idle_status"] = Value::Null;
+            }
+            SpecSink.push_prewalked(&mut spec_tokens, &prewalked.after_idle);
+            let mut fast_tokens = Vec::new();
+            fast_sink.push_prewalked(&mut fast_tokens, &prewalked.before_idle);
+            if let Some(status) = status {
+                fast_sink.push_raw_prefixed_tag(
+                    &mut fast_tokens,
+                    "idle_status",
+                    "enum/",
+                    status,
+                    &[PathSegment::Field("entity"), PathSegment::Field("intent")],
+                    2,
+                    0.0,
+                );
+            }
+            fast_sink.push_prewalked(&mut fast_tokens, &prewalked.after_idle);
+            let mut direct = Vec::new();
+            walk_into(
+                &move_value,
+                "intent",
+                &[PathSegment::Field("entity")],
+                1,
+                &roles,
+                false,
+                &mut direct,
+            );
+            assert_eq!(spec_tokens, direct);
+            assert_eq!(vocab.encode_tokens(&spec_tokens), fast_tokens);
+            let keys = spec_tokens
+                .iter()
+                .map(|token| token.field.as_str())
+                .collect::<Vec<_>>();
+            let idle_ix = keys.iter().position(|key| *key == "field/idle_status");
+            let zeta_ix = keys.iter().position(|key| *key == "field/zeta").unwrap();
+            if status.is_some() {
+                assert!(idle_ix.unwrap() < zeta_ix);
+            }
+        }
+    }
+
+    #[test]
+    fn direct_sinks_keep_rich_entity_order_and_dynamic_tokens_in_parity() {
+        let board = board_catalog();
+        let mut run = Run::board_game_seeded(
+            Arc::clone(&board),
+            Character::Defect,
+            BoardGameOptions {
+                seed: 77,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for _ in 0..20 {
+            if run.phase == RunPhase::Combat {
+                break;
+            }
+            let actions = run.legal_actions().unwrap();
+            let action = actions
+                .iter()
+                .find(|action| matches!(action, RunAction::EnterRoom(_) | RunAction::BeginCombat))
+                .unwrap_or(&actions[0])
+                .clone();
+            run = run.step(&action).unwrap();
+        }
+        let mut combat = run.combat.expect("combat");
+        for _ in 0..16 {
+            if combat.phase == crate::types::CombatPhase::Play {
+                let actions = combat.legal_actions().unwrap();
+                if !matches!(
+                    actions.first(),
+                    Some(crate::types::CombatAction::Reaction(_))
+                ) {
+                    break;
+                }
+                (combat, _) = combat.step(&actions[0]).unwrap();
+            } else {
+                let actions = combat.legal_actions().unwrap();
+                (combat, _) = combat.step(&actions[0]).unwrap();
+            }
+        }
+
+        let first_enemy = combat.enemy_order[0].clone();
+        let canonical_enemy = "e1".to_owned();
+        let second_enemy = "e2".to_owned();
+        combat.state.actors.insert(
+            second_enemy.clone(),
+            combat.state.actors[&first_enemy].clone(),
+        );
+        combat
+            .state
+            .enemy_layout
+            .rows
+            .insert(second_enemy.clone(), 1);
+        if let Some(intent) = combat.state.enemy_intents.get(&first_enemy).cloned() {
+            combat
+                .state
+                .enemy_intents
+                .insert(second_enemy.clone(), intent);
+        }
+        if let Some(intents) = combat.state.enemy_die_intents.get(&first_enemy).cloned() {
+            combat
+                .state
+                .enemy_die_intents
+                .insert(second_enemy.clone(), intents);
+        }
+        if let Some(track) = combat.enemy_tracks.get(&first_enemy).cloned() {
+            combat.enemy_tracks.insert(second_enemy.clone(), track);
+        }
+        let mut enemy_rules = (*combat.enemy_rules).clone();
+        enemy_rules.insert(second_enemy.clone(), enemy_rules[&first_enemy].clone());
+        if first_enemy != canonical_enemy {
+            let actor = combat.state.actors.remove(&first_enemy).unwrap();
+            combat.state.actors.insert(canonical_enemy.clone(), actor);
+            if let Some(row) = combat.state.enemy_layout.rows.remove(&first_enemy) {
+                combat
+                    .state
+                    .enemy_layout
+                    .rows
+                    .insert(canonical_enemy.clone(), row);
+            }
+            if let Some(intent) = combat.state.enemy_intents.remove(&first_enemy) {
+                combat
+                    .state
+                    .enemy_intents
+                    .insert(canonical_enemy.clone(), intent);
+            }
+            if let Some(intents) = combat.state.enemy_die_intents.remove(&first_enemy) {
+                combat
+                    .state
+                    .enemy_die_intents
+                    .insert(canonical_enemy.clone(), intents);
+            }
+            if let Some(track) = combat.enemy_tracks.remove(&first_enemy) {
+                combat.enemy_tracks.insert(canonical_enemy.clone(), track);
+            }
+            let rule = enemy_rules.remove(&first_enemy).unwrap();
+            enemy_rules.insert(canonical_enemy.clone(), rule);
+            for id in &mut combat.remaining_enemies {
+                if id == &first_enemy {
+                    *id = canonical_enemy.clone();
+                }
+            }
+        }
+        combat.enemy_rules = crate::types::SharedEnemyRules::new(enemy_rules);
+        combat.enemy_order = vec![second_enemy, canonical_enemy];
+
+        let mut zones = combat.state.zones(&combat.player).unwrap().clone();
+        let template = combat
+            .catalog
+            .definitions
+            .values()
+            .find(|card| card.kind == "attack" && card.target == "enemy" && card.playable)
+            .expect("attack card template")
+            .clone();
+        let mut hand_copies = Vec::new();
+        let mut supply_copies = Vec::new();
+        for _ in 0..2 {
+            hand_copies.push(
+                combat
+                    .catalog
+                    .instantiate(&mut combat.state, template.clone())
+                    .unwrap(),
+            );
+            supply_copies.push(
+                combat
+                    .catalog
+                    .instantiate(&mut combat.state, template.clone())
+                    .unwrap(),
+            );
+        }
+        zones.hand.extend(hand_copies);
+        zones.supply.extend(supply_copies);
+        if let Some(copy) = zones.draw.first().cloned() {
+            zones.draw.remove(0);
+            zones.known_draw.retain(|known| known != &copy);
+            zones.discard.push(copy);
+        }
+        combat.state.put_zones(&combat.player, zones).unwrap();
+        combat.state.actors.get_mut(&combat.player).unwrap().energy = 6;
+
+        let player = combat.state.actors.get_mut(&combat.player).unwrap();
+        player.orb_board = Some(OrbBoard::Defect);
+        player.orb_slots = 3;
+        player.orbs = vec![OrbType::Lightning, OrbType::Lightning, OrbType::Frost];
+        combat.state.potions.insert(
+            combat.player.clone(),
+            PotionInventory::new(vec![board.potions.values().next().unwrap().clone()], 3).unwrap(),
+        );
+        let power = board.powers.values().next().unwrap().clone();
+        combat
+            .state
+            .powers
+            .entry(combat.player.clone())
+            .or_default()
+            .insert(
+                "test/power".to_owned(),
+                PowerEntry {
+                    definition: Shared::new(power),
+                    stacks: 2,
+                },
+            );
+        let relic = board
+            .relics
+            .values()
+            .find(|relic| relic.abilities.active.is_some())
+            .expect("catalog has active relic");
+        combat
+            .state
+            .powers
+            .entry(combat.player.clone())
+            .or_default()
+            .insert(
+                "@relic/test-active".to_owned(),
+                PowerEntry {
+                    definition: Shared::new(relic.abilities.clone()),
+                    stacks: 1,
+                },
+            );
+
+        let position = crate::position::previews_with_cache(
+            &combat,
+            StaticObservationCache::get_or_init_global(&board).unwrap(),
+            crate::position::FrameOptions::default(),
+        )
+        .unwrap();
+        let cache = StaticObservationCache::get_or_init_global(&board).unwrap();
+        let spec =
+            prepare_combat_frame_direct(&combat, &position.actions, &position.previews, cache)
+                .unwrap();
+        let fast = prepare_combat_fast_frame(&combat, &position.actions, &position.previews, cache)
+            .unwrap();
+        assert_eq!(spec.entities[0].fields[0], 1.0);
+        assert_eq!(spec.actors, fast.actors);
+        assert_eq!(spec.entities.len(), fast.entities.len());
+        assert!(spec.actors[1] < spec.actors[2]);
+        assert_eq!(spec.entities[spec.actors[1] as usize].fields[27], 0.0);
+        assert_eq!(
+            spec.entities[spec.actors[2] as usize].fields[27],
+            scale_value("count", 1.0)
+        );
+        let play_index = position
+            .actions
+            .iter()
+            .position(|action| {
+                matches!(action, CombatActionRef::Play(play) if play.target.as_deref() == Some("e1"))
+            })
+            .expect("real Play targeting e1");
+        let CombatActionRef::Play(play) = &position.actions[play_index] else {
+            unreachable!()
+        };
+        let mut hand_copies = combat.state.zones(&combat.player).unwrap().hand.clone();
+        hand_copies.sort();
+        let hand_slots = spec
+            .entities
+            .iter()
+            .enumerate()
+            .filter(|(_, entity)| entity.fields[3] == 1.0 && entity.fields[6] == 1.0)
+            .map(|(slot, _)| slot as i32)
+            .collect::<Vec<_>>();
+        let source_slot = hand_slots[hand_copies
+            .iter()
+            .position(|copy| copy == &play.copy)
+            .expect("played hand copy")];
+        assert!(spec.actions[play_index]
+            .joins
+            .iter()
+            .any(|join| join.channel == 0 && join.slot == source_slot));
+        assert!(spec.actions[play_index]
+            .joins
+            .iter()
+            .any(|join| join.channel == 1 && join.slot == spec.actors[2]));
+        let choice_spec = crate::ast::ChooseCards {
+            owner: crate::ast::Target::Id(combat.player.clone()),
+            zone: "hand".to_owned(),
+            filter: crate::ast::CardFilter::All(Vec::new()),
+            minimum: crate::ast::Quantity::literal("count", 1),
+            maximum: crate::ast::Quantity::literal("count", 1),
+            order_by: "source".to_owned(),
+            timing: "immediate".to_owned(),
+            condition: crate::ast::Condition::always(),
+            body: Box::new(crate::ast::Rule::empty_sequence()),
+            after_selection: None,
+        };
+        let mut choice = combat.clone();
+        (choice.state, _) = crate::choices::Choices::suspend_choose_cards(
+            choice.state.clone(),
+            &choice_spec,
+            Some(&choice.catalog),
+            &crate::enemies::m2b_host(),
+        )
+        .expect("suspend choose_cards");
+        let choice_position = crate::position::previews_with_cache(
+            &choice,
+            cache,
+            crate::position::FrameOptions::default(),
+        )
+        .expect("choice position frame");
+        let choice_direct = prepare_combat_frame_direct(
+            &choice,
+            &choice_position.actions,
+            &choice_position.previews,
+            cache,
+        )
+        .expect("choice recording sink");
+        let choice_fast = prepare_combat_fast_frame(
+            &choice,
+            &choice_position.actions,
+            &choice_position.previews,
+            cache,
+        )
+        .expect("choice fast sink");
+        assert_eq!(choice_direct.actors, choice_fast.actors);
+        assert_eq!(choice_direct.entities.len(), choice_fast.entities.len());
+        assert_eq!(choice_direct.actions.len(), choice_fast.actions.len());
+        for (direct, fast) in choice_direct.entities.iter().zip(&choice_fast.entities) {
+            assert_eq!(
+                tactical_vocab().encode_tokens(&direct.tokens),
+                fast.tokens()
+            );
+            assert_eq!(direct.fields, fast.fields);
+        }
+        for (direct, fast) in choice_direct.actions.iter().zip(&choice_fast.actions) {
+            assert_eq!(tactical_vocab().encode_tokens(&direct.tokens), fast.tokens);
+            assert_eq!(direct.scalars, fast.scalars);
+            assert_eq!(direct.joins, fast.joins);
+            assert_eq!(direct.deltas, fast.deltas);
+            assert_eq!(direct.affected, fast.affected);
+        }
+        let candidate_ids = choice
+            .state
+            .pending_choice
+            .as_ref()
+            .expect("pending card choice")
+            .candidates
+            .iter()
+            .filter_map(|candidate| match candidate {
+                crate::types::ChoiceCandidate::Id(id) => Some(id),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(candidate_ids.len(), hand_copies.len());
+        assert_eq!(candidate_ids.len(), hand_slots.len());
+        let mut sorted_candidates = candidate_ids.clone();
+        sorted_candidates.sort();
+        let candidate_slots = sorted_candidates
+            .into_iter()
+            .zip(hand_slots.iter().copied())
+            .collect::<std::collections::HashMap<_, _>>();
+        let choice_index = choice_position
+            .actions
+            .iter()
+            .position(|action| matches!(action, CombatActionRef::ChooseCards(_)))
+            .expect("ChooseCards action");
+        let CombatActionRef::ChooseCards(selected) = &choice_position.actions[choice_index] else {
+            unreachable!()
+        };
+        let mut expected = candidate_ids
+            .iter()
+            .filter(|id| !selected.contains(*id))
+            .map(|id| candidate_slots[id])
+            .collect::<Vec<_>>();
+        expected.sort();
+        let actual = choice_direct.actions[choice_index]
+            .joins
+            .iter()
+            .filter(|join| join.channel == 2)
+            .map(|join| join.slot)
+            .collect::<Vec<_>>();
+        assert_eq!(actual, expected);
+        let role_order = [1, 3, 2, 0, 5, 4];
+        assert!(spec
+            .entities
+            .iter()
+            .skip(1)
+            .map(|entity| role_order[entity.fields[..6].iter().position(|&x| x == 1.0).unwrap()])
+            .is_sorted());
+        let hand_cards = spec
+            .entities
+            .iter()
+            .filter(|entity| entity.fields[3] == 1.0 && entity.fields[6] == 1.0)
+            .collect::<Vec<_>>();
+        assert!(hand_cards.len() >= 2);
+        assert!(hand_cards
+            .iter()
+            .all(|entity| entity.fields[25] == scale_value("count", 1.0)));
+        assert!(spec.entities.iter().any(|entity| {
+            entity.fields[3] == 1.0
+                && entity.fields[11] == 1.0
+                && entity.fields[25] == scale_value("count", 2.0)
+        }));
+        assert!(spec.entities.iter().any(|entity| {
+            entity
+                .tokens
+                .iter()
+                .any(|token| token.field == "field/zone_details")
+        }));
+        assert!(spec.entities.iter().any(|entity| {
+            entity
+                .tokens
+                .iter()
+                .any(|token| token.field == "field/discard_top")
+        }));
+        assert!(spec.entities.iter().any(|entity| entity.fields[4] == 1.0));
+        assert!(spec.entities.iter().any(|entity| entity.fields[5] == 1.0));
+        let potion_slot = spec
+            .entities
+            .iter()
+            .position(|entity| entity.fields[0] == 1.0 && entity.fields[26] == 1.0)
+            .expect("potion position");
+        let lightning_slot =
+            spec.entities
+                .iter()
+                .position(|entity| {
+                    entity.fields[0] == 1.0
+                        && entity.fields[26] == 0.0
+                        && entity.tokens.iter().any(|token| {
+                            token.field == "field/orb" && token.tag == "enum/lightning"
+                        })
+                })
+                .expect("lightning orb entity");
+        assert!(potion_slot < lightning_slot);
+        let player_tokens = &spec.entities[spec.actors[0] as usize].tokens;
+        let stacked_lightning = player_tokens
+            .iter()
+            .find(|token| token.field == "field/member" && token.tag == "enum/lightning")
+            .expect("stacked lightning token");
+        assert_eq!(stacked_lightning.numbers[4], scale_value("count", 2.0));
+        for (spec_entity, fast_entity) in spec.entities.iter().zip(&fast.entities) {
+            assert_eq!(
+                tactical_vocab().encode_tokens(&spec_entity.tokens),
+                fast_entity.tokens()
+            );
+            assert_eq!(spec_entity.fields, fast_entity.fields);
+        }
+        for (spec_action, fast_action) in spec.actions.iter().zip(&fast.actions) {
+            assert_eq!(
+                tactical_vocab().encode_tokens(&spec_action.tokens),
+                fast_action.tokens
+            );
+            assert_eq!(spec_action.joins, fast_action.joins);
+        }
+        let index = position
+            .previews
+            .iter()
+            .position(|preview| !preview.consequence.targets.is_empty())
+            .expect("rich combat has a targeted preview");
+        {
+            let mut preview = position.previews[index].clone();
+            let target = preview.consequence.targets.values_mut().next().unwrap();
+            target.weak_consumed = 1;
+            target.vulnerable_consumed = 1;
+            target.tokens_cleared.insert("weak".to_owned(), 1);
+            target.tokens_cleared.insert("vulnerable".to_owned(), 1);
+            let action_ref = &position.actions[index];
+            let cleared_spec = prepare_combat_frame_direct(
+                &combat,
+                std::slice::from_ref(action_ref),
+                &[preview.clone()],
+                cache,
+            )
+            .unwrap();
+            let cleared_fast = prepare_combat_fast_frame(
+                &combat,
+                std::slice::from_ref(action_ref),
+                &[preview],
+                cache,
+            )
+            .unwrap();
+            assert!(cleared_spec.actions[0]
+                .tokens
+                .iter()
+                .any(|token| token.field == "field/tokens_cleared"));
+            assert_eq!(
+                tactical_vocab().encode_tokens(&cleared_spec.actions[0].tokens),
+                cleared_fast.actions[0].tokens
+            );
+        }
+        let control = board
+            .relics
+            .values()
+            .find_map(|relic| relic.die_control.clone())
+            .expect("catalog has die control");
+        combat
+            .state
+            .die_controls
+            .insert("test-control".to_owned(), control);
+        let control_ref = CombatActionRef::DieControl {
+            slot: 0,
+            value: Some(1),
+        };
+        let control_spec = prepare_combat_frame_direct(
+            &combat,
+            std::slice::from_ref(&control_ref),
+            &[position.previews[0].clone()],
+            cache,
+        )
+        .unwrap();
+        let control_fast = prepare_combat_fast_frame(
+            &combat,
+            &[control_ref],
+            &[position.previews[0].clone()],
+            cache,
+        )
+        .unwrap();
+        assert!(control_spec.actions[0]
+            .tokens
+            .iter()
+            .any(|token| token.field == "field/action_source"));
+        assert_eq!(
+            tactical_vocab().encode_tokens(&control_spec.actions[0].tokens),
+            control_fast.actions[0].tokens
+        );
+        let vocab = tactical_vocab();
+        let weights = (0..crate::nn::expected_weight_count(16, 1, vocab.vocab_size()))
+            .map(|index| ((index as f32 * 0.037).sin()) * 0.2)
+            .collect::<Vec<_>>();
+        let model = crate::nn::Stw2Model::from_weights(
+            crate::nn::ModelConfig {
+                width: 16,
+                heads: 2,
+                layers: 1,
+                vocab_size: vocab.vocab_size(),
+                adam_step: 1,
+            },
+            &weights,
+        )
+        .unwrap();
+        let expected = model.try_predict_frame(&spec, vocab).unwrap();
+        let mut cold_context = crate::nn::FastInferenceContext::new();
+        let cold = model.predict_fast_frame(&fast, &mut cold_context).unwrap();
+        let warm = model.predict_fast_frame(&fast, &mut cold_context).unwrap();
+        assert_eq!(cold.policy, expected.policy);
+        assert_eq!(cold.value, expected.value);
+        assert_eq!(warm.policy, expected.policy);
+        assert_eq!(warm.value, expected.value);
+    }
+}

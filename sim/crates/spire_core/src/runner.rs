@@ -1817,6 +1817,20 @@ mod tests {
         let prepared =
             prepare_combat_frame_direct(&c, &frame.actions, &frame.previews, cache).unwrap();
         let fast = prepare_combat_fast_frame(&c, &frame.actions, &frame.previews, cache).unwrap();
+        assert_eq!(frame.actions.len(), frame.previews.len());
+        assert!(frame.actions.windows(2).all(|pair| pair[0] < pair[1]));
+        assert_eq!(prepared.entities[0].fields[0], 1.0, "context is slot 0");
+        assert_eq!(prepared.actors.len(), 1 + c.enemy_order.len());
+        assert!(prepared
+            .actors
+            .iter()
+            .all(|&slot| slot > 0 && (slot as usize) < prepared.entities.len()));
+        assert!(prepared.actions.iter().flat_map(|a| &a.joins).all(|join| {
+            join.channel >= 0
+                && join.channel < 3
+                && join.slot >= 0
+                && (join.slot as usize) < prepared.entities.len()
+        }));
         let mut dictionary = TokenDictionary::new();
         let recording = dictionary.encode_shared_frame(&prepared);
         let mut memo = TriggerMemo::new();
@@ -1953,6 +1967,16 @@ mod tests {
             )
             .unwrap()
         );
+        assert_ne!(
+            fast,
+            prepare_combat_fast_frame(
+                &reordered,
+                &reordered_frame.actions,
+                &reordered_frame.previews,
+                cache,
+            )
+            .unwrap()
+        );
 
         let mut partial = c.clone();
         let mut zones = partial.state.zones(&c.player).unwrap().clone();
@@ -1962,6 +1986,13 @@ mod tests {
         let partial_frame =
             position::previews_with_cache(&partial, cache, FrameOptions::default()).unwrap();
         let partial_prepared = prepare_combat_frame_direct(
+            &partial,
+            &partial_frame.actions,
+            &partial_frame.previews,
+            cache,
+        )
+        .unwrap();
+        let partial_fast = prepare_combat_fast_frame(
             &partial,
             &partial_frame.actions,
             &partial_frame.previews,
@@ -1986,7 +2017,23 @@ mod tests {
         other_hidden.state.put_zones(&c.player, zones).unwrap();
         let other_frame =
             position::previews_with_cache(&other_hidden, cache, FrameOptions::default()).unwrap();
+        let other_prepared = prepare_combat_frame_direct(
+            &other_hidden,
+            &other_frame.actions,
+            &other_frame.previews,
+            cache,
+        )
+        .unwrap();
+        let other_fast = prepare_combat_fast_frame(
+            &other_hidden,
+            &other_frame.actions,
+            &other_frame.previews,
+            cache,
+        )
+        .unwrap();
         assert_eq!(partial_frame, other_frame);
+        assert_eq!(partial_prepared, other_prepared);
+        assert_eq!(partial_fast, other_fast);
         assert_eq!(
             crate::model_observation::observe_combat_with_cache(&partial, cache).unwrap(),
             crate::model_observation::observe_combat_with_cache(&other_hidden, cache).unwrap()

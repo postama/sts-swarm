@@ -627,8 +627,7 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
     let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
     let cache = crate::model_observation::StaticObservationCache::get_or_init_global(&cat).unwrap();
     let vocab = tactical_vocab();
-    let count = crate::nn::expected_weight_count(16, 1, vocab.vocab_size());
-    let weights: Vec<f32> = (0..count)
+    let weights: Vec<f32> = (0..crate::nn::expected_weight_count(16, 1, vocab.vocab_size()))
         .map(|i| (((i as f32) * 0.037).sin()) * 0.2)
         .collect();
     let model = Stw2Model::from_weights(
@@ -643,8 +642,7 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
     )
     .expect("nonuniform model");
 
-    let mut ctx = crate::nn::FastInferenceContext::new();
-    for &character in &[
+    for character in [
         Character::Ironclad,
         Character::Silent,
         Character::Defect,
@@ -672,50 +670,61 @@ fn fast_inference_matches_canonical_bit_for_bit_with_nonuniform_weights() {
                 .clone();
             run = run.step(&chosen).expect("step");
         }
-        let combat = run.combat.expect("combat");
-        let pos = crate::position::previews_with_cache(
+        let mut combat = run.combat.expect("combat");
+        while combat.phase != crate::types::CombatPhase::Play {
+            let actions = combat.legal_actions().expect("combat legal actions");
+            (combat, _) = combat.step(&actions[0]).expect("advance to play");
+        }
+        let position = crate::position::previews_with_cache(
             &combat,
             cache,
             crate::position::FrameOptions::default(),
         )
-        .expect("direct position frame");
+        .expect("position frame");
         let canonical = crate::features::prepare_combat_frame_direct(
             &combat,
-            &pos.actions,
-            &pos.previews,
+            &position.actions,
+            &position.previews,
             cache,
         )
         .expect("recording sink");
-        let fast =
-            crate::features::prepare_combat_fast_frame(&combat, &pos.actions, &pos.previews, cache)
-                .expect("fast frame");
+        let fast = crate::features::prepare_combat_fast_frame(
+            &combat,
+            &position.actions,
+            &position.previews,
+            cache,
+        )
+        .expect("fast frame");
 
-        let p_canonical = model
+        assert_eq!(canonical.actors, fast.actors, "[{character:?}] actors");
+        assert_eq!(canonical.entities.len(), fast.entities.len());
+        assert_eq!(canonical.actions.len(), fast.actions.len());
+        for (spec, encoded) in canonical.entities.iter().zip(&fast.entities) {
+            assert_eq!(vocab.encode_tokens(&spec.tokens), encoded.tokens());
+            assert_eq!(spec.fields, encoded.fields);
+        }
+        for (spec, encoded) in canonical.actions.iter().zip(&fast.actions) {
+            assert_eq!(vocab.encode_tokens(&spec.tokens), encoded.tokens);
+            assert_eq!(spec.scalars, encoded.scalars);
+            assert_eq!(spec.joins, encoded.joins);
+            assert_eq!(spec.deltas, encoded.deltas);
+            assert_eq!(spec.affected, encoded.affected);
+        }
+
+        let expected = model
             .try_predict_frame(&canonical, vocab)
             .expect("canonical");
-        let p_fast_cold = model
-            .predict_fast_frame(&fast, &mut ctx)
+        let mut cold_context = crate::nn::FastInferenceContext::new();
+        let cold = model
+            .predict_fast_frame(&fast, &mut cold_context)
             .expect("fast cold");
-        let p_fast_warm = model
-            .predict_fast_frame(&fast, &mut ctx)
+        let warm = model
+            .predict_fast_frame(&fast, &mut cold_context)
             .expect("fast warm");
-
-        assert_eq!(
-            p_fast_cold.policy, p_canonical.policy,
-            "[{character:?}] cold fast policy != canonical"
-        );
-        assert_eq!(
-            p_fast_cold.value, p_canonical.value,
-            "[{character:?}] cold fast value != canonical"
-        );
-        assert_eq!(
-            p_fast_warm.policy, p_canonical.policy,
-            "[{character:?}] warm fast policy != canonical"
-        );
-        assert_eq!(
-            p_fast_warm.value, p_canonical.value,
-            "[{character:?}] warm fast value != canonical"
-        );
+        assert_eq!(cold.policy, expected.policy, "[{character:?}] cold policy");
+        assert_eq!(cold.value, expected.value, "[{character:?}] cold value");
+        assert_eq!(warm.policy, expected.policy, "[{character:?}] warm policy");
+        assert_eq!(warm.value, expected.value, "[{character:?}] warm value");
     }
 }
 
