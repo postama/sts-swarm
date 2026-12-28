@@ -216,9 +216,7 @@ pub fn enumerate_turn_lines(
             let groups = ActionGroups::new(&node.combat, &refs, bottled, cache)?;
             for (action_index, &ix) in groups.representatives.iter().enumerate() {
                 if search.stats.transitions >= config.max_transitions {
-                    search.stats.truncated |= action_index + 1 < groups.representatives.len()
-                        || node_index + 1 < frontier_len
-                        || !next.is_empty();
+                    search.stats.truncated = true;
                     break;
                 }
                 let (action_ref, action) = &pairs[ix];
@@ -879,6 +877,37 @@ mod tests {
     }
 
     #[test]
+    fn pommel_draw_is_chance_until_top_card_is_known() {
+        let catalog = bg_catalog().clone();
+        let combat = catalog_play_combat(
+            &["BGPommel Strike"],
+            &["BGDefend_R", "BGStrike_R"],
+            &[("e", 20, 0)],
+        );
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let hidden =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(hidden.lines.iter().any(|line| matches!(
+            &line.boundary,
+            TurnLineBoundary::Chance(effect) if effect.op == "draw"
+        )));
+
+        let mut known = combat;
+        let piles = known.state.zones.get_mut("p").unwrap();
+        piles.known_top = vec![piles.draw.last().unwrap().clone()];
+        let visible =
+            enumerate_turn_lines(&known, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(!visible.lines.iter().any(|line| matches!(
+            &line.boundary,
+            TurnLineBoundary::Chance(effect) if effect.op == "draw"
+        )));
+        assert!(visible
+            .lines
+            .iter()
+            .any(|line| line.boundary == TurnLineBoundary::TurnComplete));
+    }
+
+    #[test]
     fn hidden_state_changes_do_not_change_public_lines() {
         let catalog = bg_catalog().clone();
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
@@ -944,6 +973,7 @@ mod tests {
             let combat = run.combat.expect("seeded run reaches combat");
             let result =
                 enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+            let potion_pool = crate::campaign_self_play::default_potion_pool(&catalog).unwrap();
             assert!(!result.lines.is_empty(), "{character:?}");
             let mut keys = HashSet::new();
             for line in &result.lines {
@@ -964,11 +994,6 @@ mod tests {
                         assert_eq!(replayed.turn, line.combat.turn);
                     }
                     TurnLineBoundary::Chance(_) => {
-                        let potion_pool = catalog
-                            .potions
-                            .values()
-                            .flat_map(|potion| std::iter::repeat_n(potion.clone(), 32))
-                            .collect::<Vec<_>>();
                         let belief = crate::belief::prepare(&combat, Some(&potion_pool)).unwrap();
                         let sampled = crate::belief::sample_prepared(
                             &combat,
@@ -1040,6 +1065,251 @@ mod tests {
                 }));
             }
         }
+    }
+
+    #[test]
+    fn die_modify_adjust_commits_and_reroll_is_chance() {
+        let (catalog, mut combat) = simple_combat(&["BGStrike_R"]);
+        combat.phase = CombatPhase::DieModify;
+        combat.state.die.initial = Some(3);
+        combat.state.die.face = Some(3);
+        combat.state.die.locked = false;
+        combat.state.die.pending = None;
+        for (id, mode, delta) in [("adjust", "adjust", 1), ("reroll", "reroll", 0)] {
+            combat.state.die_controls.insert(
+                id.to_owned(),
+                crate::ast::DieControl {
+                    struct_tag: Default::default(),
+                    mode: mode.to_owned(),
+                    delta,
+                    max_uses: 1,
+                    condition: crate::ast::Condition::always(),
+                },
+            );
+        }
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result.lines.iter().any(|line| matches!(
+            &line.boundary,
+            TurnLineBoundary::Chance(effect) if effect.op == "roll_die" || effect.op == "reroll_enemy_die"
+        )));
+        let adjusted = result
+            .lines
+            .iter()
+            .find(|line| {
+                line.boundary == TurnLineBoundary::TurnComplete
+                    && line
+                        .actions
+                        .iter()
+                        .any(|action| matches!(action, CombatActionRef::DieControl { slot: 1, .. }))
+            })
+            .expect("adjusted line commits into turn completion");
+        let replayed = adjusted
+            .actions
+            .iter()
+            .try_fold(combat, |state, action| {
+                position::step_owned_with_cache(state, action, &cache)
+            })
+            .unwrap();
+        assert_eq!(replayed.turn, adjusted.combat.turn);
+        assert_eq!(
+            replayed.state.die_control_uses,
+            adjusted.combat.state.die_control_uses
+        );
+        assert_eq!(
+            adjusted.combat.clone().advance_turn_start().unwrap(),
+            replayed
+        );
+    }
+
+    #[test]
+    fn scarce_aoe_poison_emits_allocation_chance() {
+        let catalog = bg_catalog().clone();
+        let mut combat =
+            catalog_play_combat(&["BGCripplingCloud"], &[], &[("e1", 20, 0), ("e2", 20, 0)]);
+        combat.state.poison.insert("e1".to_owned(), 29);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result.lines.iter().any(|line| matches!(
+            &line.boundary,
+            TurnLineBoundary::Chance(effect) if effect.op == "apply_poison" && effect.allocation.is_some()
+        )));
+    }
+
+    #[test]
+    fn discard_collapse_keeps_one_canonical_line() {
+        let (catalog, mut combat) = simple_combat(&["BGStrike_R", "BGDefend_R", "BGBash"]);
+        combat.state.actor_mut(&combat.player).unwrap().energy = 0;
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        let lines: Vec<_> = result
+            .lines
+            .iter()
+            .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
+            .collect();
+        assert_eq!(lines.len(), 1);
+        let discards: Vec<_> = lines[0]
+            .actions
+            .iter()
+            .filter_map(|action| match action {
+                CombatActionRef::Discard(copy) => Some(copy.clone()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(discards.len(), 3);
+        assert_eq!(discards, ["BGBash", "BGDefend_R", "BGStrike_R"]);
+        let replayed = lines[0]
+            .actions
+            .iter()
+            .try_fold(combat, |state, action| {
+                position::step_owned_with_cache(state, action, &cache)
+            })
+            .unwrap();
+        assert_eq!(replayed.turn, lines[0].combat.turn);
+    }
+
+    #[test]
+    fn discard_trigger_bypasses_collapse_and_resolves_reactions() {
+        let (catalog, mut combat) = simple_combat(&["BGStrike_R", "BGDefend_R"]);
+        combat.state.actor_mut(&combat.player).unwrap().energy = 0;
+        let trigger = crate::events::simple_trigger(
+            EventType::CardDiscarded,
+            crate::ast::RuntimeRule::Ast(crate::ast::Rule::Effect(crate::ast::Effect {
+                op: "gain_block".to_owned(),
+                target: crate::ast::EffectTarget::Target(Target::Id(combat.player.clone())),
+                amount: crate::ast::Quantity::literal("block", 1),
+                source: None,
+            })),
+            None,
+            None,
+        );
+        combat
+            .state
+            .reactions
+            .triggers
+            .insert("discard_block".to_owned(), trigger);
+        let root_turn = combat.turn;
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let end = combat
+            .legal_actions()
+            .unwrap()
+            .into_iter()
+            .find(|action| matches!(action, crate::types::CombatAction::EndTurn))
+            .unwrap();
+        let after_end = combat.clone().step(&end).unwrap().0;
+        assert!(!can_collapse_discard(&after_end, root_turn));
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result.lines.iter().any(|line| {
+            line.boundary == TurnLineBoundary::TurnComplete
+                && line
+                    .actions
+                    .iter()
+                    .any(|action| matches!(action, CombatActionRef::Reaction(_)))
+                && line.combat.state.actor(&line.combat.player).unwrap().hp
+                    == combat.state.actor(&combat.player).unwrap().hp
+                && line
+                    .combat
+                    .state
+                    .turn_stats
+                    .get(&line.combat.player)
+                    .unwrap()
+                    .leftover_block
+                    == 1
+        }));
+    }
+
+    #[test]
+    fn random_enemy_summon_emits_chance_boundary() {
+        let (catalog, mut combat) = simple_combat(&[]);
+        let bg = bg_catalog();
+        let roster = vec![
+            bg.monsters["BGGremlinFat"].clone(),
+            bg.monsters["BGGremlinSneaky"].clone(),
+        ];
+        let summon = crate::ast::Rule::Summon(crate::ast::Summon {
+            owner: Target::Binding("self".to_owned()),
+            roster,
+            count: crate::ast::Quantity::literal("count", 1),
+            limit: None,
+            group: None,
+            pool: Some("summon_test_pool".to_owned()),
+            placement: "right".to_owned(),
+            hidden_roster: true,
+            inherit_boss: false,
+            on_arrival: None,
+        });
+        let mut pattern = combat.enemy_rules["e"].clone();
+        pattern.script[0].body = Box::new(summon);
+        combat.enemy_rules.insert("e".to_owned(), pattern);
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result =
+            enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+        assert!(result.lines.iter().any(|line| matches!(
+            &line.boundary,
+            TurnLineBoundary::Chance(effect) if effect.op == "summon_enemy"
+        )));
+    }
+
+    #[test]
+    fn tight_budget_stress_is_bounded_deterministic_and_damage_ranked() {
+        let catalog = load_board_game_catalog();
+        let (mut combat, _) = courier_combat_fixture(
+            &catalog,
+            &[
+                "BGStrike_R",
+                "BGDefend_R",
+                "BGBash",
+                "BGCleave",
+                "BGShrug It Off",
+            ],
+            10,
+            None,
+        );
+        combat.state.actor_mut(&combat.player).unwrap().energy = 6;
+        combat.state.actor_mut(&combat.enemy_order[0]).unwrap().hp = 2;
+        combat
+            .state
+            .actor_mut(&combat.enemy_order[0])
+            .unwrap()
+            .max_hp = 2;
+        combat.state.actors.insert(
+            "e2".to_owned(),
+            crate::types::Actor::new(crate::types::ActorRole::Enemy, 20, 20).unwrap(),
+        );
+        combat.enemy_order.push("e2".to_owned());
+        combat.state.enemy_layout.rows.insert("e2".to_owned(), 1);
+        let original_enemy = combat.enemy_order[0].clone();
+        let enemy_rule = combat.enemy_rules[&original_enemy].clone();
+        let enemy_track = combat.enemy_tracks[&original_enemy].clone();
+        combat.enemy_rules.insert("e2".to_owned(), enemy_rule);
+        combat.enemy_tracks.insert("e2".to_owned(), enemy_track);
+        crate::enemies::EnemyIntentOps::sync(&mut combat).unwrap();
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let config = TurnLineConfig {
+            max_depth: 10,
+            beam_width: 2,
+            max_transitions: 32,
+            max_lines: 8,
+        };
+        let a = enumerate_turn_lines(&combat, &[], &config, &cache).unwrap();
+        let b = enumerate_turn_lines(&combat, &[], &config, &cache).unwrap();
+        assert!(a.stats.transitions <= config.max_transitions);
+        assert!(a.lines.len() <= config.max_lines);
+        assert!(a.stats.beam_pruned > 0 && a.stats.truncated);
+        assert_eq!(a.stats, b.stats);
+        assert_eq!(
+            a.lines.iter().map(|line| &line.actions).collect::<Vec<_>>(),
+            b.lines.iter().map(|line| &line.actions).collect::<Vec<_>>()
+        );
+        assert!(a.lines.iter().any(|line| line
+            .combat
+            .state
+            .actor(&combat.enemy_order[0])
+            .is_ok_and(|enemy| enemy.hp <= 0)));
     }
 
     #[test]
