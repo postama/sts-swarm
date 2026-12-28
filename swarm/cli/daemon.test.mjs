@@ -14,7 +14,7 @@ import {
   validateConfigObject,
 } from "./config.mjs";
 import { createIpcServer, probeDaemonSocket, sendIpcRequest, validateIpcRequest } from "./ipc.mjs";
-import { acquireLock, cleanupStaleState, isPidAlive, readLockFile } from "./lock.mjs";
+import { acquireLock, cleanupStaleState, isPidAlive, readLockFile, readLockSnapshot, safeUnlinkIfSameSnapshot } from "./lock.mjs";
 import { buildDaemonStatus, buildStoppedStatus } from "./status.mjs";
 
 const validPin = "a".repeat(64);
@@ -568,4 +568,35 @@ test("validateIpcRequest validates exact arguments for reporting actions and rej
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleLimit: 26 } })), /between 1 and 25/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleOffset: 1 } })), /requires findingId/);
   assert.throws(() => validateIpcRequest(JSON.stringify({ action: "rounds.analyze", params: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [] } })), /non-empty array/);
+});
+
+test("safeUnlinkIfSameSnapshot refuses to unlink a lock replaced on the same inode", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "spire-ino-reuse-"));
+  try {
+    const lockPath = join(dir, "state.lock");
+    await writeFile(lockPath, JSON.stringify({
+      marker: "spire-observer-daemon",
+      version: 1,
+      pid: 999_999_999,
+      instanceId: "stale-owner",
+    }), { mode: 0o600 });
+
+    const staleSnapshot = await readLockSnapshot(lockPath);
+    assert.ok(staleSnapshot);
+
+    // Overwrite in place to simulate Linux reusing the exact same inode for a new owner.
+    await writeFile(lockPath, JSON.stringify({
+      marker: "spire-observer-daemon",
+      version: 1,
+      pid: process.pid,
+      instanceId: "live-winner",
+    }), { mode: 0o600 });
+    assert.equal((await stat(lockPath, { bigint: true })).ino, staleSnapshot.ino);
+
+    assert.equal(await safeUnlinkIfSameSnapshot(lockPath, staleSnapshot), false);
+    const current = await readLockFile(lockPath);
+    assert.equal(current?.record?.instanceId, "live-winner");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

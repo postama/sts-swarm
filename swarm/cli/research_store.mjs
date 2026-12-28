@@ -1,12 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
-import { chmod, link, lstat, mkdir, open, readdir, readFile, rename, stat, unlink } from "node:fs/promises";
+import { chmod, link, lstat, mkdir, open, readdir, readFile, rename, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { canonicalPath, SpireError } from "./config.mjs";
-import { isPidAlive } from "./lock.mjs";
+import { isPidAlive, readLockSnapshot, safeUnlinkIfSameSnapshot } from "./lock.mjs";
 
 export const RESEARCH_RECORD_VERSION = 1;
 export const RESEARCH_EVIDENCE_VERSION = 1;
@@ -254,18 +254,6 @@ async function writeImmutableJson(filePath, data) {
   return { encoded, sha256: sha256Hex(encoded) };
 }
 
-async function safeUnlinkIfSameInode(lockPath, expectedIno) {
-  try {
-    const info = await stat(lockPath);
-    if (info.ino !== expectedIno) return false;
-    await unlink(lockPath);
-    return true;
-  } catch (error) {
-    if (error.code === "ENOENT") return true;
-    return false;
-  }
-}
-
 export async function withRecordLock(lockPath, fn, { timeoutMs = 5_000 } = {}) {
   const instanceId = randomUUID();
   const payload = JSON.stringify({
@@ -299,26 +287,25 @@ export async function withRecordLock(lockPath, fn, { timeoutMs = 5_000 } = {}) {
       }
     }
 
-    let info;
+    let snapshot;
     try {
-      info = await stat(lockPath);
+      snapshot = await readLockSnapshot(lockPath);
     } catch (error) {
-      if (error.code === "ENOENT") continue;
       throw new SpireError("ARCHIVE_IO_ERROR", `Failed to inspect archive lock (${error.code ?? error.message}).`);
     }
+    if (!snapshot) continue;
 
     let existing = null;
     try {
-      const raw = await readFile(lockPath, "utf8");
-      if (raw.trim()) existing = JSON.parse(raw);
+      if (snapshot.raw.trim()) existing = JSON.parse(snapshot.raw);
     } catch {
       existing = null;
     }
 
     if (!existing || existing.marker !== RECORD_LOCK_MARKER) {
       // Newly created or corrupted lock: wait briefly before reclaiming if stale.
-      if (Date.now() - info.mtimeMs > 1_000) {
-        await safeUnlinkIfSameInode(lockPath, info.ino);
+      if (Date.now() - snapshot.mtimeMs > 1_000) {
+        await safeUnlinkIfSameSnapshot(lockPath, snapshot);
         continue;
       }
       await delay(25);
@@ -326,7 +313,7 @@ export async function withRecordLock(lockPath, fn, { timeoutMs = 5_000 } = {}) {
     }
 
     if (!isPidAlive(existing.pid)) {
-      await safeUnlinkIfSameInode(lockPath, info.ino);
+      await safeUnlinkIfSameSnapshot(lockPath, snapshot);
       continue;
     }
 

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
-import { chmod, mkdir, open, readFile, stat, unlink } from "node:fs/promises";
+import { chmod, mkdir, open, readFile, unlink } from "node:fs/promises";
 import { dirname } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { SpireError } from "./config.mjs";
@@ -35,18 +35,47 @@ export function isSpireDaemonPid(pid) {
   }
 }
 
-export async function readLockFile(lockPath) {
+function parseLockContent(raw) {
+  if (!raw.trim()) return { empty: true };
   try {
-    const raw = await readFile(lockPath, "utf8");
-    if (!raw.trim()) return { empty: true };
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || parsed.marker !== LOCK_MARKER) {
       return { invalid: true };
     }
     return { record: parsed };
+  } catch {
+    return { invalid: true };
+  }
+}
+
+export async function readLockFile(lockPath) {
+  try {
+    return parseLockContent(await readFile(lockPath, "utf8"));
   } catch (error) {
     if (error.code === "ENOENT") return null;
     return { invalid: true };
+  }
+}
+
+export async function readLockSnapshot(lockPath) {
+  try {
+    const handle = await open(lockPath, "r");
+    try {
+      const info = await handle.stat({ bigint: true });
+      const raw = await handle.readFile("utf8");
+      return {
+        dev: info.dev,
+        ino: info.ino,
+        ctimeNs: info.ctimeNs,
+        mtimeMs: Number(info.mtimeNs / 1_000_000n),
+        raw,
+      };
+    } finally {
+      await handle.close();
+    }
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
   }
 }
 
@@ -65,10 +94,18 @@ async function tryCreateLock(lockPath, record) {
   await chmod(lockPath, 0o600).catch(() => {});
 }
 
-async function safeUnlinkIfSameInode(lockPath, expectedIno) {
+export async function safeUnlinkIfSameSnapshot(lockPath, expected) {
   try {
-    const info = await stat(lockPath);
-    if (info.ino !== expectedIno) return false;
+    const current = await readLockSnapshot(lockPath);
+    if (!current) return true;
+    if (
+      current.dev !== expected.dev ||
+      current.ino !== expected.ino ||
+      current.ctimeNs !== expected.ctimeNs ||
+      current.raw !== expected.raw
+    ) {
+      return false;
+    }
     await unlink(lockPath);
     return true;
   } catch (error) {
@@ -119,27 +156,21 @@ export async function acquireLock(
       if (error.code !== "EEXIST") throw error;
     }
 
-    let info;
-    try {
-      info = await stat(lockPath);
-    } catch (error) {
-      if (error.code === "ENOENT") continue;
-      throw error;
-    }
+    const snapshot = await readLockSnapshot(lockPath);
+    if (!snapshot) continue;
 
-    const existing = await readLockFile(lockPath);
-    if (!existing) continue;
+    const existing = parseLockContent(snapshot.raw);
 
     // A concurrent starter may have created the file moments ago and not finished writing yet.
     if (existing.empty) {
       await delay(50);
       if (attempt < 5) continue;
-      await safeUnlinkIfSameInode(lockPath, info.ino);
+      await safeUnlinkIfSameSnapshot(lockPath, snapshot);
       continue;
     }
 
     if (existing.invalid) {
-      await safeUnlinkIfSameInode(lockPath, info.ino);
+      await safeUnlinkIfSameSnapshot(lockPath, snapshot);
       continue;
     }
 
@@ -168,7 +199,7 @@ export async function acquireLock(
     // 3. Stale lock (PID is dead or recycled by a foreign non-daemon process, and socket is dead).
     // Never unlink any socket path before holding exclusive ownership of lockPath: a concurrent
     // winner may have replaced the lock and bound a live socket while we were probing.
-    await safeUnlinkIfSameInode(lockPath, info.ino);
+    await safeUnlinkIfSameSnapshot(lockPath, snapshot);
   }
 
   throw new SpireError(codeOnConflict, "Could not acquire exclusive observer daemon lock after contention.");
