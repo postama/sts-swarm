@@ -4,15 +4,11 @@ use std::sync::{Arc, OnceLock};
 
 use serde::Deserialize;
 use serde_json::{json, Value};
-use spire_core::campaign_self_play::{play_campaign, CampaignConfig};
-use spire_core::catalog::BoardGameCatalog;
-use spire_core::model_observation::StaticObservationCache;
-use spire_core::nn::{CampaignModel, Stw2Model};
-use spire_core::rng::Rng;
-use spire_core::rollout::CharacterSelection;
-use spire_core::search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
-use spire_core::tensor::{strategic_vocab, tactical_vocab};
-use spire_core::trace::campaign_playback_with_diagnostics_json;
+use spire_core::{
+    campaign_playback_with_diagnostics_json, play_campaign, strategic_vocab, tactical_vocab,
+    BoardGameCatalog, CampaignConfig, CampaignModel, CharacterSelection, StaticObservationCache,
+    Stw2Model, DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH,
+};
 use wasm_bindgen::prelude::*;
 
 const BOARD_GAME_CATALOG_JSON: &str = include_str!("../../../data/board_game_catalog.json");
@@ -30,17 +26,6 @@ fn cached_catalog() -> Result<Arc<BoardGameCatalog>, String> {
     let _ = StaticObservationCache::init_global(&parsed)?;
     let _ = CATALOG.set(Arc::clone(&parsed));
     Ok(Arc::clone(CATALOG.get().unwrap_or(&parsed)))
-}
-
-fn parse_character(name: &str) -> Result<CharacterSelection, String> {
-    match name {
-        "all" => Ok(CharacterSelection::All),
-        "ironclad" => Ok(CharacterSelection::Ironclad),
-        "silent" => Ok(CharacterSelection::Silent),
-        "defect" => Ok(CharacterSelection::Defect),
-        "watcher" => Ok(CharacterSelection::Watcher),
-        other => Err(format!("unknown character selection: {other}")),
-    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -111,13 +96,6 @@ fn default_character() -> String {
     "all".to_string()
 }
 
-/// Smoke entrypoint verifying `spire_core` SplitMix64 RNG in WebAssembly.
-#[wasm_bindgen]
-pub fn rng_next53(seed: i64) -> u64 {
-    let mut rng = Rng::new(seed);
-    rng.next53()
-}
-
 /// Warms the embedded board-game catalog and pre-normalized observation cache.
 #[wasm_bindgen]
 pub fn warmup_catalog() -> Result<(), JsValue> {
@@ -131,7 +109,7 @@ pub fn warmup_catalog() -> Result<(), JsValue> {
 pub fn run_campaign(config_json: &str, model_bytes: &[u8]) -> Result<String, JsValue> {
     let raw_cfg: WasmCampaignConfig = serde_json::from_str(config_json)
         .map_err(|err| JsValue::from(format!("invalid campaign config JSON: {err}")))?;
-    let character = parse_character(&raw_cfg.character).map_err(JsValue::from)?;
+    let character = CharacterSelection::from_str(&raw_cfg.character).map_err(JsValue::from)?;
     let catalog = cached_catalog().map_err(JsValue::from)?;
     let model = CampaignModel::from_swc2_bytes(model_bytes).map_err(JsValue::from)?;
     validate_model_against_config(
@@ -181,7 +159,7 @@ pub fn playback_campaign(
     ascension: u8,
     payload_json: &str,
 ) -> Result<String, JsValue> {
-    let char_sel = parse_character(character).map_err(JsValue::from)?;
+    let char_sel = CharacterSelection::from_str(character).map_err(JsValue::from)?;
     let catalog = cached_catalog().map_err(JsValue::from)?;
 
     let payload: Value = serde_json::from_str(payload_json)

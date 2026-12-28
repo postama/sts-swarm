@@ -36,17 +36,6 @@ impl ShopSource {
         }
     }
 
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "normal" => Ok(Self::Normal),
-            "rare" => Ok(Self::Rare),
-            "colorless" => Ok(Self::Colorless),
-            "relic" => Ok(Self::Relic),
-            "potion" => Ok(Self::Potion),
-            other => Err(format!("unknown shop source: {other}")),
-        }
-    }
-
     pub fn from_deck_kind(kind: RunItemDeckKind) -> Result<Self, String> {
         match kind {
             RunItemDeckKind::Normal => Ok(Self::Normal),

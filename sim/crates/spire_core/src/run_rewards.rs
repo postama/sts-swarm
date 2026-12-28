@@ -182,6 +182,7 @@ impl RunRewards {
     }
 
     /// Recomputes live upgrade candidates when an `:upgrade` reward is revealed (`RunRewards.upgrade_candidates/2`).
+    #[cfg(test)]
     pub fn upgrade_candidates(&self, items: &RunItems) -> Result<Vec<String>, String> {
         let Some(RevealedReward::Offer(offer)) = self.revealed.get(&RewardKind::Upgrade) else {
             return Ok(Vec::new());

@@ -1,6 +1,9 @@
 //! Tactical decision position framing, pass-loss, and public-choice-loss previews
 //! matching `SpireML.Tactical.Position` (`ml/portable/tactical/position.ex`).
 
+#[cfg(test)]
+#[cfg(test)]
+use crate::model_observation::observe_combat_with_cache;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -8,7 +11,7 @@ use crate::combat::CombatTransition;
 use crate::consequence::Consequence;
 use crate::model_observation::{
     combat_action_pairs_with_cache, combat_action_refs_with_legal, engine_combat_action_with_cache,
-    observe_combat_with_cache, CombatActionRef, StaticObservationCache,
+    CombatActionRef, StaticObservationCache,
 };
 use crate::types::{Combat, CombatAction, CombatPhase};
 
@@ -76,6 +79,7 @@ pub struct ActionPreview {
 
 /// Observed tactical decision state without action consequence previews.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg(test)]
 pub struct PositionObservation {
     pub observation: Value,
     pub actions: Vec<CombatActionRef>,
@@ -122,15 +126,8 @@ pub fn outcome(combat: &Combat) -> Result<PositionOutcome, String> {
     })
 }
 
-/// Observes a combat position and returns the public observation + sorted action references
-/// (`SpireML.Tactical.Position.observe/1`).
-pub fn observe(combat: &Combat) -> Result<PositionObservation, String> {
-    let empty = StaticObservationCache::new();
-    let cache = StaticObservationCache::global().unwrap_or(&empty);
-    observe_with_cache(combat, cache)
-}
-
 /// Cache-accelerated variant of `observe`.
+#[cfg(test)]
 pub fn observe_with_cache(
     combat: &Combat,
     cache: &StaticObservationCache,
@@ -152,14 +149,6 @@ pub fn observe_with_cache(
     })
 }
 
-/// Returns sorted public action references without constructing the full model observation
-/// (`SpireML.Tactical.Position.action_references/1`).
-pub fn action_references(combat: &Combat) -> Result<Vec<CombatActionRef>, String> {
-    let empty = StaticObservationCache::new();
-    let cache = StaticObservationCache::global().unwrap_or(&empty);
-    action_references_with_cache(combat, cache)
-}
-
 /// Cache-accelerated variant of `action_references`.
 pub fn action_references_with_cache(
     combat: &Combat,
@@ -169,6 +158,7 @@ pub fn action_references_with_cache(
 }
 
 /// Selects a recorded action index from `actions` (`SpireML.Tactical.Position.take_recorded_action!/2`).
+#[cfg(test)]
 pub fn take_recorded_action(
     actions: &[CombatActionRef],
     selected: usize,
@@ -179,37 +169,14 @@ pub fn take_recorded_action(
         .ok_or_else(|| "Recorded action index is outside the legal actions.".to_owned())
 }
 
-/// Builds a complete tactical decision frame with default options (`SpireML.Tactical.Position.frame/1`).
-pub fn frame(combat: &Combat) -> Result<PositionFrame, String> {
-    frame_with_options(combat, FrameOptions::default())
-}
-
-/// Builds a complete tactical decision frame with custom lookahead options.
-pub fn frame_with_options(combat: &Combat, opts: FrameOptions) -> Result<PositionFrame, String> {
-    let empty = StaticObservationCache::new();
-    let cache = StaticObservationCache::global().unwrap_or(&empty);
-    frame_with_cache(combat, cache, opts)
-}
-
 /// Cache-accelerated tactical decision frame builder.
+#[cfg(test)]
 pub fn frame_with_cache(
     combat: &Combat,
     cache: &StaticObservationCache,
     opts: FrameOptions,
 ) -> Result<PositionFrame, String> {
     let obs = observe_with_cache(combat, cache)?;
-    frame_from_observation_with_cache(combat, obs, cache, opts)
-}
-
-/// Builds a tactical decision frame from an already-computed `PositionObservation`
-/// (`SpireML.Tactical.Position.frame/2`).
-pub fn frame_from_observation(
-    combat: &Combat,
-    obs: PositionObservation,
-    opts: FrameOptions,
-) -> Result<PositionFrame, String> {
-    let empty = StaticObservationCache::new();
-    let cache = StaticObservationCache::global().unwrap_or(&empty);
     frame_from_observation_with_cache(combat, obs, cache, opts)
 }
 
@@ -278,6 +245,7 @@ fn build_previews(
     Ok(previews)
 }
 
+#[cfg(test)]
 fn frame_from_observation_with_cache(
     combat: &Combat,
     obs: PositionObservation,
@@ -401,6 +369,7 @@ pub(crate) fn step_engine_action(combat: Combat, action: &CombatAction) -> Resul
 }
 
 /// Steps combat forward using a public `CombatActionRef` (`SpireML.Tactical.Position.step/2`).
+#[cfg(test)]
 pub fn step(combat: &Combat, reference: &CombatActionRef) -> Result<Combat, String> {
     let empty = StaticObservationCache::new();
     let cache = StaticObservationCache::global().unwrap_or(&empty);

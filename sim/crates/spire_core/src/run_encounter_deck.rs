@@ -17,26 +17,7 @@ pub enum EncounterCategory {
     Boss,
 }
 
-impl EncounterCategory {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::First => "first",
-            Self::Combat => "combat",
-            Self::Elite => "elite",
-            Self::Boss => "boss",
-        }
-    }
-
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "first" => Ok(Self::First),
-            "combat" => Ok(Self::Combat),
-            "elite" => Ok(Self::Elite),
-            "boss" => Ok(Self::Boss),
-            other => Err(format!("unknown encounter category: {other}")),
-        }
-    }
-}
+impl EncounterCategory {}
 
 /// Dealt encounter stacks for a single Act (`Spire.RunEncounterDeck`).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -112,6 +93,7 @@ impl RunEncounterDeck {
     }
 
     /// Draws the next encounter key. For `Combat`, draws from `first` while non-empty, else `combat`.
+    #[cfg(test)]
     pub fn draw(&mut self, category: EncounterCategory) -> Option<String> {
         match category {
             EncounterCategory::First => pop_front(&mut self.first),
@@ -127,27 +109,8 @@ impl RunEncounterDeck {
         }
     }
 
-    /// Draws strictly from the specified deck category without `Combat -> First` fallback.
-    pub fn draw_exact(&mut self, category: EncounterCategory) -> Option<String> {
-        match category {
-            EncounterCategory::First => pop_front(&mut self.first),
-            EncounterCategory::Combat => pop_front(&mut self.combat),
-            EncounterCategory::Elite => pop_front(&mut self.elite),
-            EncounterCategory::Boss => pop_front(&mut self.boss),
-        }
-    }
-
-    /// Appends an encounter key back to the bottom of the given category stack.
-    pub fn push_back(&mut self, category: EncounterCategory, key: String) {
-        match category {
-            EncounterCategory::First => self.first.push(key),
-            EncounterCategory::Combat => self.combat.push(key),
-            EncounterCategory::Elite => self.elite.push(key),
-            EncounterCategory::Boss => self.boss.push(key),
-        }
-    }
-
     /// Peeks at the next encounter key. For `Combat`, inspects `first` while non-empty, else `combat`.
+    #[cfg(test)]
     pub fn peek(&self, category: EncounterCategory) -> Option<&str> {
         match category {
             EncounterCategory::First => self.first.first().map(String::as_str),
@@ -161,17 +124,8 @@ impl RunEncounterDeck {
         }
     }
 
-    /// Peeks strictly at the head of the given category stack.
-    pub fn peek_exact(&self, category: EncounterCategory) -> Option<&str> {
-        match category {
-            EncounterCategory::First => self.first.first().map(String::as_str),
-            EncounterCategory::Combat => self.combat.first().map(String::as_str),
-            EncounterCategory::Elite => self.elite.first().map(String::as_str),
-            EncounterCategory::Boss => self.boss.first().map(String::as_str),
-        }
-    }
-
     /// Removes all entries matching `key` from `category`, returning `true` if any were removed.
+    #[cfg(test)]
     pub fn remove(&mut self, category: EncounterCategory, key: &str) -> bool {
         let list = match category {
             EncounterCategory::First => &mut self.first,
@@ -194,16 +148,6 @@ impl RunEncounterDeck {
         }
     }
 
-    /// Returns whether the exact category stack is empty.
-    pub fn empty_exact(&self, category: EncounterCategory) -> bool {
-        match category {
-            EncounterCategory::First => self.first.is_empty(),
-            EncounterCategory::Combat => self.combat.is_empty(),
-            EncounterCategory::Elite => self.elite.is_empty(),
-            EncounterCategory::Boss => self.boss.is_empty(),
-        }
-    }
-
     /// Looks up the pre-resolved `EncounterLineup` for `key` at `ascension` (`Encounters.fetch!/2`).
     pub fn fetch_encounter<'a>(
         catalog: &'a BoardGameCatalog,
@@ -220,14 +164,6 @@ impl RunEncounterDeck {
         by_asc
             .get(&ascension.to_string())
             .ok_or_else(|| format!("missing ascension {ascension} variant for {key}"))
-    }
-}
-
-fn pop_front(list: &mut Vec<String>) -> Option<String> {
-    if list.is_empty() {
-        None
-    } else {
-        Some(list.remove(0))
     }
 }
 
@@ -332,5 +268,14 @@ mod tests {
             RunEncounterDeck::fetch_encounter(&catalog, "BoardGame:The Heart", 11).unwrap();
         assert_eq!(heart_a10.slots[0].items.0, "BGCorruptHeart");
         assert_eq!(heart_a11.slots[0].items.0, "BGCorruptHeart_a11");
+    }
+}
+
+#[cfg(test)]
+fn pop_front(list: &mut Vec<String>) -> Option<String> {
+    if list.is_empty() {
+        None
+    } else {
+        Some(list.remove(0))
     }
 }

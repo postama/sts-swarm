@@ -12,10 +12,10 @@ use std::sync::{Arc, Mutex, OnceLock};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
-use crate::ast::{CardRef, DieControl};
+use crate::ast::CardRef;
 use crate::card_play::CardSupplyOps;
 use crate::catalog::{
-    BoardGameCatalog, Card, Catalog, EnemyDefinition, EnemyMove, EnemyPattern, Potion, Power, Relic,
+    BoardGameCatalog, Card, EnemyDefinition, EnemyMove, EnemyPattern, Potion, Power, Relic,
 };
 use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyRegrowthOps};
 use crate::features::{
@@ -53,19 +53,19 @@ const SHIV_CAPACITY: i64 = 5;
 
 /// Deterministic canonical JSON observation key suitable for MCTS transposition tables.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[cfg(test)]
 pub struct ObservationKey(pub String);
 
+#[cfg(test)]
 impl ObservationKey {
+    #[cfg(test)]
     pub fn from_value(value: &Value) -> Self {
         Self(canonical_json(value))
-    }
-
-    pub fn as_str(&self) -> &str {
-        &self.0
     }
 }
 
 /// Returns a canonical `ObservationKey` for any observation `Value`.
+#[cfg(test)]
 pub fn observation_key(value: &Value) -> ObservationKey {
     ObservationKey::from_value(value)
 }
@@ -719,23 +719,6 @@ fn serialize_visible_triggers(
     Ok(canonical_json(&bag_values(triggers)))
 }
 
-/// Recursively sorts all JSON object keys for deterministic serialization.
-pub fn canonicalize_value(value: &Value) -> Value {
-    match value {
-        Value::Object(map) => {
-            let mut entries: Vec<(&String, &Value)> = map.iter().collect();
-            entries.sort_by(|(a, _), (b, _)| a.cmp(b));
-            let mut sorted = Map::with_capacity(map.len());
-            for (k, v) in entries {
-                sorted.insert(k.clone(), canonicalize_value(v));
-            }
-            Value::Object(sorted)
-        }
-        Value::Array(items) => Value::Array(items.iter().map(canonicalize_value).collect()),
-        other => other.clone(),
-    }
-}
-
 /// Serializes `value` as canonical key-sorted JSON.
 /// (`serde_json::Map` is backed by `BTreeMap`, so keys are already sorted.)
 pub fn canonical_json(value: &Value) -> String {
@@ -985,12 +968,12 @@ static GLOBAL_CACHE: OnceLock<StaticObservationCache> = OnceLock::new();
 
 impl StaticObservationCache {
     /// Creates an empty cache (falls back to on-the-fly normalization on misses).
-    pub fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self::default()
     }
 
     /// Pre-normalizes every immutable entity in `BoardGameCatalog`.
-    pub fn from_board_game_catalog(catalog: &BoardGameCatalog) -> Result<Self, String> {
+    pub(crate) fn from_board_game_catalog(catalog: &BoardGameCatalog) -> Result<Self, String> {
         let mut cache = Self::new();
 
         for card in catalog.cards.values() {
@@ -1045,24 +1028,13 @@ impl StaticObservationCache {
     }
 
     /// Pre-normalizes every card definition in a runtime `Catalog`.
-    pub fn from_catalog(catalog: &Catalog) -> Result<Self, String> {
-        let mut cache = Self::new();
-        for card in catalog.definitions.values() {
-            cache.insert_card(card)?;
-            if let Some(up) = &card.upgrade {
-                cache.insert_card(up)?;
-            }
-        }
-        Ok(cache)
-    }
-
     /// Initializes the process-wide `OnceLock` cache from `catalog` (idempotent).
     pub fn init_global(catalog: &BoardGameCatalog) -> Result<&'static Self, String> {
         Self::get_or_init_global(catalog)
     }
 
     /// Returns the process-wide cache, initializing it from `catalog` on first call.
-    pub fn get_or_init_global(catalog: &BoardGameCatalog) -> Result<&'static Self, String> {
+    pub(crate) fn get_or_init_global(catalog: &BoardGameCatalog) -> Result<&'static Self, String> {
         if let Some(existing) = GLOBAL_CACHE.get() {
             return Ok(existing);
         }
@@ -1072,7 +1044,7 @@ impl StaticObservationCache {
     }
 
     /// Returns the process-wide cache if initialized.
-    pub fn global() -> Option<&'static Self> {
+    pub(crate) fn global() -> Option<&'static Self> {
         GLOBAL_CACHE.get()
     }
 
@@ -1249,7 +1221,7 @@ impl StaticObservationCache {
     }
 
     /// Looks up a pre-normalized card, falling back to memoized normalization on miss.
-    pub fn card_mechanics(&self, card: &Card) -> Result<Arc<Value>, String> {
+    pub(crate) fn card_mechanics(&self, card: &Card) -> Result<Arc<Value>, String> {
         Ok(Arc::clone(&self.cached_card(card)?.normalized))
     }
 
@@ -1279,7 +1251,7 @@ impl StaticObservationCache {
 
     /// Looks up a pre-normalized power, falling back to a thread-local memoized
     /// normalization on miss (e.g. relic/monster combat powers not in `catalog.powers`).
-    pub fn power_mechanics(&self, power: &Power) -> Result<Arc<Value>, String> {
+    pub(crate) fn power_mechanics(&self, power: &Power) -> Result<Arc<Value>, String> {
         Ok(Arc::clone(&self.cached_power(power)?.normalized))
     }
 
@@ -1308,12 +1280,12 @@ impl StaticObservationCache {
     }
 
     /// Looks up a pre-normalized potion, falling back to on-the-fly normalization on miss.
-    pub fn potion_mechanics(&self, potion: &Potion) -> Result<Arc<Value>, String> {
+    pub(crate) fn potion_mechanics(&self, potion: &Potion) -> Result<Arc<Value>, String> {
         Ok(Arc::clone(&self.cached_potion(potion)?.normalized))
     }
 
     /// Looks up a pre-normalized relic, falling back to on-the-fly normalization on miss.
-    pub fn relic_mechanics(&self, relic: &Relic) -> Result<Arc<Value>, String> {
+    pub(crate) fn relic_mechanics(&self, relic: &Relic) -> Result<Arc<Value>, String> {
         if let Some(bucket) = self.relics.get(&relic.key) {
             if let Some((_, val)) = bucket.iter().find(|(r, _)| r == relic) {
                 return Ok(Arc::clone(val));
@@ -1323,20 +1295,11 @@ impl StaticObservationCache {
     }
 
     /// Looks up a pre-normalized relic by catalog key (for `Relics.all()[key]` fallback).
-    pub fn relic_by_key(&self, key: &str) -> Option<Arc<Value>> {
+    pub(crate) fn relic_by_key(&self, key: &str) -> Option<Arc<Value>> {
         self.relics_by_key.get(key).map(Arc::clone)
     }
 
     /// Looks up a pre-normalized enemy definition.
-    pub fn enemy_definition_mechanics(&self, def: &EnemyDefinition) -> Result<Arc<Value>, String> {
-        if let Some(bucket) = self.monsters.get(&def.key) {
-            if let Some((_, val)) = bucket.iter().find(|(m, _)| m == def) {
-                return Ok(Arc::clone(val));
-            }
-        }
-        Ok(Arc::new(mechanics(raw_enemy_definition_mechanics(def)?)))
-    }
-
     /// Looks up a pre-normalized & pre-walked enemy pattern entry.
     pub(crate) fn cached_enemy_pattern(
         &self,
@@ -1371,12 +1334,15 @@ impl StaticObservationCache {
     }
 
     /// Looks up a pre-normalized enemy pattern.
-    pub fn enemy_pattern_mechanics(&self, pattern: &EnemyPattern) -> Result<Arc<Value>, String> {
+    pub(crate) fn enemy_pattern_mechanics(
+        &self,
+        pattern: &EnemyPattern,
+    ) -> Result<Arc<Value>, String> {
         Ok(Arc::clone(&self.cached_enemy_pattern(pattern)?.normalized))
     }
 
     /// Looks up a pre-normalized move within a pattern, falling back to on-the-fly normalization.
-    pub fn enemy_move_mechanics(
+    pub(crate) fn enemy_move_mechanics(
         &self,
         pattern: &EnemyPattern,
         kind: EnemySelectionKind,
@@ -1400,41 +1366,6 @@ impl StaticObservationCache {
             }
         }
         Ok(Arc::new(mechanics(raw_enemy_move_mechanics(mv)?)))
-    }
-
-    /// Number of cached card entries.
-    pub fn card_count(&self) -> usize {
-        self.cards.len()
-    }
-
-    /// Number of cached relic entries.
-    pub fn relic_count(&self) -> usize {
-        self.relics_by_key.len()
-    }
-
-    /// Number of cached potion entries.
-    pub fn potion_count(&self) -> usize {
-        self.potions.len()
-    }
-
-    /// Number of cached power entries.
-    pub fn power_count(&self) -> usize {
-        self.powers.len()
-    }
-
-    /// Number of cached monster entries.
-    pub fn monster_count(&self) -> usize {
-        self.monsters.len()
-    }
-
-    /// Number of cached event entries.
-    pub fn event_count(&self) -> usize {
-        self.events.len()
-    }
-
-    /// Whether Neow catalog data is cached.
-    pub fn has_neow(&self) -> bool {
-        self.neow.is_some()
     }
 }
 
@@ -2184,24 +2115,6 @@ fn parse_str_vec(val: &Value) -> Result<Vec<String>, String> {
 // Top-level Public Observation APIs
 // ---------------------------------------------------------------------------
 
-/// Projects a combat `State` to public model observation JSON (`Spire.ModelObservation.observe(%State{})`).
-pub fn observe_state(state: &State) -> Result<Value, String> {
-    observe_state_with_cache(state, default_cache())
-}
-
-/// Projects a combat `State` using a pre-normalized `StaticObservationCache`.
-pub fn observe_state_with_cache(
-    state: &State,
-    cache: &StaticObservationCache,
-) -> Result<Value, String> {
-    project_state(state, &[], cache)
-}
-
-/// Projects a `Combat` to public model observation JSON (`Spire.ModelObservation.observe(%Combat{})`).
-pub fn observe_combat(combat: &Combat) -> Result<Value, String> {
-    observe_combat_with_cache(combat, default_cache())
-}
-
 /// Projects a `Combat` using a pre-normalized `StaticObservationCache`.
 pub fn observe_combat_with_cache(
     combat: &Combat,
@@ -2211,6 +2124,7 @@ pub fn observe_combat_with_cache(
 }
 
 /// Projects a `Run` to public model observation JSON (`Spire.ModelObservation.observe(%Run{})`).
+#[cfg(test)]
 pub fn observe_run(run: &Run) -> Result<Value, String> {
     if let Some(bg) = &run.catalog {
         let cache = StaticObservationCache::get_or_init_global(bg)?;
@@ -2429,14 +2343,6 @@ fn combat_action_ref(
     })
 }
 
-/// Returns sorted `(public_ref, engine_action)` pairs for all legal combat actions
-/// (`Spire.ModelObservation.combat_action_pairs/1`).
-pub fn combat_action_pairs(
-    combat: &Combat,
-) -> Result<Vec<(CombatActionRef, CombatAction)>, String> {
-    combat_action_pairs_with_cache(combat, default_cache())
-}
-
 /// Cache-accelerated variant of `combat_action_pairs`.
 pub fn combat_action_pairs_with_cache(
     combat: &Combat,
@@ -2545,15 +2451,6 @@ pub fn engine_combat_action_with_cache(
         CombatActionRef::ChooseEnemy(t) => CombatAction::ChooseEnemy(t.clone()),
         CombatActionRef::Play(a) => CombatAction::Play(a.clone()),
     })
-}
-
-/// Translates a JSON-encoded combat action reference to an engine `CombatAction`.
-pub fn engine_combat_action_value(
-    combat: &Combat,
-    action_ref: &Value,
-) -> Result<CombatAction, String> {
-    let parsed = CombatActionRef::from_value(action_ref)?;
-    engine_combat_action(combat, &parsed)
 }
 
 fn selection_order(candidates: &[String], copies: &[String]) -> Vec<String> {
@@ -2911,12 +2808,6 @@ pub fn engine_run_action(run: &Run, action_ref: &RunActionRef) -> Result<RunActi
         RunActionRef::ResumeCombatItem => RunAction::ResumeCombatItem,
         RunActionRef::FinishCombat => RunAction::FinishCombat,
     })
-}
-
-/// Translates a JSON-encoded run action reference back to an engine `RunAction`.
-pub fn engine_run_action_value(run: &Run, action_ref: &Value) -> Result<RunAction, String> {
-    let parsed = RunActionRef::from_value(action_ref)?;
-    engine_run_action(run, &parsed)
 }
 
 fn engine_run_item_action(
@@ -3813,10 +3704,10 @@ fn project_combat(combat: &Combat, cache: &StaticObservationCache) -> Result<Val
 }
 
 fn project_run(run: &Run, cache: &StaticObservationCache) -> Result<Value, String> {
-    let raw = run.observe()?;
+    let raw = run.observe_for_model()?;
     let mut obj = match raw {
         Value::Object(m) => m,
-        _ => return Err("Run::observe did not return an object".to_owned()),
+        _ => return Err("Run::observe_for_model did not return an object".to_owned()),
     };
 
     let slots = build_run_slots(run, cache)?;
@@ -4318,12 +4209,6 @@ fn poison_rules() -> Value {
 // `ModelObservation.mechanics/1` & `mechanics_with_history/2`
 // ---------------------------------------------------------------------------
 
-/// Rebases `play_history_card_copy` `history_id` -> `history_slot` and applies `mechanics/1`.
-pub fn mechanics_with_history(value: Value, history: &[CardHistoryEntry]) -> Value {
-    let slots = history_slots(history);
-    mechanics(rebase_history(value, &slots))
-}
-
 fn rebase_history(value: Value, slots: &HashMap<i64, usize>) -> Value {
     match value {
         Value::Object(mut m) => {
@@ -4775,9 +4660,6 @@ fn bag_from_val(v: Value) -> Value {
 }
 
 // Keep unused import check clean if DieControl is only referenced via mechanics
-#[allow(dead_code)]
-fn _assert_die_control_ref(_: &DieControl) {}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -10,33 +10,6 @@ use crate::ast::{CardFilter, CardRef, Condition, EnemySelection, Quantity, Quant
 use crate::catalog::{Card, Catalog};
 use crate::state::State;
 use crate::types::{ActorRole, EnemyTrait, Stance};
-
-pub const QUANTITY_UNITS: [&str; 11] = [
-    "damage",
-    "hp",
-    "block",
-    "energy",
-    "gold",
-    "count",
-    "strength",
-    "weak",
-    "vulnerable",
-    "poison",
-    "die_face",
-];
-
-pub const CARD_FLAGS: [&str; 9] = [
-    "copyable",
-    "replayable",
-    "copyable_by_history",
-    "recoverable_from_exhaust",
-    "purgeable",
-    "playable",
-    "retain",
-    "ethereal",
-    "contains_strike",
-];
-
 pub const CARD_KINDS: [&str; 5] = ["attack", "skill", "power", "status", "curse"];
 
 pub const CARD_RARITIES: [&str; 6] = ["basic", "common", "uncommon", "rare", "special", "curse"];
@@ -148,8 +121,11 @@ pub trait EvalHost {
 
 /// Trivial `EvalHost` implementation returning zero/false for standalone M1 usage and unit tests.
 #[derive(Debug, Clone, Copy, Default)]
+#[cfg(test)]
+#[cfg(test)]
 pub struct NoopEvalHost;
 
+#[cfg(test)]
 impl EvalHost for NoopEvalHost {
     fn card_block_bonus(&self, _state: &State, _owner: &str) -> Result<i64, String> {
         Ok(0)
@@ -232,30 +208,6 @@ pub struct PlayContext {
     pub saved_quantity: Option<Quantity>,
     pub card_bonus_context: Option<CardBonusContext>,
     pub defer_card_context: bool,
-}
-
-pub fn valid_target(target: &Target) -> bool {
-    match target {
-        Target::Id(id) => !id.is_empty(),
-        Target::Binding(name) => matches!(
-            name.as_str(),
-            "self"
-                | "target"
-                | "chosen_enemy"
-                | "chosen_player"
-                | "all_players"
-                | "row_player"
-                | "source_player"
-        ),
-        Target::Event(name) => matches!(name.as_str(), "actor" | "target"),
-    }
-}
-
-pub fn valid_card_ref(card: &CardRef) -> bool {
-    match card {
-        CardRef::Copy(c) => !c.is_empty(),
-        CardRef::Binding(name) => matches!(name.as_str(), "source" | "chosen" | "drawn"),
-    }
 }
 
 pub fn bind_target(target: &Target, bindings: &Bindings) -> Result<Target, String> {

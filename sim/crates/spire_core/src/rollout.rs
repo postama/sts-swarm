@@ -41,19 +41,9 @@ impl CharacterSelection {
         }
     }
 
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::All => "all",
-            Self::Ironclad => "ironclad",
-            Self::Silent => "silent",
-            Self::Defect => "defect",
-            Self::Watcher => "watcher",
-        }
-    }
-
     /// Resolves `self` and `seed` to a concrete `Character`, matching
     /// `SpireSwarm.Rollout.campaign_character/2`.
-    pub fn resolve(self, seed: i64) -> Result<Character, String> {
+    pub(crate) fn resolve(self, seed: i64) -> Result<Character, String> {
         match self {
             Self::All => {
                 let idx = seed % 4;
@@ -74,17 +64,6 @@ impl CharacterSelection {
             Self::Silent => Ok(Character::Silent),
             Self::Defect => Ok(Character::Defect),
             Self::Watcher => Ok(Character::Watcher),
-        }
-    }
-}
-
-impl From<Character> for CharacterSelection {
-    fn from(character: Character) -> Self {
-        match character {
-            Character::Ironclad => Self::Ironclad,
-            Character::Silent => Self::Silent,
-            Character::Defect => Self::Defect,
-            Character::Watcher => Self::Watcher,
         }
     }
 }
@@ -151,23 +130,11 @@ impl CharacterStarter {
             relics: vec![relic.to_owned(), "BoardGame:BGTheDieRelic".to_owned()],
         }
     }
-
-    /// Parses a character name (`"ironclad"`, `"silent"`, `"defect"`, `"watcher"`)
-    /// and returns its `CharacterStarter`.
-    pub fn from_name(name: &str) -> Result<Self, String> {
-        Ok(Self::for_character(Character::from_str(name)?))
-    }
 }
 
 /// Result of `campaign_case`: deterministic split seeds, initialized `Run`, and policy `Rng`.
 #[derive(Debug, Clone)]
 pub struct CampaignCase {
-    pub seed: i64,
-    pub scenario_seed: i64,
-    pub engine_seed: i64,
-    pub policy_seed: i64,
-    pub character: Character,
-    pub ascension: u8,
     pub run: Run,
     pub policy_rng: Rng,
 }
@@ -217,12 +184,6 @@ pub fn campaign_case(
     )?;
 
     Ok(CampaignCase {
-        seed,
-        scenario_seed,
-        engine_seed,
-        policy_seed,
-        character: resolved_character,
-        ascension,
         run,
         policy_rng: Rng::new(policy_seed),
     })

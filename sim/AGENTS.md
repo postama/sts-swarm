@@ -11,5 +11,8 @@ Workspace of `crates/spire_core` (deterministic rules, structured mechanics, fea
 
 ## Verification
 
+- `cargo fmt --manifest-path sim/Cargo.toml --check`
+- `cargo clippy --manifest-path sim/Cargo.toml --workspace --lib -- -A clippy::all -D warnings -D dead_code -D unused_imports`
+- `cargo clippy --manifest-path sim/Cargo.toml --workspace --all-targets -- -A clippy::all -D warnings`
 - `cargo test --manifest-path sim/Cargo.toml`
 - `cargo check --manifest-path sim/Cargo.toml -p spire_wasm --target wasm32-unknown-unknown`

@@ -44,22 +44,22 @@ catalog_tag!(RunMapRoomTag, "Spire.RunMap.Room");
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BoardGameCatalog {
-    pub version: u32,
-    pub cards: BTreeMap<String, Card>,
-    pub powers: BTreeMap<String, Power>,
-    pub potions: BTreeMap<String, Potion>,
-    pub potion_physical_copies: Vec<String>,
-    pub relics: BTreeMap<String, Relic>,
-    pub relic_decks: RelicDecks,
-    pub monsters: BTreeMap<String, EnemyDefinition>,
-    pub encounters: BTreeMap<String, BTreeMap<String, EncounterLineup>>,
-    pub enemy_pools: BTreeMap<String, EnemyPool>,
-    pub encounter_decks: BTreeMap<String, EncounterDeckPool>,
-    pub events: BTreeMap<String, RunEventDefinition>,
-    pub event_pools: BTreeMap<String, BTreeMap<String, Vec<String>>>,
-    pub neow: NeowCatalog,
-    pub maps: MapsCatalog,
-    pub run_decks: RunDeckPools,
+    pub(crate) version: u32,
+    pub(crate) cards: BTreeMap<String, Card>,
+    pub(crate) powers: BTreeMap<String, Power>,
+    pub(crate) potions: BTreeMap<String, Potion>,
+    pub(crate) potion_physical_copies: Vec<String>,
+    pub(crate) relics: BTreeMap<String, Relic>,
+    pub(crate) relic_decks: RelicDecks,
+    pub(crate) monsters: BTreeMap<String, EnemyDefinition>,
+    pub(crate) encounters: BTreeMap<String, BTreeMap<String, EncounterLineup>>,
+    pub(crate) enemy_pools: BTreeMap<String, EnemyPool>,
+    pub(crate) encounter_decks: BTreeMap<String, EncounterDeckPool>,
+    pub(crate) events: BTreeMap<String, RunEventDefinition>,
+    pub(crate) event_pools: BTreeMap<String, BTreeMap<String, Vec<String>>>,
+    pub(crate) neow: NeowCatalog,
+    pub(crate) maps: MapsCatalog,
+    pub(crate) run_decks: RunDeckPools,
 }
 
 impl BoardGameCatalog {
@@ -68,23 +68,19 @@ impl BoardGameCatalog {
         serde_json::from_str(json)
     }
 
-    pub fn card(&self, key: &str) -> Option<&Card> {
+    pub(crate) fn card(&self, key: &str) -> Option<&Card> {
         self.cards.get(key)
     }
 
-    pub fn power(&self, key: &str) -> Option<&Power> {
-        self.powers.get(key)
-    }
-
-    pub fn potion(&self, key: &str) -> Option<&Potion> {
+    pub(crate) fn potion(&self, key: &str) -> Option<&Potion> {
         self.potions.get(key)
     }
 
-    pub fn relic(&self, key: &str) -> Option<&Relic> {
+    pub(crate) fn relic(&self, key: &str) -> Option<&Relic> {
         self.relics.get(key)
     }
 
-    pub fn monster(&self, key: &str) -> Option<&EnemyDefinition> {
+    pub(crate) fn monster(&self, key: &str) -> Option<&EnemyDefinition> {
         self.monsters.get(key)
     }
 }

@@ -45,21 +45,6 @@ pub fn sample_index(weights: &[f64], rng: &mut Rng) -> Option<usize> {
     sampling_index(weights, number)
 }
 
-/// Normalizes a slice of non-negative weights into probabilities summing to 1.0.
-/// Falls back to a uniform distribution if the sum is not positive.
-pub fn normalize_probabilities(weights: &[f64]) -> Vec<f64> {
-    if weights.is_empty() {
-        return Vec::new();
-    }
-    let total: f64 = weights.iter().copied().fold(0.0, |acc, w| acc + w);
-    if total > 0.0 && total.is_finite() {
-        weights.iter().map(|&w| w / total).collect()
-    } else {
-        let p = 1.0 / (weights.len() as f64);
-        vec![p; weights.len()]
-    }
-}
-
 /// Selects the argmax index of `scores`, breaking ties uniformly using `rng`,
 /// matching `SpireML.Strategic.Policy.best/2` (always consuming one `rng.random()` draw).
 pub fn best_index(scores: &[f64], rng: &mut Rng) -> Result<usize, String> {
@@ -118,21 +103,6 @@ pub fn select_index(
             })
         }
     }
-}
-
-/// Selects an action from `actions` using `mode` and `weights`, returning the chosen action
-/// reference together with its `PolicySelection`.
-pub fn choose_action<'a, A>(
-    mode: PolicyMode,
-    actions: &'a [A],
-    weights: &[f64],
-    rng: &mut Rng,
-) -> Result<(&'a A, PolicySelection), String> {
-    if actions.len() != weights.len() {
-        return Err("actions and policy weights length mismatch".to_owned());
-    }
-    let selection = select_index(mode, weights, rng)?;
-    Ok((&actions[selection.index], selection))
 }
 
 #[cfg(test)]

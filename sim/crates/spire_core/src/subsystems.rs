@@ -837,41 +837,6 @@ impl ShivsOps {
         Ok(rules)
     }
 
-    pub fn virtual_attacks(owner: Target, count: Quantity) -> RuntimeRule {
-        let target = Target::Binding("chosen_enemy".to_owned());
-        let damage = Quantity::literal("damage", 1);
-        let history = Self::surrogate("@shiv-token", damage.clone());
-        let hits = Rule::Program(Program::Hits {
-            source: owner.clone(),
-            targets: HitTargets::Targets(vec![target]),
-            amounts: vec![damage],
-            count: Quantity::literal("count", 1),
-            kind: "ordinary".to_owned(),
-        });
-        let attack = Rule::VirtualAttack(VirtualAttack {
-            op: "virtual_attack".to_owned(),
-            owner: owner.clone(),
-            body: Box::new(hits),
-            history: Some(Box::new(history)),
-        });
-        let choose = Rule::ChooseEnemy(ChooseEnemy {
-            owner,
-            scope: "enemy".to_owned(),
-            exclude: Vec::new(),
-            optional: false,
-            body: Box::new(attack),
-            if_none: Box::new(Rule::empty_sequence()),
-        });
-        let seq = Rule::Program(Program::Sequence(vec![
-            choose,
-            Rule::Program(Program::ReactionCheckpoint),
-        ]));
-        RuntimeRule::Ast(Rule::Program(Program::Repeat {
-            count,
-            body: Box::new(seq),
-        }))
-    }
-
     pub fn surrogate(key: &str, damage: Quantity) -> Card {
         let zero = Quantity::literal("energy", 0);
         let body = Rule::Program(Program::Hits {
@@ -1192,22 +1157,6 @@ impl StanceChangeOps {
             return Err("stances must cover exactly the players".to_owned());
         }
         Ok(())
-    }
-}
-
-/// Shared Miracle helpers matching `Spire.Miracles`.
-pub struct MiraclesOps;
-
-impl MiraclesOps {
-    pub const MIRACLE_CAP: i64 = Actor::MIRACLE_CAP;
-
-    pub fn card_gain(owner: Target, count: Quantity) -> Effect {
-        Effect {
-            op: "gain_miracles".to_owned(),
-            target: EffectTarget::Target(owner),
-            amount: count,
-            source: None,
-        }
     }
 }
 

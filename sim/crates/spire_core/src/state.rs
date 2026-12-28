@@ -314,6 +314,7 @@ impl State {
             .ok_or_else(|| format!("unknown actor: {id}"))
     }
 
+    #[cfg(test)]
     pub fn actor_mut(&mut self, id: &str) -> Result<&mut Actor, String> {
         self.actors
             .get_mut(id)

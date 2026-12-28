@@ -209,6 +209,7 @@ fn act_number(region: ActRegion) -> i64 {
 ///
 /// When `recorded_summary` is `Some(expected)`, verifies exact equality against the
 /// replayed `CampaignSelfPlay.summary/1` statistics before returning the trace.
+#[cfg(test)]
 pub fn campaign_playback(
     catalog: Arc<BoardGameCatalog>,
     seed: i64,
@@ -309,29 +310,6 @@ pub fn campaign_playback_with_diagnostics(
     }
 
     finish_campaign(seed, result, &stats, "recorded_actions")
-}
-
-/// Same as `campaign_playback`, returning `{"error": reason}` JSON on failure to match
-/// the Elixir/JS worker contract in `swarm/web/replay.mjs`.
-pub fn campaign_playback_json(
-    catalog: Arc<BoardGameCatalog>,
-    seed: i64,
-    character: CharacterSelection,
-    ascension: u8,
-    strategic_indices: &[usize],
-    combat_index_lists: &[Vec<usize>],
-    recorded_summary: Option<&Value>,
-) -> Value {
-    campaign_playback_with_diagnostics_json(
-        catalog,
-        seed,
-        character,
-        ascension,
-        strategic_indices,
-        combat_index_lists,
-        recorded_summary,
-        None,
-    )
 }
 
 /// Same as `campaign_playback_with_diagnostics`, returning `{"error": reason}` on failure.
@@ -469,17 +447,6 @@ impl CampaignTrace {
             floors: vec![new_floor(run, "neow", run)?],
             battle: None,
         })
-    }
-
-    /// Drains settled floors, keeping only the current active floor (`SpireSwarm.Trace.drain_campaign/1`).
-    pub fn drain_settled_floors(&mut self) -> Vec<Value> {
-        if self.floors.len() <= 1 {
-            return Vec::new();
-        }
-        let current = self.floors.pop().expect("len > 1");
-        let drained: Vec<Value> = self.floors.drain(..).map(|f| f.to_value()).collect();
-        self.floors.push(current);
-        drained
     }
 
     /// Records one `Run.step` transition (`SpireSwarm.Trace.record/4`).

@@ -133,28 +133,6 @@ fn init_combat_state(
 
 impl Combat {
     /// All 20 `Spire.Combat` phases in canonical order (`@phases`).
-    pub const PHASES: [CombatPhase; 20] = [
-        CombatPhase::Setup,
-        CombatPhase::StartTurn,
-        CombatPhase::Draw,
-        CombatPhase::Roll,
-        CombatPhase::DieModify,
-        CombatPhase::DieLock,
-        CombatPhase::IntentEffects,
-        CombatPhase::StartWindow,
-        CombatPhase::Facing,
-        CombatPhase::ChooseFacing,
-        CombatPhase::Play,
-        CombatPhase::Discard,
-        CombatPhase::EnemyReset,
-        CombatPhase::EnemyNext,
-        CombatPhase::EnemyBody,
-        CombatPhase::EnemyAfter,
-        CombatPhase::EnemyExpiry,
-        CombatPhase::CombatEnd,
-        CombatPhase::Won,
-        CombatPhase::Lost,
-    ];
 
     /// Constructs and validates a single-player `Combat` matching `Spire.Combat.new/6`.
     pub fn new(
@@ -645,6 +623,7 @@ impl Combat {
     }
 
     /// Returns the list of cards that must still be manually discarded in `Discard` (`discardable/1`).
+    #[cfg(test)]
     pub fn end_turn_discardable(&self) -> Result<Vec<String>, String> {
         discardable(self)
     }

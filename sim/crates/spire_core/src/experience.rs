@@ -49,12 +49,6 @@ pub fn encode_tokens(tokens: &[TokenSpec]) -> Value {
     )
 }
 
-/// Encodes a `PreparedFrame` with inline token arrays (`[board, actor_slots, candidates]`),
-/// matching `SpireSwarm.Experience.encode_frame/1`.
-pub fn encode_frame(frame: &PreparedFrame) -> Value {
-    encode_frame_with(frame, encode_tokens)
-}
-
 fn encode_frame_with<F>(frame: &PreparedFrame, mut encode_toks: F) -> Value
 where
     F: FnMut(&[TokenSpec]) -> Value,
@@ -98,7 +92,6 @@ where
 pub struct TokenDictionary {
     groups: HashMap<Vec<OwnedTokenKey>, usize>,
     entries: Vec<Value>,
-    added_cursor: usize,
 }
 
 impl Default for TokenDictionary {
@@ -115,7 +108,6 @@ impl TokenDictionary {
         Self {
             groups,
             entries: vec![Value::Array(Vec::new())],
-            added_cursor: 0,
         }
     }
 
@@ -141,6 +133,7 @@ impl TokenDictionary {
     }
 
     /// Returns all encoded dictionary entries in index order (starting with `entries[0] == []`).
+    #[cfg(test)]
     pub fn entries(&self) -> &[Value] {
         &self.entries
     }
@@ -148,22 +141,5 @@ impl TokenDictionary {
     /// Returns the full dictionary as a JSON array suitable for `experience_inputs.mjs`.
     pub fn to_json(&self) -> Value {
         Value::Array(self.entries.clone())
-    }
-
-    /// Returns all entries added since creation (or since the previous `take_added` call).
-    pub fn take_added(&mut self) -> Vec<Value> {
-        let added = self.entries[self.added_cursor..].to_vec();
-        self.added_cursor = self.entries.len();
-        added
-    }
-
-    /// Number of token groups in the dictionary (always at least 1 for index `0`).
-    pub fn len(&self) -> usize {
-        self.entries.len()
-    }
-
-    /// Always `false` since index `0` (`[]`) is always present.
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
     }
 }

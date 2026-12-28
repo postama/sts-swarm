@@ -18,7 +18,7 @@ use crate::program::{
     after_result, bind_rule_context, bind_rule_event, bind_rule_targets, preview_transition, run,
     RuleHost, RunOptions,
 };
-use crate::resolver::{PreviewResult, TraceEvent, TransitionResult};
+use crate::resolver::{TraceEvent, TransitionResult};
 use crate::state::State;
 use crate::types::{ActorRole, PendingReaction, RuntimeRule};
 
@@ -68,6 +68,7 @@ pub enum EventType {
 }
 
 impl EventType {
+    #[cfg(test)]
     pub const ALL: [Self; 39] = [
         Self::BlockGained,
         Self::StrengthGained,
@@ -501,37 +502,6 @@ fn positive_event(
     }
 }
 
-/// Validates and constructs a `Trigger` (`Spire.Trigger.new/3`).
-pub fn validate_trigger(trigger: &Trigger) -> Result<(), String> {
-    let event_type = EventType::from_name(&trigger.event)?;
-    if let Some(actor) = &trigger.actor {
-        if !crate::eval::valid_target(actor) || matches!(actor, Target::Event(_)) {
-            return Err("invalid triggered ability actor".to_owned());
-        }
-    }
-    if let Some(role) = &trigger.actor_role {
-        if role != "player" && role != "enemy" {
-            return Err("invalid triggered ability actor_role".to_owned());
-        }
-    }
-    if let Some(card) = &trigger.card {
-        if !crate::eval::valid_card_ref(card) {
-            return Err("invalid triggered ability card".to_owned());
-        }
-    }
-    if trigger.max_per_turn.is_some_and(|v| v <= 0)
-        || trigger.max_per_combat.is_some_and(|v| v <= 0)
-    {
-        return Err("invalid trigger usage limit".to_owned());
-    }
-    let amount = Quantity::literal(event_type.unit(), 1);
-    let body = RuntimeRule::from((*trigger.body).clone());
-    let _ = bind_rule_event(&body, &amount)?;
-    let _ = bind_condition_event(&trigger.condition, &amount)?;
-    let _ = bind_condition_event(&trigger.resolution_condition, &amount)?;
-    Ok(())
-}
-
 /// Binds installation-time targets on a `Trigger`, dropping outer event actor/target bindings.
 pub fn bind_trigger_targets(trigger: &Trigger, bindings: &Bindings) -> Result<Trigger, String> {
     let mut scoped = bindings.clone();
@@ -945,26 +915,6 @@ impl Reactions {
         };
 
         after_result(result, options, true, host)
-    }
-
-    pub fn preview(
-        state: State,
-        id: u64,
-        options: RunOptions<'_>,
-        host: &dyn RuleHost,
-    ) -> Result<PreviewResult, String> {
-        match Self::preview_transition(state, id, options, host)? {
-            TransitionResult::Ok { state, trace } => Ok(crate::choices::result(state, trace)),
-            TransitionResult::Chance {
-                state,
-                trace,
-                blocked_effect,
-            } => Ok(PreviewResult::RequiresChance {
-                state,
-                trace,
-                blocked_effect,
-            }),
-        }
     }
 
     pub fn reset_turn(mut state: State) -> Result<State, String> {

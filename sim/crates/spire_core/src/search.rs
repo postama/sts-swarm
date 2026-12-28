@@ -5,20 +5,27 @@
 //! different public observation nodes; tree nodes are keyed strictly by
 //! [`CombatObsKey`] (never hidden state or RNG).
 
+#[cfg(test)]
+#[cfg(test)]
+use crate::features::prepare_combat_fast_frame;
+#[cfg(test)]
+use crate::model_observation::observe_combat_with_cache;
+#[cfg(test)]
+use crate::nn::{FastInferenceContext, Stw2Model};
+#[cfg(test)]
+use crate::position::PositionFrame;
 use std::collections::HashMap;
 
 use crate::ast::CardRef;
 use crate::baseline;
 use crate::belief;
 use crate::catalog::Potion;
-use crate::features::prepare_combat_fast_frame;
 use crate::model_observation::{
     combat_action_refs_with_legal, combat_obs_key_with_actions, engine_combat_action_with_cache,
-    observe_combat_with_cache, CombatActionRef, CombatObsKey, HeldCardModifiers,
-    StaticObservationCache, TriggerMemo,
+    CombatActionRef, CombatObsKey, HeldCardModifiers, StaticObservationCache, TriggerMemo,
 };
-use crate::nn::{FastInferenceContext, Prediction, Stw2Model};
-use crate::position::{self, ActionPreview, DirectPositionFrame, FrameOptions, PositionFrame};
+use crate::nn::Prediction;
+use crate::position::{self, ActionPreview, DirectPositionFrame, FrameOptions};
 use crate::rng::Rng;
 use crate::types::{Combat, CombatAction};
 
@@ -120,63 +127,11 @@ pub fn utility(value: [f64; 2]) -> f64 {
     0.8 * value[0] + 0.2 * value[1]
 }
 
-/// Runs single-player PUCT search using the process-global [`StaticObservationCache`]
-/// (or an empty cache if uninitialized).
-pub fn run_search<F>(
-    combat: &Combat,
-    potion_pool: Option<&[Potion]>,
-    root_frame: Option<&PositionFrame>,
-    rng: &mut Rng,
-    guide: &mut F,
-    config: &SearchConfig,
-) -> Result<SearchResult, String>
-where
-    F: FnMut(&PositionFrame) -> Result<SearchGuideOutput, String>,
-{
-    let empty = StaticObservationCache::new();
-    let cache = StaticObservationCache::global().unwrap_or(&empty);
-    run_search_with_cache(combat, potion_pool, root_frame, rng, guide, config, cache)
-}
-
-/// Runs single-player PUCT search directly against an in-memory [`Stw2Model`],
-/// avoiding any `STI2` base64/JSON round-trip and JSON observation materialization.
-pub fn run_search_with_model(
-    combat: &Combat,
-    potion_pool: Option<&[Potion]>,
-    root_frame: Option<&PositionFrame>,
-    rng: &mut Rng,
-    model: &Stw2Model,
-    config: &SearchConfig,
-    cache: &StaticObservationCache,
-) -> Result<SearchResult, String> {
-    let mut ctx = FastInferenceContext::new();
-    let root_direct = root_frame.map(|f| DirectPositionFrame {
-        actions: f.actions.clone(),
-        previews: f.previews.clone(),
-    });
-    let mut guide = |c: &Combat,
-                     actions: &[CombatActionRef],
-                     previews: &[ActionPreview]|
-     -> Result<SearchGuideOutput, String> {
-        let prepared = prepare_combat_fast_frame(c, actions, previews, cache)?;
-        let pred = model.predict_fast_frame(&prepared, &mut ctx)?;
-        Ok(SearchGuideOutput::from(pred))
-    };
-    run_search_direct(
-        combat,
-        potion_pool,
-        root_direct.as_ref(),
-        rng,
-        &mut guide,
-        config,
-        cache,
-    )
-}
-
 /// Runs single-player PUCT search with an explicit [`StaticObservationCache`].
 ///
 /// If `!belief::accounted(combat)?`, falls back to
 /// [`baseline::greedy_action`] with a 1-hot policy without consuming `rng`.
+#[cfg(test)]
 pub fn run_search_with_cache<F>(
     combat: &Combat,
     potion_pool: Option<&[Potion]>,
@@ -222,6 +177,7 @@ where
 
 /// Zero-JSON-observation PUCT search using typed [`CombatObsKey`] transposition keys
 /// and direct `(Combat, actions, previews)` guide evaluation.
+#[cfg(test)]
 pub fn run_search_direct<F>(
     combat: &Combat,
     potion_pool: Option<&[Potion]>,

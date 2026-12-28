@@ -9,24 +9,20 @@ use serde_json::{json, Map, Value};
 
 use crate::ast::{
     AttackRetaliation, CardBonus, CardCostSpec, CardFilter, CardPlayRule, CardPlayRuleConsume,
-    CardPlayRuleCost, CardRef, Condition, DieControl, Effect, EffectTarget, EnemyRecovery,
-    EnemyRegrowth, EnemySelection, HitBonus, HitTargets, HpLossCap, OrbModifier, PowerRestriction,
-    Program, Quantity, QuantityExpr, Rule, RunItemEffect, Target, Trigger,
+    CardPlayRuleCost, CardRef, Condition, Effect, EffectTarget, EnemyRecovery, EnemyRegrowth,
+    EnemySelection, HitBonus, HitTargets, HpLossCap, OrbModifier, PowerRestriction, Program,
+    Quantity, QuantityExpr, Rule, RunItemEffect, Target, Trigger,
 };
-use crate::card_play::{history_copy_eligible_filter, CardOps};
-use crate::catalog::{
-    Card, EnemyDefinition, EnemyMove, EnemyPattern, Potion, Power, Relic, ResetRetention,
-};
+use crate::card_play::history_copy_eligible_filter;
+use crate::catalog::{Card, EnemyDefinition, EnemyMove, EnemyPattern, Power, ResetRetention};
 use crate::combat::CombatTransition;
 use crate::resolver::{BlockedEffect, DieOps, TraceEvent};
 use crate::run::{Run, RunAction, RunTransition};
 use crate::state::State;
-use crate::types::{
-    Actor, Combat, CombatAction, CombatPhase, PendingReaction, RuntimeRule, Stance,
-};
+#[cfg(test)]
+use crate::types::Actor;
+use crate::types::{Combat, CombatAction, CombatPhase, PendingReaction, RuntimeRule, Stance};
 
-const ACTOR_BLOCK_CAP: i64 = Actor::PLAYER_BLOCK_CAP;
-const POISON_CAPACITY: i64 = 30;
 const SHIV_CAPACITY: i64 = 5;
 
 /// Complete single-step combat consequence preview matching `Spire.Consequence.preview/2`.
@@ -238,22 +234,9 @@ impl Consequence {
     }
 }
 
-/// Top-level convenience wrapper matching `Consequence::preview`.
-pub fn preview(combat: &Combat, action: &CombatAction) -> Result<Consequence, String> {
-    Consequence::preview(combat, action)
-}
-
-/// Top-level convenience wrapper matching `Consequence::preview_run`.
-pub fn preview_run(run: &Run, action: &RunAction) -> Result<RunOrCombatConsequence, String> {
+#[cfg(test)]
+fn preview_run(run: &Run, action: &RunAction) -> Result<RunOrCombatConsequence, String> {
     Consequence::preview_run(run, action)
-}
-
-/// Top-level convenience wrapper matching `Consequence::preview_with_transition`.
-pub fn preview_with_transition(
-    combat: &Combat,
-    action: &CombatAction,
-) -> Result<(Consequence, CombatTransition), String> {
-    Consequence::preview_with_transition(combat, action)
 }
 
 fn combat_features(
@@ -1673,78 +1656,6 @@ fn project_power(p: &Power, history_slots: &BTreeMap<i64, usize>) -> Result<Valu
     Ok(Value::Object(map))
 }
 
-#[allow(dead_code)]
-fn project_die_control(c: &DieControl) -> Value {
-    json!({
-        "mode": c.mode,
-        "delta": literal_q("die_step", c.delta),
-        "max_uses": literal_q("count", c.max_uses),
-        "condition": project_condition(&c.condition),
-    })
-}
-
-#[allow(dead_code)]
-fn project_potion(p: &Potion, history_slots: &BTreeMap<i64, usize>) -> Result<Value, String> {
-    Ok(json!({
-        "body": p.body.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-        "outside_combat": p.outside_combat,
-        "price": p.price.as_ref().map(project_quantity),
-        "lethal_revival": p.lethal_revival.as_ref().map(project_quantity),
-        "die_control": p.die_control.as_ref().map(project_die_control),
-    }))
-}
-
-#[allow(dead_code)]
-fn project_relic(r: &Relic, history_slots: &BTreeMap<i64, usize>) -> Result<Value, String> {
-    let hooks = r
-        .run_hooks
-        .iter()
-        .map(|h| {
-            let effects = h
-                .effects
-                .iter()
-                .map(|e| project_rule(e, history_slots))
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok::<_, String>(json!({
-                "event": h.event,
-                "effects": ordered_values(effects),
-            }))
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-
-    let stored_resource = match r.stored_resource.as_deref() {
-        None => Value::Null,
-        Some("miracles") => json!({
-            "capacity": literal_q("count", Actor::MIRACLE_CAP),
-            "use": {
-                "tokens_spent": literal_q("count", 1),
-                "energy_gained": literal_q("energy", 1),
-            },
-            "ordinary_energy_cap": literal_q("energy", Actor::ENERGY_CAP),
-            "direct_card_payment": "energy_first_then_miracles",
-            "token_lifetime": "combat",
-        }),
-        Some("shivs") => json!({
-            "resource": "shivs",
-            "capacity": literal_q("count", SHIV_CAPACITY),
-        }),
-        Some(other) => return Err(format!("unknown stored_resource: {other}")),
-    };
-
-    Ok(json!({
-        "abilities": project_power(&r.abilities, history_slots)?,
-        "run_hooks": ordered_values(hooks),
-        "price": r.price.as_ref().map(project_quantity),
-        "charges": r.charges.as_ref().map(project_quantity),
-        "consume_on": r.consume_on,
-        "payment": r.payment,
-        "inventory_marker": r.inventory_marker,
-        "orb_board": r.orb_board,
-        "stored_resource": stored_resource,
-        "die_control": r.die_control.as_ref().map(project_die_control),
-    }))
-}
-
 fn project_enemy_move(
     m: &EnemyMove,
     history_slots: &BTreeMap<i64, usize>,
@@ -2439,13 +2350,6 @@ fn project_runtime_rule(
             "force_destination": f.force_destination,
         })),
     }
-}
-
-#[allow(dead_code)]
-fn _keep_card_ops_imported() {
-    let _ = CardOps::play_condition_met;
-    let _ = ACTOR_BLOCK_CAP;
-    let _ = POISON_CAPACITY;
 }
 
 #[cfg(test)]

@@ -6,16 +6,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
+#[cfg(test)]
+use crate::ast::RunItemHook;
 use crate::ast::{
-    CardBonus, CardCostSpec, CardFilter, CardPlayRule, CardPlayRuleConsume, CardPlayRuleCost,
-    Condition, DieControl, Effect, EffectTarget, EnemyRecovery, EnemyRegrowth, HitBonus, HpLossCap,
-    OrbModifier, PotionReward, PowerRestriction, Program, Quantity, QuantityExpr, Rule,
-    RunItemEffect, RunItemHandoff, RunItemHook, StructTag, Target, Trigger,
+    CardFilter, Effect, EffectTarget, PotionReward, Program, Quantity, Rule, RunItemEffect,
+    RunItemHandoff, StructTag, Target, Trigger,
 };
-use crate::catalog::{
-    Card, Catalog, EncounterReward, EnemyDefinition, EnemyPattern, Potion, Power, Relic,
-    ResetRetention,
-};
+use crate::catalog::{Card, Catalog, EncounterReward, EnemyDefinition, Potion, Power, Relic};
 use crate::combat::CombatOptions;
 use crate::enemies::{m2b_host, EncounterOps, EncounterRewardOps};
 use crate::eval::{eval_card_filter, eval_quantity, Bindings};
@@ -25,9 +22,9 @@ use crate::resolver::{DieOps, TraceEvent, TransitionResult};
 use crate::run_decks::{Character, DeckItem};
 use crate::state::{State, Zones};
 use crate::subsystems::PotionInventoryOps;
-use crate::types::{
-    Actor, ActorRole, Combat, CombatAction, CombatPhase, Die, OrbBoard, RuntimeRule, Stance,
-};
+#[cfg(test)]
+use crate::types::OrbBoard;
+use crate::types::{Actor, ActorRole, Combat, CombatAction, CombatPhase, Die, RuntimeRule, Stance};
 
 /// Physical run supply deck identifier (`RunItems.@item_decks` + `RunItems.foreign_deck_kinds/0`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -50,34 +47,6 @@ pub enum RunItemDeckKind {
 }
 
 impl RunItemDeckKind {
-    pub const ALL: [Self; 14] = [
-        Self::Normal,
-        Self::Rare,
-        Self::Relic,
-        Self::Boss,
-        Self::Colorless,
-        Self::Curse,
-        Self::NormalIronclad,
-        Self::RareIronclad,
-        Self::NormalSilent,
-        Self::RareSilent,
-        Self::NormalDefect,
-        Self::RareDefect,
-        Self::NormalWatcher,
-        Self::RareWatcher,
-    ];
-
-    pub const FOREIGN: [Self; 8] = [
-        Self::NormalIronclad,
-        Self::RareIronclad,
-        Self::NormalSilent,
-        Self::RareSilent,
-        Self::NormalDefect,
-        Self::RareDefect,
-        Self::NormalWatcher,
-        Self::RareWatcher,
-    ];
-
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Normal => "normal",
@@ -220,13 +189,6 @@ impl RelicSource {
             "relic" => Ok(Self::Relic),
             "boss" => Ok(Self::Boss),
             other => Err(format!("unknown relic source: {other}")),
-        }
-    }
-
-    pub const fn as_deck_kind(self) -> RunItemDeckKind {
-        match self {
-            Self::Relic => RunItemDeckKind::Relic,
-            Self::Boss => RunItemDeckKind::Boss,
         }
     }
 }
@@ -377,18 +339,6 @@ pub struct RunItemsOptions {
     pub relic_history: Option<BTreeSet<String>>,
 }
 
-/// Options passed to `RunItems::begin_combat` (`seed`, `temporary_cards`, `supply_cards`,
-/// `supply`, `carry_event_die_uses`, plus `CombatOptions`).
-#[derive(Debug, Clone, Default)]
-pub struct BeginCombatOptions {
-    pub seed: i64,
-    pub supply: Vec<String>,
-    pub temporary_cards: Vec<Card>,
-    pub supply_cards: Vec<Card>,
-    pub carry_event_die_uses: bool,
-    pub combat: CombatOptions,
-}
-
 /// Encounter payload passed to `RunItems::begin_encounter`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RunEncounter {
@@ -511,54 +461,6 @@ impl RunItems {
         Ok(run_items)
     }
 
-    /// Validates deserialized or mutated `RunItems` invariants matching `RunItems.validate!`.
-    #[inline(never)]
-    pub fn validate(&self) -> Result<(), String> {
-        if self.state.actors.len() != 1
-            || !self
-                .state
-                .actors
-                .get(&self.owner)
-                .is_some_and(|a| a.role == ActorRole::Player)
-        {
-            return Err("run requires a solo player state".to_owned());
-        }
-        Catalog::validate_instances(&self.state, Some(&self.catalog))?;
-        for copy in &self.deck {
-            let _ = self.catalog.card_in_state(&self.state, copy)?;
-        }
-        let mut uniq = BTreeSet::new();
-        for copy in &self.deck {
-            if !uniq.insert(copy.as_str()) {
-                return Err("run deck copies must be unique".to_owned());
-            }
-        }
-        validate_bottled(&self.bottled, &self.deck)?;
-
-        let relic_keys: BTreeSet<&str> = self.relics.keys().map(String::as_str).collect();
-        let order_keys: BTreeSet<&str> = self.order.iter().map(String::as_str).collect();
-        if order_keys.len() != self.order.len() || relic_keys != order_keys {
-            return Err("run relic order must match owned relics".to_owned());
-        }
-        for key in &self.order {
-            if !self.relic_history.contains(key) {
-                return Err("owned relics must appear in relic_history".to_owned());
-            }
-        }
-        for key in self.decks.keys() {
-            let _ = RunItemDeckKind::from_str(key)?;
-        }
-        if let Some(active) = self.active_encounter {
-            if active == 0 || active != self.encounter_sequence {
-                return Err("active_encounter must match encounter_sequence".to_owned());
-            }
-        }
-        if self.encounter_gold < 0 {
-            return Err("encounter_gold must be non-negative".to_owned());
-        }
-        Ok(())
-    }
-
     pub fn settled(&self) -> bool {
         self.pending.is_none()
             && self.queue.is_empty()
@@ -677,37 +579,6 @@ impl RunItems {
     pub fn resolve_effects(&mut self, effects: Vec<RunQueueItem>) -> Result<(), String> {
         self.queue.extend(effects);
         self.advance()
-    }
-
-    /// Constructs a fresh combat `State` and enters `Combat` without modifying `self` (`RunItems.begin_combat/4`).
-    #[inline(never)]
-    pub fn begin_combat(
-        &self,
-        enemies: BTreeMap<String, Actor>,
-        enemy_order: Vec<String>,
-        enemy_rules: BTreeMap<String, EnemyPattern>,
-        opts: BeginCombatOptions,
-    ) -> Result<Combat, String> {
-        let mut combat_opts = opts.combat;
-        let combat_state = self.build_combat_state(
-            enemies,
-            opts.seed,
-            &opts.supply,
-            &opts.temporary_cards,
-            &opts.supply_cards,
-            opts.carry_event_die_uses,
-        )?;
-        let mut installed: Vec<Relic> = self.owned_relics().into_iter().cloned().collect();
-        installed.extend(combat_opts.relics);
-        combat_opts.relics = installed;
-        Combat::new(
-            combat_state,
-            self.catalog.clone(),
-            self.owner.clone(),
-            enemy_order,
-            enemy_rules,
-            combat_opts,
-        )
     }
 
     /// Prepares and enters a solo combat encounter (`RunItems.begin_encounter/3`), incrementing
@@ -829,12 +700,6 @@ impl RunItems {
         zones.supply = supply.iter().cloned().chain(supplied).collect();
         state.put_zones(&self.owner, zones)?;
         Ok(state)
-    }
-
-    /// Carries durable player HP/gold/potions/rng back out of a finished `Combat` into `RunItems`.
-    #[inline(never)]
-    pub fn finish_combat(self, combat: &Combat) -> Result<Self, String> {
-        self.finish_combat_with_options(combat, false)
     }
 
     #[inline(never)]
@@ -1039,6 +904,7 @@ impl RunItems {
 
     /// Rests at a campfire: heals `3` + `:rest` relic hooks (`Regal Pillow`, `Dream Catcher`, `Peace Pipe`, etc.).
     #[inline(never)]
+    #[cfg(test)]
     pub fn rest(&mut self) -> Result<(), String> {
         self.rest_with_recovery(Quantity::literal("hp", 3))
     }
@@ -1072,20 +938,6 @@ impl RunItems {
             return Err("Smith requires an owned card".to_owned());
         }
         self.upgrade(copy)
-    }
-
-    /// Opens an interactive smith choice for up to 1 card (if not blocked by `Fusion Hammer`).
-    #[inline(never)]
-    pub fn smith(&mut self) -> Result<(), String> {
-        if self.has_policy("block_smith") {
-            return Err("Smith is blocked".to_owned());
-        }
-        self.resolve_effects(vec![RunQueueItem::RunItemEffect(RunItemEffect::new(
-            "upgrade_cards",
-            Some(Quantity::literal("count", 1)),
-            None,
-            0,
-        ))])
     }
 
     /// Enters an event room: clears shared die + uses and optionally triggers `:event_entered` hooks.
@@ -1246,44 +1098,6 @@ impl RunItems {
         })
     }
 
-    pub fn heal(&mut self, amount: i64) -> Result<(), String> {
-        if amount < 0 {
-            return Err("heal amount cannot be negative".to_owned());
-        }
-        self.apply_effect_rule(Effect {
-            op: "heal".to_owned(),
-            target: EffectTarget::Target(Target::Id(self.owner.clone())),
-            amount: Quantity::literal("hp", amount),
-            source: None,
-        })
-    }
-
-    pub fn lose_hp(&mut self, amount: i64) -> Result<(), String> {
-        if amount < 0 {
-            return Err("HP loss cannot be negative".to_owned());
-        }
-        self.apply_effect_rule(Effect {
-            op: "lose_hp".to_owned(),
-            target: EffectTarget::Target(Target::Id(self.owner.clone())),
-            amount: Quantity::literal("hp", amount),
-            source: None,
-        })
-    }
-
-    pub fn max_hp_change(&mut self, delta: i64) -> Result<(), String> {
-        let (op, amount) = if delta >= 0 {
-            ("gain_max_hp", delta)
-        } else {
-            ("lose_max_hp", -delta)
-        };
-        self.apply_effect_rule(Effect {
-            op: op.to_owned(),
-            target: EffectTarget::Target(Target::Id(self.owner.clone())),
-            amount: Quantity::literal("hp", amount),
-            source: None,
-        })
-    }
-
     /// Previews a card with acquisition-upgrade relics (`Molten Egg` / `Toxic Egg` / `Frozen Egg`)
     /// or pack upgrade override applied (`RunItems.preview_card/3`).
     pub fn preview_card(card: &Card, items: Option<&RunItems>, upgraded: bool) -> Card {
@@ -1300,22 +1114,6 @@ impl RunItems {
     /// Obtains a card into the master deck, respecting `:block_curses` and Egg acquisition upgrades.
     #[inline(never)]
     pub fn obtain_card(&mut self, card: Card) -> Result<Option<String>, String> {
-        self.add_card(card)
-    }
-
-    /// Obtains an optional pre-upgraded card when settled (`RunItems.obtain_card/3`).
-    #[inline(never)]
-    pub fn obtain_card_when_settled(
-        &mut self,
-        mut card: Card,
-        upgraded: bool,
-    ) -> Result<Option<String>, String> {
-        self.ensure_settled()?;
-        if upgraded {
-            if let Some(up) = card.upgrade.as_ref() {
-                card = up.as_ref().clone();
-            }
-        }
         self.add_card(card)
     }
 
@@ -2421,7 +2219,7 @@ impl RunItems {
 
     /// Produces canonical structured JSON observation matching `Spire.RunItems.observe/1`.
     #[inline(never)]
-    pub fn observe(&self) -> Result<Value, String> {
+    pub(crate) fn observe_for_model(&self) -> Result<Value, String> {
         let relics: Vec<Value> = self
             .order
             .iter()
@@ -2449,14 +2247,7 @@ impl RunItems {
         }
 
         let unrevealed: Vec<&str> = self.encounter_items.iter().map(|k| k.as_str()).collect();
-        let legal: Vec<Value> = self
-            .legal_actions()?
-            .iter()
-            .map(run_item_action_observe)
-            .collect::<Result<Vec<_>, _>>()?;
-
         Ok(json!({
-            "state": crate::mechanics::state_observe(&self.state)?,
             "relics": relics,
             "deck": deck,
             "bottled": self.bottled,
@@ -2466,7 +2257,6 @@ impl RunItems {
                 "unrevealed": unrevealed,
             },
             "pending": observe_offer(self.pending.as_ref(), Some(self)),
-            "legal_actions": legal,
         }))
     }
 }
@@ -2805,36 +2595,6 @@ fn copy_player_resources(dest: &mut State, source: &State, owner: &str) -> Resul
 }
 
 // --- Mechanics / State observation projection for `RunItems::observe` & `observe_offer` ---
-
-fn run_item_action_observe(action: &RunItemAction) -> Result<Value, String> {
-    let encoded = crate::codec::encode_run_item_action(action)?;
-    serde_json::from_str(&encoded)
-        .map_err(|e| format!("failed to parse encoded run_item_action: {e}"))
-}
-
-// Keep unused imports silent if types are only referenced indirectly in tests or projections.
-const _: fn() = || {
-    let _ = (
-        std::any::type_name::<CardBonus>(),
-        std::any::type_name::<CardCostSpec>(),
-        std::any::type_name::<CardFilter>(),
-        std::any::type_name::<CardPlayRule>(),
-        std::any::type_name::<CardPlayRuleConsume>(),
-        std::any::type_name::<CardPlayRuleCost>(),
-        std::any::type_name::<Condition>(),
-        std::any::type_name::<DieControl>(),
-        std::any::type_name::<EnemyRecovery>(),
-        std::any::type_name::<EnemyRegrowth>(),
-        std::any::type_name::<HitBonus>(),
-        std::any::type_name::<HpLossCap>(),
-        std::any::type_name::<OrbBoard>(),
-        std::any::type_name::<OrbModifier>(),
-        std::any::type_name::<PowerRestriction>(),
-        std::any::type_name::<QuantityExpr>(),
-        std::any::type_name::<ResetRetention>(),
-        std::any::type_name::<RunItemHook>(),
-    );
-};
 
 #[cfg(test)]
 mod tests {
@@ -3395,10 +3155,8 @@ mod tests {
             vec!["BGBlock Potion", "BGSwift Potion"]
         );
 
-        // Observe outputs cleanly without panicking and matches expected keys.
-        let obs = items.observe().unwrap();
-        assert!(obs.get("state").is_some());
-        assert!(obs.get("legal_actions").is_some());
+        assert!(items.settled());
+        assert!(items.legal_actions().unwrap().is_empty());
     }
 
     #[test]

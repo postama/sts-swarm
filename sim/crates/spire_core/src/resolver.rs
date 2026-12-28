@@ -181,6 +181,7 @@ pub enum TransitionResult {
 
 /// Public preview result returned by `Program::preview` / `Reactions::preview` / `Choices::preview`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg(test)]
 pub enum PreviewResult {
     Resolved {
         state: State,
@@ -1239,16 +1240,6 @@ impl HpLossGuardOps {
         Ok((state, trace))
     }
 
-    pub fn prevent(
-        state: State,
-        owner: &str,
-        loss: i64,
-        host: &dyn RuleHost,
-    ) -> Result<(State, Option<HpLossPrevention>), String> {
-        let (next, prev) = Self::prevent_boxed(Box::new(state), owner, loss, host)?;
-        Ok((*next, prev))
-    }
-
     #[inline(never)]
     fn prevent_boxed(
         mut state: Box<State>,
@@ -1407,16 +1398,6 @@ impl AttackPlay {
             state.play_stack.first(),
             Some(entry) if entry.owner == owner && entry.kind == "attack"
         )
-    }
-
-    pub fn target(
-        mut state: State,
-        owner: &str,
-        targets: &[String],
-        host: &dyn RuleHost,
-    ) -> Result<State, String> {
-        Self::target_mut(&mut state, owner, targets, host)?;
-        Ok(state)
     }
 
     #[inline(never)]
@@ -1748,16 +1729,6 @@ impl Hits {
         totals
     }
 
-    pub fn record_attack_damage(
-        state: State,
-        source: &str,
-        totals: &BTreeMap<String, i64>,
-        host: &dyn RuleHost,
-    ) -> Result<State, String> {
-        let next = Self::record_attack_damage_boxed(Box::new(state), source, totals, host)?;
-        Ok(*next)
-    }
-
     #[inline(never)]
     fn record_attack_damage_boxed(
         state: Box<State>,
@@ -1796,19 +1767,6 @@ impl Hits {
             (false, true) => damage * Self::VULNERABILITY_MULTIPLIER,
             (false, false) => damage,
         }
-    }
-
-    pub fn cleanup(
-        state: State,
-        source: &str,
-        weak: bool,
-        vulnerability: &BTreeMap<String, bool>,
-        affected: &BTreeSet<String>,
-        host: &dyn RuleHost,
-    ) -> Result<(State, Vec<TraceEvent>), String> {
-        let (next, trace) =
-            Self::cleanup_boxed(Box::new(state), source, weak, vulnerability, affected, host)?;
-        Ok((*next, trace))
     }
 
     #[inline(never)]
