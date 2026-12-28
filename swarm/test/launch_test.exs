@@ -142,4 +142,85 @@ defmodule SpireSwarm.LaunchTest do
     assert length(preview["schedule"]["rounds"]) == 4
     assert preview["schedule"]["omittedRounds"] == 4
   end
+
+  test "checks final panel coverage and prepares final evaluation manifests" do
+    parent = String.duplicate("a", 64)
+    trained = String.duplicate("b", 64)
+
+    runs = [
+      %{
+        "manifest" => %{
+          "phase" => "train",
+          "series_id" => "root",
+          "round" => 1,
+          "start_seed" => 100,
+          "chunk_count" => 8,
+          "rounds" => 1,
+          "model_revision" => parent,
+          "launch_mode" => "fresh",
+          "width" => 16,
+          "layers" => 1,
+          "heads" => 2
+        },
+        "training" => %{"model_revision" => trained}
+      },
+      %{
+        "manifest" => %{
+          "phase" => "train",
+          "series_id" => "child",
+          "round" => 1,
+          "start_seed" => 200,
+          "chunk_count" => 4,
+          "rounds" => 1,
+          "eval_runs" => 4,
+          "eval_start_seed" => 1_000,
+          "model_revision" => parent,
+          "launch_mode" => "resume",
+          "parent_model_revision" => parent,
+          "width" => 16,
+          "layers" => 1,
+          "heads" => 2
+        },
+        "training" => %{"model_revision" => trained}
+      }
+    ]
+
+    panel = %{
+      "start_seed" => 2_000_000,
+      "eval_runs" => 4,
+      "simulations" => 4,
+      "character" => "all",
+      "ascension" => 0
+    }
+
+    assert Launch.final_panel_coverage("child", panel, runs, %{
+             "baseline" => parent,
+             "candidate" => trained
+           }).status == "disjoint"
+
+    assert Launch.final_panel_issue("child", %{panel | "start_seed" => 1_004}, runs) == nil
+
+    assert {"final-start-seed", message} =
+             Launch.final_panel_issue("child", %{panel | "start_seed" => 1_002}, runs)
+
+    assert message =~ "development panel"
+
+    series = Map.put(hd(runs)["manifest"], "series_id", "child")
+    baseline = %{"model_revision" => parent, "width" => 16, "layers" => 1, "heads" => 2}
+    candidate = %{"model_revision" => trained, "width" => 16, "layers" => 1, "heads" => 2}
+    manifests = Launch.prepare_final_eval_manifests(series, panel, baseline, candidate, "engine")
+    assert manifests["baseline"]["id"] == "child:final:baseline"
+    assert manifests["candidate"]["eval_role"] == "candidate"
+    assert Launch.final_manifest_matches?(manifests["baseline"], manifests["baseline"])
+
+    assert Launch.plan_final_reconciliation(
+             %{
+               "comparison" => %{"baseline" => baseline, "candidate" => candidate},
+               "panel" => panel
+             },
+             series,
+             %{},
+             "engine"
+           ).status == "publish"
+  end
 end

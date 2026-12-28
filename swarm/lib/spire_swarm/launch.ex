@@ -205,6 +205,383 @@ defmodule SpireSwarm.Launch do
     end
   end
 
+  def final_panel_coverage(series_id, panel, experiments, checkpoints \\ %{}) do
+    {train_ranges, dev_range, series_ancestry, source} = series_seed_info(series_id, experiments)
+
+    baseline =
+      if checkpoints["baseline"],
+        do: collect_ancestor_training_ranges(checkpoints["baseline"], experiments),
+        else: %{ranges: [], complete: true, missing: []}
+
+    candidate =
+      if checkpoints["candidate"],
+        do: collect_ancestor_training_ranges(checkpoints["candidate"], experiments),
+        else: %{ranges: [], complete: true, missing: []}
+
+    start_seed = panel["start_seed"]
+    count = panel["eval_runs"]
+
+    finish =
+      if is_integer(start_seed) and is_integer(count), do: start_seed + count - 1, else: nil
+
+    panel_range =
+      if safe_range?(start_seed, finish) and count > 0,
+        do: %{"start" => start_seed, "end" => finish},
+        else: nil
+
+    overlaps =
+      if panel_range do
+        dev =
+          if dev_range && overlap?(panel_range, dev_range),
+            do: [
+              %{
+                "source" => "development",
+                "start" => dev_range["start"],
+                "end" => dev_range["end"]
+              }
+            ],
+            else: []
+
+        self =
+          for range <- train_ranges,
+              overlap?(panel_range, range),
+              do: Map.merge(range, %{"source" => "self", "seriesId" => series_id})
+
+        ancestor =
+          for {name, ancestry} <- [
+                {"series_ancestor", series_ancestry},
+                {"baseline_ancestor", baseline},
+                {"candidate_ancestor", candidate}
+              ],
+              range <- ancestry.ranges,
+              overlap?(panel_range, range),
+              do: Map.put(range, "source", name)
+
+        dev ++ self ++ ancestor
+      else
+        []
+      end
+
+    complete = series_ancestry.complete and baseline.complete and candidate.complete
+
+    status =
+      cond do
+        panel_range == nil -> "invalid"
+        overlaps != [] -> "overlap"
+        complete -> "disjoint"
+        true -> "unknown"
+      end
+
+    %{
+      status: status,
+      panelRange: panel_range,
+      devRange: dev_range,
+      trainRanges: train_ranges,
+      overlaps: overlaps,
+      ancestryComplete: complete,
+      series: series_ancestry,
+      baseline: baseline,
+      candidate: candidate,
+      source: source
+    }
+  end
+
+  def final_panel_issue(series_id, panel, experiments, checkpoints \\ %{}) do
+    cond do
+      not is_integer(panel["eval_runs"]) or panel["eval_runs"] < 1 or panel["eval_runs"] > 256 ->
+        {"final-eval-runs", "Enter between 1 and 256 runs for the final panel."}
+
+      not is_integer(panel["start_seed"]) or panel["start_seed"] < 0 or
+          not safe_range?(panel["start_seed"], panel["start_seed"] + panel["eval_runs"] - 1) ->
+        {"final-start-seed",
+         "Enter a valid non-negative start seed so every final seed is in range."}
+
+      not is_integer(panel["simulations"]) or panel["simulations"] < 1 or
+          panel["simulations"] > 64 ->
+        {"final-simulations", "Enter between 1 and 64 MCTS simulations."}
+
+      not is_integer(panel["ascension"]) or panel["ascension"] < 0 or panel["ascension"] > 13 ->
+        {"final-ascension", "Enter an Ascension level between 0 and 13."}
+
+      panel["character"] != "all" and panel["character"] not in Protocol.campaign_characters() ->
+        {"final-character", "Choose a valid character setting for the final panel."}
+
+      true ->
+        coverage = final_panel_coverage(series_id, panel, experiments, checkpoints)
+
+        if coverage.status == "overlap" do
+          overlap = hd(coverage.overlaps)
+
+          label =
+            case overlap["source"] do
+              "development" -> "development panel"
+              "self" -> "series training range"
+              "baseline_ancestor" -> "baseline checkpoint ancestor"
+              "candidate_ancestor" -> "candidate checkpoint ancestor"
+              _ -> "series ancestor"
+            end
+
+          message =
+            case overlap["source"] do
+              "development" ->
+                "Final panel seeds must be disjoint from the development panel (#{overlap["start"]}–#{overlap["end"]})."
+
+              "self" ->
+                "Final panel seeds must be outside the series training range (#{overlap["start"]}–#{overlap["end"]})."
+
+              _ ->
+                "Final panel seeds overlap #{label} training seeds (#{overlap["start"]}–#{overlap["end"]} from #{overlap["seriesId"]})."
+            end
+
+          {"final-start-seed", message}
+        else
+          nil
+        end
+    end
+  end
+
+  def suggested_final_start_seed(series_id, eval_runs, experiments) do
+    candidate = 2_000_000
+
+    coverage =
+      final_panel_coverage(
+        series_id,
+        %{"start_seed" => candidate, "eval_runs" => eval_runs},
+        experiments
+      )
+
+    if coverage.status != "overlap",
+      do: candidate,
+      else:
+        max(
+          candidate,
+          Enum.max([
+            (coverage.devRange && coverage.devRange["end"]) || -1
+            | Enum.map(coverage.trainRanges ++ coverage.series.ranges, & &1["end"])
+          ])
+        ) + 1
+  end
+
+  def compatible_final_checkpoints(series_manifest, experiments, learned \\ []) do
+    if is_nil(series_manifest) do
+      []
+    else
+      width = series_manifest["width"]
+      layers = series_manifest["layers"]
+      heads = series_manifest["heads"]
+      current = series_manifest["series_id"]
+
+      initials =
+        for run <- experiments,
+            m = run["manifest"] || %{},
+            m["phase"] == "train" and m["round"] == 1 and m["launch_mode"] == "fresh" and
+              m["width"] == width and m["layers"] == layers and m["heads"] == heads do
+          %{
+            "digest" => m["model_revision"],
+            "series" => m["series_id"],
+            "round" => 0,
+            "step" => 0,
+            "strategicStep" => 0,
+            "width" => width,
+            "layers" => layers,
+            "heads" => heads,
+            "source" => "initial"
+          }
+        end
+
+      (initials ++ learned)
+      |> Enum.uniq_by(& &1["digest"])
+      |> Enum.filter(&(&1["width"] == width and &1["layers"] == layers and &1["heads"] == heads))
+      |> Enum.sort_by(fn item ->
+        {if(item["series"] == current, do: 0, else: 1), item["series"] || "", item["round"] || 0}
+      end)
+    end
+  end
+
+  def prepare_final_eval_manifests(series_manifest, panel, baseline, candidate, engine_version) do
+    shared = %{
+      "series_id" => series_manifest["series_id"],
+      "round" => 1,
+      "rounds" => 1,
+      "phase" => "eval",
+      "eval_panel" => "final",
+      "workload" => "campaign_self_play",
+      "chunk_size" => 1,
+      "chunk_count" => panel["eval_runs"],
+      "start_seed" => panel["start_seed"],
+      "eval_start_seed" => panel["start_seed"],
+      "eval_runs" => panel["eval_runs"],
+      "simulations" => panel["simulations"],
+      "character" => panel["character"],
+      "ascension" => panel["ascension"],
+      "learning_rate" => series_manifest["learning_rate"],
+      "strategic_replay_rounds" => series_manifest["strategic_replay_rounds"] || 1,
+      "tactical_replay_rounds" => series_manifest["tactical_replay_rounds"] || 3,
+      "engine_version" => engine_version
+    }
+
+    shared = maybe_put(shared, "label", series_manifest["label"])
+
+    Map.new([{"baseline", baseline}, {"candidate", candidate}], fn {role, cp} ->
+      {role,
+       shared
+       |> Map.merge(Map.take(cp, ["width", "layers", "heads"]))
+       |> Map.merge(%{
+         "id" => Protocol.final_eval_id(series_manifest["series_id"], role),
+         "eval_role" => role,
+         "model_revision" => cp["model_revision"]
+       })}
+    end)
+  end
+
+  def final_manifest_matches?(existing, expected) do
+    Enum.all?(
+      ~w(series_id phase eval_panel eval_role model_revision start_seed eval_start_seed eval_runs chunk_count simulations character ascension width layers heads engine_version),
+      &(existing[&1] === expected[&1])
+    )
+  end
+
+  def final_panel_conflict(record, baseline_entry, candidate_entry) do
+    comparison = record["comparison"]
+    panel = record["panel"]
+
+    if not is_map(comparison) or not is_map(panel) do
+      nil
+    else
+      bad =
+        for {role, entry} <- [{"baseline", baseline_entry}, {"candidate", candidate_entry}],
+            entry do
+          m = entry["manifest"] || entry
+          expected = comparison[role] || %{}
+
+          unless m["series_id"] == record["series_id"] and m["phase"] == "eval" and
+                   m["eval_panel"] == "final" and m["eval_role"] == role and
+                   m["model_revision"] == expected["model_revision"] and
+                   m["start_seed"] == panel["start_seed"] and
+                   m["eval_start_seed"] == panel["start_seed"] and
+                   m["eval_runs"] == panel["eval_runs"] and m["chunk_count"] == panel["eval_runs"] and
+                   m["simulations"] == panel["simulations"] and
+                   m["character"] == panel["character"] and m["ascension"] == panel["ascension"] and
+                   m["width"] == expected["width"] and m["layers"] == expected["layers"] and
+                   m["heads"] == expected["heads"],
+                 do: role
+        end
+
+      if bad == [],
+        do: nil,
+        else:
+          "Final #{Enum.join(bad, " and ")} manifest conflicts with the frozen final comparison."
+    end
+  end
+
+  def plan_final_reconciliation(record, series_manifest, existing_by_role, engine_version) do
+    comparison = record["comparison"]
+
+    if not is_map(comparison) or not is_map(series_manifest) do
+      %{status: "idle", conflicts: [], toPublish: [], error: nil}
+    else
+      expected =
+        prepare_final_eval_manifests(
+          series_manifest,
+          record["panel"],
+          comparison["baseline"],
+          comparison["candidate"],
+          engine_version
+        )
+
+      conflicts =
+        for role <- ["baseline", "candidate"],
+            existing = existing_by_role[role],
+            existing,
+            not final_manifest_matches?(existing["manifest"] || existing, expected[role]),
+            do: %{
+              role: role,
+              manifestId: expected[role]["id"],
+              existing: existing,
+              expected: expected[role]
+            }
+
+      if conflicts != [],
+        do: %{
+          status: "conflict",
+          conflicts: conflicts,
+          toPublish: [],
+          error:
+            "Final #{Enum.map_join(conflicts, " and ", & &1.role)} manifest conflicts with the frozen final comparison."
+        },
+        else:
+          (
+            to_publish =
+              for role <- ["baseline", "candidate"],
+                  is_nil(existing_by_role[role]),
+                  do: %{role: role, manifest: expected[role]}
+
+            %{
+              status: if(to_publish == [], do: "synced", else: "publish"),
+              conflicts: [],
+              toPublish: to_publish,
+              error: nil
+            }
+          )
+    end
+  end
+
+  defp series_seed_info(series_id, experiments) do
+    entries =
+      experiments
+      |> Enum.filter(
+        &((&1["manifest"] || %{})["series_id"] == series_id and
+            (&1["manifest"] || %{})["phase"] == "train")
+      )
+      |> Enum.sort_by(&get_in(&1, ["manifest", "round"]))
+
+    latest = List.last(entries)
+
+    source =
+      case entries do
+        [%{"manifest" => m} | _] -> m
+        _ -> nil
+      end
+
+    if is_nil(latest) do
+      {[], nil,
+       %{
+         ranges: [],
+         complete: false,
+         missing: [%{"kind" => "missing_series", "seriesId" => series_id}]
+       }, nil}
+    else
+      m = latest["manifest"]
+      start = m["start_seed"] - m["chunk_count"] * (m["round"] - 1)
+      ending = start + m["chunk_count"] * m["rounds"] - 1
+      full = if safe_range?(start, ending), do: [%{"start" => start, "end" => ending}], else: []
+
+      own =
+        Enum.flat_map(entries, fn e ->
+          case training_range(e["manifest"]) do
+            nil -> []
+            range -> [range]
+          end
+        end)
+
+      train = merge_ranges(full ++ own)
+      dev_start = m["eval_start_seed"] || (source && source["eval_start_seed"])
+      dev_runs = m["eval_runs"] || (source && source["eval_runs"]) || 0
+
+      dev =
+        if dev_runs > 0 and safe_range?(dev_start, dev_start + dev_runs - 1),
+          do: %{"start" => dev_start, "end" => dev_start + dev_runs - 1},
+          else: nil
+
+      ancestry =
+        if source["launch_mode"] == "fresh",
+          do: %{ranges: [], complete: true, missing: []},
+          else: collect_ancestor_training_ranges(source["parent_model_revision"], experiments)
+
+      {train, dev, ancestry, source}
+    end
+  end
+
   def prepare_extension(series_id, extra_rounds, reserved_panel, experiments, opts \\ %{}) do
     entries =
       Enum.filter(
