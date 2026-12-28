@@ -1,13 +1,15 @@
-# Printed check audit & audit log
+# Printed component audit & rules rulings
 
-This document tracks verification of Elixir simulator definitions against official
-printed *Slay the Spire: The Board Game* sources (physical cards/components,
-official rulebook v2.30 + errata, or Contention Games' official *Slay the Spire:
-TBG Companion* app).
+This document tracks verification of the Rust simulator's catalog definitions
+([`sim/data/board_game_catalog.json`](../sim/data/board_game_catalog.json) and
+`spire_core`) against official printed *Slay the Spire: The Board Game* sources
+(physical cards/components, official
+[rulebook v2.30](https://cdn.svc.asmodee.net/production-asmodeeca/uploads/2025/12/Slay_the_Spire_-_Rulebook_v2.30_Reprint_Web.pdf)
++ errata, and Contention Games' official *Slay the Spire: TBG Companion* /
+compendium card images), along with durable rulebook rulings, component
+assumptions, and open rulings.
 
-Detailed behavioral test coverage, rule corrections, and open rulings live in
-[docs/catalog.md](catalog.md). Do not duplicate audit status in Elixir `@moduledoc`
-strings; update this file instead.
+Do not duplicate audit status in Rust module comments; update this file instead.
 
 ## Status legend
 
@@ -34,6 +36,119 @@ strings; update this file instead.
 | Neow blessings | 20 blessings | 20 | 0 | 0 | 0 | 0 |
 | Player-card & item runtime effects (`Powers` registry) | 66 effects | 66 | 0 | 0 | 0 | 0 |
 | Enemy abilities & combat markers (`Powers` registry) | 31 abilities | 31 | 0 | 0 | 0 | 0 |
+
+## Map & physical component setup
+
+- **Acts I–III map boards:** All four printed faces (two Act I layouts on one
+  double-sided board; Acts II and III on the second board) were verified against
+  [retail board photographs](https://www.meeplemountain.com/reviews/slay-the-spire-the-board-game/)
+  and are bundled in `sim/data/board_game_catalog.json`. Each face has 8 dark
+  and 7 light slots, starts at a row-0 Encounter, and ends with four Campfires
+  into the Boss (rows 12 / 9 / 8).
+- **Map token inventory:** 8 dark tokens (3 Encounters, 3 Elites, 2 Events) and
+  7 light tokens (1 Encounter, 1 Event, 3 Campfires, 2 Merchants), corroborated
+  by a [retail component count](https://boardgamegeek.com/image/8229378/slay-the-spire-the-board-game)
+  and replacement sets ([face and back counts](https://3dgo.app/models/makerworld/1918423),
+  [replacement face counts](https://www.customeeple.com/product/slay-the-spire-compatible-tokens-107tk/)).
+  Every map token's placement and face are visible from Act setup.
+- **Burning Elite (Act IV unlocked, v2.30 p. 22):** Uniformly replaces one dealt
+  dark Encounter token until the Emerald Key is earned, and supplies two Burns
+  from the shared Status supply before the opening hand.
+- **Physical supplies:** 10 Dazes; 36 Status cards (face assigned on gain;
+  `BGVoidCard` shares this supply for Awakened One Phase 2's `Void` passive on
+  Slimed); 6 Lightning / 6 Frost / 3 Dark Orb cubes (early box counts); 29-copy
+  potion deck (capacity 3, or 2 at Ascension 4+); 58 shared relics + 20 Boss
+  relics (including Ectoplasm per v2.30 p. 4).
+
+## Rulebook v2.30 & gameplay rulings
+
+### Combat, resources & items (v2.30 pp. 8, 12–20, 24)
+
+- **Resource caps:** Block 20, Energy 6, Strength 8 (player and enemy, p. 24),
+  Weak/Vulnerable 3, Miracles 5, Gold 70.
+- **Zero-hit Attacks:** Declared Attacks with zero hits still consume applicable
+  Weak and Vulnerable tokens under the literal timing on p. 24.
+- **Miracles:** `:use_miracle` remains legal at 6 Energy (the token is spent and
+  Energy remains at 6).
+- **Turn & timing order:** Opening-draw reactions and reshuffles resolve before
+  the die is rolled. Wrath queues 1 blockable damage in the selectable end-turn
+  ability window. Temporary Retain leaves Ethereal active. Dark Embrace's
+  end-turn draw protection follows the p. 18 FAQ.
+- **Orbs (pp. 12–13, 16, 18–19):** Defect starts with 3 empty slots (+1
+  Lightning from Cracked Core in the first start-of-turn ability window);
+  Prismatic Shard equips 2 empty slots if the owner has none. A full Orb board
+  evokes a chosen Orb before checking the cube supply to place the new Orb
+  (`sim/crates/spire_core/src/subsystems.rs`). Dark Evoke deals `3 + powers in
+  play`, with Consume/Amplify adding to the base independently of the per-Power
+  term (p. 18 FAQ).
+- **Potions & cards:** Potions are not cards, so Cunning Potion remains legal
+  under Conclusion's card-play lock. Below-cap Entropic Brew offers can be
+  skipped (p. 8). Unplayable Statuses and Curses have no Energy cost (excluded
+  from zero-cost checks on All for One, Scrape, Claw, and Steam Barrier; Recycle
+  yields 0 Energy).
+- **Relics & physical decks:** Returned, skipped, or discarded potions and
+  relics go to the bottom of their physical supply deck (p. 8), including Old
+  Coin redraws at Merchant/Courier. Mark of Pain sets max HP to 6 (equivalent to
+  an HP cap in solo since no board-game card, relic, or event raises max HP).
+  All Act II–III Elites print the Upgraded Card Reward icon, so Molten/Toxic Egg
+  spend no charge on them (p. 8).
+- **User-clarified interactions:** Partial/empty physical Status or Daze supply
+  gains take available copies and continue without blocking play or other
+  effects; Corpse Explosion uses one combat-wide physical attachment shared
+  across copies and stays attached through Omniscience cleanup; Doppelganger
+  copies use the copying player's current cost; Feed qualifies summoned enemies.
+
+### Run, Keys & Events (v2.30 pp. 4, 8–10, 13, 19–22)
+
+- **Boss visibility:** The active Act Boss is inspectable once assigned
+  ([designer ruling](https://boardgamegeek.com/thread/3442775/boss-hidden)); the
+  remaining Boss deck, future Acts, and the second A13 Boss remain private.
+- **Keys & Act IV:** Sapphire Key replaces an Elite or Treasure relic reward
+  (p. 22). The standard Heart map goes directly from the Act IV Merchant to the
+  Corrupt Heart (user-confirmed), with Shield & Spear inserted at Ascension 11
+  (p. 20).
+- **Events:** The first Exordium Event room triggers the automatic redraw on
+  Act I Hallway Encounter, Merchant Encounter, and Dead Adventurer, even on a
+  later floor. Dead Adventurer's follow-on Elite fight shares the same room, so
+  die-control relics spent during Search stay spent (p. 19). Events with rewards
+  and penalties (e.g., Mind Bloom `[Awake]`, Augmenter, Ominous Forge, Upgrade
+  Shrine, Transmogrifier, Cursed Tome, Neow Option 3) resolve rewards/upgrades/
+  transforms before HP loss or Curse (so a newly gained Omamori blocks the Curse
+  and upgrades resolve even on lethal HP loss).
+
+## Open rulings
+
+Unresolved ambiguities in official written rules or component counts where the
+simulator currently follows a deterministic convention:
+
+| Issue | Current simulator convention | Needed clarification |
+| --- | --- | --- |
+| Exhausting virtual card copies | Transient copies disappear without ordinary Exhaust cleanup (no Feel No Pain trigger). | Whether a virtual Exhaust copy produces an Exhaust event. |
+| Competing Double/Triple multipliers | One grant applies per original; larger multiplier takes precedence (`Triple` before `Double`). | Precedence when the one-multiplier rule permits more than one candidate. |
+| Corpse Explosion attached to a Boss | Marked-Boss defeat uses its nominal stored row. | Whether a marked Boss's death damages all rows or one selected row. |
+| Copied Shiv damage modifiers | Recorded history base includes the original token-specific Accuracy/per-use bonus, then applies copying-player ordinary modifiers. | Whether to keep that boosted base or start from 1 damage with copying-player token modifiers. |
+| Copied Shiv card identity | Copied surrogate follows the transient card-copy lifecycle and increments card counters. | Whether the copied token remains a non-card Attack for card-play counters. |
+| Multiple active Buffers | Oldest active Buffer copy absorbs HP loss first. | Selection/priority when multiple Buffer copies can prevent the same HP loss. |
+| Heatsinks self-trigger | Under v2.30 p. 12 a Power enters play after resolving, so Heatsinks does not self-trigger; activation uses pre-play Power snapshot. | Explicit written confirmation of self-trigger timing. |
+| Dolly's Mirror copier chains | Targets any owned die ability in solo play. | Whether a die-ability copier can itself be copied. |
+| Snecko Confusion vs. free-play grants | Explicit free-play grants take precedence over Confused cost. | Official interaction between Confused first-card cost and free-play grants. |
+| Writhing Mass Reactive on multi-hit Attacks | Queues a die reroll per unblocked Attack hit. | Whether multi-hit Attacks trigger Reactive once per hit or once per Attack. |
+| Bullet Time returned copies | Cards leaving and returning to hand lose the free-play grant. | Whether a returned copy retains Bullet Time's free-play grant that turn. |
+| Clumsy / Decay end-turn Exhaust ordering | Fixed end-turn cleanup order without nested choice over Feel No Pain/Decay. | Exact ordering between end-turn Ethereal Exhaust reactions and Decay damage. |
+| Madness / Swivel / autoplay & fallback conventions | Overlapping free-play grants and unused Mayhem/Combust/Battle Hymn end-turn auto-fallbacks follow legacy deterministic conventions; stacked Tools of the Trade resolves sequential draw-1/discard-1 pairs. | Official timing for overlapping free-play grants, optional end-turn skips, and stacked Tools of the Trade. |
+| Byrd Flight & Nemesis Intangible vs. Block | Flight caps each hit before enemy Block; Nemesis Intangible prevents HP loss for its marked intent. | Written confirmation of interaction with enemy Block if distinct from the general damage sequence. |
+| Vault discard ordering | Discarded non-Retain hand uses deterministic Energy-sorted order. | Order of simultaneous Vault discards when top-of-discard cards (Scrape, Claw, Steam Barrier) care. |
+| Component counts (map backs & 55-cube Orb split) | 8 dark / 7 light map token face-by-back split; 6 Lightning / 6 Frost / 3 Dark Orb cubes. | Direct publisher confirmation of map face-by-back counts and later 55-cube Orb color totals. |
+
+## Solo-mode & simulator scope
+
+The simulator covers standard solo runs across all four characters and Ascension
+`0..13`. Quick Start, Daily Climb, and Custom Runs are outside scope.
+Multiplayer-only text—row swaps (`Dash`, `Leap`, `Swift Strike`), teammate
+targeting (`to any player` / `all players` / `Fungi Beast` Spore Cloud /
+`Foreign Influence` other-player copy), multiplayer-only event options
+(`A Note for Yourself`, `Face Trader`), and run trading—is solo-scoped (card-
+and event-level solo notes are recorded in the tables below).
 
 ## Audit log
 
@@ -812,7 +927,7 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 | `BGBattleHymnPower` | verified | compendium card images | Parent: `BGBattleHymn` |
 | `BGBerserk` | verified | compendium card images | Parent: `BGBerserk` |
 | `BGCombust` | verified | compendium card images | Parent: `BGCombust` |
-| `BGConclusionPower` | verified | compendium card images | Parents: `BGConclude`, `BGMeditate` (open ruling on Cunning Potion interaction in `docs/catalog.md`) |
+| `BGConclusionPower` | verified | compendium card images | Parents: `BGConclude`, `BGMeditate` (Cunning Potion remains legal; see Rulebook v2.30 & gameplay rulings) |
 | `BGConjureBladePower` | verified | compendium card images | Parent: `BGConjureBlade` |
 | `BGCorruptionPower` | verified | compendium card images | Parent: `BGCorruption` |
 | `BGDark Embrace` | verified | rulebook v2.30 p.18 FAQ + compendium card images | Parent: `BGDark Embrace` |
@@ -856,7 +971,7 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 | `BoardGame:BGAThousandCutsPower` | verified | compendium card images | Parent: `BGAThousandCuts` |
 | `BoardGame:BGAfterImagePower` | verified | compendium card images | Parent: `BGAfterImage` |
 | `BoardGame:BGBurstPower` | verified | compendium card images | Parents: `BGBurst`, `Skill Potion` |
-| `BoardGame:BGCorpseExplosionPower` | verified | compendium card images | Parent: `BGCorpseExplosion` (open ruling on marked-Boss row scope in `docs/catalog.md`) |
+| `BoardGame:BGCorpseExplosionPower` | verified | compendium card images | Parent: `BGCorpseExplosion` (see Open rulings) |
 | `BoardGame:BGEchoFormPower` | verified | compendium card images | Parent: `BGEchoForm` |
 | `BoardGame:BGEnvenomPower` | verified | compendium card images | Parent: `BGEnvenom` |
 | `ClawDamage` | verified | compendium card images | Parents: `BGClaw`, `BGClaw2` (`BGClaw+` fixed `fb257007`) |
@@ -864,8 +979,8 @@ effects and enemy passive abilities/combat markers. Board-game "Powers in play"
 | `Evolve` | verified | compendium card images | Parent: `BGEvolve` |
 | `Feel No Pain` | verified | compendium card images | Parent: `BGFeel No Pain` |
 | `Fire Breathing` | verified | compendium card images | Parent: `BGFire Breathing` |
-| `Heatsink` | verified | compendium card images | Parent: `BGHeatsinks` (base; open ruling on self-trigger in `docs/catalog.md`) |
-| `Heatsink+` | verified | compendium card images | Parent: `BGHeatsinks` (upgrade; open ruling on self-trigger in `docs/catalog.md`) |
+| `Heatsink` | verified | compendium card images | Parent: `BGHeatsinks` (base; see Open rulings) |
+| `Heatsink+` | verified | compendium card images | Parent: `BGHeatsinks` (upgrade; see Open rulings) |
 | `MachineLearning` | verified | compendium card images | Parent: `BGMachineLearning` |
 | `MentalFortressPower` | verified | compendium card images | Parent: `BGMentalFortress` |
 | `Metallicize` | verified | compendium card images | Parent: `BGMetallicize` |
