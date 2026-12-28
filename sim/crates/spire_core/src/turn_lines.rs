@@ -1354,11 +1354,7 @@ mod tests {
             amount,
             source: Some(Target::Id(enemy_id.clone())),
         }));
-        combat
-            .enemy_rules
-            .make_mut()
-            .insert(enemy_id.clone(), pattern);
-        crate::enemies::EnemyIntentOps::sync(&mut combat).unwrap();
+        combat.enemy_rules.make_mut().insert(enemy_id, pattern);
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
         let result =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
