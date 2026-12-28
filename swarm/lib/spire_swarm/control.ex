@@ -53,7 +53,8 @@ defmodule SpireSwarm.Control do
      %{
        "engine_version" => EngineVersion.version(),
        "otp_release" => List.to_string(:erlang.system_info(:otp_release)),
-       "manifest_count" => Replica.manifest_count(state.replica)
+       "manifest_count" => Replica.manifest_count(state.replica),
+       "protocol" => Protocol.constants()
      }, state}
   end
 
@@ -111,6 +112,57 @@ defmodule SpireSwarm.Control do
 
   def handle_call(["available", manifest_id, chunk_index, now_ms], _from, state) do
     {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
+  end
+
+  def handle_call(["wire_message", type, body], _from, state) do
+    reply =
+      case Protocol.wire_message(type, body) do
+        {:ok, message} -> %{"ok" => true, "message" => message}
+        {:error, reason} -> %{"ok" => false, "error" => Atom.to_string(reason)}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["prepare_admin", type, body, room], _from, state) do
+    handle_call(["prepare_admin", type, body, room, nil], self(), state)
+  end
+
+  def handle_call(["prepare_admin", type, body, room, now_ms], _from, state) do
+    reply =
+      case Protocol.prepare_admin(type, body, room, now_ms) do
+        {:ok, %{message: message, payload: payload}} ->
+          %{"ok" => true, "message" => message, "payload" => payload}
+
+        {:error, reason} ->
+          %{"ok" => false, "error" => Atom.to_string(reason)}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["verify_admin", message, room, public_hex], _from, state) do
+    reply =
+      with {:ok, authority} <- Protocol.pin_authority(room, public_hex),
+           :ok <- Protocol.verify_admin(message, authority) do
+        %{"ok" => true}
+      else
+        {:error, reason} -> %{"ok" => false, "error" => Atom.to_string(reason)}
+      end
+
+    {:reply, reply, state}
+  end
+
+  def handle_call(["format_id", "round", series_id, round], _from, state) do
+    {:reply, Protocol.round_id(series_id, round), state}
+  end
+
+  def handle_call(["format_id", "eval", series_id, round], _from, state) do
+    {:reply, Protocol.eval_id(series_id, round), state}
+  end
+
+  def handle_call(["format_id", "final_eval", series_id, role], _from, state) do
+    {:reply, Protocol.final_eval_id(series_id, role), state}
   end
 
   def handle_call(["validate", message], _from, state) do

@@ -49,8 +49,10 @@ defmodule SpireSwarm.ControlTest do
     assert GenServer.call(:spire_swarm_control, :ping) == :pong
     assert GenServer.call(:spire_swarm_control, :engine_version) == EngineVersion.version()
 
-    assert %{"engine_version" => _, "otp_release" => _} =
+    assert %{"engine_version" => _, "otp_release" => _, "protocol" => protocol} =
              GenServer.call(:spire_swarm_control, :status)
+
+    assert protocol == Protocol.constants()
   end
 
   test "control process bridges replica configuration, message apply, and inventory/delta" do
@@ -107,6 +109,28 @@ defmodule SpireSwarm.ControlTest do
 
     GenServer.stop(ctrl)
     GenServer.stop(replica)
+  end
+
+  test "control bridges protocol preparation, verification, and ID formatting" do
+    {:ok, ctrl} = Control.start_link(name: nil)
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    public_hex = Base.encode16(pub, case: :lower)
+    body = %{"manifest_id" => "series:1", "status" => "paused", "revision" => 1}
+
+    assert %{"ok" => true, "message" => message, "payload" => payload} =
+             GenServer.call(ctrl, ["prepare_admin", "lifecycle", body, "main", 123])
+
+    assert payload == Protocol.canonical_payload(message)
+
+    {:ok, signed} = Protocol.sign_admin("lifecycle", body, "main", priv, 123)
+    assert %{"ok" => true} = GenServer.call(ctrl, ["verify_admin", signed, "main", public_hex])
+    assert GenServer.call(ctrl, ["format_id", "round", "series", 2]) == "series:2"
+    assert GenServer.call(ctrl, ["format_id", "eval", "series", 2]) == "series:2:eval"
+
+    assert GenServer.call(ctrl, ["format_id", "final_eval", "series", "candidate"]) ==
+             "series:final:candidate"
+
+    GenServer.stop(ctrl)
   end
 
   test "control process emits events through configured Transport" do
