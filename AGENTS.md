@@ -5,6 +5,7 @@ Deterministic Rust simulator (`sim/`) and browser-native P2P RL swarm (`swarm/`)
 - [PROJECT_SPEC.md](PROJECT_SPEC.md) — durable goals, representation principles, and intended architecture
 - [README.md](README.md) & [swarm/README.md](swarm/README.md) — setup, operations, and verification commands
 - [sim/AGENTS.md](sim/AGENTS.md) — Rust simulator, mechanics wire contract, and WASM facade
+- [swarm/AGENTS.md](swarm/AGENTS.md) — OTP-vs-JS ownership, `engine_version` boundary, and swarm architecture
 
 Treat code simplicity and low code volume as primary goals. Prefer the smallest,
 most direct design that satisfies the requirement: reuse existing modules,
@@ -18,30 +19,6 @@ paths, duplicated logic, stale workarounds, and complex branching is expensive
 and error-prone. During implementation and review, actively challenge
 unnecessary code and duplication, and recommend or apply refactors that leave
 the codebase smaller and clearer.
-
-Respect runtime ownership across `sim/` and `swarm/`:
-
-- **Elixir/OTP/Popcorn (`swarm/lib/spire_swarm/`) is the default and authoritative
-  home for coordination, orchestration, and domain state in `swarm/`.** Put
-  protocol rules, replicated experiment state, peer/mesh lifecycles, work
-  scheduling and leases, learner/job lifecycles, retries, backoff, timers,
-  retention, and control state machines in OTP processes (`GenServer`,
-  `Supervisor`/`DynamicSupervisor`, `Process.send_after`) behind mockable I/O
-  behaviours (like `SpireSwarm.Transport`, `Peer.Driver`, and
-  `Scheduler.SlotDriver`) so behavior is verified natively in `mix test`.
-- **Keep JavaScript (`swarm/ui/`, `swarm/web/`, `swarm/signaling/`) thin and
-  restricted to what the browser or host platform genuinely requires:** Svelte
-  UI rendering and projecting OTP-emitted state/events, direct browser/host I/O
-  adapters (WebRTC, WebSocket, IndexedDB, WebCrypto signing, Service Worker,
-  Worker plumbing, `Uint8Array` blob reassembly/hashing), numerical ML/WebGPU
-  execution and Rust WASM invocation, and platform-constrained edges like the
-  Cloudflare Worker signaling relay.
-- **Do not duplicate or shadow OTP state or logic in JS.** Before adding a
-  stateful map, timer, retry loop, queue, or validation rule in JS, stop and
-  put it in Elixir/OTP instead, letting JS execute side effects and render
-  projected state. When touching existing duplicated JS logic (e.g., mirrored
-  replica state in `session.js` or validation in `protocol.mjs`), prefer moving
-  ownership into OTP and deleting the JS copy rather than expanding it.
 
 Make implementation decisions evident in code and tests. Skip standalone
 technical decision records. Keep `PROJECT_SPEC.md` focused on project goals
