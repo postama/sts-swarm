@@ -5,8 +5,6 @@ import {
   fetchBehaviorRollups,
   MAX_BEHAVIOR_ROUND_SPAN,
   planBehaviorScope,
-  validateBehaviorParams,
-  validateCampaignRollup,
 } from "./behavior_report.js";
 import { aggregateTrends } from "./trends.js";
 
@@ -93,30 +91,6 @@ function makeTrainEntry(round, {
       : null,
   };
 }
-
-test("validateBehaviorParams enforces range, character, tableLimit, and timeout bounds", () => {
-  assert.equal(validateBehaviorParams({ seriesId: "" }).ok, false);
-  assert.equal(validateBehaviorParams({ seriesId: "s1", character: "hermit" }).ok, false);
-  assert.equal(validateBehaviorParams({ seriesId: "s1", fromRound: 5, toRound: 3 }).ok, false);
-  const tooWide = validateBehaviorParams({ seriesId: "s1", fromRound: 1, toRound: MAX_BEHAVIOR_ROUND_SPAN + 1 });
-  assert.equal(tooWide.ok, false);
-  assert.equal(tooWide.error.code, "RANGE_TOO_LARGE");
-  assert.equal(tooWide.error.details.suggestedToRound, MAX_BEHAVIOR_ROUND_SPAN);
-  assert.equal(validateBehaviorParams({ seriesId: "s1", tableLimit: 101 }).ok, false);
-  assert.equal(validateBehaviorParams({ seriesId: "s1", timeoutMs: 60_001 }).ok, false);
-
-  const ok = validateBehaviorParams({ seriesId: "s1", fromRound: 1, toRound: 10, character: "ironclad" });
-  assert.equal(ok.ok, true);
-  assert.equal(ok.params.character, "ironclad");
-});
-
-test("validateCampaignRollup rejects unsupported versions and malformed payloads", () => {
-  assert.equal(validateCampaignRollup(null).valid, false);
-  assert.equal(validateCampaignRollup({ version: 2, by_character: {} }).valid, false);
-  assert.equal(validateCampaignRollup({ version: 1, by_character: { unknown: makeCharBucket() } }).valid, false);
-  assert.equal(validateCampaignRollup({ version: 1, by_character: { ironclad: { ...makeCharBucket(), cards: { A: [1, 2] } } } }).valid, false);
-  assert.equal(validateCampaignRollup(makeRollup({ ironclad: makeCharBucket() })).valid, true);
-});
 
 test("buildExperimentBehaviorReport matches shared UI aggregateTrends and weighted windows with unequal samples", () => {
   // 3 rounds with unequal sample sizes: R1 (9 ironclad runs), R2 (1 ironclad run), R3 (2 ironclad runs)

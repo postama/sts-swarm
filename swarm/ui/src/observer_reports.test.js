@@ -6,7 +6,6 @@ import {
   buildExperimentsListReport,
   buildRoundsCompareInputsReport,
   buildRoundsCompareReport,
-  MAX_COMPARE_INPUTS_LIMIT,
 } from "./observer_reports.js";
 import { MAX_IPC_RESPONSE_BYTES } from "../../cli/config.mjs";
 
@@ -413,7 +412,7 @@ test("buildRoundsCompareInputsReport paginates bounded inputs, binds observation
     baselineRound: 1,
     comparisonRound: 2,
     offset: 0,
-    limit: MAX_COMPARE_INPUTS_LIMIT,
+    limit: 100,
   });
   assert.equal(page1.ok, true);
   assert.equal(page1.report.pagination.totalChunks, 125);
@@ -428,7 +427,7 @@ test("buildRoundsCompareInputsReport paginates bounded inputs, binds observation
     baselineRound: 1,
     comparisonRound: 2,
     offset: page1.report.pagination.nextOffset,
-    limit: MAX_COMPARE_INPUTS_LIMIT,
+    limit: 100,
   });
   assert.equal(page2.ok, true);
   assert.equal(page2.report.pagination.returned, 25);

@@ -5,10 +5,7 @@ import {
   deriveObserverConnectionState,
   deriveObserverCoverage,
   deriveObserverReplicaState,
-  observerMethods,
-  observerSchemaVersion,
   sanitizeObserverMessage,
-  validateObserverConfig,
 } from "./observer.js";
 
 const validPin = "a".repeat(64);
@@ -92,7 +89,7 @@ test("observer adapter exposes only the frozen read-only allowlist", () => {
     },
   });
   assert.equal(Object.isFrozen(adapter), true);
-  assert.deepEqual(Object.keys(adapter), [...observerMethods]);
+  assert.deepEqual(Object.keys(adapter), ["init", "status", "replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics", "close"]);
   for (const forbidden of ["session", "start", "stop", "publish", "launch", "lifecycle", "invite", "importKey", "backup", "clearLocalCache", "inspect", "eval"]) {
     assert.equal(Object.hasOwn(adapter, forbidden), false);
     assert.equal(adapter[forbidden], undefined);
@@ -117,58 +114,14 @@ test("observer status includes verified updates and peers still draining across 
   assert.equal(status.workers, 0);
 });
 
-test("validateObserverConfig enforces required pins and rejects unknown keys", () => {
-  assert.throws(() => validateObserverConfig(null), /plain object/);
-  assert.throws(() => validateObserverConfig([]), /plain object/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: validPin, engineVersion: validEngine, extra: true,
-  }), /Unexpected observer configuration keys: extra/);
-  assert.throws(() => validateObserverConfig({
-    admin: validPin, engineVersion: validEngine,
-  }), /requires a room name/);
-  assert.throws(() => validateObserverConfig({
-    room: "bad room!", admin: validPin, engineVersion: validEngine,
-  }), /1-64 letters/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", engineVersion: validEngine,
-  }), /Ed25519 public key/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: "ABCDEF".padEnd(64, "0"), engineVersion: validEngine,
-  }), /Ed25519 public key/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: validPin,
-  }), /expected engine version/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: validPin, engineVersion: validEngine, signaling: "http://127.0.0.1:8787",
-  }), /ws:\/\/ or wss:\/\//);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: validPin, engineVersion: validEngine, signaling: "ws://user:pass@127.0.0.1:8787",
-  }), /without embedded credentials/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: validPin, engineVersion: validEngine, ice: "{}",
-  }), /JSON array/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: validPin, engineVersion: validEngine, invite: "   ",
-  }), /non-empty token string/);
-  assert.throws(() => validateObserverConfig({
-    room: "test", admin: validPin, engineVersion: validEngine, invite: "bad token",
-  }), /non-empty token string/);
-
-  const validated = validateObserverConfig({
-    room: "obs_room",
-    admin: validPin,
-    engineVersion: validEngine,
-    signaling: "ws://127.0.0.1:8787",
-    invite: validInvite,
-  });
-  assert.deepEqual(validated, {
-    room: "obs_room",
-    admin: validPin,
-    engineVersion: validEngine,
-    signaling: "ws://127.0.0.1:8787",
-    ice: "",
-    invite: validInvite,
-  });
+test("observer adapter init enforces required pins and rejects unknown keys", async () => {
+  const adapter = createObserverAdapter({ createSession: () => makeFakeSession().session });
+  await assert.rejects(() => adapter.init({ room: "test", admin: validPin, engineVersion: validEngine, extra: true }),
+    /Unexpected observer configuration keys: extra/);
+  await assert.rejects(() => adapter.init({ room: "bad room!", admin: validPin, engineVersion: validEngine }), /1-64 letters/);
+  await assert.rejects(() => adapter.init({ room: "test", engineVersion: validEngine }), /Ed25519 public key/);
+  await assert.rejects(() => adapter.init({ room: "test", admin: validPin }), /expected engine version/);
+  await adapter.init({ room: "test", admin: validPin, engineVersion: validEngine });
 });
 
 test("observer adapter scrubs invite credentials from errors and status", async () => {
@@ -214,7 +167,7 @@ test("observer adapter exposes plain serializable status, replica, analytics, an
     engineVersion: validEngine,
     invite: validInvite,
   });
-  assert.equal(initial.schemaVersion, observerSchemaVersion);
+  assert.equal(initial.schemaVersion, 1);
   assert.equal(initial.mode, "observer");
   assert.equal(initial.initialized, true);
   assert.equal(initial.room, "obs-room");

@@ -30,7 +30,7 @@ export function inProgressWork(experiments = []) {
   return work;
 }
 
-export function hasInProgressSeries(experiments) {
+function hasInProgressSeries(experiments) {
   return inProgressWork(experiments).length > 0;
 }
 

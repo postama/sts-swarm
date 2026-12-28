@@ -14,11 +14,11 @@ import {
   trainingLosses,
 } from "./metrics.js";
 
-export const DEFAULT_LIST_LIMIT = 20;
-export const MAX_LIST_LIMIT = 100;
-export const DEFAULT_SHOW_ROUND_LIMIT = 20;
-export const MAX_SHOW_ROUND_LIMIT = 50;
-export const DEFAULT_COMPARE_INPUTS_LIMIT = 100;
+const DEFAULT_LIST_LIMIT = 20;
+const MAX_LIST_LIMIT = 100;
+const DEFAULT_SHOW_ROUND_LIMIT = 20;
+const MAX_SHOW_ROUND_LIMIT = 50;
+const DEFAULT_COMPARE_INPUTS_LIMIT = 100;
 export const MAX_COMPARE_INPUTS_LIMIT = 100;
 const MAX_MISSING_ROUNDS_LIST = 100;
 

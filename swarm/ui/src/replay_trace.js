@@ -7,7 +7,7 @@ export const roomNames = {
 };
 export const outcomes = { won: "Victory", lost: "Defeat", capped: "Run capped" };
 
-export function readableKey(key) {
+function readableKey(key) {
   const words = formatCatalogKey(key).replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

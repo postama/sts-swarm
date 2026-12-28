@@ -18,24 +18,24 @@ import {
 export const VALID_REPLAY_PHASES = Object.freeze(["eval", "train"]);
 export const VALID_REPLAY_CHARACTERS = Object.freeze(["all", ...campaignCharacters]);
 
-export const DEFAULT_REPLAY_WINDOW_SIZE = 25;
+const DEFAULT_REPLAY_WINDOW_SIZE = 25;
 export const MAX_REPLAY_WINDOW_SIZE = 100;
 export const DEFAULT_REPLAY_TIMEOUT_MS = 15_000;
 export const MAX_REPLAY_TIMEOUT_MS = 60_000;
-export const MAX_REPLAY_WINDOW_BYTES = 180_000;
+const MAX_REPLAY_WINDOW_BYTES = 180_000;
 
-export const DEFAULT_ANALYZE_LIMIT = 10;
+const DEFAULT_ANALYZE_LIMIT = 10;
 export const MAX_ANALYZE_LIMIT = 50;
-export const DEFAULT_ANALYZE_EXAMPLE_LIMIT = 5;
+const DEFAULT_ANALYZE_EXAMPLE_LIMIT = 5;
 export const MAX_ANALYZE_EXAMPLE_LIMIT = 25;
-export const DEFAULT_ANALYZE_FINDING_LIMIT = 20;
+const DEFAULT_ANALYZE_FINDING_LIMIT = 20;
 export const MAX_ANALYZE_FINDING_LIMIT = 50;
-export const DEFAULT_ANALYZE_OPPORTUNITY_LIMIT = 25;
+const DEFAULT_ANALYZE_OPPORTUNITY_LIMIT = 25;
 export const MAX_ANALYZE_OPPORTUNITY_LIMIT = 100;
 export const DEFAULT_ANALYZE_TIMEOUT_MS = 30_000;
 export const MAX_ANALYZE_TIMEOUT_MS = 120_000;
 export const MAX_ANALYZE_SEEDS = 50;
-export const MAX_REPLAY_REPORT_BYTES = 200_000;
+const MAX_REPLAY_REPORT_BYTES = 200_000;
 const ANALYZE_BLOB_START_TIMEOUT_MS = 3_000;
 
 const utf8Encoder = new TextEncoder();
@@ -43,10 +43,10 @@ function utf8ByteLength(value) {
   return utf8Encoder.encode(typeof value === "string" ? value : JSON.stringify(value)).byteLength;
 }
 
-export const REPLAY_RECORDING_SCOPE_CAVEAT =
+const REPLAY_RECORDING_SCOPE_CAVEAT =
   "Recorded decision windows contain reconstructed room routes, decisions, floor entry/exit HP and gold, combat opening hands, early-turn enemy snapshots, ordered actions, and enemy-phase HP/Block where recorded. Per-action board state, changing hands, historical inventories, and alternate map branches are not carried in recordings.";
 
-export const PAIRED_DESCRIPTIVE_EVIDENCE_CAVEAT =
+const PAIRED_DESCRIPTIVE_EVIDENCE_CAVEAT =
   "Paired replay findings are descriptive evidence over recorded trajectories and do not establish causation or playing strength, especially after paths, observations, or choices diverge. A ready peer link or offered digest establishes retention eligibility at most, not retrievability.";
 
 function isPositiveInt(value) {
@@ -67,7 +67,7 @@ function repeatedFloorVisits(floors) {
   });
 }
 
-export function classifyReplayFailure(error, { inWindow = true, timedOut = false, externalAborted = false } = {}) {
+function classifyReplayFailure(error, { inWindow = true, timedOut = false, externalAborted = false } = {}) {
   if (externalAborted) {
     return { status: "unattempted", seedStatus: "unavailable", reason: "Session closed before replay completed." };
   }
@@ -117,7 +117,7 @@ export function classifyReplayFailure(error, { inWindow = true, timedOut = false
   };
 }
 
-export function validateRoundReplayParams(options = {}) {
+function validateRoundReplayParams(options = {}) {
   const seriesId = typeof options.seriesId === "string" ? options.seriesId.trim() : "";
   if (!seriesId || seriesId.length > 128) {
     return { ok: false, error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string (at most 128 characters)." } };
@@ -567,7 +567,7 @@ export async function executeRoundReplay({
   };
 }
 
-export function validateRoundsAnalyzeParams(options = {}) {
+function validateRoundsAnalyzeParams(options = {}) {
   const seriesId = typeof options.seriesId === "string" ? options.seriesId.trim() : "";
   if (!seriesId || seriesId.length > 128) {
     return { ok: false, error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string (at most 128 characters)." } };

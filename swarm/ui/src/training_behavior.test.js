@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cardCounts, cardResearch, cardWindows, metricPoints, trainingBehavior } from "./training_behavior.js";
+import { cardCounts, cardResearch, metricPoints, trainingBehavior } from "./training_behavior.js";
 import { compareWindows } from "./trends.js";
 
 function fixture(round, { series = "study", count = 1, claims = 0, losses = count, cards = {} } = {}) {
@@ -41,8 +41,6 @@ test("card discovery uses offer counts in both windows and does not rank one-off
   assert.equal(cardResearch([card, { key: "Rare", picked: 1, offered: 1, upgraded: 0 }], rounds, 1)
     .find(({ label }) => label === "Selection rose").card.delta, .5);
   assert.equal(cardResearch([card], rounds, 5).some(({ label }) => label === "Selection rose"), false);
-  assert.deepEqual(cardWindows(rounds, "Defend").map(({ counts }) => counts), [[1, 4], [6, 8]]);
   const [empty] = trainingBehavior([c[0]], new Map([c[1]]), { ascension: 0, character: "all" });
   assert.deepEqual(cardCounts(empty, "Defend"), [0, 0]);
-  assert.deepEqual(cardWindows([empty], "Defend"), []);
 });

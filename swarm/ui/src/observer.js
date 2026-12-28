@@ -8,8 +8,8 @@ import {
 } from "./observer_reports.js";
 import { createReadOnlyQueries } from "./readonly_queries.js";
 
-export const observerSchemaVersion = 1;
-export const observerMethods = Object.freeze([
+const observerSchemaVersion = 1;
+const observerMethods = Object.freeze([
   "init",
   "status",
   "replica",
@@ -35,7 +35,7 @@ export function sanitizeObserverMessage(message, secretToken = null) {
   return text.replace(/([?&]invite=)[^&\s#]+/gi, "$1[redacted]");
 }
 
-export function validateObserverConfig(config) {
+function validateObserverConfig(config) {
   if (!config || typeof config !== "object" || Array.isArray(config)) {
     throw new Error("Observer configuration must be a plain object.");
   }

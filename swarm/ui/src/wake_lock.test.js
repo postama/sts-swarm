@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createWakeLockController, hasInProgressSeries, shouldHoldWakeLock } from "./wake_lock.js";
+import { createWakeLockController, shouldHoldWakeLock } from "./wake_lock.js";
 
 function experiment({ series = "a", phase = "train", round = 1, rounds = 1, evalRuns = 0,
   status = "active", chunks = 0, training } = {}) {
@@ -13,7 +13,6 @@ function experiment({ series = "a", phase = "train", round = 1, rounds = 1, eval
 test("active training and evaluation chunks keep the series in progress", () => {
   for (const phase of ["train", "eval"]) {
     const experiments = [experiment({ phase, chunks: 1 })];
-    assert.equal(hasInProgressSeries(experiments), true);
     assert.equal(shouldHoldWakeLock({ workers: 2, experiments }), true);
   }
 });
@@ -28,9 +27,9 @@ test("completed training chunks keep peers awake through the training, eval and 
   const oldEval = experiment({ phase: "eval", chunks: 2 });
   const otherEval = experiment({ phase: "eval", series: "b", round: 2, chunks: 2 });
   const current = experiment({ round: 2, rounds: 2, chunks: 2, training: {}, evalRuns: 2 });
-  assert.equal(hasInProgressSeries([oldEval, otherEval, current]), true);
-  assert.equal(hasInProgressSeries([oldEval, experiment({ phase: "eval", round: 2, chunks: 2 }), current]), false);
-  assert.equal(hasInProgressSeries([waitForRound, experiment({ round: 2, rounds: 2, chunks: 2, training: {} })]), false);
+  assert.equal(shouldHoldWakeLock({ workers: 1, experiments: [oldEval, otherEval, current] }), true);
+  assert.equal(shouldHoldWakeLock({ workers: 1, experiments: [oldEval, experiment({ phase: "eval", round: 2, chunks: 2 }), current] }), false);
+  assert.equal(shouldHoldWakeLock({ workers: 1, experiments: [waitForRound, experiment({ round: 2, rounds: 2, chunks: 2, training: {} })] }), false);
 });
 
 test("completed, paused and canceled series allow sleep", () => {
@@ -49,7 +48,7 @@ test("completed, paused and canceled series allow sleep", () => {
   for (const experiments of cases) {
     assert.equal(shouldHoldWakeLock({ canSign: true, workers: 2, experiments }), false);
   }
-  assert.equal(hasInProgressSeries([experiment({ status: "canceled" }), experiment({ series: "b" })]), true);
+  assert.equal(shouldHoldWakeLock({ canSign: true, workers: 1, experiments: [experiment({ status: "canceled" }), experiment({ series: "b" })] }), true);
 });
 
 test("wake lock follows the peer's role and local worker activity", () => {

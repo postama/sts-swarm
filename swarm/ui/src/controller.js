@@ -14,8 +14,8 @@ import {
 } from "./observer_reports.js";
 import { createReadOnlyQueries } from "./readonly_queries.js";
 
-export const controllerSchemaVersion = 1;
-export const controllerMethods = Object.freeze([
+const controllerSchemaVersion = 1;
+const controllerMethods = Object.freeze([
   "init",
   "status",
   "replica",
@@ -58,7 +58,7 @@ function plainCopy(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-export function validateControllerConfig(config) {
+function validateControllerConfig(config) {
   if (!config || typeof config !== "object" || Array.isArray(config)) {
     throw new Error("Controller configuration must be a plain object.");
   }

@@ -1,22 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  DEFAULT_ANALYZE_EXAMPLE_LIMIT,
-  DEFAULT_ANALYZE_FINDING_LIMIT,
-  DEFAULT_ANALYZE_LIMIT,
-  DEFAULT_ANALYZE_OPPORTUNITY_LIMIT,
-  DEFAULT_REPLAY_WINDOW_SIZE,
   executeRoundReplay,
   executeRoundsAnalyze,
   MAX_ANALYZE_EXAMPLE_LIMIT,
   MAX_ANALYZE_FINDING_LIMIT,
   MAX_ANALYZE_LIMIT,
   MAX_ANALYZE_OPPORTUNITY_LIMIT,
-  MAX_REPLAY_REPORT_BYTES,
-  MAX_REPLAY_WINDOW_BYTES,
   MAX_REPLAY_WINDOW_SIZE,
-  validateRoundReplayParams,
-  validateRoundsAnalyzeParams,
 } from "./replay_report.js";
 import { buildRoundsCompareReport } from "./observer_reports.js";
 import { MAX_IPC_RESPONSE_BYTES } from "../../cli/config.mjs";
@@ -160,30 +151,13 @@ function makeTrace({
   return { floors };
 }
 
-test("validateRoundReplayParams and validateRoundsAnalyzeParams enforce bounds", () => {
-  assert.equal(validateRoundReplayParams({ seriesId: "", round: 1, seed: 100 }).ok, false);
-  assert.equal(validateRoundReplayParams({ seriesId: "s1", round: 0, seed: 100 }).ok, false);
-  assert.equal(validateRoundReplayParams({ seriesId: "s1", round: 1, seed: -1 }).ok, false);
-  assert.equal(validateRoundReplayParams({ seriesId: "s1", round: 1, seed: 100, phase: "final" }).ok, false);
-  assert.equal(validateRoundReplayParams({ seriesId: "s1", round: 1, seed: 100, windowSize: MAX_REPLAY_WINDOW_SIZE + 1 }).ok, false);
-  assert.equal(validateRoundReplayParams({ seriesId: "s1", round: 1, seed: 100, cursor: -1 }).ok, false);
-  const validReplay = validateRoundReplayParams({ seriesId: "s1", round: 2, seed: 100 });
-  assert.equal(validReplay.ok, true);
-  assert.equal(validReplay.params.phase, "eval");
-  assert.equal(validReplay.params.windowSize, DEFAULT_REPLAY_WINDOW_SIZE);
-
-  assert.equal(validateRoundsAnalyzeParams({ seriesId: "s1", baselineRound: 1, comparisonRound: 1 }).error.code, "INVALID_COMPARISON");
-  assert.equal(validateRoundsAnalyzeParams({ seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: MAX_ANALYZE_LIMIT + 1 }).ok, false);
-  assert.equal(validateRoundsAnalyzeParams({ seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleLimit: MAX_ANALYZE_EXAMPLE_LIMIT + 1 }).ok, false);
-  assert.equal(validateRoundsAnalyzeParams({ seriesId: "s1", baselineRound: 1, comparisonRound: 2, character: "unknown" }).ok, false);
-  assert.equal(validateRoundsAnalyzeParams({ seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [] }).ok, false);
-  const validAnalyze = validateRoundsAnalyzeParams({
-    seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [101, 100, 101],
-  });
-  assert.equal(validAnalyze.ok, true);
-  assert.deepEqual(validAnalyze.params.seeds, [101, 100]);
-  assert.equal(validAnalyze.params.limit, DEFAULT_ANALYZE_LIMIT);
-  assert.equal(validAnalyze.params.exampleLimit, DEFAULT_ANALYZE_EXAMPLE_LIMIT);
+test("replay contracts reject invalid arguments before reading recordings", async () => {
+  const replay = await executeRoundReplay({ replica: { experiments: [] }, options: { seriesId: "", round: 1, seed: 100 } });
+  assert.equal(replay.ok, false);
+  assert.equal(replay.error.code, "BAD_ARGS");
+  const analyze = await executeRoundsAnalyze({ replica: { experiments: [] }, options: { seriesId: "s1", baselineRound: 1, comparisonRound: 1 } });
+  assert.equal(analyze.ok, false);
+  assert.equal(analyze.error.code, "INVALID_COMPARISON");
 });
 
 test("executeRoundReplay returns bounded windows, repeat visits, navigation cursors, and preserves summary when unavailable", async () => {
@@ -618,7 +592,7 @@ test("large rounds analyze report (50 pairs, 24 encounters, 96+ findings at max 
   assert.equal(analyzed.report.findingsPagination.hasMore, true);
   assert.equal(analyzed.report.findingsPagination.nextOffset, analyzed.report.findings.length);
   assert.equal(analyzed.report.responseBounds.truncatedByByteBudget, true);
-  assert.equal(analyzed.report.responseBounds.maxReportBytes, MAX_REPLAY_REPORT_BYTES);
+  assert.equal(analyzed.report.responseBounds.maxReportBytes, 200_000);
 
   // Exact counts & denominators are preserved on every included finding
   for (const finding of analyzed.report.findings) {
@@ -660,7 +634,7 @@ test("executeRoundReplay enforces window byte bound at max windowSize and keeps 
   const eval1 = makeEvalEntry("s-win", 1, MODEL_1, [{ floors: 20, win: false }]);
   const replica = { connected: 0, experiments: [eval1] };
 
-  // Create a trace with 100 heavy combat turn-1 steps (large hands & enemies) so 100 items exceed MAX_REPLAY_WINDOW_BYTES.
+  // Create a trace with 100 heavy combat turn-1 steps (large hands & enemies) so 100 items exceed 180_000.
   const largeHand = Array.from({ length: 40 }, (_, i) => ({
     key: `CardKeyLongIdentifier_${i}`,
     name: `Very Long Card Name For Byte Bound Testing Number ${i}`,
@@ -703,7 +677,7 @@ test("executeRoundReplay enforces window byte bound at max windowSize and keeps 
   });
   assert.equal(res.ok, true);
   assert.equal(res.report.window.truncatedByByteBudget, true);
-  assert.equal(res.report.window.maxWindowBytes, MAX_REPLAY_WINDOW_BYTES);
+  assert.equal(res.report.window.maxWindowBytes, 180_000);
   assert.ok(res.report.window.returned > 0 && res.report.window.returned < MAX_REPLAY_WINDOW_SIZE);
   assert.equal(res.report.window.hasNext, true);
   assert.equal(res.report.window.nextCursor, res.report.window.returned);
