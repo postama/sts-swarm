@@ -115,151 +115,37 @@ defmodule SpireSwarm.Control do
     {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
   end
 
-  def handle_call(["inspect_final_panel", series_id, opts], _from, state) do
-    runs = launch_runs(state.replica)
-    series = latest_series_manifest(series_id, runs)
-    checkpoints = Launch.compatible_final_checkpoints(series, runs, opts["learnedModels"] || [])
-    selected = opts["checkpoints"] || %{}
-    panel = opts["panel"] || %{}
+  def handle_call(["inspect_final_panel", series, opts], _from, state),
+    do: {:reply, Launch.inspect_final_panel(series, opts, launch_runs(state.replica)), state}
 
-    {:reply,
-     %{
-       "checkpoints" => checkpoints,
-       "suggestedStartSeed" =>
-         Launch.suggested_final_start_seed(series_id, panel["eval_runs"] || 8, runs),
-       "coverage" => Launch.final_panel_coverage(series_id, panel, runs, selected),
-       "issue" => Launch.final_panel_issue(series_id, panel, runs, selected),
-       "conflict" =>
-         Launch.final_panel_conflict(
-           opts["record"] || %{},
-           opts["baselineEntry"],
-           opts["candidateEntry"]
-         )
-     }, state}
-  end
-
-  def handle_call(["validate_final_panel_reservation", series_id, panel], _from, state) do
-    runs = launch_runs(state.replica)
-
-    reply =
-      if is_nil(latest_series_manifest(series_id, runs)) do
-        %{
-          "ok" => false,
-          "error" => "SERIES_INCOMPLETE",
-          "message" => "Series training manifests are unavailable."
-        }
-      else
-        case Launch.final_panel_issue(series_id, panel, runs) do
-          nil ->
-            %{"ok" => true}
-
-          {field, message} ->
-            %{
-              "ok" => false,
-              "error" => "INVALID_FINAL_PANEL",
-              "field" => field,
-              "message" => message
-            }
-        end
-      end
-
-    {:reply, reply, state}
-  end
+  def handle_call(["validate_final_panel_reservation", series, panel], _from, state),
+    do:
+      {:reply, Launch.validate_final_panel_reservation(series, panel, launch_runs(state.replica)),
+       state}
 
   def handle_call(
-        [
-          "prepare_final_comparison",
-          series_id,
-          panel,
-          baseline_revision,
-          candidate_revision,
-          engine_version
-        ],
+        ["prepare_final_comparison", series, panel, baseline, candidate, engine],
         _from,
         state
-      ) do
-    runs = launch_runs(state.replica)
-    series = latest_series_manifest(series_id, runs)
-    checkpoints = Launch.compatible_final_checkpoints(series, runs, Launch.learned_models(runs))
-    baseline = Enum.find(checkpoints, &(&1["digest"] == baseline_revision))
-    candidate = Enum.find(checkpoints, &(&1["digest"] == candidate_revision))
-
-    issue =
-      Launch.final_panel_issue(series_id, panel, runs, %{
-        "baseline" => baseline_revision,
-        "candidate" => candidate_revision
-      })
-
-    cond do
-      is_nil(series) ->
-        {:reply, %{"ok" => false, "error" => "SERIES_INCOMPLETE"}, state}
-
-      is_nil(baseline) or is_nil(candidate) or baseline_revision == candidate_revision ->
-        {:reply, %{"ok" => false, "error" => "CHECKPOINT_UNAVAILABLE"}, state}
-
-      issue ->
+      ),
+      do:
         {:reply,
-         %{
-           "ok" => false,
-           "error" => "INVALID_FINAL_PANEL",
-           "field" => elem(issue, 0),
-           "message" => elem(issue, 1)
-         }, state}
+         Launch.prepare_final_comparison(
+           series,
+           panel,
+           baseline,
+           candidate,
+           engine,
+           launch_runs(state.replica)
+         ), state}
 
-      true ->
-        manifests =
-          Launch.prepare_final_eval_manifests(
-            series,
-            panel,
-            Map.put(baseline, "model_revision", baseline_revision),
-            Map.put(candidate, "model_revision", candidate_revision),
-            engine_version
-          )
+  def handle_call(["plan_final_reconciliation", record, engine], _from, state),
+    do:
+      {:reply, Launch.plan_final_reconciliation(record, launch_runs(state.replica), engine),
+       state}
 
-        coverage =
-          Launch.final_panel_coverage(series_id, panel, runs, %{
-            "baseline" => baseline_revision,
-            "candidate" => candidate_revision
-          })
-
-        {:reply,
-         %{
-           "ok" => true,
-           "baseline" => baseline,
-           "candidate" => candidate,
-           "manifests" => manifests,
-           "coverage" => coverage
-         }, state}
-    end
-  end
-
-  def handle_call(["plan_final_reconciliation", record, engine_version], _from, state) do
-    runs = launch_runs(state.replica)
-    series = latest_series_manifest(record["series_id"], runs)
-
-    {:reply,
-     Launch.plan_final_reconciliation(
-       record,
-       series,
-       final_eval_entries(record["series_id"], runs),
-       engine_version
-     ), state}
-  end
-
-  def handle_call(["final_panel_conflicts", panels], _from, state) do
-    runs = launch_runs(state.replica)
-
-    conflicts =
-      Map.new(panels, fn {series_id, record} ->
-        entries = final_eval_entries(series_id, runs)
-
-        {series_id,
-         Launch.final_panel_conflict(record, entries["baseline"], entries["candidate"])}
-      end)
-      |> Map.reject(fn {_series, conflict} -> is_nil(conflict) end)
-
-    {:reply, conflicts, state}
-  end
+  def handle_call(["final_panel_conflicts", panels], _from, state),
+    do: {:reply, Launch.final_panel_conflicts(panels, launch_runs(state.replica)), state}
 
   def handle_call(
         ["prepare_extension", series_id, extra_rounds, reserved_panel, opts],
@@ -310,33 +196,7 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_call(["series_held_out_coverage"], _from, state) do
-    coverage =
-      state.replica
-      |> Replica.list_manifests()
-      |> Enum.map(&Map.from_struct/1)
-      |> Enum.map(& &1.manifest)
-      |> Enum.filter(&(&1["phase"] == "train"))
-      |> Enum.reduce(%{}, fn manifest, acc ->
-        config =
-          Map.take(manifest, [
-            "start_seed",
-            "chunk_count",
-            "rounds",
-            "round",
-            "eval_runs",
-            "eval_start_seed",
-            "launch_mode",
-            "parent_model_revision"
-          ])
-
-        Map.put(
-          acc,
-          manifest["series_id"],
-          Launch.held_out_seed_coverage(config, launch_runs(state.replica))
-        )
-      end)
-
-    {:reply, coverage, state}
+    {:reply, Launch.series_held_out_coverage(launch_runs(state.replica)), state}
   end
 
   def handle_call(["validate_launch", config], _from, state) do
@@ -674,40 +534,11 @@ defmodule SpireSwarm.Control do
     }
   end
 
-  defp latest_series_manifest(series_id, runs) do
-    runs
-    |> Enum.filter(
-      &((&1["manifest"] || %{})["series_id"] == series_id and
-          (&1["manifest"] || %{})["phase"] == "train")
-    )
-    |> Enum.max_by(&get_in(&1, ["manifest", "round"]), fn -> nil end)
-    |> case do
-      nil -> nil
-      entry -> entry["manifest"]
-    end
-  end
-
-  defp final_eval_entries(series_id, runs) do
-    runs
-    |> Enum.filter(
-      &((&1["manifest"] || %{})["series_id"] == series_id and
-          (&1["manifest"] || %{})["eval_panel"] == "final")
-    )
-    |> Map.new(fn entry -> {entry["manifest"]["eval_role"], entry} end)
-  end
-
   defp launch_runs(replica) do
     replica
-    |> Replica.list_manifests()
+    |> Replica.list_manifest_summaries()
     |> Enum.map(fn entry ->
-      entry = Map.from_struct(entry)
-
-      %{
-        "manifest" => entry.manifest,
-        "training" => entry.training,
-        "lifecycle" => entry.lifecycle,
-        "result_count" => entry.result_count
-      }
+      Map.new(entry, fn {key, value} -> {Atom.to_string(key), value} end)
     end)
   end
 

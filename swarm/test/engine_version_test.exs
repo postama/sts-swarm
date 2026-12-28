@@ -18,6 +18,8 @@ defmodule SpireSwarm.EngineVersionTest do
           "sim/crates/spire_wasm/src/lib.rs",
           "swarm/lib/spire_swarm/control.ex",
           "swarm/lib/spire_swarm/launch.ex",
+          "swarm/lib/spire_swarm/launch/final_panel.ex",
+          "swarm/lib/spire_swarm/launch/seeds.ex",
           "swarm/lib/spire_swarm/transport.ex",
           "swarm/web/control_vm.mjs",
           "swarm/web/browser_model.mjs",

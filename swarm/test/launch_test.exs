@@ -96,6 +96,24 @@ defmodule SpireSwarm.LaunchTest do
     assert {:ok, proposal} = Launch.resolve_launch_proposal(%{"config" => fresh})
     assert proposal.launchMode == "fresh"
     assert proposal.workload["training"] == 8
+    train_only = Map.delete(proposal.settings, "eval_start_seed")
+    assert Launch.held_out_seed_coverage(train_only).status == "disabled"
+
+    assert %{"test" => %{status: "disabled"}} =
+             Launch.series_held_out_coverage([
+               %{
+                 "manifest" =>
+                   Map.merge(train_only, %{
+                     "phase" => "train",
+                     "series_id" => "test",
+                     "round" => 1
+                   })
+               }
+             ])
+
+    assert {:error,
+            %{"details" => %{"issues" => [%{"field" => "start_seed", "code" => "UNKNOWN_FIELD"}]}}} =
+             Launch.resolve_launch_proposal(%{"config" => Map.put(fresh, "start_seed", 10)})
 
     digest = String.duplicate("c", 64)
 
@@ -123,6 +141,16 @@ defmodule SpireSwarm.LaunchTest do
 
     assert resumed.provenance["parent_model_revision"] == digest
     assert resumed.architecture["width"] == 16
+
+    assert {:error,
+            %{"code" => "ARCHITECTURE_MISMATCH", "field" => "heads", "message" => message}} =
+             Launch.resolve_launch_proposal(%{
+               "config" => Map.put(resume, "heads", 4),
+               "revisions" => [checkpoint],
+               "strictResumeArchitecture" => true
+             })
+
+    assert message =~ "heads"
   end
 
   test "builds a bounded preview schedule and reports resume checkpoint limitations" do
@@ -141,6 +169,16 @@ defmodule SpireSwarm.LaunchTest do
     assert preview["schedule"]["summarized"]
     assert length(preview["schedule"]["rounds"]) == 4
     assert preview["schedule"]["omittedRounds"] == 4
+
+    for {observation, code} <- [
+          {%{"replicaState" => "cached_offline"}, "OFFLINE_CACHED_OBSERVATION"},
+          {%{"connectionState" => "connecting"}, "OFFLINE_CACHED_OBSERVATION"},
+          {%{"connectionState" => "connected"}, "PARTIAL_OBSERVATION"},
+          {%{"connectionState" => "synced", "applyingSync" => true}, "PARTIAL_OBSERVATION"}
+        ] do
+      assert {:ok, %{"warnings" => [%{"code" => ^code}]}} =
+               Launch.build_launch_preview(%{"config" => config, "observation" => observation})
+    end
   end
 
   test "checks final panel coverage and prepares final evaluation manifests" do
@@ -213,6 +251,24 @@ defmodule SpireSwarm.LaunchTest do
     assert manifests["candidate"]["eval_role"] == "candidate"
     assert Launch.final_manifest_matches?(manifests["baseline"], manifests["baseline"])
 
+    record = %{
+      "series_id" => "child",
+      "panel" => panel,
+      "comparison" => %{"baseline" => baseline, "candidate" => candidate}
+    }
+
+    assert Launch.final_panel_conflict(
+             record,
+             %{"manifest" => manifests["baseline"]},
+             manifests["candidate"]
+           ) == nil
+
+    assert Launch.final_panel_conflict(
+             record,
+             manifests["baseline"],
+             Map.put(manifests["candidate"], "simulations", 17)
+           ) =~ "Final candidate"
+
     assert Launch.plan_final_reconciliation(
              %{
                "comparison" => %{"baseline" => baseline, "candidate" => candidate},
@@ -279,5 +335,52 @@ defmodule SpireSwarm.LaunchTest do
                [run],
                %{}
              )
+
+    published = %{
+      "manifest" => %{
+        "series_id" => "series",
+        "phase" => "eval",
+        "eval_panel" => "final",
+        "eval_role" => "baseline",
+        "eval_start_seed" => 207,
+        "eval_runs" => 2
+      }
+    }
+
+    assert {:error, %{"code" => "FINAL_PANEL_OVERLAP", "message" => message}} =
+             Launch.prepare_extension("series", 1, nil, [run, published])
+
+    assert message =~ "published final panel (baseline) (207–208)"
+
+    for {entry, code} <- [
+          {Map.put(run, "reissue_count", 1), "SERIES_REISSUING"},
+          {Map.put(run, "lifecycle", %{"status" => "canceled"}), "SERIES_CANCELED"},
+          {put_in(run, ["manifest", "eval_runs"], 2), "SERIES_INCOMPLETE"},
+          {put_in(run, ["manifest", "rounds"], 2), "SERIES_INCOMPLETE"}
+        ] do
+      assert {:error, %{"code" => ^code}} = Launch.prepare_extension("series", 1, nil, [entry])
+    end
+  end
+
+  test "ancestry detects missing checkpoints, cycles and missing preceding rounds" do
+    assert %{complete: false, missing: [%{"kind" => "missing_checkpoint"}]} =
+             Launch.collect_ancestor_training_ranges("missing", [])
+
+    run = %{
+      "manifest" => %{
+        "phase" => "train",
+        "series_id" => "s",
+        "round" => 2,
+        "model_revision" => "same",
+        "start_seed" => 100,
+        "chunk_count" => 2
+      },
+      "training" => %{"model_revision" => "same"}
+    }
+
+    assert %{complete: false, missing: missing} =
+             Launch.collect_ancestor_training_ranges("same", [run])
+
+    assert Enum.any?(missing, &(&1["kind"] == "cycle"))
   end
 end
