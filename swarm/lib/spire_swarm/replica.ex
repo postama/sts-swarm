@@ -4,7 +4,7 @@ defmodule SpireSwarm.Replica do
   lifecycles, relative-TTL chunk leases, results, and training reports.
 
   Serializes all state mutations through a single OTP GenServer process and
-  computes Protocol v3 anti-entropy `inventory/1` and `delta/2`.
+  computes Protocol v3 anti-entropy `inventory/1` and bounded `delta_chunk/4` pages.
   """
 
   use GenServer
@@ -56,10 +56,6 @@ defmodule SpireSwarm.Replica do
 
   def inventory(server \\ @default_name) do
     GenServer.call(server, :inventory)
-  end
-
-  def delta(server \\ @default_name, sync_message) do
-    GenServer.call(server, {:delta, sync_message})
   end
 
   def delta_chunk(server \\ @default_name, sync_message, cursor \\ nil, limit \\ 256) do
@@ -213,10 +209,6 @@ defmodule SpireSwarm.Replica do
 
   def handle_call(:inventory, _from, state) do
     {:reply, build_inventory(state.manifests, state.results_tab), state}
-  end
-
-  def handle_call({:delta, sync_message}, _from, state) do
-    {:reply, build_delta(state.manifests, state.results_tab, sync_message), state}
   end
 
   def handle_call({:delta_chunk, sync_message, cursor, limit}, _from, state) do
@@ -803,44 +795,6 @@ defmodule SpireSwarm.Replica do
     {:ok, sync} = Protocol.wire_message("sync", %{"manifests" => entries})
     sync
   end
-
-  defp build_delta(manifests, results_tab, sync_message) do
-    with {:ok, %{"type" => "sync", "manifests" => remote}} <- Protocol.validate(sync_message) do
-      messages =
-        manifests
-        |> Enum.sort_by(fn {id, _} -> id end)
-        |> Enum.flat_map(fn {id, entry} ->
-          known = Map.get(remote, id)
-          known_rev = if known, do: known["revision"], else: 0
-          known_trained = if known, do: known["trained"], else: false
-          chunk_count = entry.manifest["chunk_count"]
-
-          missing_results =
-            if entry.result_count == 0 do
-              []
-            else
-              for idx <- 0..(chunk_count - 1),
-                  result = missing_result(results_tab, id, idx, known) do
-                result
-              end
-            end
-
-          []
-          |> maybe_append(known == nil, entry.manifest)
-          |> maybe_append(entry.lifecycle["revision"] > known_rev, entry.lifecycle)
-          |> Kernel.++(missing_results)
-          |> maybe_append(entry.training != nil and not known_trained, entry.training)
-        end)
-
-      {:ok, messages}
-    else
-      {:ok, _other} -> {:error, :invalid_message}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp maybe_append(list, true, item), do: list ++ [item]
-  defp maybe_append(list, false, _item), do: list
 
   defp build_delta_chunk(manifests, results_tab, sync_message, cursor, limit)
        when is_integer(limit) and limit > 0 do

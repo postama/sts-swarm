@@ -51,6 +51,18 @@ defmodule SpireSwarm.ReplicaTest do
     )
   end
 
+  defp delta_messages(replica, sync_message, limit \\ 256) do
+    Stream.unfold({nil, false}, fn
+      {_cursor, true} ->
+        nil
+
+      {cursor, false} ->
+        {:ok, messages, next_cursor} = Replica.delta_chunk(replica, sync_message, cursor, limit)
+        {messages, {next_cursor, next_cursor == nil}}
+    end)
+    |> Enum.concat()
+  end
+
   defp sample_summary(overrides \\ %{}) do
     Map.merge(
       %{
@@ -274,25 +286,25 @@ defmodule SpireSwarm.ReplicaTest do
     assert {:error, :unexpected_training_report} = Replica.apply_message(sender, bad_report)
 
     # Full catch-up from empty receiver
-    {:ok, missing} = Replica.delta(sender, Replica.inventory(receiver))
+    missing = delta_messages(sender, Replica.inventory(receiver))
     assert length(missing) == 4
 
     for msg <- missing do
       assert {:ok, :applied} = Replica.apply_message(receiver, msg)
     end
 
-    assert {:ok, []} = Replica.delta(sender, Replica.inventory(receiver))
+    assert [] = delta_messages(sender, Replica.inventory(receiver))
 
     # Partial catch-up: receiver has manifest only -> gets only result + report
     {:ok, partial} =
       Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
 
     assert {:ok, :applied} = Replica.apply_message(partial, manifest)
-    {:ok, partial_delta} = Replica.delta(sender, Replica.inventory(partial))
+    partial_delta = delta_messages(sender, Replica.inventory(partial))
     assert Enum.map(partial_delta, & &1["type"]) == ["result", "training", "manifest"]
   end
 
-  test "delta_chunk streams the exact same messages as delta in bounded pages" do
+  test "delta_chunk orders manifests and stages deterministically across bounded pages" do
     {sender, authority, priv} = setup_replica()
 
     {:ok, receiver} =
@@ -331,22 +343,67 @@ defmodule SpireSwarm.ReplicaTest do
       assert {:ok, :applied} = Replica.apply_message(sender, r)
     end
 
+    for {m, at} <- [{m1, 1_200}, {m2, 1_300}] do
+      {:ok, lifecycle} =
+        Protocol.sign_admin(
+          "lifecycle",
+          %{"manifest_id" => m["id"], "status" => "paused", "revision" => 1},
+          @room,
+          priv,
+          at
+        )
+
+      assert {:ok, :applied} = Replica.apply_message(sender, lifecycle)
+      assert {:ok, :applied} = Replica.apply_message(sender, training_report(m["id"], priv))
+    end
+
     inv = Replica.inventory(receiver)
-    {:ok, full} = Replica.delta(sender, inv)
+    streamed = delta_messages(sender, inv, 1)
 
-    streamed =
-      Stream.unfold({:start, nil}, fn
-        :done ->
-          nil
+    assert Enum.map(streamed, &{&1["manifest_id"] || &1["id"], &1["type"], &1["chunk_index"]}) ==
+             for(
+               m <- Enum.sort_by([m1, m2], & &1["id"]),
+               item <-
+                 [{m["id"], "manifest", nil}, {m["id"], "lifecycle", nil}] ++
+                   for(idx <- 0..3, do: {m["id"], "result", idx}) ++
+                   [{m["id"], "training", nil}],
+               do: item
+             )
 
-        {_, cursor} ->
-          {:ok, batch, next} = Replica.delta_chunk(sender, inv, cursor, 3)
-          assert length(batch) <= 3
-          {batch, if(next == nil, do: :done, else: {:cont, next})}
-      end)
-      |> Enum.concat()
+    assert streamed == delta_messages(sender, inv, 3)
+  end
 
-    assert streamed == full
+  test "delta_chunk preserves holes and sends only missing sparse results" do
+    {sender, authority, priv} = setup_replica()
+
+    {:ok, receiver} =
+      Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
+
+    {:ok, manifest} =
+      Protocol.sign_admin("manifest", train_body(%{"chunk_count" => 4}), @room, priv, 1_000)
+
+    assert {:ok, :applied} = Replica.apply_message(sender, manifest)
+
+    results =
+      for idx <- [0, 2] do
+        {:ok, result} =
+          Protocol.wire_message("result", %{
+            "manifest_id" => manifest["id"],
+            "chunk_index" => idx,
+            "peer_id" => "worker-a",
+            "digest" => @revision,
+            "summary" => sample_summary()
+          })
+
+        assert {:ok, :applied} = Replica.apply_message(sender, result)
+        result
+      end
+
+    assert [manifest | results] == delta_messages(sender, Replica.inventory(receiver), 1)
+
+    assert {:ok, :applied} = Replica.apply_message(receiver, manifest)
+    assert {:ok, :applied} = Replica.apply_message(receiver, hd(results))
+    assert [List.last(results)] == delta_messages(sender, Replica.inventory(receiver), 1)
   end
 
   test "completed and canceled manifests clear leases and expose compact metadata projections" do
@@ -454,7 +511,7 @@ defmodule SpireSwarm.ReplicaTest do
     {:ok, joining} =
       Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
 
-    assert {:ok, [^m, ^reissue, ^r0]} = Replica.delta(pid, Replica.inventory(joining))
+    assert [^m, ^reissue, ^r0] = delta_messages(pid, Replica.inventory(joining))
     for message <- [m, reissue, r0], do: Replica.apply_message(joining, message)
     assert Replica.available?(joining, m["id"], 0, 2_000)
 
@@ -507,7 +564,7 @@ defmodule SpireSwarm.ReplicaTest do
     assert {:ok, [^r0_recomputed], nil} = Replica.delta_chunk(pid, Replica.inventory(joining))
     assert {:ok, :reissued} = Replica.apply_message(joining, r0_recomputed)
     assert Replica.inventory(pid) == Replica.inventory(joining)
-    assert {:ok, []} = Replica.delta(joining, Replica.inventory(pid))
+    assert [] = delta_messages(joining, Replica.inventory(pid))
 
     assert {:ok, :applied} = Replica.apply_message(pid, other_result, 2_800)
     assert_receive {:change, %{"changes" => [%{"message" => ^other_result}]}}
@@ -599,8 +656,8 @@ defmodule SpireSwarm.ReplicaTest do
     {:ok, receiver} =
       Replica.start_link(name: nil, authority: authority, engine_version: @engine_version)
 
-    assert {:ok, [^manifest, ^pause, ^result]} =
-             Replica.delta(sender, Replica.inventory(receiver))
+    assert [^manifest, ^pause, ^result] =
+             delta_messages(sender, Replica.inventory(receiver))
 
     for message <- [manifest, pause, result] do
       assert {:ok, :applied} = Replica.apply_message(receiver, message)

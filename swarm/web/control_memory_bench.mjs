@@ -678,8 +678,39 @@ async function runFixtureMatrixScenario(devtools, origin) {
           points.push(await snap("after-20-wakes"));
           // Exercise anti-entropy delta generation for a fresh peer.
           const emptySync = { type: "sync", protocol_version: 3, manifests: {} };
-          const delta = await vm.controlCall(["delta", emptySync], { timeoutMs: 30_000 });
-          points.push({ ...(await snap("after-delta")), deltaCount: delta?.messages?.length ?? null });
+          let deltaCursor = null;
+          let deltaCount = 0;
+          do {
+            let cursor = null;
+            if (deltaCursor !== null) {
+              if (
+                !Array.isArray(deltaCursor) ||
+                deltaCursor.length !== 3
+              ) {
+                throw new Error("invalid delta_chunk cursor: " + JSON.stringify(deltaCursor));
+              }
+              const [id, stage, index] = deltaCursor;
+              if (
+                typeof id !== "string" ||
+                !["manifest", "lifecycle", "results", "training"].includes(stage) ||
+                !Number.isInteger(index)
+              ) {
+                throw new Error("invalid delta_chunk cursor: " + JSON.stringify(deltaCursor));
+              }
+              cursor = vm.tuple(id, vm.atom(stage), index);
+            }
+            const delta = await vm.call(
+              "spire_swarm_replica",
+              vm.tuple(vm.atom("delta_chunk"), emptySync, cursor, 64),
+              { timeoutMs: 30_000 },
+            );
+            if (!Array.isArray(delta) || delta[0] !== "ok") {
+              throw new Error("delta_chunk failed: " + JSON.stringify(delta));
+            }
+            deltaCount += delta[1].length;
+            deltaCursor = delta[2];
+          } while (deltaCursor !== null);
+          points.push({ ...(await snap("after-delta")), deltaCount });
           // Exercise session tick (retention / pruning check).
           const tickActions = await vm.call("spire_swarm_session", ["obsolete_blobs"], { timeoutMs: 15_000 });
           points.push({ ...(await snap("after-obsolete-check")), obsoleteCount: tickActions?.length ?? null });

@@ -93,16 +93,6 @@ defmodule SpireSwarm.Control do
     {:reply, Replica.inventory(state.replica), state}
   end
 
-  def handle_call(["delta", sync_message], _from, state) do
-    case Replica.delta(state.replica, sync_message) do
-      {:ok, messages} ->
-        {:reply, %{"ok" => true, "messages" => messages}, state}
-
-      {:error, reason} ->
-        {:reply, %{"ok" => false, "error" => Atom.to_string(reason)}, state}
-    end
-  end
-
   def handle_call(["leases", manifest_id, now_ms], _from, state) do
     {:reply, Replica.leases(state.replica, manifest_id, now_ms), state}
   end

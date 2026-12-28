@@ -99,11 +99,6 @@ defmodule SpireSwarm.ControlTest do
     inv = GenServer.call(ctrl, ["inventory"])
     assert Map.has_key?(inv["manifests"], "series:1")
 
-    {:ok, empty_sync} = Protocol.wire_message("sync", %{"manifests" => %{}})
-
-    assert %{"ok" => true, "messages" => [^manifest]} =
-             GenServer.call(ctrl, ["delta", empty_sync])
-
     GenServer.stop(ctrl)
     GenServer.stop(replica)
   end
