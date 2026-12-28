@@ -2109,6 +2109,7 @@ export async function runDaemon(runtimeConfigPath) {
         return await runObserverQuery("queryExperimentPreview", {
           config: params.config,
           ...(params.scheduleLimit !== undefined ? { scheduleLimit: params.scheduleLimit } : {}),
+          observation: { replicaState: currentStatusPayload().state },
         });
       }
       if (action === "experiments.launch") {

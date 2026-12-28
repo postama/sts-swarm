@@ -384,7 +384,7 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
       const preview = await session.previewLaunch({
         config: options?.config,
         scheduleLimit: options?.scheduleLimit,
-        observation: {
+        observation: options?.observation ?? {
           replicaState: controllerStatus.replica?.state,
           connectionState: controllerStatus.connection?.state,
           applyingSync: Boolean(controllerStatus.connection?.applyingSync),

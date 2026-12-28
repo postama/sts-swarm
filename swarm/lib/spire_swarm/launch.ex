@@ -817,6 +817,23 @@ defmodule SpireSwarm.Launch do
             ],
             else: warnings
 
+        warnings =
+          if get_in(opts, ["observation", "replicaState"]) in [
+               "cached_offline",
+               "cached",
+               "offline",
+               "unavailable"
+             ],
+             do: [
+               %{
+                 "code" => "OFFLINE_CACHED_OBSERVATION",
+                 "message" =>
+                   "Preview uses the last cached replica observation because the room is offline."
+               }
+               | warnings
+             ],
+             else: warnings
+
         resolved = %{
           "character" => s["character"],
           "ascension" => s["ascension"],

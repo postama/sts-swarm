@@ -413,7 +413,7 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
       const preview = await session.previewLaunch({
         config: options?.config,
         scheduleLimit: options?.scheduleLimit,
-        observation: {
+        observation: options?.observation ?? {
           replicaState: observerStatus.replica?.state,
           connectionState: observerStatus.connection?.state,
           applyingSync: Boolean(observerStatus.connection?.applyingSync),
