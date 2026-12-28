@@ -22,9 +22,10 @@ if printf '%s\n' "$staged" | grep -Eq '^sim/.*\.rs$'; then
   cargo fmt --manifest-path "$repo_root/sim/Cargo.toml" --check
 fi
 
-if printf '%s\n' "$staged" | grep -Eq '^swarm/.*\.exs?$'; then
+if printf '%s\n' "$staged" | grep -Eq '^swarm/.*\.exs?$|^swarm/mix\.(exs|lock)$'; then
   (
     cd "$repo_root/swarm"
     mix format --check-formatted
+    mix compile --warnings-as-errors
   )
 fi

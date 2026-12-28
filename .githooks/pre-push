@@ -51,10 +51,11 @@ if printf '%s' "$changed" | grep -Eq '^sim/'; then
   cargo check --manifest-path "$repo_root/sim/Cargo.toml" -p spire_wasm --target wasm32-unknown-unknown
 fi
 
-if printf '%s' "$changed" | grep -Eq '^swarm/(lib|test|config|portable)/|^swarm/(mix\.exs|mix\.lock|\.formatter\.exs)$'; then
+if printf '%s' "$changed" | grep -Eq '^swarm/(lib|test|config)/|^swarm/(mix\.exs|mix\.lock|\.formatter\.exs)$'; then
   (
     cd "$repo_root/swarm"
     mix format --check-formatted
-    mix test
+    mix compile --warnings-as-errors
+    mix test --warnings-as-errors
   )
 fi

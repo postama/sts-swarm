@@ -22,7 +22,8 @@ jobs:
         working-directory: swarm
         run: |
           mix format --check-formatted
-          mix test
+          mix compile --force --warnings-as-errors
+          mix test --warnings-as-errors
 
   swarm-js-ui:
     name: Swarm JS & UI (swarm/)

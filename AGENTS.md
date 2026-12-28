@@ -67,9 +67,6 @@ uncommitted. Routine commits for the requested work are already authorized.
 Run `git add` and `git commit` as separate commands so each uses its saved
 command approval.
 
-Run `mix format` as a standalone command from the relevant Mix project.
-When formatting specific files, pass their paths as literal arguments.
-
 For catalog work, verify behavior against its source, add focused behavioral
 coverage, and follow the established workflow of separate commits for each
 shared behavior or catalog entity. Report what was verified and any remaining
