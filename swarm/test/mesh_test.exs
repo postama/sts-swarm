@@ -232,8 +232,21 @@ defmodule SpireSwarm.MeshTest do
     {:ok, authority} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
     ev = "engine-v1"
 
-    {:ok, replica_a} = Replica.start_link(name: nil, authority: authority, engine_version: ev)
-    {:ok, replica_b} = Replica.start_link(name: nil, authority: authority, engine_version: ev)
+    test = self()
+
+    [replica_a, replica_b] =
+      for peer <- ["peer-a", "peer-b"] do
+        {:ok, replica} =
+          Replica.start_link(
+            name: nil,
+            authority: authority,
+            engine_version: ev,
+            emit: &send(test, {peer, &1})
+          )
+
+        replica
+      end
+
     {:ok, sup_a} = PeerSupervisor.start_link(name: nil)
     {:ok, sup_b} = PeerSupervisor.start_link(name: nil)
 
@@ -274,7 +287,13 @@ defmodule SpireSwarm.MeshTest do
     assert_receive {:mesh_peer_ready, "peer-a"}, 1_000
     assert_receive {:mesh_peer_ready, "peer-b"}, 1_000
 
-    # Peer B caught up with Peer A's manifest during anti-entropy sync!
+    assert_receive {"peer-b",
+                    %{
+                      "source" => "sync",
+                      "remote_id" => "peer-a",
+                      "changes" => [%{"message" => ^manifest}]
+                    }}
+
     assert Replica.get_manifest(replica_b, "series:1").manifest["id"] == "series:1"
     assert Mesh.snapshot(mesh_a).connected == 1
     assert Mesh.snapshot(mesh_b).connected == 1
@@ -292,7 +311,7 @@ defmodule SpireSwarm.MeshTest do
     assert {:ok, :applied} = Replica.apply_message(replica_b, pause)
     Mesh.broadcast(mesh_b, pause)
 
-    assert_receive {:mesh_replica_applied, %{"type" => "lifecycle", "status" => "paused"}}, 1_000
+    assert_receive {"peer-a", %{"source" => "live", "changes" => [%{"message" => ^pause}]}}, 1_000
     assert Replica.get_manifest(replica_a, "series:1").lifecycle["status"] == "paused"
 
     Mesh.close(mesh_a)
@@ -369,10 +388,17 @@ defmodule SpireSwarm.MeshTest do
     {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
     {:ok, authority} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
 
+    test = self()
+
     [{mesh_a, replica_a}, {mesh_b, replica_b}] =
       for peer_id <- ["peer-a", "peer-b"] do
         {:ok, replica} =
-          Replica.start_link(name: nil, authority: authority, engine_version: "eng-A")
+          Replica.start_link(
+            name: nil,
+            authority: authority,
+            engine_version: "eng-A",
+            emit: &send(test, {peer_id, &1})
+          )
 
         {:ok, supervisor} = PeerSupervisor.start_link(name: nil)
 
@@ -415,7 +441,10 @@ defmodule SpireSwarm.MeshTest do
     assert {:ok, :applied} = Replica.apply_message(replica_a, manifest)
     Mesh.broadcast(mesh_a, manifest)
     assert :ok = Mesh.flush(mesh_a)
-    assert_receive {:mesh_replica_applied, ^manifest}, 1_000
+
+    assert_receive {"peer-b", %{"source" => "live", "changes" => [%{"message" => ^manifest}]}},
+                   1_000
+
     assert Replica.get_manifest(replica_b, "series:1").manifest == manifest
 
     Mesh.close(mesh_a)

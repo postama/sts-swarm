@@ -95,13 +95,14 @@ async function setup({ sender, pin, manifest, training }) {
     mesh = new OtpMesh({
       ...settings, controlVm, hello: { peer_id, runtime: "control_plane", workers: 0, engine_version: manifest.engine_version },
       rates: () => [], onChange() {}, onError(error) { throw error; },
-      async apply(message, batch) {
-        if (message.type !== "claim") batch?.messages.push(message);
-        return true;
-      },
       persistSync: (messages) => messages.length ? cache.persist(messages) : undefined,
     });
   };
+  controlVm.onEvent(({ event, source, changes, remote_id }) => {
+    if (event !== "replica_changes" || source !== "sync") return;
+    mesh.cacheSync(remote_id, changes.filter(({ message, duplicate }) =>
+      message.type !== "claim" && !duplicate).map(({ message }) => message));
+  });
   join(sender ? "a" : "b");
   window.endurance = {
     refreshTurn: () => { iceClock = 43_200_000; },

@@ -1,6 +1,5 @@
 export class OtpMesh {
   #queue = Promise.resolve();
-  #applyingSync = false;
   #pendingSyncEvents = 0;
   #receivedSyncBatches = 0;
   #lastSyncBatchAt = null;
@@ -18,11 +17,10 @@ export class OtpMesh {
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
   constructor({
-    controlVm, url, getInvite, getIceServers, hello, apply, persistSync, rates,
+    controlVm, url, getInvite, getIceServers, hello, persistSync, rates,
     onChange, onError, onLocked, onPeerReady, onEngineUpdate, onEngineMismatch, onReconnected, blobs,
   }) {
     this.controlVm = controlVm;
-    this.apply = apply;
     this.persistSync = persistSync;
     this.rates = rates;
     this.onChange = onChange;
@@ -74,68 +72,13 @@ export class OtpMesh {
         } else {
           applyMeshState(payload.state);
         }
-      } else if (payload.event === "mesh_sync_chunk") {
-        const remoteId = payload.remote_id;
-        const messages = payload.messages ?? [];
-        this.#pendingSyncEvents++;
-        void this.enqueue(async () => {
-          try {
-            let cache = this.#syncCaches.get(remoteId);
-            if (!cache) {
-              cache = { messages: [], manifests: new Set() };
-              this.#syncCaches.set(remoteId, cache);
-            }
-            this.#applyingSync = true;
-            this.onChange?.();
-            for (const msg of messages) {
-              await this.apply(msg, cache, Date.now());
-            }
-          } finally {
-            this.#pendingSyncEvents--;
-          }
-        }).catch((err) => this.onError?.(err));
       } else if (payload.event === "mesh_sync_batch") {
-        const remoteId = payload.remote_id;
-        const messages = payload.messages ?? [];
-        this.#pendingSyncEvents++;
-        void this.enqueue(async () => {
-          const cache = this.#syncCaches.get(remoteId) ?? { messages: [], manifests: new Set() };
-          this.#syncCaches.set(remoteId, cache);
-          this.#applyingSync = true;
-          this.onChange?.();
-          try {
-            for (const msg of messages) {
-              await this.apply(msg, cache, Date.now());
-            }
-            await this.persistSync(cache.messages);
-            this.#receivedSyncBatches++;
-            this.#lastSyncBatchAt = Date.now();
-          } finally {
-            this.#pendingSyncEvents--;
-            this.#syncCaches.delete(remoteId);
-            this.#applyingSync = this.#syncCaches.size > 0;
-          }
-        }).catch((err) => this.onError?.(err));
-      } else if (payload.event === "mesh_applied") {
-        const msg = payload.message;
-        void this.enqueue(async () => {
-          await this.apply(msg, undefined, Date.now());
-        }).catch((err) => this.onError?.(err));
+        this.#finishSync(payload.remote_id, true);
       } else if (payload.event === "mesh_peer_ready") {
-        this.onPeerReady?.();
+        void this.enqueue(() => this.onPeerReady?.(), { notify: false });
       } else if (payload.event === "mesh_peer_closed") {
-        const remoteId = payload.remote_id;
-        void this.enqueue(async () => {
-          const cache = this.#syncCaches.get(remoteId);
-          if (!cache) return;
-          this.#syncCaches.delete(remoteId);
-          try {
-            if (cache.messages.length) await this.persistSync(cache.messages);
-          } finally {
-            this.#applyingSync = this.#syncCaches.size > 0;
-          }
-        }).catch((err) => this.onError?.(err));
-        this.blobs?.disconnect({ remoteId });
+        this.#finishSync(payload.remote_id, false);
+        this.blobs?.disconnect({ remoteId: payload.remote_id });
       } else if (payload.event === "mesh_locked") {
         this.onLocked?.();
       } else if (payload.event === "mesh_engine_update") {
@@ -176,8 +119,32 @@ export class OtpMesh {
     }
   }
 
+  cacheSync(remoteId, messages) {
+    const cache = this.#syncCaches.get(remoteId) ?? [];
+    for (const message of messages) cache.push(message);
+    this.#syncCaches.set(remoteId, cache);
+  }
+
+  #finishSync(remoteId, complete) {
+    const messages = this.#syncCaches.get(remoteId);
+    this.#syncCaches.delete(remoteId);
+    if (!complete && !messages) return;
+    this.#pendingSyncEvents++;
+    void this.enqueue(async () => {
+      try {
+        if (complete || messages?.length) await this.persistSync?.(messages ?? []);
+        if (complete) {
+          this.#receivedSyncBatches++;
+          this.#lastSyncBatchAt = Date.now();
+        }
+      } finally {
+        this.#pendingSyncEvents--;
+      }
+    }).catch((err) => this.onError?.(err));
+  }
+
   get applyingSync() {
-    return this.#applyingSync;
+    return this.#pendingSyncEvents > 0 || this.#syncCaches.size > 0;
   }
 
   get receivedSyncBatches() {
@@ -248,6 +215,7 @@ export class OtpMesh {
     if (this.#closed) return;
     this.#closed = true;
     clearInterval(this.#presenceTimer);
+    for (const remoteId of this.#syncCaches.keys()) this.#finishSync(remoteId, false);
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;
     void this.controlVm.controlCall(["mesh_close", this.#meshId]).catch(() => {});

@@ -321,69 +321,7 @@ defmodule SpireSwarm.Session do
   end
 
   def handle_call({:record_message, message, local_peer_id, now_ms}, _from, state) do
-    next =
-      case message["type"] do
-        "manifest" ->
-          state
-          |> offer_blob(message["model_revision"])
-          |> consider_pruning(message, now_ms)
-
-        "result" ->
-          state = offer_blob(state, message["digest"])
-          meta = Replica.get_manifest_meta(state.replica, message["manifest_id"])
-
-          state =
-            case meta do
-              %{manifest: m} -> consider_pruning(state, m, now_ms)
-              nil -> state
-            end
-
-          authorized_result? =
-            case meta do
-              %{manifest: %{"series_id" => series_id}} -> series_authorized?(state, series_id)
-              _ -> state.authorized_series == nil
-            end
-
-          if message["peer_id"] != local_peer_id and authorized_result? do
-            digest = message["digest"]
-
-            advance_retry =
-              Enum.reject(state.advance_retry, fn {_id, info} ->
-                info.waiting_digest == digest
-              end)
-              |> Map.new()
-
-            %{state | advance_retry: advance_retry}
-            |> do_queue_prefetch(digest)
-          else
-            state
-          end
-
-        "training" ->
-          manifest_id = message["manifest_id"]
-
-          missing_chunks =
-            Map.reject(state.missing_chunks, fn {{m_id, _idx}, _info} -> m_id == manifest_id end)
-
-          state =
-            %{state | missing_chunks: missing_chunks}
-            |> offer_blob(message["model_revision"])
-            |> offer_blob(message["analytics_revision"])
-            |> do_reset_advance(manifest_id)
-
-          case Replica.get_manifest_meta(state.replica, message["manifest_id"]) do
-            %{manifest: %{"series_id" => series, "round" => round}} ->
-              trained = Map.update(state.trained_rounds, series, round, &max(&1, round))
-              %{state | trained_rounds: trained} |> schedule_prune(now_ms)
-
-            nil ->
-              state
-          end
-
-        _ ->
-          state
-      end
-
+    next = record(state, message, local_peer_id, now_ms)
     {:reply, %{"ok" => true, "offered_count" => MapSet.size(next.offered_blobs)}, next}
   end
 
@@ -427,8 +365,14 @@ defmodule SpireSwarm.Session do
   def handle_call(["reset"], from, state),
     do: handle_call(:reset, from, state)
 
-  def handle_call(["record_message", message, local_peer_id, now_ms], from, state),
-    do: handle_call({:record_message, message, local_peer_id, now_ms}, from, state)
+  def handle_call(["record_messages", messages, local_peer_id], _from, state) do
+    next =
+      Enum.reduce(messages, state, fn [message, now_ms], acc ->
+        record(acc, message, local_peer_id, now_ms)
+      end)
+
+    {:reply, :ok, next}
+  end
 
   def handle_call(["has_offered_blob", digest], _from, state) do
     {:reply, MapSet.member?(state.offered_blobs, digest), state}
@@ -630,6 +574,70 @@ defmodule SpireSwarm.Session do
     {reissue_actions, state} = maybe_reissue_missing(state, now_ms)
     {learning_actions, state} = maybe_advance_or_prepare(state, now_ms)
     {prune_actions ++ prefetch_actions ++ reissue_actions ++ learning_actions, state}
+  end
+
+  defp record(state, message, local_peer_id, now_ms) do
+    case message["type"] do
+      "manifest" ->
+        state
+        |> offer_blob(message["model_revision"])
+        |> consider_pruning(message, now_ms)
+
+      "result" ->
+        state = offer_blob(state, message["digest"])
+        meta = Replica.get_manifest_meta(state.replica, message["manifest_id"])
+
+        state =
+          case meta do
+            %{manifest: m} -> consider_pruning(state, m, now_ms)
+            nil -> state
+          end
+
+        authorized_result? =
+          case meta do
+            %{manifest: %{"series_id" => series_id}} -> series_authorized?(state, series_id)
+            _ -> state.authorized_series == nil
+          end
+
+        if message["peer_id"] != local_peer_id and authorized_result? do
+          digest = message["digest"]
+
+          advance_retry =
+            Enum.reject(state.advance_retry, fn {_id, info} ->
+              info.waiting_digest == digest
+            end)
+            |> Map.new()
+
+          %{state | advance_retry: advance_retry}
+          |> do_queue_prefetch(digest)
+        else
+          state
+        end
+
+      "training" ->
+        manifest_id = message["manifest_id"]
+
+        missing_chunks =
+          Map.reject(state.missing_chunks, fn {{m_id, _idx}, _info} -> m_id == manifest_id end)
+
+        state =
+          %{state | missing_chunks: missing_chunks}
+          |> offer_blob(message["model_revision"])
+          |> offer_blob(message["analytics_revision"])
+          |> do_reset_advance(manifest_id)
+
+        case Replica.get_manifest_meta(state.replica, message["manifest_id"]) do
+          %{manifest: %{"series_id" => series, "round" => round}} ->
+            trained = Map.update(state.trained_rounds, series, round, &max(&1, round))
+            %{state | trained_rounds: trained} |> schedule_prune(now_ms)
+
+          nil ->
+            state
+        end
+
+      _ ->
+        state
+    end
   end
 
   defp maybe_reissue_missing(state, now_ms) do

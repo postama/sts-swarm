@@ -321,12 +321,12 @@ defmodule SpireSwarm.Scheduler do
     now_ms = state.clock_fun.()
 
     broadcasted =
-      case Replica.apply_message(state.replica, result, now_ms) do
-        {:ok, _} ->
+      case Replica.apply_message(state.replica, result, now_ms, "scheduler") do
+        {:ok, outcome} when outcome in [:applied, :reissued] ->
           state.broadcast_fun.(result)
           true
 
-        {:error, _} ->
+        _ ->
           false
       end
 
@@ -640,7 +640,7 @@ defmodule SpireSwarm.Scheduler do
         "ttl_ms" => Protocol.max_lease_ms()
       })
 
-    case Replica.apply_message(state.replica, claim, now_ms) do
+    case Replica.apply_message(state.replica, claim, now_ms, "scheduler") do
       {:ok, :applied} ->
         state.broadcast_fun.(claim)
         true

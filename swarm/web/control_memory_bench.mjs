@@ -659,7 +659,7 @@ async function runFixtureMatrixScenario(devtools, origin) {
             const now = Date.now();
             const res = await vm.controlCall(["apply_message", m, now], { timeoutMs: 15_000 });
             if (!res?.ok) throw new Error("apply_message failed: " + JSON.stringify(res));
-            await vm.call("spire_swarm_session", ["record_message", m, "other-peer", now], { timeoutMs: 15_000 });
+            await vm.call("spire_swarm_session", ["record_messages", [[m, now]], "other-peer"], { timeoutMs: 15_000 });
             if (m.type === "manifest") {
               await vm.controlCast(["scheduler_model_ready", m.id, now]);
             }
@@ -809,18 +809,20 @@ async function runSyncScaleScenario(devtools, origin) {
               rates: () => [],
               onChange() {},
               onError(err) { meshError = String(err?.message ?? err); },
-              async apply(message, cache) {
-                if (firstMetaAt === null) firstMetaAt = performance.now() - startedAt;
-                applied.push(message.type);
-                cache?.messages.push(message);
-                return true;
-              },
               async persistSync(batch) {
                 if (batch.length) await store.persist(batch);
                 syncCompleteAt = performance.now() - startedAt;
               },
             });
           };
+          vm.onEvent(({ event, source, changes, remote_id }) => {
+            if (event !== "replica_changes" || source !== "sync") return;
+            const messages = changes.filter(({ message, duplicate }) =>
+              !duplicate && message.type !== "claim").map(({ message }) => message);
+            if (messages.length && firstMetaAt === null) firstMetaAt = performance.now() - startedAt;
+            for (const message of messages) applied.push(message.type);
+            mesh.cacheSync(remote_id, messages);
+          });
           join(${JSON.stringify(peerId)});
           window.__syncPeer = {
             status: () => ({

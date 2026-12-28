@@ -39,9 +39,14 @@ defmodule SpireSwarm.Replica do
   def apply_message(
         server \\ @default_name,
         message,
-        now_ms \\ System.system_time(:millisecond)
+        now_ms \\ System.system_time(:millisecond),
+        source \\ "live"
       ) do
-    GenServer.call(server, {:apply_message, message, now_ms})
+    GenServer.call(server, {:apply, [{message, now_ms}], source}) |> hd()
+  end
+
+  def apply_sync(server, messages, remote_id) do
+    GenServer.call(server, {:apply, messages, {:sync, remote_id}})
   end
 
   def inventory(server \\ @default_name) do
@@ -135,7 +140,8 @@ defmodule SpireSwarm.Replica do
       authority: Keyword.get(opts, :authority),
       engine_version: Keyword.get(opts, :engine_version, EngineVersion.version()),
       manifests: %{},
-      results_tab: results_tab
+      results_tab: results_tab,
+      emit: Keyword.get(opts, :emit, fn _ -> :ok end)
     }
 
     {:ok, state}
@@ -155,11 +161,39 @@ defmodule SpireSwarm.Replica do
     {:reply, :ok, next}
   end
 
-  def handle_call({:apply_message, message, now_ms}, _from, state) do
-    case do_apply(state, message, now_ms) do
-      {:ok, outcome, next_state} -> {:reply, {:ok, outcome}, next_state}
-      {:error, reason} -> {:reply, {:error, reason}, state}
+  def handle_call({:apply, messages, source}, _from, state) do
+    {replies, {next, changes}} =
+      Enum.map_reduce(messages, {state, []}, fn {message, now_ms}, {current, changes} ->
+        case do_apply(current, message, now_ms) do
+          {:ok, outcome, updated} ->
+            change =
+              if outcome != :duplicate or source in ["live", "scheduler"] do
+                project_change(current, updated, outcome, message, now_ms)
+              end
+
+            {{:ok, outcome}, {updated, if(change, do: [change | changes], else: changes)}}
+
+          {:error, reason} ->
+            {{:error, reason}, {current, changes}}
+        end
+      end)
+
+    if changes != [] do
+      payload = %{"event" => "replica_changes", "changes" => Enum.reverse(changes)}
+
+      event =
+        case source do
+          {:sync, remote_id} ->
+            Map.merge(payload, %{"source" => "sync", "remote_id" => remote_id})
+
+          source ->
+            Map.put(payload, "source", source)
+        end
+
+      state.emit.(event)
     end
+
+    {:reply, replies, next}
   end
 
   def handle_call(:inventory, _from, state) do
@@ -347,6 +381,43 @@ defmodule SpireSwarm.Replica do
 
     {:reply, obsolete, state}
   end
+
+  # Project only the fields changed by an accepted transition. Results stay in ETS.
+  defp project_change(_prior, _next, :duplicate, %{"type" => "result"} = message, _now_ms),
+    do: %{"message" => message, "duplicate" => true}
+
+  defp project_change(prior, next, outcome, message, now_ms)
+       when outcome in [:applied, :reissued] do
+    id = message["manifest_id"] || message["id"]
+    previous = Map.get(prior.manifests, id, %Entry{})
+    entry = Map.fetch!(next.manifests, id)
+
+    change = %{"message" => message, "received_at" => now_ms}
+
+    change =
+      if entry.lifecycle != previous.lifecycle,
+        do: Map.put(change, "lifecycle", entry.lifecycle),
+        else: change
+
+    change =
+      if entry.leases != previous.leases do
+        leases = Enum.filter(Map.values(entry.leases), &(&1["expires_at"] > now_ms))
+        Map.put(change, "leases", leases)
+      else
+        change
+      end
+
+    change =
+      if entry.reissue_chunks != previous.reissue_chunks,
+        do: Map.put(change, "reissue_chunks", Enum.sort(entry.reissue_chunks)),
+        else: change
+
+    if message["type"] == "result",
+      do: Map.put(change, "all_results", entry.result_count == entry.manifest["chunk_count"]),
+      else: change
+  end
+
+  defp project_change(_prior, _next, _outcome, _message, _now_ms), do: nil
 
   # --- State transitions ---
 

@@ -5,7 +5,7 @@ defmodule SpireSwarm.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      SpireSwarm.Replica,
+      {SpireSwarm.Replica, emit: &SpireSwarm.Transport.send_event/1},
       SpireSwarm.PeerSupervisor,
       SpireSwarm.BlobCoordinator,
       SpireSwarm.Session,

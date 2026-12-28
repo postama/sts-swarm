@@ -537,30 +537,12 @@ defmodule SpireSwarm.Mesh do
     {:noreply, state}
   end
 
-  def handle_info({:peer_sync_chunk, remote_id, remote_hello, messages}, state) do
-    {state, applied_messages} =
-      Enum.reduce(messages, {state, []}, fn {msg, received_at}, {acc, applied} ->
-        case apply_live_message(acc, remote_id, remote_hello, msg, received_at, false) do
-          {next, true} -> {next, [{msg, received_at} | applied]}
-          {next, false} -> {next, applied}
-        end
-      end)
-
-    if applied_messages != [] do
-      notify(state, {:mesh_sync_chunk, remote_id, Enum.reverse(applied_messages)})
-    end
-
-    {:noreply, state}
+  def handle_info({:peer_sync_chunk, remote_id, _remote_hello, messages}, state) do
+    {:noreply, apply_sync(state, remote_id, messages)}
   end
 
   def handle_info({:peer_sync_complete, remote_id, remote_hello, messages}, state) do
-    {state, applied_messages} =
-      Enum.reduce(messages, {state, []}, fn {msg, received_at}, {acc, applied} ->
-        case apply_live_message(acc, remote_id, remote_hello, msg, received_at, false) do
-          {next, true} -> {next, [{msg, received_at} | applied]}
-          {next, false} -> {next, applied}
-        end
-      end)
+    state = apply_sync(state, remote_id, messages)
 
     now = System.monotonic_time(:millisecond)
     workers = remote_hello["workers"]
@@ -576,7 +558,7 @@ defmodule SpireSwarm.Mesh do
         }
       end)
 
-    notify(state, {:mesh_sync_batch, remote_id, Enum.reverse(applied_messages)})
+    notify(state, {:mesh_sync_batch, remote_id})
     emit_state(state)
     notify(state, {:mesh_peer_ready, remote_id})
     :erlang.garbage_collect(self())
@@ -586,8 +568,7 @@ defmodule SpireSwarm.Mesh do
   def handle_info({:peer_message, remote_id, message, received_at}, state) do
     case Map.get(state.peers, remote_id) do
       %{phase: :ready, hello: remote_hello} ->
-        {next, _applied} =
-          apply_live_message(state, remote_id, remote_hello, message, received_at, true)
+        next = apply_live_message(state, remote_id, remote_hello, message, received_at)
 
         emit_state(next)
         {:noreply, next}
@@ -672,11 +653,20 @@ defmodule SpireSwarm.Mesh do
     end
   end
 
-  defp apply_live_message(state, remote_id, remote_hello, message, received_at, gossip?) do
+  defp apply_sync(state, remote_id, messages) do
+    rejected =
+      state.replica
+      |> Replica.apply_sync(messages, remote_id)
+      |> Enum.count(&match?({:error, _}, &1))
+
+    %{state | rejected: state.rejected + rejected}
+  end
+
+  defp apply_live_message(state, remote_id, remote_hello, message, received_at) do
     case message["type"] do
       type when type in ["blob_request", "blob_part"] ->
         notify(state, {:mesh_blob_message, remote_id, message})
-        {state, false}
+        state
 
       "presence" ->
         if message["peer_id"] == remote_id and
@@ -688,33 +678,22 @@ defmodule SpireSwarm.Mesh do
               %{info | rates: message["slot_sims_per_sec_milli"], last_seen: now}
             end)
 
-          {next, false}
+          next
         else
-          {%{state | rejected: state.rejected + 1}, false}
+          %{state | rejected: state.rejected + 1}
         end
 
       _replica_message ->
         case Replica.apply_message(state.replica, message, received_at) do
-          outcome when outcome in [{:ok, :applied}, {:ok, :reissued}] ->
-            if gossip? and message["type"] != "claim" do
-              do_broadcast(state, message, remote_id)
-            end
+          {:ok, outcome} when outcome in [:applied, :reissued] ->
+            if message["type"] != "claim", do: do_broadcast(state, message, remote_id)
+            state
 
-            if gossip?, do: notify(state, {:mesh_replica_applied, message})
-            {state, outcome == {:ok, :applied}}
-
-          {:ok, :duplicate} ->
-            if gossip? and message["type"] == "result" do
-              notify(state, {:mesh_replica_applied, message})
-            end
-
-            {state, false}
-
-          {:ok, :ignored} ->
-            {state, false}
+          {:ok, _outcome} ->
+            state
 
           {:error, _reason} ->
-            {%{state | rejected: state.rejected + 1}, false}
+            %{state | rejected: state.rejected + 1}
         end
     end
   end

@@ -6,7 +6,7 @@ const loadTacticalExperience = () => import(/* @vite-ignore */ tacticalUrl);
 const resultKey = ({ manifest_id, chunk_index, digest }) => JSON.stringify([manifest_id, chunk_index, digest]);
 
 export function createCompute({
-  count, peerId, runs, room, controlVm, localStore, expectedEngineVersion, acceptResult, onChange, onError,
+  count, peerId, runs, room, controlVm, localStore, expectedEngineVersion, flushResults, onChange, onError,
   loadExperience = loadTacticalExperience,
 }) {
   let tactical;
@@ -40,11 +40,6 @@ export function createCompute({
       const message = payload.message;
       if (!message) return;
       if (message.type === "claim") {
-        const run = runs.get(message.manifest_id);
-        if (run) {
-          run.state.claim(message, Date.now());
-          run.claimsIssued++;
-        }
         room()?.broadcast(message);
         onChange();
       } else if (message.type === "result") {
@@ -58,7 +53,7 @@ export function createCompute({
     const pending = [...pendingPublishes].find((entry) => !entry.publishing && entry.key === key);
     if (pending) pending.publishing = true;
     try {
-      await acceptResult(message);
+      await flushResults();
       if (closed) return;
       const mesh = room();
       mesh?.broadcast(message);
@@ -137,7 +132,7 @@ export function createCompute({
       woke = true;
     }
     for (const [id, run] of runs) {
-      const reissueRev = run.state.lifecycle.reissue_chunks?.length ? run.state.lifecycle.revision : 0;
+      const reissueRev = run.state.reissueChunks?.length ? run.state.lifecycle.revision : 0;
       const modelKey = `${id}:${reissueRev}`;
       if (run.modelBytes && !notifiedModels.has(modelKey)) {
         notifiedModels.add(modelKey);
