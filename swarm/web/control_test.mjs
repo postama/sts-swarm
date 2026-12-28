@@ -65,7 +65,7 @@ async function holdLearnedChunk() {
   };
   window.resumeLeaseTimer = async () => {
     const now = Date.now;
-    const future = now() + swarmStatus().protocol.max_lease_ms + 1;
+    const future = now() + swarmStatus().protocol.maxLeaseMs + 1;
     Date.now = () => future;
     try {
       const expired = swarmStatus().leases.length === 0;
@@ -106,7 +106,7 @@ async function instrumentWorker() {
   };
 }
 
-async function wrongKeyAdminMessage(type, body) {
+async function wrongKeyAdminMessage(type, body, room) {
   const keys = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
   return signAdmin(otpControlVm, type, body, room, keys.privateKey);
 }
@@ -628,7 +628,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   // Send through negotiated DataChannels from the worker's page, including its own unrelated signing key.
   const { type, protocol_version, room, signature, ...body } = queued.manifest;
   const candidate = { ...body, id: "unauthorized:1", series_id: "unauthorized" };
-  const wrongKeyManifest = await wrongKeyAdminMessage("manifest", candidate);
+  const wrongKeyManifest = await wrongKeyAdminMessage("manifest", candidate, "main");
   const unsignedManifest = { ...wrongKeyManifest };
   delete unsignedManifest.signature;
   await evaluate(first, `window.sendAsWorker(${JSON.stringify(wrongKeyManifest)})`);
@@ -649,7 +649,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(running.workers, 0);
   for (const status of ["paused", "canceled"]) {
     const body = { manifest_id: running.manifest.id, status, revision: 1 };
-    const wrongKeyLifecycle = await wrongKeyAdminMessage("lifecycle", body);
+    const wrongKeyLifecycle = await wrongKeyAdminMessage("lifecycle", body, "main");
     const unsignedLifecycle = { ...wrongKeyLifecycle };
     delete unsignedLifecycle.signature;
     await evaluate(first, `window.sendAsWorker(${JSON.stringify(wrongKeyLifecycle)})`);
