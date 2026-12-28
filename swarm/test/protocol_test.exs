@@ -45,7 +45,7 @@ defmodule SpireSwarm.ProtocolTest do
 
   test "prepares canonical admin payloads and exposes protocol constants" do
     assert Protocol.constants()["campaign_characters"] == Protocol.campaign_characters()
-    assert Protocol.constants()["protocol_version"] == Protocol.protocol_version()
+    assert Protocol.constants()["protocol_version"] == 3
     assert Protocol.constants()["gradient_batch_ms"] == Protocol.gradient_batch_ms()
 
     {:ok, %{message: message, payload: payload}} =

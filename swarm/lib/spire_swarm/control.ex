@@ -59,14 +59,6 @@ defmodule SpireSwarm.Control do
      }, state}
   end
 
-  def handle_call(["memory_stats"], _from, state) do
-    {:reply, collect_memory_stats(), state}
-  end
-
-  def handle_call(:memory_stats, _from, state) do
-    {:reply, collect_memory_stats(), state}
-  end
-
   def handle_call(["configure_replica", room, public_hex, engine_version], _from, state) do
     case Protocol.pin_authority(room, public_hex) do
       {:ok, authority} ->
@@ -109,10 +101,6 @@ defmodule SpireSwarm.Control do
 
   def handle_call(["leases", manifest_id, now_ms], _from, state) do
     {:reply, Replica.leases(state.replica, manifest_id, now_ms), state}
-  end
-
-  def handle_call(["available", manifest_id, chunk_index, now_ms], _from, state) do
-    {:reply, Replica.available?(state.replica, manifest_id, chunk_index, now_ms), state}
   end
 
   def handle_call(["inspect_final_panel", series, opts], _from, state),
@@ -229,10 +217,6 @@ defmodule SpireSwarm.Control do
     {:reply, reply, state}
   end
 
-  def handle_call(["prepare_admin", type, body, room], _from, state) do
-    handle_call(["prepare_admin", type, body, room, nil], self(), state)
-  end
-
   def handle_call(["prepare_admin", type, body, room, now_ms], _from, state) do
     reply =
       case Protocol.prepare_admin(type, body, room, now_ms) do
@@ -341,7 +325,7 @@ defmodule SpireSwarm.Control do
 
   def handle_call(["mesh_open", config], _from, state) when is_map(config) do
     if state.mesh && Process.alive?(state.mesh) do
-      GenServer.stop(state.mesh, :normal)
+      Mesh.close(state.mesh)
     end
 
     {:ok, hello} = Protocol.wire_message("hello", config["hello"])
@@ -397,21 +381,13 @@ defmodule SpireSwarm.Control do
   def handle_call(["mesh_close", mesh_id], _from, state) do
     if state.mesh_id == mesh_id do
       if state.mesh && Process.alive?(state.mesh) do
-        GenServer.stop(state.mesh, :normal)
+        Mesh.close(state.mesh)
       end
 
       {:reply, %{"ok" => true}, %{state | mesh: nil, mesh_id: nil}}
     else
       {:reply, %{"ok" => true}, state}
     end
-  end
-
-  def handle_call(["mesh_close"], _from, state) do
-    if state.mesh && Process.alive?(state.mesh) do
-      GenServer.stop(state.mesh, :normal)
-    end
-
-    {:reply, %{"ok" => true}, %{state | mesh: nil, mesh_id: nil}}
   end
 
   def handle_call(["mesh_flush"], _from, state) do
@@ -471,68 +447,6 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_cast(_ignored, state), do: {:noreply, state}
-
-  defp collect_memory_stats do
-    word_size = :erlang.system_info(:wordsize)
-
-    memory =
-      :erlang.memory()
-      |> Map.new(fn {k, v} -> {Atom.to_string(k), v} end)
-
-    top_processes =
-      :erlang.processes()
-      |> Enum.reduce([], fn pid, acc ->
-        case :erlang.process_info(pid, [
-               :registered_name,
-               :dictionary,
-               :heap_size,
-               :total_heap_size,
-               :message_queue_len
-             ]) do
-          nil ->
-            acc
-
-          info ->
-            total_words = Keyword.get(info, :total_heap_size, 0)
-            heap_words = Keyword.get(info, :heap_size, 0)
-            qlen = Keyword.get(info, :message_queue_len, 0)
-
-            name =
-              case Keyword.get(info, :registered_name) do
-                atom when is_atom(atom) and atom != [] ->
-                  Atom.to_string(atom)
-
-                _ ->
-                  dict = Keyword.get(info, :dictionary, [])
-
-                  case Keyword.get(dict, :"$initial_call") do
-                    {mod, _fun, _arity} -> inspect(mod)
-                    _ -> inspect(pid)
-                  end
-              end
-
-            [
-              %{
-                "name" => name,
-                "heap_bytes" => heap_words * word_size,
-                "total_heap_bytes" => total_words * word_size,
-                "message_queue_len" => qlen
-              }
-              | acc
-            ]
-        end
-      end)
-      |> Enum.sort_by(& &1["total_heap_bytes"], :desc)
-      |> Enum.take(10)
-
-    %{
-      "ok" => true,
-      "word_size" => word_size,
-      "process_count" => :erlang.system_info(:process_count),
-      "memory" => memory,
-      "top_processes" => top_processes
-    }
-  end
 
   defp launch_runs(replica) do
     replica

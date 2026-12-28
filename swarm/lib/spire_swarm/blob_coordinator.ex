@@ -44,10 +44,6 @@ defmodule SpireSwarm.BlobCoordinator do
     GenServer.cast(coordinator, {:complete, digest})
   end
 
-  def hash_mismatch(coordinator, digest) do
-    GenServer.cast(coordinator, {:hash_mismatch, digest})
-  end
-
   def peer_disconnected(coordinator, peer_id) do
     GenServer.cast(coordinator, {:peer_disconnected, peer_id})
   end
@@ -171,10 +167,6 @@ defmodule SpireSwarm.BlobCoordinator do
     handle_cast({:complete, digest}, state)
   end
 
-  def handle_cast(["hash_mismatch", digest], state) do
-    handle_cast({:hash_mismatch, digest}, state)
-  end
-
   def handle_cast(["peer_disconnected", peer_id], state) do
     handle_cast({:peer_disconnected, peer_id}, state)
   end
@@ -228,7 +220,7 @@ defmodule SpireSwarm.BlobCoordinator do
     end
   end
 
-  def handle_cast({:hash_mismatch, digest}, state) do
+  def handle_cast(["hash_mismatch", digest], state) do
     case Map.fetch(state.pending, digest) do
       {:ok, transfer} ->
         rotated = rotate(transfer, digest, state)

@@ -78,10 +78,6 @@ defmodule SpireSwarm.Replica do
     GenServer.call(server, {:get_manifest, manifest_id})
   end
 
-  def list_manifests(server \\ @default_name) do
-    GenServer.call(server, :list_manifests)
-  end
-
   def manifest_count(server \\ @default_name) do
     GenServer.call(server, :manifest_count)
   end
@@ -264,15 +260,6 @@ defmodule SpireSwarm.Replica do
       end
 
     {:reply, reply, state}
-  end
-
-  def handle_call(:list_manifests, _from, state) do
-    entries =
-      for {id, entry} <- state.manifests do
-        hydrate_entry(entry, state.results_tab, id)
-      end
-
-    {:reply, entries, state}
   end
 
   def handle_call(:manifest_count, _from, state) do

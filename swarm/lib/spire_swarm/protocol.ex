@@ -63,13 +63,10 @@ defmodule SpireSwarm.Protocol do
           public_hex: String.t()
         }
 
-  def protocol_version, do: @protocol_version
   def max_series_rounds, do: @max_series_rounds
   def max_lease_ms, do: @max_lease_ms
   def gradient_batch_ms, do: @gradient_batch_ms
   def max_chunks, do: @max_chunks
-  def blob_part_bytes, do: @blob_part_bytes
-  def max_blob_parts, do: @max_blob_parts
   def campaign_characters, do: @campaign_characters
 
   def constants do
@@ -95,8 +92,8 @@ defmodule SpireSwarm.Protocol do
   def final_eval_id(series, role), do: "#{series}:final:#{role}"
 
   @spec valid_room?(term()) :: boolean()
-  def valid_room?(value) when is_binary(value), do: Regex.match?(@room_re, value)
-  def valid_room?(_), do: false
+  defp valid_room?(value) when is_binary(value), do: Regex.match?(@room_re, value)
+  defp valid_room?(_), do: false
 
   @spec same_manifest?(map(), map()) :: boolean()
   def same_manifest?(left, right) when is_map(left) and is_map(right) do
@@ -144,17 +141,6 @@ defmodule SpireSwarm.Protocol do
       {:ok, encode_json(valid)}
     end
   end
-
-  @spec decode(String.t()) ::
-          {:ok, map()} | {:error, :invalid_json | :version_mismatch | :invalid_message}
-  def decode(json) when is_binary(json) do
-    case JSON.decode(json) do
-      {:ok, term} -> validate(term)
-      {:error, _} -> {:error, :invalid_json}
-    end
-  end
-
-  def decode(_), do: {:error, :invalid_json}
 
   @doc """
   Encodes a message into the canonical sorted-key JSON payload used for Ed25519

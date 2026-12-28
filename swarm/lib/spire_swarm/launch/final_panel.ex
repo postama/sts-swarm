@@ -121,7 +121,7 @@ defmodule SpireSwarm.Launch.FinalPanel do
     |> Map.new(fn entry -> {entry["manifest"]["eval_role"], entry} end)
   end
 
-  def coverage(series_id, panel, experiments, checkpoints \\ %{}) do
+  defp coverage(series_id, panel, experiments, checkpoints \\ %{}) do
     {train_ranges, dev_range, series_ancestry, source} = series_seed_info(series_id, experiments)
 
     baseline =
@@ -202,7 +202,7 @@ defmodule SpireSwarm.Launch.FinalPanel do
     }
   end
 
-  def issue(series_id, panel, experiments, checkpoints \\ %{}) do
+  defp issue(series_id, panel, experiments, checkpoints \\ %{}) do
     cond do
       not is_integer(panel["eval_runs"]) or panel["eval_runs"] < 1 or panel["eval_runs"] > 256 ->
         {"final-eval-runs", "Enter between 1 and 256 runs for the final panel."}
@@ -256,7 +256,7 @@ defmodule SpireSwarm.Launch.FinalPanel do
     end
   end
 
-  def suggest_start_seed(series_id, eval_runs, experiments) do
+  defp suggest_start_seed(series_id, eval_runs, experiments) do
     candidate = 2_000_000
 
     coverage =
@@ -278,7 +278,7 @@ defmodule SpireSwarm.Launch.FinalPanel do
         ) + 1
   end
 
-  def compatible_checkpoints(series_manifest, experiments, learned \\ []) do
+  defp compatible_checkpoints(series_manifest, experiments, learned) do
     if is_nil(series_manifest) do
       []
     else
@@ -332,7 +332,7 @@ defmodule SpireSwarm.Launch.FinalPanel do
     end
   end
 
-  def prepare_manifests(series_manifest, panel, baseline, candidate, engine_version) do
+  defp prepare_manifests(series_manifest, panel, baseline, candidate, engine_version) do
     series_id = series_manifest["series_id"]
 
     shared =
@@ -358,15 +358,15 @@ defmodule SpireSwarm.Launch.FinalPanel do
 
   @final_fields ~w(series_id phase eval_panel eval_role model_revision start_seed eval_start_seed eval_runs chunk_count simulations character ascension width layers heads engine_version)
 
-  def manifest_matches?(existing, expected),
+  defp manifest_matches?(existing, expected),
     do: Map.take(existing, @final_fields) === Map.take(expected, @final_fields)
 
-  def conflict(
-        %{"comparison" => comparison, "panel" => panel} = record,
-        baseline,
-        candidate
-      )
-      when is_map(comparison) and is_map(panel) do
+  defp conflict(
+         %{"comparison" => comparison, "panel" => panel} = record,
+         baseline,
+         candidate
+       )
+       when is_map(comparison) and is_map(panel) do
     bad =
       for {role, entry} <- [{"baseline", baseline}, {"candidate", candidate}],
           entry,
@@ -386,7 +386,7 @@ defmodule SpireSwarm.Launch.FinalPanel do
       do: "Final #{Enum.join(bad, " and ")} manifest conflicts with the frozen final comparison."
   end
 
-  def conflict(_record, _baseline, _candidate), do: nil
+  defp conflict(_record, _baseline, _candidate), do: nil
 
   defp expected_final_manifest(series_id, panel, checkpoint, role, engine_version) do
     Map.merge(Map.take(panel, ~w(start_seed eval_runs simulations character ascension)), %{
@@ -401,7 +401,7 @@ defmodule SpireSwarm.Launch.FinalPanel do
     |> Map.merge(Map.take(checkpoint, ~w(model_revision width layers heads)))
   end
 
-  def plan_reconciliation(record, series_manifest, existing_by_role, engine_version) do
+  defp plan_reconciliation(record, series_manifest, existing_by_role, engine_version) do
     comparison = record["comparison"]
 
     if not is_map(comparison) or not is_map(series_manifest) do

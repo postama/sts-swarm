@@ -263,36 +263,47 @@ defmodule SpireSwarm.SchedulerTest do
   end
 
   test "another peer's unclaimed chunks become eligible after the 3s lease grace period" do
-    run = %{
-      manifest: %{
-        "id" => "a:1:eval",
-        "series_id" => "a",
-        "phase" => "eval",
-        "engine_version" => "test",
-        "chunk_count" => 4
-      },
-      status: "active",
-      done?: false,
-      model_ready?: true,
-      started_at: 0,
-      chunk_retry_at: %{},
-      available_fun: fn index, _now -> index == 1 end
-    }
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
 
-    assert Scheduler.next_runnable_chunk([run], %{}, %{
-             engine_version: "test",
-             rank: 0,
-             peers: 2,
-             now_ms: 3_000
-           }) == nil
+    assert {:ok, :applied} =
+             Replica.apply_message(replica, sign_manifest(priv, %{"chunk_count" => 2}), 1_000)
 
-    assert %{chunk_index: 1, preferred: false} =
-             Scheduler.next_runnable_chunk([run], %{}, %{
-               engine_version: "test",
-               rank: 0,
-               peers: 2,
-               now_ms: 3_001
-             })
+    {:ok, claim} =
+      Protocol.wire_message("claim", %{
+        "manifest_id" => "s1:1",
+        "chunk_index" => 0,
+        "peer_id" => "peer-b",
+        "ttl_ms" => Protocol.max_lease_ms()
+      })
+
+    assert {:ok, :applied} = Replica.apply_message(replica, claim, 1_000)
+
+    clock_key = {__MODULE__, :clock}
+    :persistent_term.put(clock_key, 4_000)
+    on_exit(fn -> :persistent_term.erase(clock_key) end)
+    :persistent_term.put({TestSlotDriver, :observer}, self())
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+
+    {:ok, scheduler} =
+      Scheduler.start_link(
+        peer_id: "peer-a",
+        peer_ids: ["peer-b"],
+        engine_version: "eng-1",
+        slot_count: 1,
+        replica: replica,
+        driver: TestSlotDriver,
+        clock_fun: fn -> :persistent_term.get(clock_key) end
+      )
+
+    Scheduler.mark_model_ready(scheduler, "s1:1", 1_000)
+    assert %{busy_count: 0} = Scheduler.status(scheduler)
+    refute_receive {:slot_started, _, _}, 0
+
+    :persistent_term.put(clock_key, 4_001)
+    Scheduler.wake(scheduler)
+    assert_receive {:slot_started, 0, %{manifest_id: "s1:1", chunk_index: 1, preferred: false}}
   end
 
   test "drains leased chunks without claiming replacements or retrying failed work" do
@@ -353,37 +364,53 @@ defmodule SpireSwarm.SchedulerTest do
   end
 
   test "backed-off chunk leaves slots available for other chunks and becomes eligible at deadline" do
-    run = %{
-      manifest: %{
-        "id" => "a:1",
-        "series_id" => "a",
-        "phase" => "train",
-        "engine_version" => "test",
-        "chunk_count" => 4
-      },
-      status: "active",
-      done?: false,
-      model_ready?: true,
-      started_at: 0,
-      chunk_retry_at: %{0 => 20_000},
-      available_fun: fn _index, _now -> true end
-    }
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
 
-    assert %{chunk_index: 1} =
-             Scheduler.next_runnable_chunk([run], %{}, %{
-               engine_version: "test",
-               rank: 0,
-               peers: 1,
-               now_ms: 19_999
-             })
+    assert {:ok, :applied} =
+             Replica.apply_message(replica, sign_manifest(priv, %{"chunk_count" => 2}), 1_000)
 
-    assert %{chunk_index: 0} =
-             Scheduler.next_runnable_chunk([run], %{}, %{
-               engine_version: "test",
-               rank: 0,
-               peers: 1,
-               now_ms: 20_000
-             })
+    clock_key = {__MODULE__, :backoff_clock}
+    :persistent_term.put(clock_key, 1_000)
+    on_exit(fn -> :persistent_term.erase(clock_key) end)
+    :persistent_term.put({TestSlotDriver, :observer}, self())
+    on_exit(fn -> :persistent_term.erase({TestSlotDriver, :observer}) end)
+
+    {:ok, scheduler} =
+      Scheduler.start_link(
+        peer_id: "peer-a",
+        engine_version: "eng-1",
+        slot_count: 1,
+        replica: replica,
+        driver: TestSlotDriver,
+        chunk_backoff_ms: 20_000,
+        clock_fun: fn -> :persistent_term.get(clock_key) end
+      )
+
+    Scheduler.mark_model_ready(scheduler, "s1:1", 1_000)
+    assert_receive {:slot_started, 0, %{manifest_id: "s1:1", chunk_index: 0}}
+
+    Scheduler.fail_slot(scheduler, 0, "s1:1", 0, :timeout)
+    assert_receive {:slot_started, 0, %{manifest_id: "s1:1", chunk_index: 1}}
+
+    :persistent_term.put(clock_key, 20_999)
+
+    assert {:ok, %{busy_count: 0}} =
+             Scheduler.complete_slot(
+               scheduler,
+               0,
+               "s1:1",
+               1,
+               String.duplicate("d", 64),
+               sample_summary()
+             )
+
+    refute_receive {:slot_started, _, _}, 0
+
+    :persistent_term.put(clock_key, 21_000)
+    Scheduler.wake(scheduler)
+    assert_receive {:slot_started, 0, %{manifest_id: "s1:1", chunk_index: 0}}
   end
 
   test "scheduler prunes completed manifests from model_ready and expired chunk backoffs" do

@@ -79,7 +79,9 @@ defmodule SpireSwarm.LaunchTest do
       }
     ]
 
-    ancestry = Launch.collect_ancestor_training_ranges(String.duplicate("b", 64), runs)
+    ancestry =
+      SpireSwarm.Launch.Seeds.collect_ancestor_training_ranges(String.duplicate("b", 64), runs)
+
     assert ancestry.complete
     assert [%{"seriesId" => "old", "start" => 500, "end" => 509}] = ancestry.ranges
   end
@@ -231,53 +233,66 @@ defmodule SpireSwarm.LaunchTest do
       "ascension" => 0
     }
 
-    assert Launch.final_panel_coverage("child", panel, runs, %{
-             "baseline" => parent,
-             "candidate" => trained
-           }).status == "disjoint"
+    inspection =
+      Launch.inspect_final_panel(
+        "child",
+        %{"panel" => panel, "checkpoints" => %{"baseline" => parent, "candidate" => trained}},
+        runs
+      )
 
-    assert Launch.final_panel_issue("child", %{panel | "start_seed" => 1_004}, runs) == nil
+    assert inspection["coverage"].status == "disjoint"
 
-    assert {"final-start-seed", message} =
-             Launch.final_panel_issue("child", %{panel | "start_seed" => 1_002}, runs)
+    assert Launch.validate_final_panel_reservation(
+             "child",
+             %{panel | "start_seed" => 1_004},
+             runs
+           ) == %{"ok" => true}
+
+    assert %{
+             "ok" => false,
+             "error" => "INVALID_FINAL_PANEL",
+             "field" => "final-start-seed",
+             "message" => message
+           } =
+             Launch.validate_final_panel_reservation(
+               "child",
+               %{panel | "start_seed" => 1_002},
+               runs
+             )
 
     assert message =~ "development panel"
 
-    series = Map.put(hd(runs)["manifest"], "series_id", "child")
-    baseline = %{"model_revision" => parent, "width" => 16, "layers" => 1, "heads" => 2}
-    candidate = %{"model_revision" => trained, "width" => 16, "layers" => 1, "heads" => 2}
-    manifests = Launch.prepare_final_eval_manifests(series, panel, baseline, candidate, "engine")
+    assert %{"ok" => true, "manifests" => manifests} =
+             Launch.prepare_final_comparison("child", panel, parent, trained, "engine", runs)
+
     assert manifests["baseline"]["id"] == "child:final:baseline"
     assert manifests["candidate"]["eval_role"] == "candidate"
-    assert Launch.final_manifest_matches?(manifests["baseline"], manifests["baseline"])
 
     record = %{
       "series_id" => "child",
       "panel" => panel,
-      "comparison" => %{"baseline" => baseline, "candidate" => candidate}
+      "comparison" => %{
+        "baseline" => %{"model_revision" => parent, "width" => 16, "layers" => 1, "heads" => 2},
+        "candidate" => %{"model_revision" => trained, "width" => 16, "layers" => 1, "heads" => 2}
+      }
     }
 
-    assert Launch.final_panel_conflict(
-             record,
-             %{"manifest" => manifests["baseline"]},
-             manifests["candidate"]
-           ) == nil
+    final_runs = [
+      %{"manifest" => manifests["baseline"]},
+      %{"manifest" => manifests["candidate"]}
+    ]
 
-    assert Launch.final_panel_conflict(
-             record,
-             manifests["baseline"],
-             Map.put(manifests["candidate"], "simulations", 17)
-           ) =~ "Final candidate"
+    assert Launch.final_panel_conflicts(%{"child" => record}, final_runs) == %{}
 
-    assert Launch.plan_final_reconciliation(
-             %{
-               "comparison" => %{"baseline" => baseline, "candidate" => candidate},
-               "panel" => panel
-             },
-             series,
-             %{},
-             "engine"
-           ).status == "publish"
+    conflicting_runs = [
+      %{"manifest" => manifests["baseline"]},
+      %{"manifest" => Map.put(manifests["candidate"], "simulations", 17)}
+    ]
+
+    assert Launch.final_panel_conflicts(%{"child" => record}, conflicting_runs)["child"] =~
+             "Final candidate"
+
+    assert Launch.plan_final_reconciliation(record, runs, "engine").status == "publish"
   end
 
   test "prepares a completed series extension and protects the reserved final panel" do
@@ -364,7 +379,7 @@ defmodule SpireSwarm.LaunchTest do
 
   test "ancestry detects missing checkpoints, cycles and missing preceding rounds" do
     assert %{complete: false, missing: [%{"kind" => "missing_checkpoint"}]} =
-             Launch.collect_ancestor_training_ranges("missing", [])
+             SpireSwarm.Launch.Seeds.collect_ancestor_training_ranges("missing", [])
 
     run = %{
       "manifest" => %{
@@ -379,7 +394,7 @@ defmodule SpireSwarm.LaunchTest do
     }
 
     assert %{complete: false, missing: missing} =
-             Launch.collect_ancestor_training_ranges("same", [run])
+             SpireSwarm.Launch.Seeds.collect_ancestor_training_ranges("same", [run])
 
     assert Enum.any?(missing, &(&1["kind"] == "cycle"))
   end

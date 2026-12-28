@@ -69,16 +69,8 @@ defmodule SpireSwarm.Session do
     GenServer.cast(server, {:mark_model_loaded, manifest_id, loaded?})
   end
 
-  def queue_prefetch(server \\ @default_name, digest) do
-    GenServer.cast(server, {:queue_prefetch, digest})
-  end
-
   def prefetch_done(server \\ @default_name, digest, outcome) do
     GenServer.cast(server, {:prefetch_done, digest, outcome})
-  end
-
-  def prune_done(server \\ @default_name, digests, ok?) do
-    GenServer.cast(server, {:prune_done, digests, ok?})
   end
 
   def tick(server \\ @default_name, now_ms \\ System.system_time(:millisecond)) do
@@ -91,75 +83,19 @@ defmodule SpireSwarm.Session do
 
   # --- Pure retention helpers ---
 
-  @spec needs_model_bytes?(Replica.Entry.t() | map()) :: boolean()
-  def needs_model_bytes?(%Replica.Entry{} = entry) do
-    done? = map_size(entry.results) >= entry.manifest["chunk_count"]
-
-    entry.lifecycle["status"] != "canceled" and
-      (not done? or (entry.manifest["phase"] == "train" and entry.training == nil))
-  end
-
-  def needs_model_bytes?(
-        %{
-          manifest: manifest,
-          lifecycle: lifecycle,
-          training: training,
-          result_count: result_count
-        } = summary
-      ) do
+  @spec needs_model_bytes?(map()) :: boolean()
+  defp needs_model_bytes?(
+         %{
+           manifest: manifest,
+           lifecycle: lifecycle,
+           training: training,
+           result_count: result_count
+         } = summary
+       ) do
     done? = result_count >= manifest["chunk_count"] and Map.get(summary, :reissue_count, 0) == 0
 
     lifecycle["status"] != "canceled" and
       (not done? or (manifest["phase"] == "train" and training == nil))
-  end
-
-  @spec obsolete_blobs([Replica.Entry.t()], %{optional(String.t()) => pos_integer()}) :: [
-          String.t()
-        ]
-  def obsolete_blobs(entries, trained_rounds) do
-    {keep, obsolete} =
-      Enum.reduce(entries, {MapSet.new(), MapSet.new()}, fn entry, {keep, obsolete} ->
-        manifest = entry.manifest
-        done? = map_size(entry.results) >= manifest["chunk_count"]
-        latest = Map.get(trained_rounds, manifest["series_id"], 0)
-        final? = manifest["eval_panel"] == "final"
-        keep_exp? = final? or manifest["round"] > latest - manifest["tactical_replay_rounds"]
-
-        {keep, obsolete} =
-          Enum.reduce(Map.values(entry.results), {keep, obsolete}, fn %{"digest" => digest},
-                                                                      {k, o} ->
-            if keep_exp?, do: {MapSet.put(k, digest), o}, else: {k, MapSet.put(o, digest)}
-          end)
-
-        keep_model? = final? or manifest["round"] > latest - @model_retention_rounds
-        model_rev = manifest["model_revision"]
-
-        {keep, obsolete} =
-          if keep_model? or not done?,
-            do: {MapSet.put(keep, model_rev), obsolete},
-            else: {keep, MapSet.put(obsolete, model_rev)}
-
-        case entry.training do
-          nil ->
-            {keep, obsolete}
-
-          training ->
-            t_model = training["model_revision"]
-            t_analytics = training["analytics_revision"]
-
-            {keep, obsolete} =
-              if keep_model?,
-                do: {MapSet.put(keep, t_model), obsolete},
-                else: {keep, MapSet.put(obsolete, t_model)}
-
-            {MapSet.put(keep, t_analytics), obsolete}
-        end
-      end)
-
-    obsolete
-    |> MapSet.difference(keep)
-    |> MapSet.to_list()
-    |> Enum.sort()
   end
 
   # --- GenServer callbacks ---
@@ -491,7 +427,7 @@ defmodule SpireSwarm.Session do
     {:noreply, %{state | model_loaded: MapSet.delete(state.model_loaded, manifest_id)}}
   end
 
-  def handle_cast({:queue_prefetch, digest}, state) do
+  def handle_cast(["queue_prefetch", digest], state) do
     {:noreply, do_queue_prefetch(state, digest)}
   end
 
@@ -529,7 +465,7 @@ defmodule SpireSwarm.Session do
     {:noreply, next}
   end
 
-  def handle_cast({:prune_done, digests, ok?}, state) do
+  def handle_cast(["prune_done", digests, ok?], state) do
     state = %{state | pruning: false}
 
     next =
@@ -598,9 +534,6 @@ defmodule SpireSwarm.Session do
     end
   end
 
-  def handle_cast(["queue_prefetch", digest], state),
-    do: handle_cast({:queue_prefetch, digest}, state)
-
   def handle_cast(["prefetch_done", digest, "ok"], state),
     do: handle_cast({:prefetch_done, digest, :ok}, state)
 
@@ -609,9 +542,6 @@ defmodule SpireSwarm.Session do
 
   def handle_cast(["prefetch_done", digest, _other], state),
     do: handle_cast({:prefetch_done, digest, :error}, state)
-
-  def handle_cast(["prune_done", digests, ok?], state),
-    do: handle_cast({:prune_done, digests, ok?}, state)
 
   @impl true
   def handle_info(:tick, state) do

@@ -198,34 +198,7 @@ defmodule SpireSwarm.Launch do
     to: FinalPanel,
     as: :plan_reconciliation
 
-  defdelegate plan_final_reconciliation(record, series, entries, engine),
-    to: FinalPanel,
-    as: :plan_reconciliation
-
   defdelegate final_panel_conflicts(panels, runs), to: FinalPanel, as: :conflicts
-  defdelegate final_panel_conflict(record, baseline, candidate), to: FinalPanel, as: :conflict
-
-  defdelegate final_panel_coverage(series, panel, runs, checkpoints \\ %{}),
-    to: FinalPanel,
-    as: :coverage
-
-  defdelegate final_panel_issue(series, panel, runs, checkpoints \\ %{}),
-    to: FinalPanel,
-    as: :issue
-
-  defdelegate suggested_final_start_seed(series, count, runs),
-    to: FinalPanel,
-    as: :suggest_start_seed
-
-  defdelegate compatible_final_checkpoints(series, runs, learned \\ []),
-    to: FinalPanel,
-    as: :compatible_checkpoints
-
-  defdelegate prepare_final_eval_manifests(series, panel, baseline, candidate, engine),
-    to: FinalPanel,
-    as: :prepare_manifests
-
-  defdelegate final_manifest_matches?(existing, expected), to: FinalPanel, as: :manifest_matches?
 
   def prepare_extension(series_id, extra_rounds, reserved_panel, experiments, opts \\ %{}) do
     series = Enum.filter(experiments, &(&1["manifest"]["series_id"] == series_id))
@@ -730,7 +703,6 @@ defmodule SpireSwarm.Launch do
   defp launch_error(field, message, code),
     do: %{"field" => field, "message" => message, "code" => code}
 
-  defdelegate collect_ancestor_training_ranges(parent_revision, runs), to: Seeds
   defdelegate series_held_out_coverage(runs), to: Seeds
   defdelegate held_out_seed_coverage(config, runs \\ []), to: Seeds
   defdelegate launch_issue(config, runs \\ []), to: Seeds
