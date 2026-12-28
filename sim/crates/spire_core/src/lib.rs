@@ -52,17 +52,20 @@ pub use campaign_self_play::{
     play_campaign, CampaignConfig, CampaignOutput, CampaignSummary, CampaignTiming,
 };
 pub use catalog::BoardGameCatalog;
+pub use catalog::Potion;
 pub use model_observation::StaticObservationCache;
 pub use model_observation::{CombatActionRef, CombatObsKey};
 pub use nn::{CampaignModel, ModelConfig, Stw2Model};
+pub use position::PositionOutcome;
 pub use resolver::BlockedEffect;
+pub use rng::Rng;
 pub use rollout::CharacterSelection;
 pub use runner::RolloutDiagnostics;
 pub use search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 pub use tensor::{strategic_vocab, tactical_vocab, Vocab};
 pub use trace::campaign_playback_with_diagnostics_json;
 pub use turn_lines::{
-    enumerate_turn_lines, TurnLineBoundary, TurnLineConfig, TurnLineEnumeration, TurnLineStats,
-    TurnPlayLine,
+    enumerate_turn_lines, replay_sampled_turn, TurnLineBoundary, TurnLineConfig,
+    TurnLineEnumeration, TurnLineStats, TurnPlayLine,
 };
 pub use types::{Combat, Outcome};

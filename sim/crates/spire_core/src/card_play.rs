@@ -520,20 +520,42 @@ impl CardRetentionOps {
 pub struct CardMoveOps;
 
 impl CardMoveOps {
+    /// True when removing copies from discard exposes concealed order underneath.
+    pub(crate) fn exposes_concealed_discard(zones: &Zones, moved_copies: &[&str]) -> bool {
+        let top_moved = zones
+            .discard
+            .last()
+            .is_some_and(|top| moved_copies.contains(&top.as_str()));
+        top_moved
+            && zones
+                .discard
+                .iter()
+                .filter(|card| !moved_copies.contains(&card.as_str()))
+                .count()
+                >= 2
+    }
+
+    fn uncertain_zone_copy(
+        state: &State,
+        owner: &str,
+        from: &str,
+        copy: &str,
+    ) -> Result<bool, String> {
+        let zones = state.zones(owner)?;
+        Ok(match from {
+            "discard" => Self::exposes_concealed_discard(zones, &[copy]),
+            "draw" => {
+                !zones.known_top.iter().any(|c| c == copy)
+                    && !zones.known_draw.iter().any(|c| c == copy)
+            }
+            _ => false,
+        })
+    }
+
     pub fn uncertain(state: &State, move_rule: &CardMove) -> Result<bool, String> {
         let owner = resolve_target_id(&move_rule.owner)?;
         let copy = resolve_card_copy(&move_rule.card)?;
-        let zones = state.zones(owner)?;
-        if move_rule.from == "discard" {
-            return Ok(
-                zones.discard.len() >= 3 && zones.discard.last().is_some_and(|top| top == copy)
-            );
-        }
-        if move_rule.from == "draw" {
-            return Ok(!zones.known_top.iter().any(|c| c == copy)
-                && !zones.known_draw.iter().any(|c| c == copy));
-        }
-        Ok(false)
+        Self::uncertain_zone_copy(state, owner, &move_rule.from, copy)
     }
 
     pub fn resolve(
@@ -2085,14 +2107,9 @@ pub struct AutoplayOps;
 
 impl AutoplayOps {
     pub fn uncertain(state: &State, rule: &Autoplay) -> Result<bool, String> {
-        if rule.from != "draw" {
-            return Ok(false);
-        }
         let owner = resolve_target_id(&rule.owner)?;
         let copy = resolve_card_copy(&rule.card)?;
-        let zones = state.zones(owner)?;
-        Ok(!zones.known_top.iter().any(|c| c == copy)
-            && !zones.known_draw.iter().any(|c| c == copy))
+        CardMoveOps::uncertain_zone_copy(state, owner, &rule.from, copy)
     }
 
     pub fn execute(

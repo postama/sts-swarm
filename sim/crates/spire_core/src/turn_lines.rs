@@ -4,7 +4,6 @@ use std::collections::HashSet;
 
 use serde::{Deserialize, Serialize};
 
-use crate::ast::{Condition, Program, Rule, RuntimeRule, Trigger};
 use crate::combat::{CombatTransition, DecisionWindow};
 use crate::events::EventType;
 use crate::model_observation::{
@@ -77,7 +76,25 @@ impl PartialEq for TurnPlayLine {
 impl TurnPlayLine {
     /// Returns the public combat observation at this line boundary.
     pub fn observe(&self, cache: &StaticObservationCache) -> Result<serde_json::Value, String> {
-        crate::model_observation::observe_combat_with_cache(&self.combat, cache)
+        let mut observation =
+            crate::model_observation::observe_combat_with_cache(&self.combat, cache)?;
+        if matches!(self.boundary, TurnLineBoundary::Chance(_)) {
+            observation["legal_actions"]["items"] = serde_json::json!([]);
+        }
+        Ok(observation)
+    }
+
+    /// Samples a fresh public-belief determinization and advances the resolved turn.
+    pub fn sample_next_turn(
+        &self,
+        potion_pool: Option<&[crate::catalog::Potion]>,
+        rng: &mut crate::rng::Rng,
+    ) -> Result<Combat, String> {
+        if self.boundary != TurnLineBoundary::TurnComplete {
+            return Err("line must end at a completed turn".to_owned());
+        }
+        let belief = crate::belief::prepare(&self.combat, potion_pool)?;
+        crate::belief::sample_prepared(&self.combat, &belief, rng)?.advance_turn_start()
     }
 
     /// Returns a terminal outcome, if this line ends combat.
@@ -88,6 +105,26 @@ impl TurnPlayLine {
             Ok(None)
         }
     }
+}
+
+/// Replays a turn from a fresh public-belief sample and stops at its pre-draw checkpoint.
+pub fn replay_sampled_turn(
+    combat: &Combat,
+    actions: &[CombatActionRef],
+    potion_pool: Option<&[crate::catalog::Potion]>,
+    rng: &mut crate::rng::Rng,
+    cache: &StaticObservationCache,
+) -> Result<Combat, String> {
+    let root_turn = combat.turn;
+    let belief = crate::belief::prepare(combat, potion_pool)?;
+    let mut sampled = crate::belief::sample_prepared(combat, &belief, rng)?;
+    for action in actions {
+        sampled = position::step_turn_owned_with_cache(sampled, action, root_turn, cache)?;
+        if sampled.turn > root_turn {
+            break;
+        }
+    }
+    Ok(sampled)
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -201,15 +238,12 @@ pub fn enumerate_turn_lines(
         return Err("combat has no legal actions".to_owned());
     }
 
-    let (preserve_history, preserve_discard_top) = order_sensitivity(combat, cache)?;
     let mut search = TurnEnumerator {
         root: combat,
         root_turn: combat.turn,
         bottled,
         config,
         cache,
-        preserve_history,
-        preserve_discard_top,
         lines: Vec::new(),
         seen_lines: HashSet::new(),
         seen_chance: HashSet::new(),
@@ -221,11 +255,7 @@ pub fn enumerate_turn_lines(
     let root_refs = combat_action_refs_with_legal(combat, &root_actions, cache)?;
     let root_dedup_key =
         combat_obs_key_with_actions(combat, root_refs, cache, &mut search.trigger_memo)?;
-    search.visited_mid.insert(
-        root_dedup_key
-            .clone()
-            .into_turn_dedup_key(preserve_history, preserve_discard_top),
-    );
+    search.visited_mid.insert(root_dedup_key.clone());
 
     let mut frontier = vec![Node {
         combat: combat.clone(),
@@ -271,7 +301,10 @@ pub fn enumerate_turn_lines(
                 };
                 if search.stats.transitions + engine_steps > config.max_transitions {
                     search.stats.truncated = true;
-                    break;
+                    if search.stats.transitions >= config.max_transitions {
+                        break;
+                    }
+                    continue;
                 }
                 let mut path = node.actions.clone();
                 path.push(action_ref.clone());
@@ -344,8 +377,6 @@ struct TurnEnumerator<'a> {
     bottled: &'a [String],
     config: &'a TurnLineConfig,
     cache: &'a StaticObservationCache,
-    preserve_history: bool,
-    preserve_discard_top: bool,
     lines: Vec<TurnPlayLine>,
     seen_lines: HashSet<(CombatObsKey, TurnLineBoundary)>,
     seen_chance: HashSet<(CombatObsKey, CombatActionRef)>,
@@ -392,25 +423,6 @@ impl TurnEnumerator<'_> {
                 if let Some(boundary) = boundary {
                     return self.emit(combat, path, boundary, None);
                 }
-                if can_collapse_discard(&combat, self.root_turn) {
-                    let engine_actions = combat.legal_actions()?;
-                    let actions =
-                        combat_action_refs_with_legal(&combat, &engine_actions, self.cache)?;
-                    let dedup_key = combat_obs_key_with_actions(
-                        &combat,
-                        actions,
-                        self.cache,
-                        &mut self.trigger_memo,
-                    )?;
-                    return self.collapse_discard(
-                        Node {
-                            combat,
-                            actions: path,
-                            dedup_key,
-                        },
-                        next_frontier,
-                    );
-                }
                 if let Some(frontier) = next_frontier.as_deref_mut() {
                     let engine_actions = combat.legal_actions()?;
                     if engine_actions.is_empty() {
@@ -424,11 +436,7 @@ impl TurnEnumerator<'_> {
                         self.cache,
                         &mut self.trigger_memo,
                     )?;
-                    if self.visited_mid.insert(
-                        dedup_key
-                            .clone()
-                            .into_turn_dedup_key(self.preserve_history, self.preserve_discard_top),
-                    ) {
+                    if self.visited_mid.insert(dedup_key.clone()) {
                         frontier.push(Node {
                             combat,
                             actions: path,
@@ -462,21 +470,13 @@ impl TurnEnumerator<'_> {
             .map(|(reference, _)| reference.clone())
             .collect();
         let groups = ActionGroups::new(&node.combat, &refs, self.bottled, self.cache)?;
-        let branch_reps: Vec<Option<usize>> = if self.preserve_discard_top {
-            groups.representatives.iter().copied().map(Some).collect()
-        } else {
-            vec![None]
-        };
-        for last_ix in branch_reps {
-            let sequence: Vec<usize> = match last_ix {
-                None => (0..pairs.len()).collect(),
-                Some(last_ix) => pairs
-                    .iter()
-                    .enumerate()
-                    .filter_map(|(ix, _)| (ix != last_ix).then_some(ix))
-                    .chain(std::iter::once(last_ix))
-                    .collect(),
-            };
+        for last_ix in groups.representatives.iter().copied() {
+            let sequence: Vec<usize> = pairs
+                .iter()
+                .enumerate()
+                .filter_map(|(ix, _)| (ix != last_ix).then_some(ix))
+                .chain(std::iter::once(last_ix))
+                .collect();
             let mut current = node.combat.clone();
             let mut path = node.actions.clone();
             let mut final_transition = None;
@@ -543,9 +543,7 @@ impl TurnEnumerator<'_> {
             combat_action_refs_with_legal(&combat, &engine_legal, self.cache)?
         };
         let key = combat_obs_key_with_actions(&combat, legal, self.cache, &mut self.trigger_memo)?;
-        let dedup = key
-            .clone()
-            .into_turn_dedup_key(self.preserve_history, self.preserve_discard_top);
+        let dedup = key.clone();
         if matches!(boundary, TurnLineBoundary::Chance(_)) {
             if let Some(identity) = chance_identity {
                 if !self.seen_chance.insert(identity) {
@@ -567,378 +565,6 @@ impl TurnEnumerator<'_> {
     }
 }
 
-fn rule_sensitivity(rule: &Rule) -> (bool, bool) {
-    let mut h = false;
-    let mut d = false;
-    match rule {
-        Rule::HistoryCopy(_) => h = true,
-        Rule::PotionReward(_) => {
-            h = true;
-            d = true;
-        }
-        Rule::CardEconomy(e) => {
-            d |= matches!(
-                e.op.as_str(),
-                "on_discard_top_cost" | "recover_discard_cost"
-            );
-            if let Some(r) = &e.body {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-            if let Some(r) = &e.otherwise {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-        }
-        Rule::ChooseCards(c) => {
-            d |= c.zone == "discard";
-            let (a, b) = rule_sensitivity(&c.body);
-            h |= a;
-            d |= b;
-            if let Some(r) = &c.after_selection {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-            if condition_history(&c.condition) {
-                h = true;
-            }
-        }
-        Rule::CardMove(m) => d |= m.from == "discard",
-        Rule::Autoplay(a) => {
-            d |= a.from == "discard";
-            if let Some(r) = &a.body {
-                let (x, y) = rule_sensitivity(r);
-                h |= x;
-                d |= y;
-            }
-        }
-        Rule::DieAbilityCopy(c) => {
-            let (a, b) = rule_sensitivity(&c.fallback);
-            h |= a;
-            d |= b;
-        }
-        Rule::VirtualAttack(c) => {
-            let (a, b) = rule_sensitivity(&c.body);
-            h |= a;
-            d |= b;
-        }
-        Rule::CardAttachment(c) => {
-            if let Some(power) = &c.power {
-                let (a, b) = power_sensitivity(power);
-                h |= a;
-                d |= b;
-            }
-        }
-        Rule::CardSupply(c) => {
-            let (a, b) = rule_sensitivity(&c.template.body);
-            h |= a;
-            d |= b;
-            h |= condition_history(&c.template.play_condition);
-        }
-        Rule::Program(p) => match p {
-            Program::Sequence(rs) => {
-                for r in rs {
-                    let (a, b) = rule_sensitivity(r);
-                    h |= a;
-                    d |= b;
-                }
-            }
-            Program::Conditional { condition, yes, no } => {
-                h |= condition_history(condition);
-                for r in [yes.as_ref(), no.as_ref()] {
-                    let (a, b) = rule_sensitivity(r);
-                    h |= a;
-                    d |= b;
-                }
-            }
-            Program::EachEnemy { body, .. }
-            | Program::Repeat { body, .. }
-            | Program::Snapshot { body, .. } => {
-                let (a, b) = rule_sensitivity(body);
-                h |= a;
-                d |= b;
-            }
-            Program::TransferAll { from, .. } => d |= from == "discard",
-            _ => {}
-        },
-        Rule::ChooseEnemy(c) => {
-            for r in [&c.body, &c.if_none] {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-        }
-        Rule::ChooseOption(c) => {
-            for r in &c.options {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-        }
-        Rule::ChoosePlayer(c) => {
-            let (a, b) = rule_sensitivity(&c.body);
-            h |= a;
-            d |= b;
-        }
-        Rule::DefeatBonus(c) => {
-            h |= condition_history(&c.condition);
-            for r in [&c.hit, &c.bonus] {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-        }
-        Rule::Deferred(c) => {
-            let (a, b) = trigger_sensitivity(&c.trigger);
-            h |= a;
-            d |= b;
-        }
-        Rule::DrawBranch(c) => {
-            for r in [&c.matched, &c.unmatched] {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-        }
-        Rule::PowerChange(c) => {
-            let (a, b) = power_sensitivity(&c.power);
-            h |= a;
-            d |= b;
-        }
-        Rule::TimedPower(c) => {
-            let (a, b) = power_sensitivity(&c.power);
-            h |= a;
-            d |= b;
-            if let Some(r) = &c.expiry {
-                let (x, y) = rule_sensitivity(r);
-                h |= x;
-                d |= y;
-            }
-        }
-        Rule::Summon(c) => {
-            if let Some(r) = &c.on_arrival {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-        }
-        Rule::Runtime(r) => {
-            let (a, b) = runtime_sensitivity(r);
-            h |= a;
-            d |= b;
-        }
-        _ => {}
-    }
-    (h, d)
-}
-fn condition_history(c: &Condition) -> bool {
-    match c {
-        Condition::HistoryMatch(..) => true,
-        Condition::All(v) | Condition::Any(v) => v.iter().any(condition_history),
-        Condition::Not(v) => condition_history(v),
-        _ => false,
-    }
-}
-fn trigger_sensitivity(t: &Trigger) -> (bool, bool) {
-    let (mut h, d) = rule_sensitivity(&t.body);
-    h |= condition_history(&t.condition) || condition_history(&t.resolution_condition);
-    (h, d)
-}
-fn runtime_sensitivity(r: &RuntimeRule) -> (bool, bool) {
-    match r {
-        RuntimeRule::Ast(r) => rule_sensitivity(r),
-        RuntimeRule::CardReplay(r) => runtime_sensitivity(&r.body),
-        _ => (false, false),
-    }
-}
-fn power_sensitivity(p: &crate::catalog::Power) -> (bool, bool) {
-    let (mut h, mut d) = (false, false);
-    for t in &p.triggers {
-        let (a, b) = trigger_sensitivity(t);
-        h |= a;
-        d |= b;
-    }
-    if let Some(t) = &p.active {
-        let (a, b) = trigger_sensitivity(t);
-        h |= a;
-        d |= b;
-    }
-    if let Some(r) = &p.expiry {
-        let (a, b) = rule_sensitivity(r);
-        h |= a;
-        d |= b;
-    }
-    for r in &p.death_arrival {
-        let (a, b) = rule_sensitivity(r);
-        h |= a;
-        d |= b;
-    }
-    (h, d)
-}
-fn order_sensitivity(
-    combat: &Combat,
-    cache: &StaticObservationCache,
-) -> Result<(bool, bool), String> {
-    let mut h = combat
-        .state
-        .card_copies
-        .values()
-        .any(|c| c.history.is_some());
-    let mut d = false;
-    let mut seen_cards = HashSet::new();
-    for zones in combat.state.zones.values() {
-        if !zones.draw_is_accounted() {
-            h = true;
-            d = true;
-        }
-        for copy in zones
-            .hand
-            .iter()
-            .chain(&zones.discard)
-            .chain(&zones.exhaust)
-            .chain(&zones.supply)
-            .chain(&zones.playing)
-            .chain(&zones.powers)
-            .chain(&zones.scry)
-            .chain(&zones.attached)
-            .chain(&zones.known_top)
-            .chain(&zones.known_draw)
-        {
-            let card = combat.catalog.card_in_state(&combat.state, copy)?;
-            let cached = cache.cached_card(card)?;
-            if !seen_cards.insert(cached.id) {
-                continue;
-            }
-            for rule in std::iter::once(card.body.as_ref())
-                .chain(card.on_scry_discard.iter().map(Box::as_ref))
-                .chain(card.on_draw.iter().map(Box::as_ref))
-                .chain(card.on_master_deck_remove.iter().map(Box::as_ref))
-            {
-                let (a, b) = rule_sensitivity(rule);
-                h |= a;
-                d |= b;
-            }
-            if let Some(upgrade) = &card.upgrade {
-                for rule in std::iter::once(upgrade.body.as_ref())
-                    .chain(upgrade.on_scry_discard.iter().map(Box::as_ref))
-                    .chain(upgrade.on_draw.iter().map(Box::as_ref))
-                    .chain(upgrade.on_master_deck_remove.iter().map(Box::as_ref))
-                {
-                    let (a, b) = rule_sensitivity(rule);
-                    h |= a;
-                    d |= b;
-                }
-                h |= condition_history(&upgrade.play_condition);
-                for trigger in &upgrade.intrinsic {
-                    let (a, b) = trigger_sensitivity(trigger);
-                    h |= a;
-                    d |= b;
-                }
-            }
-            h |= condition_history(&card.play_condition);
-            for t in &card.intrinsic {
-                let (a, b) = trigger_sensitivity(t);
-                h |= a;
-                d |= b;
-            }
-        }
-    }
-    for t in combat.state.reactions.triggers.values() {
-        let (a, b) = trigger_sensitivity(t);
-        h |= a;
-        d |= b;
-    }
-    for p in combat.state.powers.values().flat_map(|p| p.values()) {
-        let (a, b) = power_sensitivity(&p.definition);
-        h |= a;
-        d |= b;
-    }
-    for pending in &combat.state.reactions.pending {
-        let (a, b) = runtime_sensitivity(&pending.body);
-        h |= a;
-        d |= b;
-        h |= condition_history(&pending.condition);
-    }
-    if let Some(choice) = &combat.state.pending_choice {
-        if let Some(completion) = &choice.completion {
-            let (a, b) = rule_sensitivity(&completion.card.body);
-            h |= a;
-            d |= b;
-            h |= condition_history(&completion.card.play_condition);
-        }
-        for r in std::iter::once(&choice.spec).chain(&choice.continuation) {
-            let (a, b) = runtime_sensitivity(r);
-            h |= a;
-            d |= b;
-        }
-    }
-    for c in &combat.state.reaction_continuations {
-        let (a, b) = runtime_sensitivity(&c.body);
-        h |= a;
-        d |= b;
-    }
-    for pattern in combat.enemy_rules.values() {
-        for movement in pattern.script.iter().chain(&pattern.die_moves) {
-            for r in std::iter::once(movement.body.as_ref())
-                .chain(std::iter::once(movement.intent.as_ref()))
-                .chain(movement.facing.iter().map(Box::as_ref))
-            {
-                let (a, b) = rule_sensitivity(r);
-                h |= a;
-                d |= b;
-            }
-            h |= movement.sleep_until.as_ref().is_some_and(condition_history)
-                || movement
-                    .branches
-                    .iter()
-                    .any(|branch| condition_history(&branch.items.0));
-        }
-        let (a, b) = rule_sensitivity(&pattern.setup);
-        h |= a;
-        d |= b;
-    }
-    for potion in combat
-        .state
-        .potions
-        .values()
-        .flat_map(|p| &p.items)
-        .chain(combat.state.potion_offers.values().flatten())
-    {
-        if let Some(control) = &potion.die_control {
-            h |= condition_history(&control.condition);
-        }
-        if let Some(rule) = &potion.body {
-            let (a, b) = rule_sensitivity(rule);
-            h |= a;
-            d |= b;
-        }
-    }
-    for controls in combat.state.die_controls.values() {
-        h |= condition_history(&controls.condition);
-    }
-    for attachment in combat.state.card_attachments.values() {
-        let (a, b) = power_sensitivity(&attachment.power);
-        h |= a;
-        d |= b;
-    }
-    for power in combat.state.regrowing.values() {
-        let (a, b) = power_sensitivity(power);
-        h |= a;
-        d |= b;
-    }
-    for rules in combat.state.death_arrivals.values() {
-        for rule in rules {
-            let (a, b) = runtime_sensitivity(rule);
-            h |= a;
-            d |= b;
-        }
-    }
-    Ok((h, d))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -948,6 +574,7 @@ mod tests {
     use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
     use crate::run_decks::Character;
     use crate::search::tests::{courier_combat_fixture, load_board_game_catalog};
+    use crate::types::RuntimeRule;
 
     fn simple_combat(cards: &[&str]) -> (BoardGameCatalog, Combat) {
         let catalog = load_board_game_catalog();
@@ -986,8 +613,8 @@ mod tests {
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
         let result =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
-        assert_eq!(result.lines.len(), 4);
-        assert!(result.stats.deduplicated >= 1);
+        assert_eq!(result.lines.len(), 6);
+        assert_eq!(result.stats.deduplicated, 0);
         let sequences: HashSet<Vec<String>> = result
             .lines
             .iter()
@@ -1008,6 +635,7 @@ mod tests {
                 vec!["BGDefend_R".to_owned()],
                 vec!["BGStrike_R".to_owned()],
                 vec!["BGDefend_R".to_owned(), "BGStrike_R".to_owned()],
+                vec!["BGStrike_R".to_owned(), "BGDefend_R".to_owned()],
             ])
         );
         for line in &result.lines {
@@ -1055,11 +683,20 @@ mod tests {
         let result =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
         assert!(result.stats.deduplicated > 0);
-        assert!(!result.lines.iter().any(|line| {
-            line.actions.iter().filter(|action| {
-                matches!(action, CombatActionRef::Play(play) if play.copy == "BGStrike_2")
-            }).count() > 1
-        }));
+        let pairs = unique_action_pairs(&combat, &cache).unwrap();
+        let refs: Vec<_> = pairs
+            .iter()
+            .map(|(reference, _)| reference.clone())
+            .collect();
+        let groups = ActionGroups::new(&combat, &refs, &[], &cache).unwrap();
+        assert_eq!(
+            groups
+                .representatives
+                .iter()
+                .filter(|&&ix| matches!(&pairs[ix].0, CombatActionRef::Play(play) if play.copy == "c1" || play.copy == "c2"))
+                .count(),
+            1
+        );
     }
 
     #[test]
@@ -1195,39 +832,7 @@ mod tests {
                         == 2
             })
             .count();
-        assert_eq!(two_play_completes, 1);
-    }
-
-    #[test]
-    fn order_sensitive_catalog_cards_are_detected() {
-        let (catalog, combat) = simple_combat(&["BGDoppelganger", "BGClaw"]);
-        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
-        assert_eq!(order_sensitivity(&combat, &cache).unwrap(), (true, true));
-    }
-
-    #[test]
-    fn history_match_in_an_installed_trigger_preserves_history() {
-        let (catalog, mut combat) = simple_combat(&["BGStrike_R"]);
-        let mut trigger = crate::events::simple_trigger(
-            EventType::CardPlayed,
-            crate::ast::RuntimeRule::Ast(crate::ast::Rule::Program(crate::ast::Program::Sequence(
-                Vec::new(),
-            ))),
-            None,
-            None,
-        );
-        trigger.condition = Condition::HistoryMatch(
-            Target::Binding("self".to_owned()),
-            crate::ast::Quantity::literal("count", 1),
-            None,
-        );
-        combat
-            .state
-            .reactions
-            .triggers
-            .insert("history_reader".into(), trigger);
-        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
-        assert!(order_sensitivity(&combat, &cache).unwrap().0);
+        assert_eq!(two_play_completes, 2);
     }
 
     #[test]
@@ -1258,12 +863,7 @@ mod tests {
             .iter()
             .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
             .collect();
-        assert_eq!(completes.len(), 1);
-        assert_eq!(completes[0].actions[0], CombatActionRef::EndTurn);
-        assert!(completes[0]
-            .actions
-            .iter()
-            .all(|action| !matches!(action, CombatActionRef::Play(_))));
+        assert!(completes.is_empty());
         assert!(result.stats.truncated);
         assert!(result.stats.transitions <= config.max_transitions);
 
@@ -1289,6 +889,32 @@ mod tests {
             .unwrap()
             .0;
         assert!(!can_collapse_discard(&after_end, combat.turn));
+    }
+
+    #[test]
+    fn bounded_end_turn_discard_work_does_not_starve_lethal_sibling() {
+        let (catalog, mut combat) =
+            simple_combat(&["BGStrike_R", "BGDefend_R", "BGBash", "BGCleave"]);
+        let enemy = combat.enemy_order[0].clone();
+        combat.state.actor_mut(&enemy).unwrap().hp = 1;
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        let result = enumerate_turn_lines(
+            &combat,
+            &[],
+            &TurnLineConfig {
+                max_transitions: 2,
+                ..TurnLineConfig::default()
+            },
+            &cache,
+        )
+        .unwrap();
+        assert!(result.lines.iter().any(|line| {
+            line.boundary == TurnLineBoundary::Terminal(Outcome::Won)
+                && line
+                    .actions
+                    .iter()
+                    .any(|action| matches!(action, CombatActionRef::Play(_)))
+        }));
     }
 
     #[test]
@@ -1338,11 +964,9 @@ mod tests {
             .iter()
             .find(|line| line.boundary == TurnLineBoundary::TurnComplete)
             .unwrap();
-        let belief = crate::belief::prepare(&line.combat, None).unwrap();
-        let sampled =
-            crate::belief::sample_prepared(&line.combat, &belief, &mut crate::rng::Rng::new(17))
-                .unwrap();
-        let resumed = sampled.advance_turn_start().unwrap();
+        let resumed = line
+            .sample_next_turn(None, &mut crate::rng::Rng::new(17))
+            .unwrap();
         assert_eq!(resumed.turn, combat.turn + 1);
         assert_eq!(resumed.decision_window(), DecisionWindow::Play);
     }
@@ -1621,13 +1245,18 @@ mod tests {
         let result =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
         for choice in [0, 1] {
-            assert!(
-                result.lines.iter().any(|line| {
+            let line = result
+                .lines
+                .iter()
+                .find(|line| {
                     line.actions
                         .contains(&CombatActionRef::ChooseOption(choice))
                         && matches!(line.boundary, TurnLineBoundary::Chance(_))
-                }),
-                "missing unresolved choice {choice}"
+                })
+                .expect("missing unresolved choice");
+            assert_eq!(
+                line.observe(&cache).unwrap()["legal_actions"]["items"],
+                serde_json::json!([])
             );
         }
     }
@@ -1838,7 +1467,7 @@ mod tests {
     }
 
     #[test]
-    fn discard_collapse_keeps_one_canonical_line() {
+    fn discard_collapse_keeps_each_public_discard_top() {
         let (catalog, mut combat) = simple_combat(&["BGStrike_R", "BGDefend_R", "BGBash"]);
         combat.state.actor_mut(&combat.player).unwrap().energy = 0;
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
@@ -1849,17 +1478,30 @@ mod tests {
             .iter()
             .filter(|line| line.boundary == TurnLineBoundary::TurnComplete)
             .collect();
-        assert_eq!(lines.len(), 1);
-        let discards: Vec<_> = lines[0]
-            .actions
+        assert_eq!(lines.len(), 3);
+        let tops: HashSet<_> = lines
             .iter()
-            .filter_map(|action| match action {
-                CombatActionRef::Discard(copy) => Some(copy.clone()),
-                _ => None,
+            .map(|line| {
+                line.combat
+                    .state
+                    .zones(&line.combat.player)
+                    .unwrap()
+                    .discard
+                    .last()
+                    .unwrap()
+                    .clone()
             })
             .collect();
-        assert_eq!(discards.len(), 3);
-        assert_eq!(discards, ["BGBash", "BGDefend_R", "BGStrike_R"]);
+        assert_eq!(tops.len(), 3);
+        for line in &lines {
+            assert_eq!(
+                line.actions
+                    .iter()
+                    .filter(|a| matches!(a, CombatActionRef::Discard(_)))
+                    .count(),
+                3
+            );
+        }
         let replayed = lines[0]
             .actions
             .iter()
@@ -1947,10 +1589,27 @@ mod tests {
         let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
         let result =
             enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
-        assert!(result.lines.iter().any(|line| matches!(
-            &line.boundary,
-            TurnLineBoundary::Chance(effect) if effect.op == "summon_enemy"
-        )));
+        let line = result
+            .lines
+            .iter()
+            .find(|line| {
+                matches!(
+                    &line.boundary,
+                    TurnLineBoundary::Chance(effect) if effect.op == "summon_enemy"
+                )
+            })
+            .unwrap();
+        let replayed = replay_sampled_turn(
+            &combat,
+            &line.actions,
+            None,
+            &mut crate::rng::Rng::new(7),
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(replayed.phase, CombatPhase::Draw);
+        assert_eq!(replayed.turn, combat.turn + 1);
+        assert!(replayed.state.die.face.is_none());
     }
 
     #[test]

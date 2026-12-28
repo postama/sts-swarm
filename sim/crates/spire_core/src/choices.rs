@@ -19,7 +19,7 @@ use crate::program::{
 };
 #[cfg(test)]
 use crate::resolver::PreviewResult;
-use crate::resolver::{TraceEvent, TransitionResult};
+use crate::resolver::{BlockedEffect, TraceEvent, TransitionResult};
 use crate::state::State;
 use crate::types::{
     ActorRole, ChoiceCandidate, ChooseEnemyTarget, CombatAction, Outcome, PendingChoice,
@@ -940,6 +940,41 @@ fn resume_choose_cards(
             if moves.is_empty() || (run_opts.combat && state.outcome() != Outcome::Ongoing) {
                 (state, Vec::new())
             } else {
+                if preview_mode && spec.zone == "discard" {
+                    let moved: Vec<_> = moves
+                        .iter()
+                        .filter(|m| m.from == "discard")
+                        .filter_map(|m| match &m.card {
+                            CardRef::Copy(copy) => Some(copy.as_str()),
+                            _ => None,
+                        })
+                        .collect();
+                    if crate::card_play::CardMoveOps::exposes_concealed_discard(
+                        state.zones(&owner)?,
+                        &moved,
+                    ) {
+                        return Ok((
+                            {
+                                let mut marker = TraceEvent::new("cards_chosen");
+                                marker.owner = Some(owner.clone());
+                                marker.zone = Some(spec.zone.clone());
+                                marker.cards = cards.to_vec();
+                                marker
+                            },
+                            Vec::new(),
+                            TransitionResult::Chance {
+                                state,
+                                trace: Vec::new(),
+                                blocked_effect: BlockedEffect {
+                                    op: "move_card".to_owned(),
+                                    target: Some(owner),
+                                    unknown_source: true,
+                                    ..Default::default()
+                                },
+                            },
+                        ));
+                    }
+                }
                 host.move_card_batch(state, &moves, eff_catalog)?
             };
         (s, continuation, tr)

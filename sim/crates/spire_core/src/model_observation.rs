@@ -171,24 +171,6 @@ pub struct CombatObsKey {
     encounter_reward_json: Option<String>,
 }
 
-impl CombatObsKey {
-    pub(crate) fn into_turn_dedup_key(
-        mut self,
-        preserve_history: bool,
-        preserve_discard_top: bool,
-    ) -> Self {
-        if !preserve_history {
-            self.card_history.clear();
-        }
-        if !preserve_discard_top {
-            for (_, zone) in &mut self.zones {
-                zone.discard_top = None;
-            }
-        }
-        self
-    }
-}
-
 /// Memo table for serialized reaction-trigger signatures keyed by `(Arc pointer, one_shots,
 /// turn_uses, combat_uses)`. Each entry retains a clone of `Shared<BTreeMap<String, Trigger>>`
 /// so the map's `Arc` strong count stays `>= 2` (forcing copy-on-write to a new address on

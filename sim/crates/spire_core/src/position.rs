@@ -410,7 +410,6 @@ pub fn step_owned_with_cache(
 }
 
 /// Steps an owned combat reference through the next-turn pre-draw checkpoint.
-#[cfg(test)]
 pub(crate) fn step_turn_owned_with_cache(
     combat: Combat,
     reference: &CombatActionRef,
