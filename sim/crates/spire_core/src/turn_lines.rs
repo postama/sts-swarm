@@ -100,6 +100,14 @@ fn beam_priority(root: &Combat, state: &Combat) -> f64 {
         score += state.state.poison.get(id).copied().unwrap_or_default() as f64 * 1.2;
         score += after.weak as f64 * 2.0 + after.vulnerable as f64 * 2.5;
     }
+    for id in &state.enemy_order {
+        if root.enemy_order.contains(id) {
+            continue;
+        }
+        if let Some(enemy) = state.state.actors.get(id).filter(|enemy| enemy.hp > 0) {
+            score -= enemy.hp as f64 * 2.0 + 20.0;
+        }
+    }
     if let (Some(before), Some(after)) = (
         root.state.actors.get(&root.player),
         state.state.actors.get(&state.player),
@@ -199,7 +207,7 @@ pub fn enumerate_turn_lines(
                 .map(|(reference, _)| reference.clone())
                 .collect();
             let groups = ActionGroups::new(&node.combat, &refs, bottled, cache)?;
-            for &ix in &groups.representatives {
+            for (action_index, &ix) in groups.representatives.iter().enumerate() {
                 if search.stats.transitions >= config.max_transitions {
                     search.stats.truncated = true;
                     break;
@@ -212,12 +220,17 @@ pub fn enumerate_turn_lines(
                     position::preview_turn_action(&node.combat, action, search.root_turn)?;
                 search.route_transition(transition, path, Some(&mut next))?;
                 if search.lines.len() >= config.max_lines {
-                    search.stats.truncated = true;
+                    search.stats.truncated |=
+                        action_index + 1 < groups.representatives.len() || !next.is_empty();
                     break;
                 }
             }
-            if search.stats.transitions >= config.max_transitions
-                || search.lines.len() >= config.max_lines
+            if search.stats.transitions >= config.max_transitions && !next.is_empty() {
+                search.stats.truncated = true;
+            }
+            if (search.stats.transitions >= config.max_transitions
+                || search.lines.len() >= config.max_lines)
+                && !next.is_empty()
             {
                 break;
             }
@@ -236,9 +249,11 @@ pub fn enumerate_turn_lines(
             next.truncate(config.beam_width);
         }
         frontier = next;
-        if search.stats.transitions >= config.max_transitions
-            || search.lines.len() >= config.max_lines
+        if (search.stats.transitions >= config.max_transitions
+            || search.lines.len() >= config.max_lines)
+            && !frontier.is_empty()
         {
+            search.stats.truncated = true;
             break;
         }
     }
@@ -349,6 +364,9 @@ impl TurnEnumerator<'_> {
                 }
                 if let Some(frontier) = next_frontier.as_deref_mut() {
                     let engine_actions = combat.legal_actions()?;
+                    if engine_actions.is_empty() {
+                        return Err("non-terminal combat has no legal actions and no pending run-item handoff".to_owned());
+                    }
                     let actions =
                         combat_action_refs_with_legal(&combat, &engine_actions, self.cache)?;
                     let key = combat_obs_key_with_actions(
@@ -565,6 +583,8 @@ mod tests {
     use crate::ast::{RunItemEffect, RunItemHandoff, StructTag, Target};
     use crate::catalog::BoardGameCatalog;
     use crate::combat::tests::{bg_catalog, catalog_play_combat};
+    use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+    use crate::run_decks::Character;
     use crate::search::tests::{courier_combat_fixture, load_board_game_catalog};
 
     fn simple_combat(cards: &[&str]) -> (BoardGameCatalog, Combat) {
@@ -784,6 +804,173 @@ mod tests {
             .lines
             .iter()
             .any(|line| matches!(line.boundary, TurnLineBoundary::Chance(_))));
+    }
+
+    #[test]
+    fn hidden_state_changes_do_not_change_public_lines() {
+        let catalog = bg_catalog().clone();
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        for (cards, draw) in [
+            (&["BGStrike_R", "BGDefend_R"][..], &["BGBash"][..]),
+            (&["BGPommel Strike"][..], &["BGDefend_R", "BGStrike_R"][..]),
+        ] {
+            let combat = catalog_play_combat(cards, draw, &[("e", 20, 0)]);
+            let mut hidden_variant = combat.clone();
+            let piles = hidden_variant.state.zones.get_mut("p").unwrap();
+            piles.draw.reverse();
+            piles.discard.reverse();
+            if let Some(deck) = &mut hidden_variant.state.potion_deck {
+                let mut reversed = (**deck).clone();
+                reversed.reverse();
+                *deck = crate::types::Shared::new(reversed);
+            }
+            hidden_variant.state.rng = crate::rng::Rng::new(987654);
+            let a = enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+            let b = enumerate_turn_lines(&hidden_variant, &[], &TurnLineConfig::default(), &cache)
+                .unwrap();
+            assert_eq!(a.stats, b.stats);
+            assert_eq!(a.lines.len(), b.lines.len());
+            for (left, right) in a.lines.iter().zip(&b.lines) {
+                assert_eq!(left.actions, right.actions);
+                assert_eq!(left.boundary, right.boundary);
+                assert_eq!(left.obs_key, right.obs_key);
+            }
+        }
+    }
+
+    #[test]
+    fn seeded_character_combat_lines_replay_for_all_characters() {
+        let catalog = std::sync::Arc::new(bg_catalog().clone());
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+        for character in [
+            Character::Ironclad,
+            Character::Silent,
+            Character::Defect,
+            Character::Watcher,
+        ] {
+            let mut run = Run::board_game_seeded(
+                catalog.clone(),
+                character,
+                BoardGameOptions {
+                    seed: 73,
+                    neow: Some(false),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            for _ in 0..16 {
+                if run.phase == RunPhase::Combat {
+                    break;
+                }
+                let actions = run.legal_actions().unwrap();
+                let action = actions
+                    .iter()
+                    .find(|action| matches!(action, RunAction::EnterRoom(_)))
+                    .unwrap_or(&actions[0]);
+                run = run.step(action).unwrap();
+            }
+            let combat = run.combat.expect("seeded run reaches combat");
+            let result =
+                enumerate_turn_lines(&combat, &[], &TurnLineConfig::default(), &cache).unwrap();
+            assert!(!result.lines.is_empty(), "{character:?}");
+            let mut keys = HashSet::new();
+            for line in &result.lines {
+                assert!(keys.insert((line.obs_key.clone(), line.boundary.clone())));
+                match line.boundary {
+                    TurnLineBoundary::TurnComplete => {
+                        assert!(line.combat.validate().is_ok());
+                        assert_eq!(line.combat.phase, CombatPhase::Draw);
+                        assert_eq!(line.combat.turn, combat.turn + 1);
+                        let replayed = line
+                            .actions
+                            .iter()
+                            .try_fold(combat.clone(), |state, action| {
+                                position::step_owned_with_cache(state, action, &cache)
+                            })
+                            .unwrap();
+                        assert!(replayed.validate().is_ok());
+                        assert_eq!(replayed.turn, line.combat.turn);
+                    }
+                    TurnLineBoundary::Chance(_) => {
+                        let potion_pool = catalog
+                            .potions
+                            .values()
+                            .flat_map(|potion| std::iter::repeat_n(potion.clone(), 32))
+                            .collect::<Vec<_>>();
+                        let belief = crate::belief::prepare(&combat, Some(&potion_pool)).unwrap();
+                        let sampled = crate::belief::sample_prepared(
+                            &combat,
+                            &belief,
+                            &mut crate::rng::Rng::new(91),
+                        )
+                        .unwrap();
+                        let replayed = line
+                            .actions
+                            .iter()
+                            .try_fold(sampled, |state, action| {
+                                position::step_owned_with_cache(state, action, &cache)
+                            })
+                            .unwrap();
+                        assert_eq!(replayed.turn, combat.turn);
+                    }
+                    _ => {}
+                }
+            }
+            let potion_pool = catalog
+                .potions
+                .values()
+                .flat_map(|potion| std::iter::repeat_n(potion.clone(), 32))
+                .collect::<Vec<_>>();
+            let belief = crate::belief::prepare(&combat, Some(&potion_pool)).unwrap();
+            if let Some(line) = result
+                .lines
+                .iter()
+                .find(|line| line.boundary == TurnLineBoundary::TurnComplete)
+            {
+                let sampled = crate::belief::sample_prepared(
+                    &line.combat,
+                    &belief,
+                    &mut crate::rng::Rng::new(101),
+                )
+                .unwrap()
+                .advance_turn_start()
+                .unwrap();
+                let next = enumerate_turn_lines(&sampled, &[], &TurnLineConfig::default(), &cache)
+                    .unwrap();
+                assert!(next.lines.iter().any(|next_line| {
+                    next_line.boundary == TurnLineBoundary::TurnComplete
+                        && next_line.combat.turn == line.combat.turn + 1
+                }));
+            }
+            if let Some(line) = result.lines.iter().find(|line| {
+                matches!(line.boundary, TurnLineBoundary::Chance(_))
+                    && line
+                        .actions
+                        .iter()
+                        .any(|action| matches!(action, CombatActionRef::Play(_)))
+            }) {
+                let sampled = crate::belief::sample_prepared(
+                    &combat,
+                    &belief,
+                    &mut crate::rng::Rng::new(103),
+                )
+                .unwrap();
+                let resumed = line
+                    .actions
+                    .iter()
+                    .try_fold(sampled, |state, action| {
+                        position::step_owned_with_cache(state, action, &cache)
+                    })
+                    .unwrap();
+                let continuation =
+                    enumerate_turn_lines(&resumed, &[], &TurnLineConfig::default(), &cache)
+                        .unwrap();
+                assert!(continuation.lines.iter().any(|next_line| {
+                    next_line.boundary == TurnLineBoundary::TurnComplete
+                        && next_line.combat.turn == combat.turn + 1
+                }));
+            }
+        }
     }
 
     #[test]
