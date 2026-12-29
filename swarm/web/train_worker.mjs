@@ -53,11 +53,11 @@ function strategicDataset(refs, dictionaryEntries) {
   };
 }
 
-async function campaignExamples(chunks, current, schema, strategicTrainer) {
+export async function assembleCampaignExamples(chunks, current, schema, strategicTrainer = null) {
   const strategicRefs = [];
   const tacticalRefs = [];
   const tacticalDict = createSharedDictionary(schema);
-  const strategicDict = createSharedDictionary(schema.strategic);
+  const strategicDict = strategicTrainer ? createSharedDictionary(schema.strategic) : null;
   const rollup = { version: 1, by_character: {} };
   const seen = new Set();
   let currentChunks = 0;
@@ -86,7 +86,7 @@ async function campaignExamples(chunks, current, schema, strategicTrainer) {
       }
       for (const frame of frames) tacticalRefs.push(packTacticalExample(frame, value, resolveTactical));
     }
-    if (!onPolicy || episode.summary.truncated) continue;
+    if (!strategicTrainer || !onPolicy || episode.summary.truncated) continue;
     const resolveStrategic = strategicDict.forEpisode(episode.dictionary);
     const rows = [];
     const values = [];
@@ -113,10 +113,73 @@ async function campaignExamples(chunks, current, schema, strategicTrainer) {
   }
   if (currentChunks !== current.chunk_count) throw new Error("Missing current-round campaign experience");
   return {
-    strategic: strategicDataset(strategicRefs, strategicDict.seal()),
+    strategic: strategicTrainer ? strategicDataset(strategicRefs, strategicDict.seal()) : strategicDataset([], []),
     tactical: tacticalDataset(tacticalRefs, tacticalDict.seal()),
     analyticsBytes: encodeCampaignRollup(rollup),
   };
+}
+
+export async function fitTacticalSchedule(trainer, examples, seed, {
+  epochs, updates: requestedUpdates, budgetMs, batchSize = 16, diagnostics = true,
+  updateBatch, epochStep, onProgress = () => {},
+} = {}) {
+  if (!examples.length) throw new Error("No completed decisions for Tactical");
+  const started = performance.now();
+  const deadline = budgetMs === undefined ? Infinity : started + budgetMs;
+  const epochLimit = epochs ?? (requestedUpdates !== undefined || budgetMs !== undefined ? Infinity : 3);
+  let updates = 0;
+  let updatesDone = 0;
+  let frames = 0;
+  let updateMs = 0;
+  let diagnosticMs = 0;
+  const losses = [];
+  const epochTimes = [];
+  if (diagnostics) {
+    const before = performance.now();
+    losses.push(await trainer.meanLoss(examples));
+    diagnosticMs += performance.now() - before;
+  }
+  for (let epoch = 1; epoch <= epochLimit; epoch++) {
+    const before = performance.now();
+    let loss;
+    if (epochStep) {
+      loss = await epochStep(trainer, examples, seed + epoch);
+      updates += Math.ceil(examples.length / batchSize);
+      frames += examples.length;
+    } else {
+      for (const batch of tacticalBatches(examples.length, seed + epoch, batchSize)) {
+        if ((requestedUpdates !== undefined && updatesDone >= requestedUpdates) || performance.now() >= deadline) break;
+        if (updateBatch) await updateBatch(trainer, examples, batch);
+        else if (typeof trainer.updateBatch === "function") await trainer.updateBatch(examples, batch);
+        else {
+          trainer.accumulate(examples, batch);
+          trainer.step(1 / batch.length);
+        }
+        updatesDone++;
+        updates = updatesDone;
+        frames += batch.length;
+      }
+    }
+    if (!epochStep && trainer.sync) await trainer.sync();
+    updateMs += performance.now() - before;
+    if (diagnostics && !epochStep) {
+      const diagnosticStart = performance.now();
+      loss = await trainer.meanLoss(examples);
+      losses.push(loss);
+      diagnosticMs += performance.now() - diagnosticStart;
+    } else if (diagnostics && epochStep) {
+      losses.push(loss);
+    }
+    const epochMs = performance.now() - before;
+    epochTimes.push(epochMs);
+    onProgress({ epoch, loss, updates, frames });
+    if ((requestedUpdates !== undefined && updatesDone >= requestedUpdates) || performance.now() >= deadline) break;
+  }
+  const checkpointStart = performance.now();
+  const checkpoint = typeof trainer.checkpoint === "function" ? await trainer.checkpoint() : trainer;
+  const readbackMs = performance.now() - checkpointStart;
+  return { checkpoint, losses, epochTimes, updates, frames, updateMs, diagnosticMs, readbackMs,
+    elapsedMs: performance.now() - started };
 }
 
 async function fit(trainer, examples, seed, brain, epochStep = (model, data, epochSeed) => model.epoch(data, epochSeed)) {
@@ -139,8 +202,12 @@ async function fitTactical(tactical, schema, examples, seed, learningRate, tacti
   });
   if (!gpu) {
     const trainer = new TacticalTrainer(schema, tactical.weights, tactical.optimizer, learningRate);
-    const epoch = tacticalEpoch ?? (remoteGradients ? gradientEpoch() : undefined);
-    return { checkpoint: tactical, report: await fit(trainer, examples, seed, "Tactical", epoch) };
+    const schedule = await fitTacticalSchedule(trainer, examples, seed, {
+      epochStep: tacticalEpoch ?? (remoteGradients ? gradientEpoch() : undefined),
+      onProgress: ({ epoch, loss }) => self.postMessage({ epoch, loss, brain: "Tactical" }),
+    });
+    return { checkpoint: tactical, report: { initial_loss: schedule.losses[0],
+      epochs: schedule.losses.slice(1).map((loss, index) => [loss, schedule.epochTimes[index]]), examples: examples.length } };
   }
 
   const filters = ["internal", "out-of-memory", "validation"];
@@ -148,11 +215,15 @@ async function fitTactical(tactical, schema, examples, seed, learningRate, tacti
   try {
     for (const filter of filters) gpu.device.pushErrorScope(filter);
     trainer = new TacticalGpuTrainer(gpu, schema, tactical, learningRate);
-    const report = await fit(trainer, examples, seed, "Tactical");
-    const checkpoint = await trainer.checkpoint();
+    const schedule = await fitTacticalSchedule(trainer, examples, seed, {
+      onProgress: ({ epoch, loss }) => self.postMessage({ epoch, loss, brain: "Tactical" }),
+    });
+    const { checkpoint } = schedule;
     const errors = await Promise.all(filters.map(() => gpu.device.popErrorScope()));
     const error = errors.find(Boolean);
     if (error) throw error;
+    const report = { initial_loss: schedule.losses[0],
+      epochs: schedule.losses.slice(1).map((loss, index) => [loss, schedule.epochTimes[index]]), examples: examples.length };
     return { checkpoint, report };
   } catch (error) {
     throw new Error(`Tactical WebGPU training failed: ${error.message}`);
@@ -262,7 +333,7 @@ export async function trainCampaign({ model, chunks, seed, manifest, expectedEng
     const schema = campaignSchemaFor(manifest);
     const { strategic, tactical } = decodeCampaignModel(model, schema);
     const strategicTrainer = new StrategicTrainer(schema.strategic, strategic.weights, strategic.optimizer, learningRate);
-    const examples = await campaignExamples(chunks, manifest, schema, strategicTrainer);
+    const examples = await assembleCampaignExamples(chunks, manifest, schema, strategicTrainer);
     const runReport = examples.strategic.length
       ? await fit(strategicTrainer, examples.strategic, seed, "Strategic")
       : { initial_loss: 0, epochs: [], examples: 0 };
@@ -288,6 +359,8 @@ export async function trainCampaign({ model, chunks, seed, manifest, expectedEng
   }
 }
 
-self.onmessage = ({ data }) => data.gradientBatch
-  ? computeGradientBatch(data.gradientBatch, data.expectedEngineVersion)
-  : trainCampaign(data);
+if (typeof self !== "undefined" && typeof window === "undefined") {
+  self.onmessage = ({ data }) => data.gradientBatch
+    ? computeGradientBatch(data.gradientBatch, data.expectedEngineVersion)
+    : trainCampaign(data);
+}
