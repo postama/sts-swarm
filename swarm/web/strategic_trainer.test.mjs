@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { frameInputs } from "./bench/frame_inputs.mjs";
+import { createSharedDictionary, materializeFrame, packFrame } from "./experience_inputs.mjs";
 import { strategicSchema } from "./strategic_schema.mjs";
 import { computeGAE, StrategicTrainer } from "./strategic_trainer.mjs";
 import { readWeights } from "./tactical_trainer.mjs";
@@ -16,6 +16,12 @@ const inputs = prepareTestInputs(fixture.inputs, schema);
 const trainer = () => new StrategicTrainer(schema, readWeights(Buffer.from(fixture.weight_data, "base64"), schema));
 
 const threshold = 1e-4;
+
+function compactInputs(compact) {
+  const shared = createSharedDictionary(schema);
+  const packed = packFrame(compact, shared.forInlineTokens());
+  return materializeFrame(packed, shared.seal());
+}
 
 function predictionError(actual, expected) {
   return Math.max(...actual.flatMap((row, i) => ["policy", "value"].flatMap((key) => {
@@ -60,7 +66,7 @@ test("Strategic PPO inference, loss, gradients and Adam agree with CPU EXLA", (t
 test("the compact worker frames preserve all six native predictions", (t) => {
   const learner = trainer();
   const predictions = fixture.frames.map(({ compact }) =>
-    learner.forward(frameInputs(compact, schema)).predictions[0]);
+    learner.forward(compactInputs(compact)).predictions[0]);
   const error = Math.max(predictionError(predictions, fixture.before),
     predictionError(predictions, fixture.frames.map(({ before }) => before)));
   assert(error < threshold, String(error));
@@ -111,7 +117,7 @@ test("GAE matches native undiscounted targets across terminal boundaries", () =>
 test("Strategic epochs merge a singleton tail into the preceding minibatch", () => {
   const learner = trainer();
   const examples = fixture.frames.slice(0, 5).map(({ compact }, i) => {
-    const inputs = frameInputs(compact, schema);
+    const inputs = compactInputs(compact);
     return { inputs, selected: 0, behavior: 1 / inputs.actions, value: [0.5, 0], advantage: i };
   });
   const scales = [];

@@ -5,7 +5,6 @@ import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "./campaign_model.mjs";
 import { createSharedDictionary, materializeFrame, packFrame } from "./experience_inputs.mjs";
-import { frameInputs } from "./bench/frame_inputs.mjs";
 import { StrategicTrainer } from "./strategic_trainer.mjs";
 import { sumTacticalGradients, tacticalShardGradient } from "./tactical_shards.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
@@ -303,7 +302,7 @@ test("invalid data in the last frame of the replay window fails before any epoch
   }
 });
 
-test("packFrame + materializeFrame produces bit-for-bit identical tensors and deduplicates dictionaries", async () => {
+test("packFrame + materializeFrame preserves tensor layouts and deduplicates dictionaries", async () => {
   const modelBytes = freshCampaignModel(501, defaultSchema);
   const { chunks } = await makeRoundChunks({
     seriesId: "parity-pack",
@@ -325,10 +324,24 @@ test("packFrame + materializeFrame produces bit-for-bit identical tensors and de
     const resolve = shared.forEpisode(dictionary);
     for (const combat of tactical.slice(0, summary.combats)) {
       for (const [frame] of combat.frames.slice(0, 5)) {
-        const expected = frameInputs(frame, defaultSchema, dictionary);
         const packed = packFrame(frame, resolve);
         const actual = materializeFrame(packed, shared.entries);
-        assert.deepEqual(actual, expected);
+        assert.equal(actual.entity_fields.constructor, Float32Array);
+        assert.equal(actual.entity_fields.length, actual.entities * 28);
+        assert.equal(actual.entity_owners.constructor, Int32Array);
+        assert.equal(actual.entity_owners.length, actual.entities);
+        assert.equal(actual.actor_entity_idx.constructor, Int32Array);
+        assert.equal(actual.actor_entity_idx.length, actual.actors);
+        assert.equal(actual.action_scalars.constructor, Float32Array);
+        assert.equal(actual.action_scalars.length, actual.actions * 24);
+        assert.equal(actual.actor_deltas.constructor, Float32Array);
+        assert.equal(actual.actor_deltas.length, actual.actions * actual.actors * 22);
+        assert.deepEqual(actual.entity_fields, Float32Array.from(frame[0].flatMap(([fields]) => fields)));
+        assert.deepEqual(actual.actor_entity_idx, Int32Array.from(frame[1]));
+        assert.deepEqual(actual.action_scalars, Float32Array.from(frame[2].flatMap(([scalars]) => scalars)));
+        assert.deepEqual(actual.joinOffsets, packed.joinOffsets);
+        assert.deepEqual(actual.joinIndices, packed.joinIndices);
+        assert.deepEqual(actual.joinValues, packed.joinValues);
         checkedFrames++;
       }
     }

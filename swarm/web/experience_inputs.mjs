@@ -1,5 +1,3 @@
-import { joinWords, sparseInputs } from "./tactical_trainer.mjs";
-
 export function numbers(values, width) {
   if (!Array.isArray(values) || values.length !== width ||
       !values.every((value) => Number.isFinite(value) && Math.abs(value) <= 1e6)) {
@@ -53,6 +51,9 @@ export function createSharedDictionary(schema) {
         mapped[entry] = id;
         return id;
       };
+    },
+    forInlineTokens() {
+      return intern;
     },
     seal() {
       byKey = null;
