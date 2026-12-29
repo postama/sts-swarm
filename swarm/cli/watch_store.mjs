@@ -1,6 +1,6 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { chmod, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
-import { dirname } from "node:path";
+import { createHash, randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { atomicWriteJson } from "./atomic_json.mjs";
 import { SpireError } from "./config.mjs";
 
 const WATCH_STORE_VERSION = 1;
@@ -205,26 +205,6 @@ function summarizeProgress(progress) {
   };
 }
 
-async function atomicWriteJson(filePath, data) {
-  await mkdir(dirname(filePath), { recursive: true, mode: 0o700 });
-  const tempPath = `${filePath}.tmp-${randomUUID()}`;
-  const encoded = `${JSON.stringify(data, null, 2)}\n`;
-  let handle;
-  try {
-    handle = await open(tempPath, "wx", 0o600);
-    await handle.writeFile(encoded, "utf8");
-    await handle.sync();
-    await handle.close();
-    handle = null;
-    await chmod(tempPath, 0o600).catch(() => {});
-    await rename(tempPath, filePath);
-  } catch (error) {
-    if (handle) await handle.close().catch(() => {});
-    await unlink(tempPath).catch(() => {});
-    throw new SpireError("WATCH_STORE_FAILURE", `Failed to persist watch store (${error.code ?? error.message}).`);
-  }
-}
-
 export class WatchStore {
   #filePath;
   #state;
@@ -307,7 +287,7 @@ export class WatchStore {
   }
 
   async persist() {
-    await atomicWriteJson(this.#filePath, this.#state);
+    await atomicWriteJson(this.#filePath, this.#state, "WATCH_STORE_FAILURE", "Failed to persist watch store");
   }
 
   getWatch(watchId) {

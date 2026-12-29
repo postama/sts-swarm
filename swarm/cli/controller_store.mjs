@@ -1,6 +1,6 @@
-import { createHash, randomUUID } from "node:crypto";
-import { chmod, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
-import { dirname } from "node:path";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { atomicWriteJson } from "./atomic_json.mjs";
 import { SpireError } from "./config.mjs";
 
 const CONTROLLER_STORE_VERSION = 1;
@@ -58,26 +58,6 @@ function sameScope(left, right) {
     left.admin === right.admin &&
     left.engineVersion === right.engineVersion,
   );
-}
-
-async function atomicWriteJson(filePath, data) {
-  await mkdir(dirname(filePath), { recursive: true, mode: 0o700 });
-  const tempPath = `${filePath}.tmp-${randomUUID()}`;
-  const encoded = `${JSON.stringify(data, null, 2)}\n`;
-  let handle;
-  try {
-    handle = await open(tempPath, "wx", 0o600);
-    await handle.writeFile(encoded, "utf8");
-    await handle.sync();
-    await handle.close();
-    handle = null;
-    await chmod(tempPath, 0o600).catch(() => {});
-    await rename(tempPath, filePath);
-  } catch (error) {
-    if (handle) await handle.close().catch(() => {});
-    await unlink(tempPath).catch(() => {});
-    throw new SpireError("JOURNAL_FAILURE", `Failed to persist controller state journal (${error.code ?? error.message}).`);
-  }
 }
 
 export class ControllerStore {
@@ -196,7 +176,7 @@ export class ControllerStore {
     if (faultHook === "journal_write_fail") {
       throw new SpireError("JOURNAL_FAILURE", "Injected controller journal write failure.");
     }
-    await atomicWriteJson(this.#filePath, this.#state);
+    await atomicWriteJson(this.#filePath, this.#state, "JOURNAL_FAILURE", "Failed to persist controller state journal");
   }
 
   async recordIntent({

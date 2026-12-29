@@ -1,11 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
-import { chmod, link, lstat, mkdir, open, readdir, readFile, rename, unlink } from "node:fs/promises";
+import { chmod, link, lstat, mkdir, open, readdir, readFile, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { canonicalPath, SpireError } from "./config.mjs";
+import { atomicWriteJson } from "./atomic_json.mjs";
 import { isPidAlive, readLockSnapshot, safeUnlinkIfSameSnapshot } from "./lock.mjs";
 
 const RESEARCH_RECORD_VERSION = 1;
@@ -202,27 +203,6 @@ async function readBoundedFileText(filePath, { maxBytes = MAX_ARCHIVE_FILE_BYTES
     throw new SpireError("ARCHIVE_TOO_LARGE", `Archive file exceeds maximum allowed size (${maxBytes} bytes).`);
   }
   return text;
-}
-
-async function atomicWriteJson(filePath, data) {
-  await mkdir(dirname(filePath), { recursive: true, mode: 0o700 });
-  const tempPath = `${filePath}.tmp-${randomUUID()}`;
-  const encoded = `${JSON.stringify(data, null, 2)}\n`;
-  let handle;
-  try {
-    handle = await open(tempPath, "wx", 0o600);
-    await handle.writeFile(encoded, "utf8");
-    await handle.sync();
-    await handle.close();
-    handle = null;
-    await chmod(tempPath, 0o600).catch(() => {});
-    await rename(tempPath, filePath);
-  } catch (error) {
-    if (handle) await handle.close().catch(() => {});
-    await unlink(tempPath).catch(() => {});
-    throw new SpireError("ARCHIVE_IO_ERROR", `Failed to write archive file (${error.code ?? error.message}).`);
-  }
-  return { encoded, sha256: sha256Hex(encoded) };
 }
 
 /**
@@ -640,7 +620,7 @@ export async function createInvestigation(archiveDir, input = {}, { now = () => 
         throw new SpireError("ARCHIVE_IO_ERROR", `Cannot check investigation path (${error.code ?? error.message}).`);
       }
     }
-    await atomicWriteJson(paths.recordPath, record);
+    await atomicWriteJson(paths.recordPath, record, "ARCHIVE_IO_ERROR", "Failed to write archive file");
     return { record, paths };
   });
 }
@@ -782,7 +762,7 @@ export async function updateInvestigation(archiveDir, id, patch = {}, { now = ()
 
     record.updatedAt = nowMs;
     record.provenance = computeRecordProvenance(record);
-    await atomicWriteJson(paths.recordPath, record);
+    await atomicWriteJson(paths.recordPath, record, "ARCHIVE_IO_ERROR", "Failed to write archive file");
     return { record, paths };
   });
 }
@@ -905,7 +885,7 @@ export async function attachImmutableEvidence(
     }
     record.updatedAt = capturedAt;
     record.provenance = computeRecordProvenance(record);
-    await atomicWriteJson(paths.recordPath, record);
+    await atomicWriteJson(paths.recordPath, record, "ARCHIVE_IO_ERROR", "Failed to write archive file");
     return { record, reference, evidence: evidenceDocument, paths };
   });
 }

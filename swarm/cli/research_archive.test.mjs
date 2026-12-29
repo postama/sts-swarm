@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { chmod, mkdir, mkdtemp, readdir, rm, unlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -418,6 +418,29 @@ test("malformed/incomplete archives and tampered evidence are rejected explicitl
       () => readInvestigation(archiveDir, "inv-good"),
       (err) => err.code === "ARCHIVE_INCOMPLETE",
     );
+  } finally {
+    await rm(archiveDir, { recursive: true, force: true });
+  }
+});
+
+test("immutable evidence collisions preserve the existing file and report EVIDENCE_EXISTS", async () => {
+  const archiveDir = await mkdtemp(join(tmpdir(), "spire-immutable-collision-"));
+  try {
+    const { paths } = await createInvestigation(archiveDir, { id: "collision-case" });
+    const evidencePath = paths.evidencePath("ev-collision");
+    await writeFile(evidencePath, "original evidence");
+    await assert.rejects(
+      attachImmutableEvidence(archiveDir, "collision-case", {
+        evidenceId: "ev-collision",
+        kind: "analyze",
+        scope: SCOPE_A,
+        preservation: {},
+        payload: { result: true },
+      }),
+      (error) => error.code === "EVIDENCE_EXISTS",
+    );
+    assert.equal(await readFile(evidencePath, "utf8"), "original evidence");
+    assert.deepEqual(await readdir(paths.evidenceDir), ["ev-collision.json"]);
   } finally {
     await rm(archiveDir, { recursive: true, force: true });
   }
