@@ -7,7 +7,7 @@ use crate::nn::{CampaignModel, Prediction, Stw2Model};
 use crate::tensor::{
     prepare_batch, strategic_vocab, tactical_vocab, ActionJoin, PreparedAction, PreparedEntity,
     PreparedFrame, TokenSpec, ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH,
-    TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
+    PAD_TOKEN_ID, TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
 };
 use serde::Deserialize;
 
@@ -379,6 +379,10 @@ console.log(JSON.stringify({
 
     assert_eq!(tv.vocab_size(), dump.tactical_vocab_size);
     assert_eq!(sv.vocab_size(), dump.strategic_vocab_size);
+    assert_eq!(PAD_TOKEN_ID, 0);
+    assert_eq!(UNKNOWN_TOKEN_ID, 1);
+    assert_eq!(tv.vocab_size(), 1053);
+    assert_eq!(sv.vocab_size(), 1051);
     assert_eq!(tv.len(), dump.tactical.len());
     assert_eq!(sv.len(), dump.strategic.len());
 
@@ -396,6 +400,15 @@ console.log(JSON.stringify({
             "strategic vocab mismatch for {key}"
         );
     }
+    for (vocab, expected) in [(tv, &dump.tactical), (sv, &dump.strategic)] {
+        let mut ids: Vec<_> = expected.values().copied().collect();
+        ids.sort_unstable();
+        assert_eq!(ids, (2..vocab.vocab_size() as i32).collect::<Vec<_>>());
+        assert!(expected.keys().all(|key| !key.is_empty()));
+        assert!(expected
+            .keys()
+            .all(|key| ![PAD_TOKEN_ID, UNKNOWN_TOKEN_ID].contains(&vocab.lookup(key))));
+    }
     assert_eq!(tv.lookup("field/does_not_exist"), UNKNOWN_TOKEN_ID);
     assert_eq!(sv.lookup("field/does_not_exist"), UNKNOWN_TOKEN_ID);
 }
@@ -409,6 +422,7 @@ struct JsPrediction {
 #[derive(Deserialize)]
 struct JsParityResponse {
     fresh_swc2_b64: String,
+    fresh_swc2_sha256: String,
     fresh_tactical: Vec<JsPrediction>,
     fresh_strategic: Vec<JsPrediction>,
     perturbed_swc2_b64: String,
@@ -471,6 +485,7 @@ fn recorded_frames_swc2_and_float32_inference_parity_with_js() {
 
     let script = r#"
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { encodeBrowserModel } from "./swarm/web/browser_model.mjs";
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel, freshCampaignModel } from "./swarm/web/campaign_model.mjs";
 import { createSharedDictionary, packFrame, materializeFrame } from "./swarm/web/experience_inputs.mjs";
@@ -509,6 +524,7 @@ const pOpt = (len, step) => ({ step, first: new Float32Array(len).fill(0.01), se
 const perturbedBuf = encodeCampaignModel(encodeBrowserModel(pStratW, pOpt(pStratW.length, 7), deepSchema.strategic), encodeBrowserModel(pTactW, pOpt(pTactW.length, 11), deepSchema));
 console.log(JSON.stringify({
   fresh_swc2_b64: Buffer.from(freshBuf).toString("base64"),
+  fresh_swc2_sha256: createHash("sha256").update(Buffer.from(freshBuf)).digest("hex"),
   fresh_tactical: freshTactical,
   fresh_strategic: freshStrategic,
   perturbed_swc2_b64: Buffer.from(perturbedBuf).toString("base64"),
@@ -520,6 +536,11 @@ console.log(JSON.stringify({
     let stdout = run_node_script(script, &payload);
     let resp: JsParityResponse = serde_json::from_str(&stdout).unwrap();
     let fresh_bytes = base64_decode(&resp.fresh_swc2_b64);
+    assert_eq!(fresh_bytes.len(), 337120);
+    assert_eq!(
+        resp.fresh_swc2_sha256,
+        "309e6d4024cfca98858389bf29236943f3bf3575bc6d67e825f2eb39a817609b"
+    );
     let fresh_model = CampaignModel::from_swc2_bytes(&fresh_bytes).unwrap();
     assert_eq!(fresh_model.tactical.config().width, 16);
     assert_eq!(fresh_model.tactical.config().heads, 2);

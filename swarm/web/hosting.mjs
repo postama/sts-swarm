@@ -26,7 +26,7 @@ export const tacticalAssets = [
   "campaign_experience.mjs", "campaign_model.mjs", "campaign_rollout.mjs", "rust_engine.mjs",
   "replay_worker.mjs",
   "strategic_schema.mjs", "strategic_trainer.mjs",
-  "strategic_vocabulary.mjs", "playable_categories.mjs", "experience_inputs.mjs",
+  "vocabulary.json", "vocabulary.mjs", "experience_inputs.mjs",
   "rust_wasm/spire_wasm.js", "rust_wasm/spire_wasm_bg.wasm",
 ];
 
