@@ -1,0 +1,36 @@
+{
+  "runtime": [
+    { "path": "control_vm.mjs", "fingerprints": ["version"] },
+    { "path": "protocol.mjs", "fingerprints": ["version"] },
+    { "path": "replay.mjs", "fingerprints": ["version"] },
+    { "path": "replay_worker.mjs", "fingerprints": ["version"] }
+  ],
+  "compute": [
+    { "path": "blobs.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "tactical_experience.mjs", "fingerprints": ["version"] },
+    { "path": "tactical_experience_worker.mjs", "fingerprints": ["version"] },
+    { "path": "tactical_schema.mjs", "fingerprints": ["version", "schema", "trainer"] },
+    { "path": "tactical_trainer.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "browser_model.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "train_worker.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "tactical_gpu.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "tactical_gpu_program.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "tactical_gpu.wgsl", "fingerprints": ["version", "trainer"] },
+    { "path": "campaign_experience.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "campaign_model.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "campaign_rollout.mjs", "fingerprints": ["version"] },
+    { "path": "rust_engine.mjs", "fingerprints": ["version"] },
+    { "path": "strategic_schema.mjs", "fingerprints": ["version", "schema", "trainer"] },
+    { "path": "strategic_trainer.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "vocabulary.json", "fingerprints": ["version", "schema", "trainer"] },
+    { "path": "vocabulary.mjs", "fingerprints": ["version", "schema", "trainer"] },
+    { "path": "experience_inputs.mjs", "fingerprints": ["version", "trainer"] },
+    { "path": "rust_wasm/spire_wasm.js", "fingerprints": ["version"] },
+    { "path": "rust_wasm/spire_wasm_bg.wasm", "fingerprints": ["version"] }
+  ],
+  "shell": [
+    { "path": "manifest.webmanifest", "fingerprints": [] },
+    { "path": "control-192.png", "fingerprints": [] },
+    { "path": "control-512.png", "fingerprints": [] }
+  ]
+}

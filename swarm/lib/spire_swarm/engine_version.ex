@@ -2,44 +2,49 @@ defmodule SpireSwarm.EngineVersion do
   @moduledoc false
 
   @root Path.expand("../../..", __DIR__)
-  @tactical_gpu_pattern "swarm/web/tactical_gpu{.mjs,_program.mjs,.wgsl}"
-  @patterns [
+  @inventory_path Path.join(@root, "swarm/web/asset_inventory.json")
+  @external_resource @inventory_path
+  @inventory @inventory_path |> File.read!() |> JSON.decode!()
+  @assets Enum.flat_map(@inventory, fn {_group, assets} -> assets end)
+  @version_assets for %{"path" => path, "fingerprints" => tags} <- @assets,
+                      "version" in tags,
+                      do: path
+  @schema_assets for %{"path" => path, "fingerprints" => tags} <- @assets,
+                     "schema" in tags,
+                     do: path
+  @trainer_assets for %{"path" => path, "fingerprints" => tags} <- @assets,
+                      "trainer" in tags,
+                      do: path
+  @sim_patterns [
     "sim/Cargo.toml",
     "sim/Cargo.lock",
     "sim/crates/{spire_core,spire_wasm}/Cargo.toml",
     "sim/crates/{spire_core,spire_wasm}/src/**/*.rs",
-    "sim/data/board_game_catalog.json",
-    "swarm/lib/spire_swarm/launch/{final_panel,seeds}.ex",
-    "swarm/lib/spire_swarm/{application,blob_coordinator,control,launch,mesh,peer,peer_supervisor,protocol,replica,scheduler,session,transport}.ex",
-    "swarm/web/{protocol,replay,replay_worker,control_vm,rust_engine}.mjs",
-    "swarm/web/rust_wasm/{spire_wasm.js,spire_wasm_bg.wasm}",
-    # Browser compute assets listed in web/hosting.mjs.
-    @tactical_gpu_pattern,
-    "swarm/web/{blobs,tactical_experience,tactical_experience_worker,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
-    "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,vocabulary,experience_inputs}.mjs",
-    "swarm/web/vocabulary.json"
+    "sim/data/board_game_catalog.json"
   ]
-  @globs Enum.map(@patterns, &Path.join(@root, &1))
-  @paths Enum.flat_map(@globs, &Path.wildcard/1) |> Enum.sort()
-  @generated_wasm_paths [
-    Path.join(@root, "swarm/web/rust_wasm/spire_wasm.js"),
-    Path.join(@root, "swarm/web/rust_wasm/spire_wasm_bg.wasm")
+  @otp_exclusions [
+    "swarm/lib/spire_swarm/engine_version.ex",
+    "swarm/lib/spire_swarm/node_bridge.ex"
   ]
+  @otp_paths Path.wildcard(Path.join(@root, "swarm/lib/spire_swarm/**/*.ex"))
+             |> Enum.reject(&(Path.relative_to(&1, @root) in @otp_exclusions))
+  @sim_paths Enum.flat_map(@sim_patterns, &Path.wildcard(Path.join(@root, &1)))
+  @web_path fn path -> Path.join(@root, "swarm/web/" <> path) end
+  @generated_wasm_paths for %{"path" => path} <- @assets,
+                            String.starts_with?(path, "rust_wasm/"),
+                            do: @web_path.(path)
+  @paths (@sim_paths ++ @otp_paths ++ Enum.map(@version_assets, @web_path))
+         |> Enum.reject(&(&1 in @generated_wasm_paths and not File.exists?(&1)))
+         |> Enum.sort()
+
   for path <- Enum.uniq(@paths ++ @generated_wasm_paths), do: @external_resource(path)
 
-  @wasm_path Path.join(@root, "swarm/web/rust_wasm/spire_wasm_bg.wasm")
+  @wasm_path Enum.find(@generated_wasm_paths, &String.ends_with?(&1, "_bg.wasm"))
 
-  @schema_patterns [
-    "sim/data/board_game_catalog.json",
-    "swarm/web/{tactical_schema,strategic_schema,vocabulary}.mjs",
-    "swarm/web/vocabulary.json"
+  @schema_paths [
+    Path.join(@root, "sim/data/board_game_catalog.json") | Enum.map(@schema_assets, @web_path)
   ]
-  @trainer_patterns [
-    @tactical_gpu_pattern,
-    "swarm/web/{blobs,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
-    "swarm/web/{campaign_experience,campaign_model,strategic_schema,strategic_trainer,vocabulary,experience_inputs}.mjs",
-    "swarm/web/vocabulary.json"
-  ]
+  @trainer_paths Enum.map(@trainer_assets, @web_path)
 
   # Keep the fingerprint keys stable across the simulator directory rename.
   @fingerprint_entry fn path ->
@@ -47,16 +52,14 @@ defmodule SpireSwarm.EngineVersion do
     {key, File.read!(path)}
   end
 
-  @schema_sha256 @schema_patterns
-                 |> Enum.flat_map(&Path.wildcard(Path.join(@root, &1)))
+  @schema_sha256 @schema_paths
                  |> Enum.sort()
                  |> Enum.map(@fingerprint_entry)
                  |> :erlang.term_to_binary([:deterministic, {:minor_version, 2}])
                  |> then(&:crypto.hash(:sha256, &1))
                  |> Base.encode16(case: :lower)
 
-  @trainer_sha256 @trainer_patterns
-                  |> Enum.flat_map(&Path.wildcard(Path.join(@root, &1)))
+  @trainer_sha256 @trainer_paths
                   |> Enum.sort()
                   |> Enum.map(fn path -> {Path.relative_to(path, @root), File.read!(path)} end)
                   |> :erlang.term_to_binary([:deterministic, {:minor_version, 2}])
@@ -81,6 +84,11 @@ defmodule SpireSwarm.EngineVersion do
   end
 
   def __mix_recompile__? do
-    Enum.sort(Enum.flat_map(@globs, &Path.wildcard/1)) != @paths
+    sim_paths = Enum.flat_map(@sim_patterns, &Path.wildcard(Path.join(@root, &1)))
+    otp_paths = Path.wildcard(Path.join(@root, "swarm/lib/spire_swarm/**/*.ex"))
+    otp_paths = Enum.reject(otp_paths, &(Path.relative_to(&1, @root) in @otp_exclusions))
+    web_paths = Enum.map(@version_assets, &Path.join(@root, "swarm/web/" <> &1))
+    web_paths = Enum.reject(web_paths, &(&1 in @generated_wasm_paths and not File.exists?(&1)))
+    Enum.sort(sim_paths ++ otp_paths ++ web_paths) != @paths
   end
 end

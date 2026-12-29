@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import inventory from "./asset_inventory.json" with { type: "json" };
 
 const web = import.meta.dirname;
 const swarm = join(web, "..");
@@ -19,16 +20,12 @@ export function mix(...args) {
   if (result.status !== 0) throw new Error(`mix ${args[0]} failed`);
 }
 
-export const tacticalAssets = [
-  "blobs.mjs", "tactical_experience.mjs", "tactical_experience_worker.mjs",
-  "tactical_schema.mjs", "tactical_trainer.mjs", "browser_model.mjs", "train_worker.mjs",
-  "tactical_gpu.mjs", "tactical_gpu_program.mjs", "tactical_gpu.wgsl",
-  "campaign_experience.mjs", "campaign_model.mjs", "campaign_rollout.mjs", "rust_engine.mjs",
-  "replay_worker.mjs",
-  "strategic_schema.mjs", "strategic_trainer.mjs",
-  "vocabulary.json", "vocabulary.mjs", "experience_inputs.mjs",
-  "rust_wasm/spire_wasm.js", "rust_wasm/spire_wasm_bg.wasm",
+export const shippedRuntimeAssets = [
+  "engine-version.json",
+  ...inventory.runtime.map(({ path }) => path),
+  ...inventory.compute.map(({ path }) => path),
 ];
+export const staticShellAssets = inventory.shell.map(({ path }) => path);
 
 const contentTypes = {
   mjs: "text/javascript", js: "text/javascript", html: "text/html", json: "application/json",

@@ -3,7 +3,7 @@ import { access, copyFile, cp, mkdir, mkdtemp, readdir, readFile, rename, rm, wr
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { controlServiceWorker } from "./control_sw.mjs";
-import { cookedAssets, mix, tacticalAssets } from "./hosting.mjs";
+import { cookedAssets, mix, shippedRuntimeAssets } from "./hosting.mjs";
 
 const { values } = parseArgs({ options: { "skip-build": { type: "boolean" }, "out-dir": { type: "string" } } });
 const web = import.meta.dirname;
@@ -37,9 +37,8 @@ try {
   if (ui.status !== 0) throw new Error("Vite build failed. Install UI dependencies with npm ci --prefix ui.");
 
   const { engine_version: engineVersion } = JSON.parse(await readFile(join(web, "engine-version.json"), "utf8"));
-  const runtimeAssets = ["engine-version.json", "control_vm.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
   for (const directory of [staging, join(staging, "engine", engineVersion)]) {
-    for (const asset of runtimeAssets) {
+    for (const asset of shippedRuntimeAssets) {
       const dest = join(directory, asset);
       await mkdir(dirname(dest), { recursive: true });
       await copyFile(join(web, asset), dest);
@@ -54,12 +53,12 @@ try {
   Cache-Control: public, max-age=31536000, immutable
 `);
 
-  const shellAssets = (await readdir(join(staging, "assets")))
+  const builtShellAssets = (await readdir(join(staging, "assets")))
     .filter((asset) => asset.startsWith("index-") || asset.startsWith("observer-") || asset.startsWith("controller-") || asset.startsWith("session-") || asset.startsWith("behavior_patterns-"))
     .sort();
   const observerBootAssets = ["/control_vm.mjs", ...(await cookedAssets()).map((asset) => `/${asset}`)];
   await writeFile(join(staging, "control-sw.js"),
-    controlServiceWorker(shellAssets, engineVersion, observerBootAssets, runtimeAssets));
+    controlServiceWorker(builtShellAssets, engineVersion, observerBootAssets, shippedRuntimeAssets));
   await rm(dist, { recursive: true, force: true });
   await rename(staging, dist);
 } finally {
