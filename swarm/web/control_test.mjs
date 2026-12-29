@@ -409,6 +409,55 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(recipient.locallyExecuted, 0);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: syncContextId });
 
+  const engineUpdateTab = async (contextId, attempted) => devtools.open(recoveryUrl.href, undefined, {
+    ...mobile, browserContextId: contextId,
+    init: `${mobile.init}; (() => {
+      const key = "spire-engine-update-test-reads";
+      if (${attempted}) sessionStorage.setItem("spire-engine-update-attempt", JSON.stringify({
+        from: ${JSON.stringify(oldEngine)}, to: ${JSON.stringify(engineVersion)},
+      }));
+      const fetch = window.fetch;
+      window.fetch = async (url, options) => {
+        const response = await fetch(url, options);
+        if (url !== "/engine-version.json") return response;
+        const reads = Number(sessionStorage.getItem(key) ?? 0);
+        sessionStorage.setItem(key, String(reads + 1));
+        if (reads !== 0) return response;
+        const reference = await response.json();
+        reference.engine_version = ${JSON.stringify(oldEngine)};
+        return Response.json(reference);
+      };
+    })()`,
+  });
+  const { browserContextId: blockedContextId } = await devtools.call("Target.createBrowserContext");
+  const blocked = await engineUpdateTab(blockedContextId, true);
+  const [, blockedState] = await until([recovered, blocked], "OTP blocks a repeated engine reload",
+    ([, view]) => view.engineUpdate.status === "reload_blocked");
+  assert.equal(blockedState.engineVersion, oldEngine);
+  assert.equal(await evaluate(blocked, 'sessionStorage.getItem("spire-engine-update-attempt") !== null'), true);
+  assert.equal(await evaluate(blocked, 'sessionStorage.getItem("spire-engine-update-test-reads")'), "2",
+    "the blocked tab reads boot metadata and checks the update once without reloading");
+  await waitFor(() => evaluate(blocked,
+    '[...document.querySelectorAll("[role=status]")].some(node => node.textContent.includes("Reload manually to retry"))'),
+  "the manual engine reload banner renders");
+  await devtools.close(blocked);
+  await devtools.call("Target.disposeBrowserContext", { browserContextId: blockedContextId });
+
+  const { browserContextId: reloadContextId } = await devtools.call("Target.createBrowserContext");
+  const reloaded = await engineUpdateTab(reloadContextId, false);
+  await waitFor(() => evaluate(reloaded, `typeof window.swarmStatus === "function" && (() => {
+    const view = swarmStatus();
+    return view.engineVersion === ${JSON.stringify(engineVersion)} && view.engineUpdate.status === "idle" &&
+      view.joined && view.connected === 1;
+  })()`), "OTP drains, reloads, and rejoins on the deployed engine");
+  const reloadedState = (await reports(devtools, [reloaded]))[0];
+  assert.equal(reloadedState.joined, true);
+  assert.equal(await evaluate(reloaded, 'sessionStorage.getItem("spire-engine-update-attempt")'), null);
+  assert.ok(Number(await evaluate(reloaded, 'sessionStorage.getItem("spire-engine-update-test-reads")')) >= 3,
+    "initial boot, update check, and post-reload boot all read engine metadata");
+  await devtools.close(reloaded);
+  await devtools.call("Target.disposeBrowserContext", { browserContextId: reloadContextId });
+
   await waitFor(() => evaluate(recovered, selectExperiment(local.manifest.id)), "the cached campaign round opens");
   await chartText(recovered, "Convergence", "Seed");
   await chartText(recovered, "Convergence", "Seed 101");
