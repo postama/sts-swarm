@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cardCounts, cardResearch, metricPoints, trainingBehavior } from "./training_behavior.js";
+import { scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
 import { compareWindows } from "./trends.js";
 
 function fixture(round, { series = "study", count = 1, claims = 0, losses = count, cards = {} } = {}) {
@@ -43,4 +44,54 @@ test("card discovery uses offer counts in both windows and does not rank one-off
   assert.equal(cardResearch([card], rounds, 5).some(({ label }) => label === "Selection rose"), false);
   const [empty] = trainingBehavior([c[0]], new Map([c[1]]), { ascension: 0, character: "all" });
   assert.deepEqual(cardCounts(empty, "Defend"), [0, 0]);
+});
+
+test("training metrics preserve missing and zero counts, and exclude evaluation rounds", () => {
+  const [train, digest] = fixture(1, { count: 0, claims: 0, losses: 0 });
+  train.results[0].summary = { ...train.results[0].summary, card_skips: 0 };
+  const evaluation = { ...train, manifest: { ...train.manifest, id: "eval", phase: "eval" } };
+  const [row] = trainingBehavior([train, evaluation], new Map([digest]),
+    { ascension: 0, series: "all", character: "ironclad" });
+  assert.equal(row.losses, 0);
+  assert.deepEqual(row.metrics.claims, [0, 0]);
+  assert.deepEqual(row.metrics.deaths, [0, 0]);
+
+  delete train.results[0].summary.card_skips;
+  const [missingChoice] = trainingBehavior([train], new Map([digest]),
+    { ascension: 0, series: "all", character: "ironclad" });
+  assert.equal(missingChoice.metrics.claims, undefined);
+  assert.equal(missingChoice.metrics.skips, undefined);
+
+  train.results = [{ chunk_index: 0, summary: { ...train.results[0].summary, card_skips: 0 } }];
+  train.manifest.character = "ironclad";
+  const [otherCharacter] = trainingBehavior([train], new Map([digest]),
+    { ascension: 0, series: "all", character: "silent" });
+  assert.equal(otherCharacter, undefined);
+});
+
+test("specific-character result counts require one run per chunk", () => {
+  const [entry, digest] = fixture(1);
+  entry.manifest.chunk_size = 2;
+  const [row] = trainingBehavior([entry], new Map([digest]),
+    { ascension: 0, series: "all", character: "ironclad" });
+  assert.deepEqual(row.metrics, {
+    floors: [2, 1], wins: [0, 1], upgrades: [0, 1], campfire: [2, 3], resting: [1, 3],
+    elites: [1, 1], eliteWins: [0, 1], buys: [0, 1], removals: [0, 1],
+  });
+  assert.equal(row.losses, undefined);
+});
+
+test("shared per-round helpers reject evaluation results and mixed rollup card tuple shapes", () => {
+  const [entry, digest] = fixture(1);
+  const evaluation = { ...entry, manifest: { ...entry.manifest, phase: "eval" } };
+  assert.equal(scopedResultSummary(evaluation, "all").status, "missing");
+  const mixed = { version: 1, by_character: {
+    ironclad: { runs: 1, wins: 0, floors: 1, campfire: [0, 0], elites: [0, 0], shops: [0, 0],
+      cards: { Shared: [1, 1, 0] }, killed_by: {} },
+    silent: { runs: 1, wins: 0, floors: 1, campfire: [0, 0], elites: [0, 0], shops: [0, 0],
+      cards: { Shared: [1, 1, 0, 1, 0] }, killed_by: {} },
+  } };
+  assert.equal(scopedRollupCounts(mixed, "all"), null);
+  const compact = { version: 1, by_character: { ironclad: mixed.by_character.ironclad } };
+  assert.ok(scopedRollupCounts(compact, "ironclad"));
 });

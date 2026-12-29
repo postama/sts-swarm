@@ -1,6 +1,6 @@
-import { campaignCharacters } from "../../web/protocol.mjs";
 import { escapeMarkdown } from "./experiment_export.js";
-import { campaignCharacter, characterBadges, formatCatalogKey } from "./entity_meta.js";
+import { characterBadges, formatCatalogKey } from "./entity_meta.js";
+import { manifestCharacters, scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
 
 const ratio = (part, total) => total ? part / total : null;
 const integer = (value) => String(value);
@@ -37,8 +37,7 @@ export function campaignRounds(experiments) {
 export function matchingRounds(experiments, { ascension, series = "all", character = "all" }) {
   return campaignRounds(experiments).filter(({ manifest }) =>
     manifest.ascension === ascension && (series === "all" || manifest.series_id === series) &&
-    (character === "all" || Array.from({ length: Math.min(manifest.chunk_count, campaignCharacters.length) },
-      (_, index) => campaignCharacter(manifest.character, manifest.start_seed + index)).includes(character)))
+    (character === "all" || manifestCharacters(manifest).includes(character)))
     .sort((a, b) => a.manifest.created_at - b.manifest.created_at ||
       a.manifest.round - b.manifest.round || a.manifest.id.localeCompare(b.manifest.id));
 }
@@ -56,11 +55,6 @@ function compareRows(a, b, sortBy, direction) {
   if (right == null && left != null) return -1;
   const order = sortBy === "name" ? left.localeCompare(right) : (left ?? 0) - (right ?? 0);
   return (direction === "desc" ? -order : order) || a.name.localeCompare(b.name) || a.key.localeCompare(b.key);
-}
-
-function roundLosses({ manifest, results }, character) {
-  return results.reduce((total, { chunk_index, summary }) =>
-    total + (character === "all" || campaignCharacter(manifest.character, manifest.start_seed + chunk_index) === character ? summary.losses : 0), 0);
 }
 
 export function compareWindows(rounds, cells) {
@@ -106,30 +100,30 @@ export function aggregateTrends(experiments, rollups, {
     const offerRound = { label: `R${round.manifest.round}` };
     offerRounds.push(offerRound);
     if (rollup?.version !== 1) continue;
-    roundsLoaded++;
-    if (round.results.length === round.manifest.chunk_count) losses += roundLosses(round, character);
-    else completeLosses = false;
-
     const roundOffers = new Map();
-    for (const [key, totals] of Object.entries(rollup.by_character)) {
-      if (character !== "all" && key !== character) continue;
-      runs += totals.runs;
-      wins += totals.wins;
-      floors += totals.floors;
-      rests += totals.campfire[0];
-      smiths += totals.campfire[1];
-      eliteEntries += totals.elites[0];
-      eliteWins += totals.elites[1];
-      buys += totals.shops[0];
-      removals += totals.shops[1];
-      for (const [card, counts] of Object.entries(totals.cards)) {
-        addCounts(cards, card, counts);
-        if (counts[0]) addCounts(roundOffers, card, counts.slice(0, 2));
-      }
-      for (const [relic, counts] of Object.entries(totals.relics)) addCounts(relics, relic, counts);
-      for (const [encounter, count] of Object.entries(totals.killed_by)) {
-        deaths.set(encounter, (deaths.get(encounter) ?? 0) + count);
-      }
+    const totals = scopedRollupCounts(rollup, character);
+    if (!totals) continue;
+    roundsLoaded++;
+    const resultCoverage = scopedResultSummary(round, character);
+    if (resultCoverage.completeForCharacter && Number.isFinite(resultCoverage.counts?.losses)) {
+      losses += resultCoverage.counts.losses;
+    } else completeLosses = false;
+    runs += totals.runs;
+    wins += totals.wins;
+    floors += totals.floors;
+    rests += totals.campfire[0];
+    smiths += totals.campfire[1];
+    eliteEntries += totals.elites[0];
+    eliteWins += totals.elites[1];
+    buys += totals.shops[0];
+    removals += totals.shops[1];
+    for (const [card, counts] of totals.cards) {
+      addCounts(cards, card, counts);
+      if (counts[0]) addCounts(roundOffers, card, counts.slice(0, 2));
+    }
+    for (const [relic, counts] of totals.relics) addCounts(relics, relic, counts);
+    for (const [encounter, count] of totals.deaths) {
+      deaths.set(encounter, (deaths.get(encounter) ?? 0) + count);
     }
     offerRound.offers = roundOffers;
   }

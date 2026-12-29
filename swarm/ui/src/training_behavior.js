@@ -1,5 +1,5 @@
-import { campaignCharacter } from "./entity_meta.js";
 import { compareWindows, matchingRounds } from "./trends.js";
+import { deriveRoundMetrics, scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
 
 export const trainingMetrics = {
   floors: ["Mean floors cleared", "floors cleared / runs", false],
@@ -21,72 +21,18 @@ export const trainingMetrics = {
   deaths: ["Recorded run endings", "attributed endings / losses", true],
 };
 
-const add = (a, b) => a.map((value, i) => value + b[i]);
 const rate = ([count, total]) => total ? count / total : null;
 const known = (pair) => pair?.every(Number.isFinite);
 
-function resultCounts(round, character) {
-  const { manifest, results } = round;
-  if (results.length !== manifest.chunk_count || (character !== "all" && manifest.chunk_size !== 1)) return null;
-  const totals = {};
-  const scoped = results.filter(({ chunk_index }) => character === "all" ||
-    campaignCharacter(manifest.character, manifest.start_seed + chunk_index) === character);
-  const fields = ["count", "losses", "act_ii", "act_iii", "combat_wins", "combats", "combat_hp",
-    "combat_deck_size", "card_claims", "card_skips"];
-  for (const field of fields) {
-    if (scoped.every(({ summary }) => Number.isFinite(summary[field]))) {
-      totals[field] = scoped.reduce((sum, { summary }) => sum + summary[field], 0);
-    }
-  }
-  return totals;
-}
-
-function rollupCounts(rollup, character) {
-  if (rollup?.version !== 1) return null;
-  const totals = { runs: 0, wins: 0, floors: 0, campfire: [0, 0], elites: [0, 0], shops: [0, 0],
-    cards: new Map(), deaths: new Map(), upgrades: 0 };
-  for (const [id, row] of Object.entries(rollup.by_character)) {
-    if (character !== "all" && id !== character) continue;
-    for (const key of ["runs", "wins", "floors"]) totals[key] += row[key];
-    for (const key of ["campfire", "elites", "shops"]) totals[key] = add(totals[key], row[key]);
-    for (const [key, [offered, picked, upgraded]] of Object.entries(row.cards)) {
-      totals.cards.set(key, add(totals.cards.get(key) ?? [0, 0, 0], [offered, picked, upgraded]));
-      totals.upgrades += upgraded;
-    }
-    for (const [key, deaths] of Object.entries(row.killed_by)) {
-      totals.deaths.set(key, (totals.deaths.get(key) ?? 0) + deaths);
-    }
-  }
-  return totals;
-}
-
 export function trainingBehavior(experiments, rollups, filters) {
   return matchingRounds(experiments, filters).map((round) => {
-    const t = rollupCounts(rollups.get(round.training.analytics_revision), filters.character);
-    const s = resultCounts(round, filters.character);
-    const data = {};
-    if (t) {
-      const [rests, upgrades] = t.campfire;
-      Object.assign(data, {
-        floors: [t.floors, t.runs], wins: [t.wins, t.runs], upgrades: [t.upgrades, t.runs],
-        campfire: [upgrades, rests + upgrades], resting: [rests, rests + upgrades],
-        elites: [t.elites[0], t.runs], eliteWins: [t.elites[1], t.elites[0]],
-        buys: [t.shops[0], t.runs], removals: [t.shops[1], t.runs],
-        deaths: [[...t.deaths.values()].reduce((sum, value) => sum + value, 0), s?.losses],
-      });
-    }
-    if (s) {
-      const choices = s.card_claims + s.card_skips;
-      Object.assign(data, {
-        actII: [s.act_ii, s.count], actIII: [s.act_iii, s.count], combatWins: [s.combat_wins, s.combats],
-        combatHp: [s.combat_hp, s.combats], deckSize: [s.combat_deck_size, s.combats],
-        claims: [s.card_claims, choices], skips: [s.card_skips, choices],
-      });
-    }
+    const t = scopedRollupCounts(rollups.get(round.training.analytics_revision), filters.character);
+    const s = scopedResultSummary(round, filters.character);
+    const data = deriveRoundMetrics(t, s);
     return {
       label: `R${round.manifest.round}`, series: round.manifest.series_id, id: round.manifest.id,
-      cards: t?.cards, deaths: t?.deaths, losses: s?.losses,
-      metrics: Object.fromEntries(Object.entries(data).filter(([, counts]) => known(counts))),
+      cards: t?.cards, deaths: t?.deaths, losses: s.counts?.losses,
+      metrics: data,
     };
   });
 }

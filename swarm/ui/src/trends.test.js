@@ -142,3 +142,24 @@ test("relics and run-enders can sort numerically and reverse by name", () => {
   assert.deepEqual(relics.map(({ key }) => key), [secondRelic, relic]);
   assert.deepEqual(runEnders.map(({ key }) => key), [killer, secondKiller]);
 });
+
+test("loss coverage requires finite scoped losses and unambiguous character chunks", () => {
+  const entry = round("scope", 1, { character: "ironclad", chunk_count: 1, outcomes: ["losses"] });
+  const digest = entry.training.analytics_revision;
+  const rollupsFor = (by_character) => new Map([[digest, rollup(by_character)]]);
+  const counts = totals({ cards: {}, relics: {}, killed_by: {} });
+  const options = { ascension: 0, character: "ironclad" };
+  assert.equal(aggregateTrends([entry], rollupsFor({ ironclad: counts }), options).losses, 1);
+
+  entry.results[0].summary.losses = Number.NaN;
+  assert.equal(aggregateTrends([entry], rollupsFor({ ironclad: counts }), options).losses, null);
+  entry.results[0].summary.losses = 0;
+  entry.manifest.chunk_size = 2;
+  assert.equal(aggregateTrends([entry], rollupsFor({ ironclad: counts }), options).losses, null);
+
+  entry.manifest.chunk_size = 1;
+  entry.manifest.character = "all";
+  const absentBucket = aggregateTrends([entry], rollupsFor({ silent: counts }), options);
+  assert.equal(absentBucket.roundsLoaded, 0);
+  assert.equal(absentBucket.losses, null);
+});

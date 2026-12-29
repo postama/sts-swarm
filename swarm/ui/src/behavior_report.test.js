@@ -341,3 +341,57 @@ test("fetchBehaviorRollups deduplicates digests, bounds concurrency, and cancels
     `expected timeout/skipped_timeout for tail digest, got ${res.rollupOutcomes.get(dMiss).status}`,
   );
 });
+
+test("behavior metrics share missing versus zero semantics and reject unscoped or evaluation results", () => {
+  const entry = makeTrainEntry(1, {
+    rounds: 1, character: "ironclad", chunkCount: 1, chunkSize: 2, withTraining: false,
+    summaries: [{ count: 0, losses: 0, act_ii: 0, act_iii: 0, combats: 0, combat_wins: 0,
+      combat_hp: 0, combat_deck_size: 0, card_claims: 0 }],
+  });
+  const evalEntry = { ...entry, manifest: { ...entry.manifest, id: "s-beh:1:eval", phase: "eval" } };
+  const plan = planBehaviorScope({ experiments: [entry, evalEntry] }, {
+    seriesId: "s-beh", fromRound: 1, toRound: 1, character: "ironclad",
+  });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.scope.requestedRounds.length, 1);
+  const report = buildExperimentBehaviorReport(plan.scope).report;
+  assert.equal(report.rounds[0].resultCoverage.status, "unscoped_chunk_size");
+  assert.equal(report.rounds[0].metrics.claims.status, "missing");
+
+  entry.manifest.chunk_size = 1;
+  const completePlan = planBehaviorScope({ experiments: [entry] }, {
+    seriesId: "s-beh", fromRound: 1, toRound: 1, character: "ironclad",
+  });
+  const completeReport = buildExperimentBehaviorReport(completePlan.scope).report;
+  assert.equal(completeReport.rounds[0].metrics.combatWins.status, "zero_denominator");
+  assert.equal(completeReport.rounds[0].metrics.claims.status, "missing");
+  assert.equal(completeReport.rounds[0].metrics.deaths.status, "missing");
+
+  entry.results[0].summary.card_skips = 0;
+  entry.training = { analytics_revision: null };
+  const zeroPlan = planBehaviorScope({ experiments: [entry] }, {
+    seriesId: "s-beh", fromRound: 1, toRound: 1, character: "ironclad",
+  });
+  const zeroReport = buildExperimentBehaviorReport(zeroPlan.scope).report;
+  assert.equal(zeroReport.rounds[0].metrics.claims.status, "zero_denominator");
+  assert.equal(zeroReport.rounds[0].metrics.skips.status, "zero_denominator");
+});
+
+test("a loaded rollup without the requested character bucket contributes no zero counts", () => {
+  const first = makeTrainEntry(1, { rounds: 2, character: "all", startSeed: 100, chunkCount: 1, analyticsRevision: d1 });
+  const second = makeTrainEntry(2, { rounds: 2, character: "ironclad", chunkCount: 1, analyticsRevision: d2 });
+  const plan = planBehaviorScope({ experiments: [first, second] }, {
+    seriesId: "s-beh", fromRound: 1, toRound: 2, character: "ironclad",
+  });
+  const report = buildExperimentBehaviorReport(plan.scope, { rollupOutcomes: new Map([
+    [d1, { status: "loaded", rollup: makeRollup({ silent: makeCharBucket() }) }],
+    [d2, { status: "loaded", rollup: makeRollup({ ironclad: makeCharBucket({
+      cards: { BGBodySlam: [2, 1, 0, 4, 0] },
+    }) }) }],
+  ]) }).report;
+
+  assert.equal(report.rounds[0].rollupStatus, "loaded");
+  assert.equal(report.rounds[0].metrics.floors.status, "missing");
+  assert.equal(report.rounds[1].metrics.floors.status, "ok");
+  assert.equal(report.tables.cards.rows.find(({ key }) => key === "BGBodySlam").contributingRounds, 1);
+});
