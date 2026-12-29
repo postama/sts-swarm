@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { atomicWriteJson } from "./atomic_json.mjs";
+import { SpireError } from "./config.mjs";
 
 test("atomic JSON replacement creates private directories and files, formats JSON, and replaces without temp files", async () => {
   const root = await mkdtemp(join(tmpdir(), "spire-atomic-json-"));
@@ -31,7 +32,7 @@ test("atomic JSON replacement removes its temp file and preserves the existing t
   try {
     await assert.rejects(
       atomicWriteJson(targetDir, { changed: true }, "TEST_FAILURE", "write failed"),
-      (error) => error.code === "TEST_FAILURE",
+      (error) => error instanceof SpireError && error.code === "TEST_FAILURE",
     );
     assert.equal((await stat(targetDir)).isDirectory(), true);
     assert.deepEqual(await readdir(root), ["target.json"]);
@@ -40,9 +41,20 @@ test("atomic JSON replacement removes its temp file and preserves the existing t
     await writeFile(parentFile, "preserve me");
     await assert.rejects(
       atomicWriteJson(join(parentFile, "state.json"), {}, "TEST_FAILURE", "write failed"),
-      (error) => error.code === "TEST_FAILURE",
+      (error) => !(error instanceof SpireError) && error.code === "EEXIST",
     );
     assert.equal(await readFile(parentFile, "utf8"), "preserve me");
+    assert.deepEqual(await readdir(root), ["parent-file", "target.json"]);
+
+    const serializationPath = join(root, "serialization", "state.json");
+    const cyclic = {};
+    cyclic.self = cyclic;
+    await assert.rejects(
+      atomicWriteJson(serializationPath, cyclic, "TEST_FAILURE", "write failed"),
+      (error) => !(error instanceof SpireError) && error instanceof TypeError,
+    );
+    assert.deepEqual(await readdir(join(root, "serialization")), []);
+    assert.deepEqual(await readdir(root), ["parent-file", "serialization", "target.json"]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

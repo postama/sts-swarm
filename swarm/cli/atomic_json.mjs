@@ -4,12 +4,13 @@ import { dirname } from "node:path";
 import { SpireError } from "./config.mjs";
 
 export async function atomicWriteJson(filePath, data, errorCode, description) {
+  await mkdir(dirname(filePath), { recursive: true, mode: 0o700 });
+  const contents = `${JSON.stringify(data, null, 2)}\n`;
   const tempPath = `${filePath}.tmp-${randomUUID()}`;
   let handle;
   try {
-    await mkdir(dirname(filePath), { recursive: true, mode: 0o700 });
     handle = await open(tempPath, "wx", 0o600);
-    await handle.writeFile(`${JSON.stringify(data, null, 2)}\n`, "utf8");
+    await handle.writeFile(contents, "utf8");
     await handle.sync();
     await handle.close();
     handle = null;

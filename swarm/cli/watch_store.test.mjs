@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -42,11 +42,13 @@ test("public IPC boundary requires unattended opt-in and enforces watch bounds",
 
 test("WatchStore wraps atomic persistence failures as WATCH_STORE_FAILURE", async () => {
   const dir = await mkdtemp(join(tmpdir(), "spire-watch-store-failure-"));
-  const parentFile = join(dir, "parent");
+  const targetDir = join(dir, "watches-state.json");
   try {
-    await writeFile(parentFile, "preserve me");
-    const store = new WatchStore(join(parentFile, "state.json"), {});
+    await mkdir(targetDir);
+    const store = new WatchStore(targetDir, {});
     await assert.rejects(() => store.persist(), (error) => error.code === "WATCH_STORE_FAILURE");
+    assert.deepEqual(await readdir(dir), ["watches-state.json"]);
+    assert.deepEqual(await readdir(targetDir), []);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

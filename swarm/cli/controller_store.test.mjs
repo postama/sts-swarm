@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -421,12 +421,13 @@ test("request hashes retain pinned digests and ignore object key order", () => {
 
 test("ControllerStore wraps atomic persistence failures as JOURNAL_FAILURE", async () => {
   const dir = await mkdtemp(join(tmpdir(), "spire-controller-store-failure-"));
-  const parentFile = join(dir, "parent");
+  const targetDir = join(dir, "controller-state.json");
   try {
-    await writeFile(parentFile, "preserve me");
-    const store = new ControllerStore(join(parentFile, "state.json"), {});
+    await mkdir(targetDir);
+    const store = new ControllerStore(targetDir, {});
     await assert.rejects(() => store.persist(), (error) => error.code === "JOURNAL_FAILURE");
-    assert.equal(await readFile(parentFile, "utf8"), "preserve me");
+    assert.deepEqual(await readdir(dir), ["controller-state.json"]);
+    assert.deepEqual(await readdir(targetDir), []);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
