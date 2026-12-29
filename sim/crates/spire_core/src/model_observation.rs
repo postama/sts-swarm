@@ -14,9 +14,7 @@ use serde_json::{json, Map, Value};
 
 use crate::ast::CardRef;
 use crate::card_play::CardSupplyOps;
-use crate::catalog::{
-    BoardGameCatalog, Card, EnemyDefinition, EnemyMove, EnemyPattern, Potion, Power, Relic,
-};
+use crate::catalog::{BoardGameCatalog, Card, EnemyMove, EnemyPattern, Potion, Power, Relic};
 use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyRegrowthOps};
 use crate::features::{
     canonical_term, prewalk_enemy_move, prewalk_value, ElixirTerm, PrewalkedEnemyMove,
@@ -25,7 +23,6 @@ use crate::features::{
 use crate::mechanics::{
     card_mechanics as raw_card_mechanics, die_control_mechanics as raw_die_control_mechanics,
     encounter_reward_mechanics as raw_encounter_reward_mechanics,
-    enemy_definition_mechanics as raw_enemy_definition_mechanics,
     enemy_move_mechanics as raw_enemy_move_mechanics,
     enemy_pattern_mechanics as raw_enemy_pattern_mechanics, literal_q,
     potion_mechanics as raw_potion_mechanics, power_mechanics as raw_power_mechanics,
@@ -957,7 +954,7 @@ impl<K: Eq + std::hash::Hash, V> BoundedBucketCache<K, V> {
 /// Pre-normalized static catalog cache for immutable board-game mechanics.
 ///
 /// Build once from `&BoardGameCatalog` (or install globally via `StaticObservationCache::init_global`)
-/// to avoid re-normalizing and re-walking static cards, relics, potions, powers, monsters, and enemy moves
+/// to avoid re-normalizing and re-walking static cards, relics, potions, powers, and enemy moves
 /// on every `observe_combat` / `observe_run` / MCTS expansion call.
 #[derive(Debug, Default)]
 pub struct StaticObservationCache {
@@ -966,10 +963,7 @@ pub struct StaticObservationCache {
     potions: HashMap<String, Vec<(Potion, Arc<CachedPotion>)>>,
     relics: HashMap<String, Vec<(Relic, Arc<Value>)>>,
     relics_by_key: HashMap<String, Arc<Value>>,
-    monsters: HashMap<String, Vec<(EnemyDefinition, Arc<Value>)>>,
     enemy_patterns: HashMap<(usize, usize, Option<i64>), Vec<Arc<CachedEnemyPattern>>>,
-    events: HashMap<String, Arc<Value>>,
-    neow: Option<Arc<Value>>,
 }
 
 static GLOBAL_CACHE: OnceLock<StaticObservationCache> = OnceLock::new();
@@ -980,7 +974,7 @@ impl StaticObservationCache {
         Self::default()
     }
 
-    /// Pre-normalizes every immutable entity in `BoardGameCatalog`.
+    /// Pre-normalizes observed mechanics and pre-walks enemy patterns in `BoardGameCatalog`.
     pub(crate) fn from_board_game_catalog(catalog: &BoardGameCatalog) -> Result<Self, String> {
         let mut cache = Self::new();
 
@@ -1011,26 +1005,8 @@ impl StaticObservationCache {
         }
 
         for monster in catalog.monsters.values() {
-            cache.insert_monster(monster)?;
+            cache.insert_enemy_pattern(&monster.pattern)?;
         }
-
-        for (key, event) in &catalog.events {
-            let options: Vec<Value> = event
-                .options
-                .iter()
-                .map(|opt| mechanics(crate::mechanics::run_event_option_mechanics(opt)))
-                .collect();
-            cache.events.insert(
-                key.clone(),
-                Arc::new(json!({
-                    "options": options,
-                })),
-            );
-        }
-
-        let neow_val =
-            serde_json::to_value(&catalog.neow).map_err(|e| format!("neow serialize: {e}"))?;
-        cache.neow = Some(Arc::new(mechanics(neow_val)));
 
         Ok(cache)
     }
@@ -1176,16 +1152,6 @@ impl StaticObservationCache {
         let normalized = Arc::new(mechanics(raw_relic_mechanics(relic)?));
         bucket.push((relic.clone(), Arc::clone(&normalized)));
         Ok(normalized)
-    }
-
-    fn insert_monster(&mut self, monster: &EnemyDefinition) -> Result<(), String> {
-        let bucket = self.monsters.entry(monster.key.clone()).or_default();
-        if !bucket.iter().any(|(m, _)| m == monster) {
-            let normalized = Arc::new(mechanics(raw_enemy_definition_mechanics(monster)?));
-            bucket.push((monster.clone(), normalized));
-        }
-        self.insert_enemy_pattern(&monster.pattern)?;
-        Ok(())
     }
 
     fn insert_enemy_pattern(&mut self, pattern: &EnemyPattern) -> Result<(), String> {
@@ -4713,6 +4679,38 @@ mod tests {
             run = run.step(&chosen).expect("step");
         }
         run.combat.expect("combat")
+    }
+
+    #[test]
+    fn catalog_cache_keeps_enemy_patterns_and_catalog_normalization_validation() {
+        let catalog = load_test_catalog();
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
+
+        for monster in catalog.monsters.values() {
+            let expected = mechanics(raw_enemy_pattern_mechanics(&monster.pattern).unwrap());
+            assert_eq!(
+                *cache.enemy_pattern_mechanics(&monster.pattern).unwrap(),
+                expected
+            );
+            assert!(cache
+                .enemy_patterns
+                .values()
+                .flatten()
+                .any(|entry| entry.source == monster.pattern));
+
+            // Keep the catalog-wide definition validation in tests without retaining these
+            // write-only normalized definitions in the runtime cache.
+            mechanics(crate::mechanics::enemy_definition_mechanics(monster).unwrap());
+        }
+
+        for event in catalog.events.values() {
+            for option in &event.options {
+                mechanics(crate::mechanics::run_event_option_mechanics(option));
+            }
+        }
+
+        let neow = serde_json::to_value(&catalog.neow).expect("serialize Neow catalog");
+        mechanics(neow);
     }
 
     #[test]
