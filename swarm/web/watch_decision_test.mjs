@@ -159,8 +159,6 @@ try {
     heads: 2,
     evalRuns: 0,
     evalStartSeed: 0,
-    strategicReplayRounds: 1,
-    tacticalReplayRounds: 3,
   });
   await writeJson(followupPath, {
     launchMode: "fresh",
@@ -178,8 +176,6 @@ try {
     heads: 2,
     evalRuns: 0,
     evalStartSeed: 0,
-    strategicReplayRounds: 1,
-    tacticalReplayRounds: 3,
   });
   await writeJson(overBudgetPath, {
     launchMode: "fresh",
@@ -197,8 +193,6 @@ try {
     heads: 2,
     evalRuns: 0,
     evalStartSeed: 0,
-    strategicReplayRounds: 1,
-    tacticalReplayRounds: 3,
   });
   await writeJson(followUpBudgetPath, {
     maxRounds: 1,

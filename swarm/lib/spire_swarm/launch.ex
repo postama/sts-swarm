@@ -26,8 +26,6 @@ defmodule SpireSwarm.Launch do
       {"evalRuns", "eval_runs", {:int, 0, 256, 8}},
       {"evalStartSeed", "eval_start_seed",
        {:int, 0, @max_safe, if(raw["evalRuns"] == 0, do: 0, else: 1_000_000)}},
-      {"strategicReplayRounds", "strategic_replay_rounds", {:int, 1, 1, 1}},
-      {"tacticalReplayRounds", "tactical_replay_rounds", {:int, 3, 3, 3}},
       {"learningRate", "learning_rate", :learning_rate},
       {"width", "width", {:int, 8, 128, if(fresh?, do: 16), false, true}},
       {"layers", "layers", {:int, 1, 4, if(fresh?, do: 1)}},
@@ -475,12 +473,7 @@ defmodule SpireSwarm.Launch do
           "learningRate" => s["learning_rate"],
           "simulations" => s["simulations"],
           "runsPerRound" => s["chunk_count"],
-          "chunkSize" => s["chunk_size"],
           "rounds" => rounds,
-          "replay" => %{
-            "strategicReplayRounds" => s["strategic_replay_rounds"],
-            "tacticalReplayRounds" => s["tactical_replay_rounds"]
-          },
           "evaluation" => %{
             "enabled" => (s["eval_runs"] || 0) > 0,
             "evalRuns" => s["eval_runs"],
@@ -572,14 +565,16 @@ defmodule SpireSwarm.Launch do
           "learning_rate" => 0.003,
           "eval_runs" => 8,
           "eval_start_seed" => 1_000_000,
-          "character" => "all",
-          "strategic_replay_rounds" => 1,
-          "tactical_replay_rounds" => 3,
-          "workload" => "campaign_self_play",
-          "chunk_size" => 1
+          "character" => "all"
         },
         config
       )
+      |> Map.merge(%{
+        "workload" => "campaign_self_play",
+        "chunk_size" => 1,
+        "strategic_replay_rounds" => 1,
+        "tactical_replay_rounds" => 3
+      })
       |> Map.delete("starting")
 
     settings =

@@ -47,6 +47,18 @@ defmodule SpireSwarm.LaunchTest do
     assert Enum.map(issues, & &1["field"]) == ["a", "z", "heads"]
   end
 
+  test "rejects fixed-value fields in CLI launch configuration" do
+    for field <- ["strategicReplayRounds", "tacticalReplayRounds", "workload", "chunkSize"] do
+      assert {:error,
+              %{"details" => %{"issues" => [%{"field" => ^field, "code" => "UNKNOWN_FIELD"}]}}} =
+               Launch.validate_cli_launch_config(%{
+                 "launchMode" => "fresh",
+                 "initSeed" => 1,
+                 field => 1
+               })
+    end
+  end
+
   test "computes held-out seed coverage against training ranges and checkpoint ancestry" do
     config = %{
       "launch_mode" => "fresh",
@@ -87,6 +99,13 @@ defmodule SpireSwarm.LaunchTest do
   end
 
   test "resolves fresh and resumed launch proposals using concrete learned checkpoints" do
+    fixed_settings = %{
+      "workload" => "campaign_self_play",
+      "chunk_size" => 1,
+      "strategic_replay_rounds" => 1,
+      "tactical_replay_rounds" => 3
+    }
+
     fresh = %{
       "launchMode" => "fresh",
       "initSeed" => 8,
@@ -98,6 +117,32 @@ defmodule SpireSwarm.LaunchTest do
     assert {:ok, proposal} = Launch.resolve_launch_proposal(%{"config" => fresh})
     assert proposal.launchMode == "fresh"
     assert proposal.workload["training"] == 8
+
+    assert Map.take(proposal.settings, Map.keys(fixed_settings)) == fixed_settings
+
+    assert proposal.provenance == %{
+             "launch_mode" => "fresh",
+             "optimizer_state" => "fresh",
+             "init_seed" => 8
+           }
+
+    assert {:ok, overridden} =
+             Launch.resolve_launch_proposal(%{
+               "config" => %{
+                 "launch_mode" => "fresh",
+                 "init_seed" => 9,
+                 "rounds" => 1,
+                 "chunk_count" => 1,
+                 "start_seed" => 101,
+                 "workload" => "alternate",
+                 "chunk_size" => 9,
+                 "strategic_replay_rounds" => 8,
+                 "tactical_replay_rounds" => 8
+               }
+             })
+
+    assert Map.take(overridden.settings, Map.keys(fixed_settings)) == fixed_settings
+
     train_only = Map.delete(proposal.settings, "eval_start_seed")
     assert Launch.held_out_seed_coverage(train_only).status == "disabled"
 
@@ -143,6 +188,10 @@ defmodule SpireSwarm.LaunchTest do
 
     assert resumed.provenance["parent_model_revision"] == digest
     assert resumed.architecture["width"] == 16
+    assert resumed.provenance["launch_mode"] == "resume"
+    assert resumed.provenance["optimizer_state"] == "restored"
+
+    assert Map.take(resumed.settings, Map.keys(fixed_settings)) == fixed_settings
 
     assert {:error,
             %{"code" => "ARCHITECTURE_MISMATCH", "field" => "heads", "message" => message}} =
@@ -171,6 +220,10 @@ defmodule SpireSwarm.LaunchTest do
     assert preview["schedule"]["summarized"]
     assert length(preview["schedule"]["rounds"]) == 4
     assert preview["schedule"]["omittedRounds"] == 4
+    refute Map.has_key?(preview["resolved"], "chunkSize")
+    refute Map.has_key?(preview["resolved"], "replay")
+    assert preview["resolved"]["runsPerRound"] == 2
+    assert preview["resolved"]["evaluation"]["evalRuns"] == 4
 
     for {observation, code} <- [
           {%{"replicaState" => "cached_offline"}, "OFFLINE_CACHED_OBSERVATION"},
@@ -214,6 +267,8 @@ defmodule SpireSwarm.LaunchTest do
           "rounds" => 1,
           "eval_runs" => 4,
           "eval_start_seed" => 1_000,
+          "strategic_replay_rounds" => 2,
+          "tactical_replay_rounds" => 9,
           "model_revision" => parent,
           "launch_mode" => "resume",
           "parent_model_revision" => parent,
@@ -267,6 +322,8 @@ defmodule SpireSwarm.LaunchTest do
 
     assert manifests["baseline"]["id"] == "child:final:baseline"
     assert manifests["candidate"]["eval_role"] == "candidate"
+    assert manifests["baseline"]["strategic_replay_rounds"] == 1
+    assert manifests["baseline"]["tactical_replay_rounds"] == 3
 
     record = %{
       "series_id" => "child",

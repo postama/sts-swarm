@@ -366,8 +366,6 @@ try {
     heads: 2,
     evalRuns: 2,
     evalStartSeed: 5000,
-    strategicReplayRounds: 1,
-    tacticalReplayRounds: 3,
   };
   await writeJson(previewConfigPath, previewConfig);
 

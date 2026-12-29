@@ -166,8 +166,6 @@ try {
     heads: 2,
     evalRuns: 1,
     evalStartSeed: 10000,
-    strategicReplayRounds: 1,
-    tacticalReplayRounds: 3,
   });
   const obsLaunch = await runSpire([
     "experiments", "launch", "--config", tinyLaunchPath, "--request-id", "obs-reject-1",

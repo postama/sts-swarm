@@ -342,8 +342,8 @@ defmodule SpireSwarm.Launch.FinalPanel do
         "workload" => "campaign_self_play",
         "chunk_size" => 1,
         "learning_rate" => series_manifest["learning_rate"],
-        "strategic_replay_rounds" => series_manifest["strategic_replay_rounds"] || 1,
-        "tactical_replay_rounds" => series_manifest["tactical_replay_rounds"] || 3
+        "strategic_replay_rounds" => 1,
+        "tactical_replay_rounds" => 3
       }
       |> Map.merge(Map.take(series_manifest, ["label"]))
 

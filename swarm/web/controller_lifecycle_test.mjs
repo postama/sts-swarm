@@ -185,8 +185,6 @@ try {
     heads: 2,
     evalRuns: 1,
     evalStartSeed: 102,
-    strategicReplayRounds: 1,
-    tacticalReplayRounds: 3,
   });
 
   await withChrome(options.chrome, async (devtools) => {
@@ -409,8 +407,6 @@ try {
       heads: 2,
       evalRuns: 0,
       evalStartSeed: 0,
-      strategicReplayRounds: 1,
-      tacticalReplayRounds: 3,
     });
     const noEvalLaunched = await runSpire([
       "experiments", "launch", "--config", noEvalLaunchPath, "--request-id", "req-launch-noeval",
@@ -464,8 +460,6 @@ try {
       heads: 2,
       evalRuns: 1,
       evalStartSeed: 410,
-      strategicReplayRounds: 1,
-      tacticalReplayRounds: 3,
     });
 
     const splitLaunched = await runSpire([
