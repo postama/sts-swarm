@@ -109,6 +109,25 @@ test("card rates use total offers, chronological halves, and per-pick outcome to
   assert.equal(view({ series: "alpha", sortBy: "pickRateDelta", direction: "asc" }).cards[0].key, card);
 });
 
+test("invalid v1 rollups cannot add compact card tuples to card outcome rates", () => {
+  const entries = [round("schema", 1), round("schema", 2), round("schema", 3)];
+  const valid = totals({ cards: { [card]: [5, 3, 1, 10, 0] }, relics: {} });
+  const compact = totals({ cards: { [card]: [100, 80, 60] }, relics: {} });
+  const missingRelics = { ...totals({ cards: { [card]: [100, 80, 60, 40, 20] } }) };
+  delete missingRelics.relics;
+  const result = aggregateTrends(entries, new Map([
+    ["schema:1", rollup({ ironclad: valid })],
+    ["schema:2", rollup({ ironclad: compact })],
+    ["schema:3", rollup({ ironclad: missingRelics })],
+  ]), { ascension: 0, character: "ironclad" });
+  assert.equal(result.roundsLoaded, 1);
+  assert.deepEqual(result.cards.find(({ key }) => key === card), {
+    key: card, name: "Body Slam", offered: 5, picked: 3, upgraded: 1, pickRate: 3 / 5,
+    avgFloors: 10 / 3, winRate: 0, pickRateDelta: null,
+  });
+  assert.equal(JSON.stringify(result).includes("NaN"), false);
+});
+
 test("pending rollups and result sync are represented without inventing observations", () => {
   const partial = aggregateTrends([first, second], new Map([["alpha:1", rollups.get("alpha:1")]]), { ascension: 0 });
   assert.equal(partial.roundsLoaded, 1);

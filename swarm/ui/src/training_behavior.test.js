@@ -15,7 +15,8 @@ function fixture(round, { series = "study", count = 1, claims = 0, losses = coun
     } }],
     training: { analytics_revision: id },
   }, [id, { version: 1, by_character: { ironclad: { runs: count, floors: 2 * count,
-    wins: 0, cards, campfire: [1, 2], elites: [1, 0], shops: [0, 0], killed_by: { Slime: losses } } } }]];
+    wins: 0, cards, relics: {}, campfire: [1, 2], elites: [1, 0], shops: [0, 0],
+    killed_by: { Slime: losses } } } }]];
 }
 
 test("uses weighted counts across non-overlapping windows and scopes them to a series and character", () => {
@@ -35,8 +36,8 @@ test("uses weighted counts across non-overlapping windows and scopes them to a s
 });
 
 test("card discovery uses offer counts in both windows and does not rank one-off cards", () => {
-  const [a, b, c] = [fixture(1, { cards: { Defend: [4, 1, 0], Rare: [1, 1, 0] } }),
-    fixture(2, { cards: { Defend: [8, 6, 2] } }), fixture(3, { cards: {} })];
+  const [a, b, c] = [fixture(1, { cards: { Defend: [4, 1, 0, 1, 0], Rare: [1, 1, 0, 1, 0] } }),
+    fixture(2, { cards: { Defend: [8, 6, 2, 2, 1] } }), fixture(3, { cards: {} })];
   const rounds = trainingBehavior([a[0], b[0]], new Map([a[1], b[1]]), { ascension: 0, character: "all" });
   const card = { key: "Defend", picked: 7, offered: 12, upgraded: 2 };
   assert.equal(cardResearch([card, { key: "Rare", picked: 1, offered: 1, upgraded: 0 }], rounds, 1)
@@ -81,17 +82,21 @@ test("specific-character result counts require one run per chunk", () => {
   assert.equal(row.losses, undefined);
 });
 
-test("shared per-round helpers reject evaluation results and mixed rollup card tuple shapes", () => {
+test("shared per-round helpers reject evaluation results and non-v1 rollup schemas", () => {
   const [entry, digest] = fixture(1);
   const evaluation = { ...entry, manifest: { ...entry.manifest, phase: "eval" } };
   assert.equal(scopedResultSummary(evaluation, "all").status, "missing");
   const mixed = { version: 1, by_character: {
     ironclad: { runs: 1, wins: 0, floors: 1, campfire: [0, 0], elites: [0, 0], shops: [0, 0],
-      cards: { Shared: [1, 1, 0] }, killed_by: {} },
+      cards: { Shared: [1, 1, 0] }, relics: {}, killed_by: {} },
     silent: { runs: 1, wins: 0, floors: 1, campfire: [0, 0], elites: [0, 0], shops: [0, 0],
-      cards: { Shared: [1, 1, 0, 1, 0] }, killed_by: {} },
+      cards: { Shared: [1, 1, 0, 1, 0] }, relics: {}, killed_by: {} },
   } };
   assert.equal(scopedRollupCounts(mixed, "all"), null);
   const compact = { version: 1, by_character: { ironclad: mixed.by_character.ironclad } };
-  assert.ok(scopedRollupCounts(compact, "ironclad"));
+  assert.equal(scopedRollupCounts(compact, "ironclad"), null);
+  const missingRelicRow = { ...mixed.by_character.silent };
+  delete missingRelicRow.relics;
+  const missingRelics = { version: 1, by_character: { silent: missingRelicRow } };
+  assert.equal(scopedRollupCounts(missingRelics, "silent"), null);
 });

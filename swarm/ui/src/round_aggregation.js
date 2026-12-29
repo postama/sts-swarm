@@ -48,21 +48,13 @@ const add = (a, b) => a.map((value, index) => value + b[index]);
 export function scopedRollupCounts(rollup, character = "all") {
   if (rollup?.version !== 1 || !isCountsMap(rollup.by_character)) return null;
   const allRows = Object.entries(rollup.by_character);
-  let cardTupleLength = null;
-  for (const [, row] of allRows) {
-    if (!isCountsMap(row?.cards)) return null;
-    for (const counts of Object.values(row.cards)) {
-      if (!(isFiniteTuple(counts, 3) || isFiniteTuple(counts, 5)) ||
-        (cardTupleLength !== null && cardTupleLength !== counts.length)) return null;
-      cardTupleLength = counts.length;
-    }
-  }
   const rows = allRows.filter(([id]) => character === "all" || id === character);
   if (character !== "all" && rows.length === 0) return null;
   if (rows.some(([, row]) => !row || !Number.isFinite(row.runs) || !Number.isFinite(row.wins) ||
     !Number.isFinite(row.floors) || !isFiniteTuple(row.campfire, 2) || !isFiniteTuple(row.elites, 2) ||
-    !isFiniteTuple(row.shops, 2) || !isCountsMap(row.cards) || !isCountsMap(row.killed_by) ||
-    (row.relics !== undefined && !isCountsMap(row.relics)))) return null;
+    !isFiniteTuple(row.shops, 2) || !isCountsMap(row.cards) ||
+    Object.values(row.cards).some((counts) => !isFiniteTuple(counts, 5)) ||
+    !isCountsMap(row.killed_by) || !isCountsMap(row.relics))) return null;
   const totals = { runs: 0, wins: 0, floors: 0, campfire: [0, 0], elites: [0, 0], shops: [0, 0],
     cards: new Map(), relics: new Map(), deaths: new Map(), upgrades: 0 };
   for (const [, row] of rows) {
