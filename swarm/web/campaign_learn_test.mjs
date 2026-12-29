@@ -1138,16 +1138,6 @@ async function verify(devtools, browser, origin) {
     assert.deepEqual(reopened.calls, ["playback"], "reopening the workspace performs a fresh worker replay");
     assert.equal(reopened.modelReads, 0);
     await evaluate(inspector, `(() => {
-      const updates = window.inspectorUpdates = [];
-      const observer = new MutationObserver(() => {
-        const status = document.querySelector("#run-inspector [role=status]");
-        const count = Number(status?.dataset.auditedFloors ?? 0);
-        if (document.querySelector("#inspector-verification")?.textContent === "Verified against campaign experience") observer.disconnect();
-        if (count > (updates.at(-1)?.count ?? 0)) {
-          updates.push({ progress: status.textContent.trim(), count });
-        }
-      });
-      observer.observe(document.body, { childList: true, characterData: true, subtree: true });
       if (document.querySelector("#replay-drawer").hidden) document.querySelector(".summary-toggle").click();
       document.querySelector("#inspector-verify-model").click();
     })()`);
@@ -1157,14 +1147,8 @@ async function verify(devtools, browser, origin) {
       return document.querySelector("#inspector-verification")?.textContent === "Verified against campaign experience" &&
         Boolean(document.querySelector("#inspector-timeline"));
     })()`), "Round 2 replay over a verified experience record", 60_000);
-    const replay = await evaluate(inspector, "({ ...window.readInspectorSummary(), updates: window.inspectorUpdates })");
-    const { updates, ...verified } = replay;
-    assert.deepEqual(verified, played);
-    assert(replay.updates.length >= 2, "multiple floor updates render before the verified summary");
-    assert(replay.updates.some(({ progress }) =>
-      progress.startsWith(`Auditing seed ${seed} · Act `) && /[1-9][0-9]* turns?$/.test(progress)),
-      "live audit progress includes recorded combat turns");
-    assert(replay.updates.every(({ count }) => count <= replay.floors.length));
+    const replay = await evaluate(inspector, "window.readInspectorSummary()");
+    assert.deepEqual(replay, played);
     assert.deepEqual([replay.outcome, replay.hp, replay.decisions, replay.acts], [
       chunk.summary.wins ? "won" : chunk.summary.losses ? "lost" : "capped",
       chunk.summary.hp, chunk.summary.decisions, 1 + chunk.summary.act_ii + chunk.summary.act_iii,

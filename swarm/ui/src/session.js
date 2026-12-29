@@ -1829,7 +1829,7 @@ function recordMatchesBody(record, type, body) {
     notify();
   }
 
-  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onFloor, onProgress, kind = "replay", startTimeoutMs } = {}) {
+  function inspect(manifestId, chunkIndex, seed, { mode = "playback", signal, onProgress, kind = "replay", startTimeoutMs } = {}) {
     if (headless && mode !== "playback") {
       return Promise.reject(new Error(`${controller ? "Controller" : "Observer"} mode only supports recorded-action playback.`));
     }
@@ -1894,7 +1894,7 @@ function recordMatchesBody(record, type, body) {
         }
       }
       try {
-        const trace = await replay.inspect(state.manifest, result, seed, readBlob, { mode, signal: active, onFloor });
+        const trace = await replay.inspect(state.manifest, result, seed, readBlob, { mode, signal: active });
         progress({ stage: "ready" });
         return trace;
       } catch (reason) {
