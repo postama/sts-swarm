@@ -24,11 +24,12 @@ async function installPeer(scope, id = "fixture") {
   const { LocalStore } = await import("/local_store.mjs");
   const store = new LocalStore(scope);
   const controlVm = await bootControlVm();
+  const { protocol } = await controlVm.controlCall(controlVm.atom("status"));
   await controlVm.controlCall(["configure_replica", scope.room, scope.publicHex, scope.engineVersion], { timeoutMs: 15_000 });
   const known = new Set();
   let mesh;
   const blobs = new PeerBlobs(store, () => mesh.blobPeers().sort((a, b) => a.remoteId.localeCompare(b.remoteId)),
-    (digest) => known.has(digest), { controlVm });
+    (digest) => known.has(digest), { controlVm, protocol });
   const requests = [];
   window.fixture = {
     requests,
@@ -72,7 +73,7 @@ function instrumentTraining() {
         return;
       }
       const worker = {
-        postMessage: ({ manifest, chunks }) => {
+        postMessage: ({ manifest, chunks, expectedEngineVersion }) => {
           window.trained.push({ id: manifest.id, chunks: chunks.map(({ manifest, result }) => [manifest.round, result.chunk_index]) });
           queueMicrotask(() => {
             const report = {
@@ -81,6 +82,7 @@ function instrumentTraining() {
               analyticsBytes: encode("analytics " + manifest.id),
               strategic_initial_loss: 1, strategic_epochs: [[1, 1], [1, 1], [1, 1]],
               strategic_examples: 1, strategic_optimizer_steps: 1,
+              __pinned: { trainerUrl: String(url), engineVersion: expectedEngineVersion },
             };
             worker.onmessage({ data: report });
           });

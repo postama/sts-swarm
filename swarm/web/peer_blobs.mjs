@@ -1,5 +1,4 @@
 import { sha256 } from "./blobs.mjs";
-import { blobPartBytes, maxBlobParts, protocolVersion } from "./protocol.mjs";
 
 const transferTimeout = 60_000;
 const blobCoordinatorTarget = "spire_swarm_blob_coordinator";
@@ -12,8 +11,17 @@ export class PeerBlobs {
   #closed = false;
   #unsubscribe;
 
-  constructor(local, peers, known, { controlVm }) {
+  constructor(local, peers, known, { controlVm, protocol }) {
     if (!controlVm) throw new Error("Popcorn control VM is required for PeerBlobs.");
+    const { protocol_version: protocolVersion, blob_part_bytes: blobPartBytes, max_blob_parts: maxBlobParts } = protocol ?? {};
+    if (![protocolVersion, blobPartBytes, maxBlobParts].every((limit) => Number.isSafeInteger(limit) && limit > 0)) {
+      throw new Error("Valid OTP blob transport limits are required for PeerBlobs.");
+    }
+    this.protocolVersion = protocolVersion;
+    this.blobPartBytes = blobPartBytes;
+    this.maxBlobParts = maxBlobParts;
+    this.maxBlobBytes = blobPartBytes * maxBlobParts;
+    if (!Number.isSafeInteger(this.maxBlobBytes)) throw new Error("OTP blob transport limits exceed safe integer bounds.");
     this.local = local;
     this.peers = peers;
     this.known = known;
@@ -36,7 +44,7 @@ export class PeerBlobs {
       let sent = false;
       try {
         if (peer) {
-          peer.channel.send(JSON.stringify({ type: "blob_request", protocol_version: protocolVersion, digest }));
+          peer.channel.send(JSON.stringify({ type: "blob_request", protocol_version: this.protocolVersion, digest }));
           sent = true;
         }
       } catch {
@@ -140,11 +148,10 @@ export class PeerBlobs {
     if (this.#closed) return;
     // Blob frames bypass the OTP metadata decoder on the data channel.
     try {
-      if (!validBlobFrame(message)) return;
+      if (!validBlobFrame(message, this.protocolVersion, this.blobPartBytes, this.maxBlobParts)) return;
     } catch {
       return;
     }
-    if (message.type !== "blob_request" && message.type !== "blob_part") return;
     if (message.type === "blob_request") {
       const { digest } = message;
       const transient = [...this.#transient.values()].find((entry) => entry.digest === digest);
@@ -172,7 +179,7 @@ export class PeerBlobs {
       if (error instanceof SyntaxError) return;
       throw error;
     }
-    if (index < parts - 1 ? bytes.length !== blobPartBytes : !bytes.length || bytes.length > blobPartBytes) return;
+    if (index < parts - 1 ? bytes.length !== this.blobPartBytes : !bytes.length || bytes.length > this.blobPartBytes) return;
     active.parts = parts;
     active.stream.push(bytes);
     transfer.received = true;
@@ -192,8 +199,8 @@ export class PeerBlobs {
 
   async #complete(digest, transfer, attempt, parts) {
     const current = () => !this.#closed && this.#transfers.get(digest) === transfer && transfer.attempt === attempt;
-    const bytes = new Uint8Array((parts.length - 1) * blobPartBytes + parts.at(-1).length);
-    for (const [index, part] of parts.entries()) bytes.set(part, index * blobPartBytes);
+    const bytes = new Uint8Array((parts.length - 1) * this.blobPartBytes + parts.at(-1).length);
+    for (const [index, part] of parts.entries()) bytes.set(part, index * this.blobPartBytes);
     this.#publish(transfer, { stage: "verifying", attempt: attempt.number });
     const actual = await sha256(bytes);
     if (!current()) return;
@@ -219,15 +226,15 @@ export class PeerBlobs {
     const blob = transient ?? await this.local.getBlob(digest);
     if (!blob) return;
     const bytes = new Uint8Array(blob);
-    const parts = Math.ceil(bytes.length / blobPartBytes);
-    if (parts > maxBlobParts) throw new Error("Self-play blob exceeds the peer transfer limit");
+    const parts = Math.ceil(bytes.length / this.blobPartBytes);
+    if (parts > this.maxBlobParts) throw new Error("Self-play blob exceeds the peer transfer limit");
     for (let index = 0; index < parts; index++) {
       while (channel.readyState === "open" && channel.bufferedAmount > 256 * 1024) {
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       if (channel.readyState !== "open") return;
-      const data = bytes.subarray(index * blobPartBytes, (index + 1) * blobPartBytes).toBase64();
-      channel.send(JSON.stringify({ type: "blob_part", protocol_version: protocolVersion, digest, index, parts, data }));
+      const data = bytes.subarray(index * this.blobPartBytes, (index + 1) * this.blobPartBytes).toBase64();
+      channel.send(JSON.stringify({ type: "blob_part", protocol_version: this.protocolVersion, digest, index, parts, data }));
     }
   }
 
@@ -253,12 +260,12 @@ export class PeerBlobs {
   }
 }
 
-function validBlobFrame(message) {
+function validBlobFrame(message, protocolVersion, blobPartBytes, maxBlobParts) {
   if (!message || typeof message !== "object" || Array.isArray(message) || message.protocol_version !== protocolVersion) return false;
   const keys = Object.keys(message).sort();
   if (message.type === "blob_request") {
     return keys.join(",") === "digest,protocol_version,type" && /^[0-9a-f]{64}$/.test(message.digest);
   }
   if (message.type !== "blob_part" || keys.join(",") !== "data,digest,index,parts,protocol_version,type") return false;
-  return /^[0-9a-f]{64}$/.test(message.digest) && Number.isInteger(message.parts) && message.parts > 0 && message.parts <= maxBlobParts && Number.isInteger(message.index) && message.index >= 0 && message.index < message.parts && typeof message.data === "string" && message.data.length > 0 && message.data.length <= blobPartBytes * 4 / 3;
+  return /^[0-9a-f]{64}$/.test(message.digest) && Number.isInteger(message.parts) && message.parts > 0 && message.parts <= maxBlobParts && Number.isInteger(message.index) && message.index >= 0 && message.index < message.parts && typeof message.data === "string" && message.data.length > 0 && message.data.length <= Math.ceil(blobPartBytes / 3) * 4;
 }

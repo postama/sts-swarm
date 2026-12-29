@@ -1,6 +1,3 @@
-export const protocolVersion = 3;
-export const blobPartBytes = 12 * 1024;
-export const maxBlobParts = 2048;
 export const campaignCharacters = ["ironclad", "silent", "defect", "watcher"];
 
 export const validRoom = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}(?![\s\S])/.test(value);
