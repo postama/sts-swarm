@@ -201,6 +201,28 @@ defmodule SpireSwarm.PeerTest do
     assert Process.alive?(replica)
   end
 
+  test "rejects blob frames that reach the OTP rtc message path" do
+    {peer, _replica, _priv} = ready_peer_for_sync()
+    digest = String.duplicate("a", 64)
+
+    for body <- [
+          %{"type" => "blob_request", "digest" => digest},
+          %{
+            "type" => "blob_part",
+            "digest" => digest,
+            "index" => 0,
+            "parts" => 1,
+            "data" => "YQ=="
+          }
+        ] do
+      json = JSON.encode!(Map.put(body, "protocol_version", 3))
+      send(peer, {:rtc_message, json})
+
+      assert_receive {:peer_rejected, "peer-b", :invalid_message}
+      refute_receive {:peer_message, "peer-b", _, _}
+    end
+  end
+
   defp ready_peer_for_sync do
     {replica, _auth, priv} = start_replica()
 

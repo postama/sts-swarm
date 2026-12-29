@@ -2,13 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sha256 } from "./blobs.mjs";
 import { PeerBlobs } from "./peer_blobs.mjs";
-import { blobPartBytes, maxBlobParts, protocolVersion } from "./protocol.mjs";
+import { otpControlVm } from "./otp_bridge.mjs";
+
+const { protocol } = await otpControlVm.controlCall(["status"]);
+const protocolVersion = protocol.protocol_version;
+const blobPartBytes = protocol.blob_part_bytes;
+const maxBlobParts = protocol.max_blob_parts;
 
 const blobPart = (fields) => ({ type: "blob_part", protocol_version: protocolVersion, ...fields });
 
 const turn = () => new Promise(setImmediate);
 
-async function fixture({ quota = false } = {}) {
+async function fixture({ quota = false, limits = protocol } = {}) {
   const bytes = new Uint8Array(blobPartBytes + 1).fill(42);
   const digest = await sha256(bytes);
   const requests = [];
@@ -42,10 +47,11 @@ async function fixture({ quota = false } = {}) {
       if (quota) throw new DOMException("Browser storage quota reached.", "QuotaExceededError");
       stored = value;
     },
-  }, () => peers, () => true, { controlVm });
+  }, () => peers, () => true, { controlVm, protocol: limits });
   return {
     blobs, bytes, digest, peers, requests, calls, casts,
     emit: (payload) => onEvent(payload),
+    getStored: () => stored,
     request(peer) { onEvent({ event: "blob_request", peer_id: peer.remoteId, digest }); },
     part(peer, index, data = bytes.subarray(index * blobPartBytes, (index + 1) * blobPartBytes)) {
       blobs.receive(peer, blobPart({ digest, parts: 2, index, data: data.toBase64() }));
@@ -68,12 +74,35 @@ test("shared callers see the same cache failure, then a retry verifies and cache
   const firstPart = blobPart({
     digest, parts: 2, index: 0, data: bytes.subarray(0, blobPartBytes).toBase64(),
   });
-  for (const invalid of [{ parts: maxBlobParts + 1 }, { parts: 0 }, { parts: 1.5 }, { data: "_" }]) {
-    blobs.receive(peer, { ...firstPart, ...invalid });
+  const validRequest = { type: "blob_request", protocol_version: protocolVersion, digest };
+  const validPart = { ...firstPart };
+  const missingIndex = { ...validPart };
+  delete missingIndex.index;
+  const invalidFrames = [
+    { ...validPart, protocol_version: protocolVersion + 1 },
+    { ...validPart, extra: true },
+    missingIndex,
+    { ...validPart, digest: "A".repeat(64) },
+    { ...validPart, parts: maxBlobParts + 1 },
+    { ...validPart, parts: 0 },
+    { ...validPart, parts: 1.5 },
+    { ...validPart, index: -1 },
+    { ...validPart, index: 2 },
+    { ...validPart, data: "A".repeat(Math.ceil(blobPartBytes / 3) * 4 + 1) },
+    { ...validPart, data: "_" },
+    { ...validPart, data: new Uint8Array(blobPartBytes - 1).toBase64() },
+  ];
+  for (const invalid of invalidFrames) {
+    blobs.receive(peer, invalid);
   }
+  blobs.receive(peer, { ...validRequest, protocol_version: protocolVersion + 1 });
+  blobs.receive(peer, { ...validRequest, extra: true });
+  blobs.receive(peer, { ...validRequest, digest: "A".repeat(64) });
+  blobs.receive(peer, { type: "blob_request", protocol_version: protocolVersion });
   assert.equal(stages.at(-1).stage, "requesting");
   part(peer, 1); // Out-of-order parts do not advance progress.
   part(peer, 0);
+  blobs.receive(peer, blobPart({ digest, parts: 3, index: 1, data: bytes.subarray(blobPartBytes).toBase64() }));
   part(peer, 0);
   part(peer, 1);
   assert.deepEqual((await rejected).map(({ reason }) => reason?.name), ["QuotaExceededError", "QuotaExceededError"]);
@@ -94,6 +123,81 @@ test("shared callers see the same cache failure, then a retry verifies and cache
   assert.deepEqual(await blobs.get(digest, { onProgress: ({ stage }) => local.push(stage) }), bytes);
   assert.deepEqual(local, ["checking"]);
   assert.deepEqual(requests, ["first", "first"]);
+  blobs.close();
+});
+
+test("PeerBlobs requires safe positive OTP limits and exposes their byte cap", async () => {
+  const { blobs } = await fixture();
+  assert.equal(blobs.maxBlobBytes, blobPartBytes * maxBlobParts);
+  blobs.close();
+
+  const local = { getBlob: async () => undefined, putBlob: async () => {} };
+  const peers = () => [];
+  const known = () => true;
+  const controlVm = { onEvent: () => () => {}, call: async () => {}, cast: async () => {} };
+  for (const invalid of [undefined, {}, { ...protocol, blob_part_bytes: 0 },
+    { ...protocol, max_blob_parts: Number.MAX_SAFE_INTEGER + 1 },
+    { ...protocol, protocol_version: -1 },
+    { ...protocol, blob_part_bytes: Number.MAX_SAFE_INTEGER, max_blob_parts: 2 }]) {
+    assert.throws(() => new PeerBlobs(local, peers, known, { controlVm, protocol: invalid }), /limits/);
+  }
+});
+
+test("small shared limits reject inconsistent streams, decoded overrun, and oversized sends", async () => {
+  const limits = { protocol_version: 9, blob_part_bytes: 5, max_blob_parts: 2 };
+  const bytes = new Uint8Array(6).fill(7);
+  const digest = await sha256(bytes);
+  let onEvent;
+  const sent = [];
+  const reads = [];
+  const casts = [];
+  const peer = { remoteId: "small", channel: { readyState: "open", send: (value) => sent.push(value) } };
+  const controlVm = {
+    onEvent(handler) { onEvent = handler; return () => {}; },
+    async call(_target, [operation]) {
+      if (operation === "reset") return;
+      return new Promise((resolve) => { finishFetch = resolve; });
+    },
+    async cast(_target, [operation]) {
+      casts.push(operation);
+      if (operation === "complete") finishFetch("ok");
+    },
+  };
+  let finishFetch;
+  const sendDigest = "b".repeat(64);
+  const stored = new Uint8Array(11);
+  const local = {
+    getBlob: async (requested) => { reads.push(requested); return requested === sendDigest ? stored : undefined; },
+    putBlob: async () => {},
+  };
+  const blobs = new PeerBlobs(local, () => [peer], () => true,
+    { controlVm, protocol: limits });
+  assert.equal(blobs.maxBlobBytes, 10);
+  for (const frame of [
+    { type: "blob_request", protocol_version: 9, digest: sendDigest, extra: true },
+    { type: "blob_request", protocol_version: 8, digest: sendDigest },
+  ]) blobs.receive(peer, frame);
+  assert.deepEqual(reads, []);
+  blobs.receive(peer, { type: "blob_request", protocol_version: 9, digest: sendDigest });
+  assert.deepEqual(reads, [sendDigest]);
+  await turn();
+  assert.deepEqual(sent, []);
+  const pending = blobs.get(digest);
+  await turn();
+  onEvent({ event: "blob_request", peer_id: peer.remoteId, digest });
+  blobs.receive(peer, { type: "blob_part", protocol_version: 9, digest, index: 0, parts: 2,
+    data: bytes.subarray(0, 5).toBase64() });
+  assert.deepEqual(casts, ["part_progress"]);
+  blobs.receive(peer, { type: "blob_part", protocol_version: 9, digest, index: 1, parts: 1,
+    data: Uint8Array.of(8).toBase64() }); // Changed parts count is rejected.
+  // A final chunk can have the maximum encoded length while decoding beyond its byte limit.
+  blobs.receive(peer, { type: "blob_part", protocol_version: 9, digest, index: 1, parts: 2,
+    data: Uint8Array.of(1, 2, 3, 4, 5, 6).toBase64() });
+  assert.deepEqual(casts, ["part_progress"]);
+  blobs.receive(peer, { type: "blob_part", protocol_version: 9, digest, index: 1, parts: 2,
+    data: bytes.subarray(5).toBase64() });
+  assert.deepEqual(await pending, bytes);
+  assert.deepEqual(casts, ["part_progress", "part_progress", "complete"]);
   blobs.close();
 });
 
@@ -140,7 +244,7 @@ test("mesh_peer_closed clears local sends without casting disconnect metadata to
       reads++;
       return new Promise(() => {});
     },
-  }, () => [peer], () => true, { controlVm });
+  }, () => [peer], () => true, { controlVm, protocol });
   const request = { type: "blob_request", protocol_version: protocolVersion, digest: "a".repeat(64) };
   blobs.receive(peer, request);
   blobs.receive(peer, request);
@@ -172,10 +276,11 @@ test("blob requests use the OTP peer while the UI peer snapshot is pending", asy
 });
 
 test("integrity rejection waits for OTP recovery and reaches all timed-out callers", async () => {
-  const { blobs, digest, peers: [peer], request, part, timeout, casts } = await fixture();
+  const { blobs, digest, peers: [peer], request, part, timeout, casts, getStored } = await fixture();
   const stages = [];
+  const progress = [];
   const shared = Promise.allSettled([
-    blobs.get(digest, { onProgress: ({ stage }) => stages.push(stage) }),
+    blobs.get(digest, { onProgress: (status) => { stages.push(status.stage); progress.push(status); } }),
     blobs.get(digest),
   ]);
   await turn();
@@ -184,6 +289,10 @@ test("integrity rejection waits for OTP recovery and reaches all timed-out calle
   part(peer, 1, new Uint8Array([0]));
   while (!casts.includes("hash_mismatch")) await turn();
   assert(!stages.includes("saving"));
+  assert.equal(getStored(), undefined);
+  request(peer);
+  assert.equal(stages.at(-1), "requesting");
+  assert.equal(progress.at(-1).attempt, 2);
   timeout();
   assert((await shared).every(({ reason }) => /integrity verification failed/.test(reason.message)));
   assert.deepEqual(blobs.activity(), {});
@@ -259,7 +368,7 @@ test("sole holder last behind silent peers succeeds on retry when coordinator pr
   blobs = new PeerBlobs({
     getBlob: async () => stored,
     async putBlob(value) { stored = value; },
-  }, () => peers, () => true, { controlVm });
+  }, () => peers, () => true, { controlVm, protocol });
 
   await assert.rejects(blobs.get(digest, { startTimeoutMs: 15_000, kind: "prefetch" }), /No peer started/);
   assert.equal(sent.length, 8);

@@ -19,6 +19,7 @@ if (!options.headless) throw new Error("Run with --headless");
 
 const room = "campaign-learn";
 const runs = 2;
+const { protocol: { protocol_version: protocolVersion } } = await otpControlVm.controlCall(["status"]);
 
 function splitPhases({ experiments, ...status }) {
   return {
@@ -430,7 +431,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
     behavior: { analysisMs, partialHeapKiB, fullHeapKiB, coverage, findings, occurrence } };
 }
 
-function instrument(control = false) {
+function instrument(control = false, protocolVersion) {
   window.campaignEvidence = { sent: {}, requested: {}, workerBoots: 0, workers: 0, epochs: [], chartText: [] };
   const evidence = window.campaignEvidence;
   window.Worker = class extends Worker {
@@ -452,7 +453,6 @@ function instrument(control = false) {
   const channels = new Set();
   const send = RTCDataChannel.prototype.send;
   evidence.fetchAnalytics = async (digest) => {
-    const { protocolVersion } = await import("/protocol.mjs");
     const { sha256 } = await import("/blobs.mjs");
     const channel = [...channels].find((channel) => channel.readyState === "open");
     const parts = [];
@@ -695,7 +695,7 @@ async function checkTrends(devtools, origin, pin, rounds) {
   try {
     const url = `${origin}/control.html?room=${room}&admin=${pin}`;
     const phone = await devtools.open(url, undefined, {
-      browserContextId, mobile: true, init: `(${instrument.toString()})(true)`,
+      browserContextId, mobile: true, init: `(${instrument.toString()})(true, ${protocolVersion})`,
     });
     const evaluate = (expression) => devtools.evaluate(phone.sessionId, expression);
     const click = (id) => evaluate(`document.querySelector("#${id}").click()`);
@@ -800,7 +800,7 @@ async function checkTrends(devtools, origin, pin, rounds) {
 
 async function verify(devtools, browser, origin) {
   const launchTime = performance.now();
-  const init = `(${instrument.toString()})()`;
+  const init = `(${instrument.toString()})(false, ${protocolVersion})`;
   const { browserContextId } = await devtools.call("Target.createBrowserContext");
   const admin = await devtools.open(`${origin}/?room=${room}&workers=2`, undefined, { init });
   const evaluate = (tab, expression) => devtools.evaluate(tab.sessionId, expression);

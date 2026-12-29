@@ -659,10 +659,6 @@ defmodule SpireSwarm.Mesh do
 
   defp apply_live_message(state, remote_id, remote_hello, message, received_at) do
     case message["type"] do
-      type when type in ["blob_request", "blob_part"] ->
-        notify(state, {:mesh_blob_message, remote_id, message})
-        state
-
       "presence" ->
         if message["peer_id"] == remote_id and
              length(message["slot_sims_per_sec_milli"]) == remote_hello["workers"] do

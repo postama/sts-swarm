@@ -4,7 +4,7 @@ import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
 import { defaultRoom, rememberRoomPin, roomDefaults, roomForbidden, roomSettings, savedRoomPin } from "../../web/room_config.mjs";
 import { OtpMesh } from "../../web/otp_mesh.mjs";
-import { blobPartBytes, maxBlobParts, pinAuthority, signAdmin, toHex, validRoom } from "../../web/protocol.mjs";
+import { pinAuthority, signAdmin, toHex, validRoom } from "../../web/protocol.mjs";
 import { sha256 } from "../../web/blobs.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials, strictRoomCredentials } from "./authority.js";
 import { experimentId } from "./metrics.js";
@@ -637,7 +637,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     } catch (reason) {
       localStorageStatus = `Browser cache could not be cleared: ${reason.message}`;
     } finally {
-      peerBlobs = createPeerBlobs();
+      if (!closed && controlVm && otpStatus) peerBlobs = createPeerBlobs();
       clearingCache = false;
       if (!closed) openMesh();
     }
@@ -701,7 +701,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   }
 
   function createPeerBlobs() {
-    return new PeerBlobs(localStore, () => mesh?.blobPeers() ?? [], (digest) => offeredBlobs.has(digest), { controlVm });
+    return new PeerBlobs(localStore, () => mesh?.blobPeers() ?? [], (digest) => offeredBlobs.has(digest), { controlVm, protocol: otpStatus.protocol });
   }
 
   function admissionToken() {
@@ -1672,7 +1672,7 @@ function recordMatchesBody(record, type, body) {
   }
 
   async function requestGradientBatch(vm, jobId, bytes) {
-    if (bytes.byteLength > blobPartBytes * maxBlobParts) return null;
+    if (bytes.byteLength > peerBlobs.maxBlobBytes) return null;
     const id = toHex(crypto.getRandomValues(new Uint8Array(32)));
     const digest = await sha256(bytes);
     const body = await vm.call(sessionTarget, ["plan_gradient_batch", jobId, id, digest]);
