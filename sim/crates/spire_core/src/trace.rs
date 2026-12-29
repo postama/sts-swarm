@@ -2085,7 +2085,7 @@ mod tests {
         let summary_val = output.summary.to_json_value();
 
         let trace = campaign_playback(
-            cat,
+            Arc::clone(&cat),
             101,
             CharacterSelection::Ironclad,
             0,
@@ -2096,6 +2096,67 @@ mod tests {
         .expect("capped playback should succeed");
         assert_eq!(trace["summary"]["decisions"], 1);
         assert_eq!(trace["summary"]["outcome"], "capped");
+        let diagnostic_trace = campaign_playback_with_diagnostics(
+            Arc::clone(&cat),
+            101,
+            CharacterSelection::Ironclad,
+            0,
+            &strategic_indices,
+            &combat_lists,
+            Some(&summary_val),
+            Some(&output.diagnostics.to_json_value()),
+        )
+        .expect("diagnostic playback should succeed");
+        assert_eq!(diagnostic_trace, trace);
+
+        for (character, seed) in [
+            (CharacterSelection::Ironclad, 211),
+            (CharacterSelection::Silent, 212),
+        ] {
+            let repeat_cfg = CampaignConfig {
+                character,
+                ascension: 0,
+                simulations: 1,
+                max_decisions: Some(2),
+                ..CampaignConfig::new(seed)
+            };
+            let first = play_campaign(Arc::clone(&cat), &model, &repeat_cfg).unwrap();
+            let second = play_campaign(Arc::clone(&cat), &model, &repeat_cfg).unwrap();
+            assert_eq!(first.raw_episode_json, second.raw_episode_json);
+            let raw: Value = serde_json::from_str(&first.raw_episode_json).unwrap();
+            let strategic: Vec<usize> = serde_json::from_value(raw[2].clone()).unwrap();
+            let combats: Vec<Vec<usize>> = raw[3]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|combat| serde_json::from_value(combat["selected"].clone()).unwrap())
+                .collect();
+            let summary = first.summary.to_json_value();
+            let diagnostics = first.diagnostics.to_json_value();
+            let playback = campaign_playback_with_diagnostics(
+                Arc::clone(&cat),
+                seed,
+                character,
+                0,
+                &strategic,
+                &combats,
+                Some(&summary),
+                Some(&diagnostics),
+            )
+            .expect("deterministic diagnostic playback");
+            let playback_repeat = campaign_playback_with_diagnostics(
+                Arc::clone(&cat),
+                seed,
+                character,
+                0,
+                &strategic,
+                &combats,
+                Some(&summary),
+                Some(&diagnostics),
+            )
+            .expect("repeated deterministic diagnostic playback");
+            assert_eq!(playback, playback_repeat);
+        }
     }
 
     #[test]

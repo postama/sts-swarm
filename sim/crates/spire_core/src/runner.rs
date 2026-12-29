@@ -1274,6 +1274,217 @@ mod tests {
     }
 
     #[test]
+    fn strategic_opening_observation_previews_and_frame_ignore_hidden_rng() {
+        let cat = load_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let base = Run::board_game_seeded(
+            Arc::clone(&cat),
+            crate::run_decks::Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 101,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let mut expected: Option<(
+            Value,
+            Vec<RunActionRef>,
+            Vec<crate::consequence::RunConsequence>,
+            crate::tensor::PreparedFrame,
+        )> = None;
+        for seed in [17, 991, 42_101] {
+            let mut run = base.clone();
+            run.rng = Rng::new(seed);
+            run.items.state.rng = Rng::new(seed.wrapping_mul(31));
+            let observation = observe_run_with_cache(&run, cache).unwrap();
+            let pairs = match strategic_action_pairs(&run, cache).unwrap() {
+                StrategicActions::Choices(pairs) => pairs,
+                _ => panic!("opening must present strategic choices"),
+            };
+            let refs: Vec<_> = pairs.iter().map(|pair| pair.public_ref.clone()).collect();
+            let previews = pairs
+                .iter()
+                .map(
+                    |pair| match Consequence::preview_run(&run, &pair.engine_action).unwrap() {
+                        RunOrCombatConsequence::Run(preview) => preview,
+                        RunOrCombatConsequence::Combat(_) => {
+                            panic!("opening preview is run scoped")
+                        }
+                    },
+                )
+                .collect::<Vec<_>>();
+            for pair in &pairs {
+                assert!(run.legal_actions().unwrap().contains(&pair.engine_action));
+                run.clone()
+                    .step(&pair.engine_action)
+                    .expect("paired action steps");
+            }
+            let frame = crate::run_features::prepare_run_frame(&observation, &refs, &previews)
+                .expect("prepare strategic frame");
+            let current = (observation, refs, previews, frame);
+            if let Some(expected) = &expected {
+                let changed_observation_fields = current
+                    .0
+                    .as_object()
+                    .unwrap()
+                    .iter()
+                    .filter(|(key, value)| expected.0.get(*key) != Some(*value))
+                    .map(|(key, _)| key.as_str())
+                    .collect::<Vec<_>>();
+                assert!(
+                    changed_observation_fields.is_empty(),
+                    "run observation changed: {changed_observation_fields:?}"
+                );
+                assert_eq!(&current.1, &expected.1, "public references changed");
+                assert_eq!(&current.2, &expected.2, "run previews changed");
+                assert_eq!(&current.3, &expected.3, "prepared frame changed");
+            } else {
+                expected = Some(current);
+            }
+        }
+    }
+
+    #[test]
+    fn strategic_upgrade_choices_ignore_candidate_and_hidden_supply_order() {
+        use crate::run_items::{RunItemPending, RunOfferCardOp};
+
+        let cat = load_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let mut base = Run::board_game_seeded(
+            Arc::clone(&cat),
+            crate::run_decks::Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 101,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for _ in 0..12 {
+            if base.items.settled() {
+                break;
+            }
+            let legal = base.legal_actions().unwrap();
+            base = base.step(&legal[0]).unwrap();
+        }
+        assert!(base.items.settled());
+        base.opening = None;
+        let campfire = base.maps[&base.region]
+            .rooms
+            .values()
+            .find(|room| room.kind == RoomKind::Campfire)
+            .unwrap()
+            .clone();
+        base.phase = RunPhase::Room;
+        base.floor = campfire.row;
+        base.position = Some(campfire.key);
+        let candidates = base
+            .items
+            .deck
+            .iter()
+            .filter(|copy| {
+                base.items
+                    .catalog
+                    .card_in_state(&base.items.state, copy)
+                    .unwrap()
+                    .upgrade
+                    .is_some()
+            })
+            .take(4)
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(candidates.len(), 4);
+        let mut expected: Option<(
+            Value,
+            Vec<RunActionRef>,
+            Vec<crate::consequence::RunConsequence>,
+            crate::tensor::PreparedFrame,
+        )> = None;
+        for reverse in [false, true] {
+            let mut run = base.clone();
+            let mut candidate_order = candidates.clone();
+            if reverse {
+                candidate_order.reverse();
+                run.items.deck.reverse();
+                run.items.state.rng = Rng::new(901);
+                run.rng = Rng::new(902);
+                for deck in run.items.decks.values_mut() {
+                    deck.reverse();
+                }
+                if let Some(deck) = &mut run.items.state.potion_deck {
+                    deck.make_mut().reverse();
+                }
+                for deck in run.event_decks.values_mut() {
+                    deck.reverse();
+                }
+                for deck in run.encounter_decks.values_mut() {
+                    deck.first.reverse();
+                    deck.combat.reverse();
+                    deck.elite.reverse();
+                    if deck.boss.len() > 1 {
+                        deck.boss[1..].reverse();
+                    }
+                }
+            }
+            run.items.pending = Some(RunItemPending::Cards {
+                op: RunOfferCardOp::UpgradeCards,
+                candidates: candidate_order,
+                minimum: 2,
+                maximum: 2,
+            });
+            let observation = observe_run_with_cache(&run, cache).unwrap();
+            let pairs = match strategic_action_pairs(&run, cache).unwrap() {
+                StrategicActions::Choices(pairs) => pairs,
+                _ => panic!("multi-card upgrade must present choices"),
+            };
+            let refs = pairs
+                .iter()
+                .map(|pair| pair.public_ref.clone())
+                .collect::<Vec<_>>();
+            let previews = pairs
+                .iter()
+                .map(
+                    |pair| match Consequence::preview_run(&run, &pair.engine_action).unwrap() {
+                        RunOrCombatConsequence::Run(preview) => preview,
+                        RunOrCombatConsequence::Combat(_) => {
+                            panic!("upgrade preview is run scoped")
+                        }
+                    },
+                )
+                .collect::<Vec<_>>();
+            for pair in &pairs {
+                assert!(run.legal_actions().unwrap().contains(&pair.engine_action));
+                run.clone()
+                    .step(&pair.engine_action)
+                    .expect("candidate ordered action steps");
+            }
+            let frame = crate::run_features::prepare_run_frame(&observation, &refs, &previews)
+                .expect("prepare multi-card strategic frame");
+            let current = (observation, refs, previews, frame);
+            if let Some(expected) = &expected {
+                let changed_observation_fields = current
+                    .0
+                    .as_object()
+                    .unwrap()
+                    .iter()
+                    .filter(|(key, value)| expected.0.get(*key) != Some(*value))
+                    .map(|(key, _)| key.as_str())
+                    .collect::<Vec<_>>();
+                assert!(
+                    changed_observation_fields.is_empty(),
+                    "run observation changed: {changed_observation_fields:?}"
+                );
+                assert_eq!(&current.1, &expected.1, "public references changed");
+                assert_eq!(&current.2, &expected.2, "run previews changed");
+                assert_eq!(&current.3, &expected.3, "prepared frame changed");
+            } else {
+                expected = Some(current);
+            }
+        }
+    }
+
+    #[test]
     fn remaining_deck_is_public_but_hidden_order_and_rng_are_invariant() {
         let bg = load_catalog();
         let cache = StaticObservationCache::get_or_init_global(&bg).unwrap();

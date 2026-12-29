@@ -5309,4 +5309,373 @@ mod tests {
                 < CombatActionRef::ChooseEnemy(ChooseEnemyTarget::Single("a".to_owned()))
         );
     }
+
+    #[test]
+    fn run_action_ref_order_matches_elixir_term_order() {
+        let atom = RunActionRef::Rest;
+        let tuple2 = RunActionRef::Smith("a".into());
+        let tuple3 = RunActionRef::IgnorePath(0, "a".into());
+        assert!(atom < tuple2 && tuple2 < tuple3);
+
+        let event = |payment| RunActionRef::Event { slot: 0, payment };
+        let unpaid = event(None);
+        let card = event(Some(EventPaymentRef::Card("a".into())));
+        let potion = event(Some(EventPaymentRef::Potion(0)));
+        let relic = event(Some(EventPaymentRef::Relic(0)));
+        assert!(unpaid < card && card < potion && potion < relic);
+
+        let gold = RunActionRef::Reward(RewardActionRef::ClaimGoldReward);
+        let take = RunActionRef::Reward(RewardActionRef::ClaimRewardTake(RewardKind::Normal));
+        let item_atom = RunActionRef::Reward(RewardActionRef::ClaimRewardItem(
+            RewardKind::Normal,
+            RunItemActionRef::Item(RunItemAction::ClaimGold),
+        ));
+        let item_tuple = RunActionRef::Reward(RewardActionRef::ClaimRewardItem(
+            RewardKind::Normal,
+            RunItemActionRef::DieControl {
+                slot: 0,
+                value: Some(1),
+            },
+        ));
+        assert!(gold < take && item_atom < take && take < item_tuple);
+
+        let combat = RunActionRef::CombatItemCombat(CombatActionRef::EndTurn);
+        let run_item = RunActionRef::CombatItemRun(RunItemActionRef::DieControl {
+            slot: 0,
+            value: Some(1),
+        });
+        assert!(combat < run_item);
+        assert!(
+            RunActionRef::CombatItemRun(RunItemActionRef::Item(RunItemAction::ClaimGold))
+                < RunActionRef::CombatItemCombat(CombatActionRef::ActivatePower(0))
+        );
+        let die_some = RunActionRef::Item(RunItemActionRef::DieControl {
+            slot: 0,
+            value: Some(1),
+        });
+        let die_none = RunActionRef::Item(RunItemActionRef::DieControl {
+            slot: 0,
+            value: None,
+        });
+        assert!(die_some < die_none);
+        assert!(
+            RunActionRef::Shop(ShopAction::CloseShop)
+                < RunActionRef::Shop(ShopAction::ReturnShopItem(0))
+        );
+        assert!(RunActionRef::EnterRoom("a".into()) < RunActionRef::IgnorePath(0, "a".into()));
+    }
+
+    #[test]
+    fn opening_run_pairs_are_sorted_legal_and_deduplicate_independently_of_input_order() {
+        let cat = load_test_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let run = Run::board_game_seeded(
+            Arc::clone(&cat),
+            crate::run_decks::Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 101,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let legal = run.legal_actions().unwrap();
+        let pairs = run_action_pairs_with_cache(&run, legal.clone(), cache).unwrap();
+        assert!(pairs
+            .windows(2)
+            .all(|pair| pair[0].public_ref < pair[1].public_ref));
+        assert_eq!(pairs.len(), legal.len());
+        for pair in &pairs {
+            assert!(legal.contains(&pair.engine_action));
+            run.clone()
+                .step(&pair.engine_action)
+                .expect("projected action steps");
+        }
+
+        let mut duplicated = legal.clone();
+        duplicated.extend(legal.iter().rev().cloned());
+        let forward = run_action_pairs_with_cache(&run, duplicated.clone(), cache).unwrap();
+        duplicated.reverse();
+        let reverse = run_action_pairs_with_cache(&run, duplicated, cache).unwrap();
+        assert_eq!(
+            forward
+                .iter()
+                .map(|pair| &pair.public_ref)
+                .collect::<Vec<_>>(),
+            reverse
+                .iter()
+                .map(|pair| &pair.public_ref)
+                .collect::<Vec<_>>()
+        );
+        assert_eq!(
+            forward
+                .iter()
+                .map(|pair| &pair.engine_action)
+                .collect::<Vec<_>>(),
+            reverse
+                .iter()
+                .map(|pair| &pair.engine_action)
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn multi_card_upgrade_pairs_sort_public_copies_and_preserve_engine_candidates() {
+        use crate::run_items::{RunItemPending, RunOfferCardOp};
+        use crate::run_rewards::{RevealedReward, RunRewards};
+
+        let cat = load_test_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let mut base = Run::board_game_seeded(
+            Arc::clone(&cat),
+            crate::run_decks::Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 101,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for _ in 0..12 {
+            if base.items.settled() {
+                break;
+            }
+            let legal = base.legal_actions().unwrap();
+            base = base.step(&legal[0]).unwrap();
+        }
+        assert!(base.items.settled());
+        let mut candidates = base
+            .items
+            .deck
+            .iter()
+            .filter(|copy| {
+                base.items
+                    .catalog
+                    .card_in_state(&base.items.state, copy)
+                    .unwrap()
+                    .upgrade
+                    .is_some()
+            })
+            .take(4)
+            .cloned()
+            .collect::<Vec<_>>();
+        candidates.sort_by(|a, b| b.cmp(a));
+        let offers = [false, true];
+        for reward_offer in offers {
+            let mut run = base.clone();
+            run.items.deck = candidates.clone();
+            if reward_offer {
+                run.rewards = RunRewards::default();
+                run.rewards.revealed.insert(
+                    RewardKind::Upgrade,
+                    RevealedReward::Offer(RunItemPending::Cards {
+                        op: RunOfferCardOp::UpgradeCards,
+                        candidates: Vec::new(),
+                        minimum: 2,
+                        maximum: 2,
+                    }),
+                );
+            } else {
+                run.items.pending = Some(RunItemPending::Cards {
+                    op: RunOfferCardOp::UpgradeCards,
+                    candidates: candidates.clone(),
+                    minimum: 2,
+                    maximum: 2,
+                });
+            }
+            let legal = run.legal_actions().unwrap();
+            let pairs = match crate::runner::strategic_action_pairs(&run, cache).unwrap() {
+                crate::runner::StrategicActions::Choices(pairs) => pairs,
+                _ => panic!("multi-card offer must present choices"),
+            };
+            let chosen = pairs
+                .iter()
+                .find_map(|pair| match &pair.engine_action {
+                    RunAction::Item(RunItemAction::ChooseRunCards(copies)) => {
+                        Some((pair.engine_action.clone(), copies.clone()))
+                    }
+                    RunAction::Reward(RewardAction::ClaimReward(
+                        RewardKind::Upgrade,
+                        RewardClaim::Item(RunItemAction::ChooseRunCards(copies)),
+                    )) => Some((pair.engine_action.clone(), copies.clone())),
+                    _ => None,
+                })
+                .unwrap();
+            let mut reverse_copies = chosen.1;
+            reverse_copies.reverse();
+            let alias = if reward_offer {
+                RunAction::Reward(RewardAction::ClaimReward(
+                    RewardKind::Upgrade,
+                    RewardClaim::Item(RunItemAction::ChooseRunCards(reverse_copies)),
+                ))
+            } else {
+                RunAction::Item(RunItemAction::ChooseRunCards(reverse_copies))
+            };
+            let forward_representative =
+                run_action_pairs_with_cache(&run, vec![chosen.0.clone(), alias.clone()], cache)
+                    .unwrap();
+            let reverse_representative =
+                run_action_pairs_with_cache(&run, vec![alias, chosen.0], cache).unwrap();
+            assert_eq!(forward_representative.len(), 1);
+            assert_eq!(
+                forward_representative[0].public_ref,
+                reverse_representative[0].public_ref
+            );
+            assert_eq!(
+                forward_representative[0].engine_action,
+                reverse_representative[0].engine_action
+            );
+            assert_eq!(pairs.len(), legal.len());
+            assert!(pairs
+                .windows(2)
+                .all(|pair| pair[0].public_ref < pair[1].public_ref));
+            let observation = observe_run_with_cache(&run, cache).unwrap();
+            assert_eq!(
+                observation["legal_actions"]["items"],
+                Value::Array(
+                    pairs
+                        .iter()
+                        .map(|pair| pair.public_ref.to_value())
+                        .collect()
+                )
+            );
+            for pair in &pairs {
+                assert!(legal.contains(&pair.engine_action));
+                let projected = match (&pair.engine_action, &pair.public_ref) {
+                    (
+                        RunAction::Item(RunItemAction::ChooseRunCards(engine)),
+                        RunActionRef::Item(RunItemActionRef::ChooseRunCards(public)),
+                    ) => Some((engine, public)),
+                    (
+                        RunAction::Reward(RewardAction::ClaimReward(
+                            RewardKind::Upgrade,
+                            RewardClaim::Item(RunItemAction::ChooseRunCards(engine)),
+                        )),
+                        RunActionRef::Reward(RewardActionRef::ClaimRewardItem(
+                            RewardKind::Upgrade,
+                            RunItemActionRef::ChooseRunCards(public),
+                        )),
+                    ) => Some((engine, public)),
+                    (RunAction::Item(RunItemAction::SkipRunReward), _) => None,
+                    other => panic!("unexpected upgrade pair: {other:?}"),
+                };
+                if let Some((engine_candidates, public_copies)) = projected {
+                    let positions = engine_candidates
+                        .iter()
+                        .map(|copy| {
+                            candidates
+                                .iter()
+                                .position(|candidate| candidate == copy)
+                                .unwrap()
+                        })
+                        .collect::<Vec<_>>();
+                    assert!(positions.windows(2).all(|pair| pair[0] < pair[1]));
+                    let mut sorted = engine_candidates.clone();
+                    sorted.sort();
+                    assert_eq!(public_copies, &sorted);
+                }
+                run.clone()
+                    .step(&pair.engine_action)
+                    .expect("upgrade decision steps");
+            }
+        }
+    }
+
+    #[test]
+    fn campfire_and_event_die_pairs_preserve_slots_and_duplicate_rewards_force() {
+        let cat = load_test_catalog();
+        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        let mut base = Run::board_game_seeded(
+            Arc::clone(&cat),
+            crate::run_decks::Character::Ironclad,
+            crate::run::BoardGameOptions {
+                seed: 101,
+                ascension: 0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        for _ in 0..12 {
+            if base.items.settled() {
+                break;
+            }
+            let legal = base.legal_actions().unwrap();
+            base = base.step(&legal[0]).unwrap();
+        }
+        assert!(base.items.settled());
+
+        let mut campfire = base.clone();
+        let room = campfire.maps[&campfire.region]
+            .rooms
+            .values()
+            .find(|room| room.kind == crate::run_map::RoomKind::Campfire)
+            .unwrap()
+            .clone();
+        campfire.phase = crate::run::RunPhase::Room;
+        campfire.floor = room.row;
+        campfire.position = Some(room.key.clone());
+        let pairs = match crate::runner::strategic_action_pairs(&campfire, cache).unwrap() {
+            crate::runner::StrategicActions::Choices(pairs) => pairs,
+            _ => panic!("campfire must present rest and smith choices"),
+        };
+        assert!(pairs
+            .iter()
+            .any(|pair| pair.public_ref == RunActionRef::Rest));
+        for pair in &pairs {
+            match (&pair.engine_action, &pair.public_ref) {
+                (RunAction::Rest, RunActionRef::Rest) => {}
+                (RunAction::Smith(copy), RunActionRef::Smith(public_copy)) => {
+                    assert_eq!(copy, public_copy);
+                }
+                other => panic!("unexpected campfire pair: {other:?}"),
+            }
+            assert!(campfire
+                .legal_actions()
+                .unwrap()
+                .contains(&pair.engine_action));
+            campfire
+                .clone()
+                .step(&pair.engine_action)
+                .expect("campfire choice steps");
+        }
+
+        let mut event_die = base.clone();
+        event_die
+            .items
+            .equip(cat.relics["BGTheAbacus"].clone(), None)
+            .unwrap();
+        event_die.items.roll_event_die().unwrap();
+        let event_pairs = match crate::runner::strategic_action_pairs(&event_die, cache).unwrap() {
+            crate::runner::StrategicActions::Choices(pairs) => pairs,
+            _ => panic!("event die must present die control choices"),
+        };
+        assert!(event_pairs.iter().any(|pair| matches!(
+            pair.public_ref,
+            RunActionRef::Item(RunItemActionRef::DieControl { .. })
+        )));
+        for pair in event_pairs {
+            assert!(event_die
+                .legal_actions()
+                .unwrap()
+                .contains(&pair.engine_action));
+            event_die
+                .clone()
+                .step(&pair.engine_action)
+                .expect("event die choice steps");
+        }
+
+        let mut duplicates = base;
+        duplicates.items.encounter_items = vec![
+            crate::run_items::EncounterRewardKind::Upgrade,
+            crate::run_items::EncounterRewardKind::Upgrade,
+        ];
+        assert!(matches!(
+            crate::runner::strategic_action_pairs(&duplicates, cache).unwrap(),
+            crate::runner::StrategicActions::Forced(RunAction::Item(
+                RunItemAction::RevealEncounterReward(
+                    crate::run_items::EncounterRewardKind::Upgrade
+                )
+            ))
+        ));
+    }
 }
