@@ -50,7 +50,7 @@ async function runFit(gpu, workload, backend, diagnostics, limits = {}) {
   try {
     const schedule = await fitTacticalSchedule(trainer, examples, manifest.start_seed, {
       epochs: limits.updates === undefined && limits.budgetMs === undefined ? epochs : undefined,
-      updates: limits.updates, budgetMs: limits.budgetMs, batchSize, diagnostics,
+      updates: limits.updates, budgetMs: limits.budgetMs, budgetStartedAt: started, batchSize, diagnostics,
       updateBatch: pool ? (model, data, batch) => pool.update(model, data, batch) : undefined,
     });
     const checkpointStart = performance.now();

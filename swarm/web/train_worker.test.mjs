@@ -551,6 +551,12 @@ test("shared Tactical assembly enforces live replay-window and target checks", a
     /outside its replay window/);
   await assert.rejects(assembleCampaignExamples(copy().slice(0, 1), manifest, defaultSchema, trainer),
     /Missing current-round campaign experience/);
+  await assert.rejects(assembleCampaignExamples(copy(), { ...manifest, phase: "eval" }, defaultSchema),
+    /Training requires train-phase experience/);
+  const evalChunk = copy();
+  evalChunk[0].manifest = { ...evalChunk[0].manifest, phase: "eval" };
+  await assert.rejects(assembleCampaignExamples(evalChunk, manifest, defaultSchema),
+    /Training requires train-phase experience/);
 
   const bad = copy();
   const record = JSON.parse(chunks[0].raw);

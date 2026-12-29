@@ -54,6 +54,9 @@ function strategicDataset(refs, dictionaryEntries) {
 }
 
 export async function assembleCampaignExamples(chunks, current, schema, strategicTrainer = null) {
+  if (current.phase !== "train" || chunks.some((chunk) => chunk.manifest.phase !== "train")) {
+    throw new Error("Training requires train-phase experience");
+  }
   const strategicRefs = [];
   const tacticalRefs = [];
   const tacticalDict = createSharedDictionary(schema);
@@ -121,11 +124,11 @@ export async function assembleCampaignExamples(chunks, current, schema, strategi
 
 export async function fitTacticalSchedule(trainer, examples, seed, {
   epochs, updates: requestedUpdates, budgetMs, batchSize = 16, diagnostics = true,
-  updateBatch, epochStep, onProgress = () => {},
+  budgetStartedAt, updateBatch, epochStep, onProgress = () => {},
 } = {}) {
   if (!examples.length) throw new Error("No completed decisions for Tactical");
   const started = performance.now();
-  const deadline = budgetMs === undefined ? Infinity : started + budgetMs;
+  const deadline = budgetMs === undefined ? Infinity : (budgetStartedAt ?? started) + budgetMs;
   const epochLimit = epochs ?? (requestedUpdates !== undefined || budgetMs !== undefined ? Infinity : 3);
   let updates = 0;
   let updatesDone = 0;
@@ -325,9 +328,6 @@ async function verifyPinnedEngine(expectedEngineVersion) {
 
 export async function trainCampaign({ model, chunks, seed, manifest, expectedEngineVersion, remoteGradients }, tacticalEpoch) {
   try {
-    if (manifest.phase !== "train" || chunks.some((chunk) => chunk.manifest.phase !== "train")) {
-      throw new Error("Training requires train-phase experience");
-    }
     const pinned = await verifyPinnedEngine(expectedEngineVersion);
     const { learning_rate: learningRate } = manifest;
     const schema = campaignSchemaFor(manifest);

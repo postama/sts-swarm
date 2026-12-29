@@ -19,8 +19,11 @@ const updates = values.updates === undefined ? undefined : Number(values.updates
 const limit = budgetMs ?? updates;
 const limited = limit !== undefined;
 const checkpointDir = values["checkpoint-dir"];
+if (checkpointDir && positionals.length !== 1) {
+  throw new Error("--checkpoint-dir requires exactly one workload");
+}
 if (limited && ((budgetMs !== undefined && updates !== undefined) ||
-    !Number.isSafeInteger(limit) || limit < 1 || !checkpointDir || positionals.length !== 1)) {
+    !Number.isSafeInteger(limit) || limit < 1 || !checkpointDir)) {
   throw new Error("Use one positive --budget-ms or --updates with --checkpoint-dir and one workload");
 }
 if (values.backend && (!limited || !["fourWorkers", "webgpu"].includes(values.backend))) {

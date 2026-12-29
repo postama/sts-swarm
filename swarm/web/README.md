@@ -102,8 +102,8 @@ report checks step and checkpoint parity within each pair and initial-loss
 agreement across backends. `--check` was removed; GPU gradient and Adam parity
 checks live in `web/train_worker_webgpu_test.mjs`.
 
-Use `--checkpoint-dir DIR` with the default matched-work run to save all three
-checkpoints for `web/tactical_heldout_bench.mjs`. For a fixed-data budget, pass
+Use `--checkpoint-dir DIR` with exactly one workload in the default matched-work
+run to save all three checkpoints for `web/tactical_heldout_bench.mjs`. For a fixed-data budget, pass
 one workload with `--budget-ms` or `--updates COUNT`; both run update-only fits
 and save checkpoints. `--backend fourWorkers` or `--backend webgpu` selects one
 limited-fit arm, while omitting it runs both. Score saved checkpoints on paired
