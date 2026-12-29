@@ -57,9 +57,10 @@ pub use catalog::BoardGameCatalog;
 pub use catalog::Potion;
 pub use coupled_rng::{prepare_coupled_fork_run, CoupledRunContext, CoupledRunGuard};
 pub use decision_forks::{
-    discover_forks, evaluate_fork, pair_indices, BranchOutcome, DecisionForkCategory,
-    DecisionForkGroup, DecisionForkOption, ForkEvaluation, ForkPairResult, PairedDelta,
-    PairingMode,
+    discover_forks, evaluate_campaign_forks, evaluate_campaigns_forks, evaluate_fork, pair_indices,
+    BranchOutcome, CampaignForkCase, DecisionForkCategory, DecisionForkGroup, DecisionForkOption,
+    EvaluatedDecisionFork, ForkCategorySummary, ForkEvalConfig, ForkEvalReport, ForkEvaluation,
+    ForkPairResult, ForkPairingStrategy, PairedDelta, PairingMode,
 };
 pub use model_observation::StaticObservationCache;
 pub use model_observation::{CombatActionRef, CombatObsKey};

@@ -4,12 +4,21 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::campaign_self_play::{default_potion_pool, CampaignModelDriver};
+use crate::catalog::BoardGameCatalog;
 use crate::coupled_rng::prepare_coupled_fork_run;
 use crate::model_observation::{RunActionRef, StaticObservationCache};
+use crate::nn::CampaignModel;
+use crate::policy::{PolicyMode, PolicySelection};
+use crate::rng::Rng;
+use crate::rollout::{campaign_case, CharacterSelection};
 use crate::run::{Run, RunAction, RunPhase};
 use crate::run_items::{RunItemAction, RunItemPending, RunOfferCardOp};
 use crate::run_rewards::{RewardAction, RewardKind};
 use crate::runner::{self, CampaignDriver, CampaignProgress, ContinuationConfig, RunnerConfig};
+use crate::runner::{StrategicFrame, DEFAULT_COMBAT_LIMIT, DEFAULT_DECISION_LIMIT};
+use crate::search::{SearchConfig, SearchGuideOutput};
+use crate::types::Combat;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -18,6 +27,475 @@ pub enum DecisionForkCategory {
     Upgrade,
     Route,
     Shop,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ForkPairingStrategy {
+    ChosenVsAlternatives,
+    TakeVsSkip,
+    AllPairs,
+}
+
+impl ForkPairingStrategy {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::ChosenVsAlternatives => "chosen_vs_alternatives",
+            Self::TakeVsSkip => "take_vs_skip",
+            Self::AllPairs => "all_pairs",
+        }
+    }
+    pub fn from_str(s: &str) -> Result<Self, String> {
+        match s {
+            "chosen_vs_alternatives" => Ok(Self::ChosenVsAlternatives),
+            "take_vs_skip" => Ok(Self::TakeVsSkip),
+            "all_pairs" => Ok(Self::AllPairs),
+            _ => Err(format!("unknown fork pairing strategy: {s}")),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ForkEvalConfig {
+    pub categories: Vec<DecisionForkCategory>,
+    pub pairing: ForkPairingStrategy,
+    pub replicates: usize,
+    pub max_forks_per_run: Option<usize>,
+    pub max_forks_per_category_per_run: Option<usize>,
+    pub simulations: usize,
+    pub depth: usize,
+    pub exploration: f64,
+    #[serde(with = "tactical_mode_serde")]
+    pub tactical_mode: crate::runner::ContinuationTacticalMode,
+    pub max_decisions: usize,
+    pub combat_limit: usize,
+    pub max_floors_after_fork: Option<usize>,
+}
+
+mod tactical_mode_serde {
+    use crate::runner::ContinuationTacticalMode;
+    use serde::{Deserialize, Deserializer, Serializer};
+    pub fn serialize<S: Serializer>(v: &ContinuationTacticalMode, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(match v {
+            ContinuationTacticalMode::Search => "search",
+            ContinuationTacticalMode::GreedyPreview => "greedy_preview",
+        })
+    }
+    pub fn deserialize<'de, D: Deserializer<'de>>(
+        d: D,
+    ) -> Result<ContinuationTacticalMode, D::Error> {
+        match String::deserialize(d)?.as_str() {
+            "search" => Ok(ContinuationTacticalMode::Search),
+            "greedy_preview" => Ok(ContinuationTacticalMode::GreedyPreview),
+            _ => Err(serde::de::Error::custom(
+                "unknown continuation tactical mode",
+            )),
+        }
+    }
+}
+
+impl Default for ForkEvalConfig {
+    fn default() -> Self {
+        Self {
+            categories: vec![
+                DecisionForkCategory::Reward,
+                DecisionForkCategory::Upgrade,
+                DecisionForkCategory::Route,
+                DecisionForkCategory::Shop,
+            ],
+            pairing: ForkPairingStrategy::ChosenVsAlternatives,
+            replicates: 1,
+            max_forks_per_run: None,
+            max_forks_per_category_per_run: None,
+            simulations: 32,
+            depth: crate::search::DEFAULT_SEARCH_DEPTH,
+            exploration: crate::search::DEFAULT_EXPLORATION,
+            tactical_mode: crate::runner::ContinuationTacticalMode::Search,
+            max_decisions: DEFAULT_DECISION_LIMIT,
+            combat_limit: DEFAULT_COMBAT_LIMIT,
+            max_floors_after_fork: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CampaignForkCase {
+    pub seed: i64,
+    pub character: CharacterSelection,
+    pub ascension: u8,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct EvaluatedDecisionFork {
+    pub seed: i64,
+    pub character: String,
+    pub ascension: u8,
+    pub region: String,
+    pub floor: i64,
+    pub decision_index: usize,
+    pub category: DecisionForkCategory,
+    pub slot: String,
+    pub chosen_option_index: Option<usize>,
+    pub options: Vec<DecisionForkOption>,
+    pub evaluation: ForkEvaluation,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ForkCategorySummary {
+    pub forks: usize,
+    pub distinct_seeds: usize,
+    pub pairs: usize,
+    pub skip_pairs: usize,
+    pub evaluated_branch_rollouts: usize,
+    pub mean_progress_delta: f64,
+    pub mean_win_delta: f64,
+    pub mean_floors_delta: f64,
+    pub better_pairs: usize,
+    pub worse_pairs: usize,
+    pub tied_pairs: usize,
+    pub mean_chosen_regret: f64,
+    /// Mean signed progress delta `(non-skip minus skip)` across take-vs-skip pairs.
+    pub mean_chosen_vs_skip_progress_delta: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ForkEvalReport {
+    pub cases_evaluated: usize,
+    pub distinct_seeds: usize,
+    pub forks: Vec<EvaluatedDecisionFork>,
+    pub by_category: BTreeMap<DecisionForkCategory, ForkCategorySummary>,
+    pub overall: ForkCategorySummary,
+}
+
+struct ForkSnapshot {
+    run: Run,
+    progress: CampaignProgress,
+    group: DecisionForkGroup,
+    chosen: Option<usize>,
+    decision_index: usize,
+}
+struct RecordingDriver<'a> {
+    inner: CampaignModelDriver<'a>,
+    config: &'a ForkEvalConfig,
+    snapshots: Vec<ForkSnapshot>,
+    counts: BTreeMap<DecisionForkCategory, usize>,
+    decisions: usize,
+}
+
+impl CampaignDriver for RecordingDriver<'_> {
+    type StrategicRecord = serde_json::Value;
+    type TacticalRecord = serde_json::Value;
+    fn choose_strategic(
+        &mut self,
+        f: &StrategicFrame,
+        m: PolicyMode,
+        r: &mut Rng,
+        c: bool,
+    ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
+        self.inner.choose_strategic(f, m, r, c)
+    }
+    fn on_strategic_decision(
+        &mut self,
+        run: &Run,
+        _frame: &StrategicFrame,
+        progress: &CampaignProgress,
+        selection: &PolicySelection,
+    ) -> Result<(), String> {
+        let index = self.decisions;
+        self.decisions += 1;
+        if self
+            .config
+            .max_forks_per_run
+            .is_some_and(|max| self.snapshots.len() >= max)
+        {
+            return Ok(());
+        }
+        let cache =
+            StaticObservationCache::global().ok_or("static observation cache unavailable")?;
+        for group in discover_forks(run, cache)? {
+            if !self.config.categories.contains(&group.category)
+                || self
+                    .config
+                    .max_forks_per_category_per_run
+                    .is_some_and(|max| {
+                        self.counts.get(&group.category).copied().unwrap_or(0) >= max
+                    })
+            {
+                continue;
+            }
+            let chosen = group
+                .options
+                .iter()
+                .position(|o| o.action_index == selection.index);
+            if self.config.pairing == ForkPairingStrategy::ChosenVsAlternatives && chosen.is_none()
+            {
+                continue;
+            }
+            let pairs = pairing_indices(&group, self.config.pairing, chosen)?;
+            if pairs.is_empty() {
+                continue;
+            }
+            self.snapshots.push(ForkSnapshot {
+                run: run.clone(),
+                progress: progress.clone(),
+                group,
+                chosen,
+                decision_index: index,
+            });
+            *self
+                .counts
+                .entry(self.snapshots.last().unwrap().group.category)
+                .or_default() += 1;
+            if self
+                .config
+                .max_forks_per_run
+                .is_some_and(|max| self.snapshots.len() >= max)
+            {
+                break;
+            }
+        }
+        Ok(())
+    }
+    fn predict_tactical_direct(
+        &mut self,
+        c: &Combat,
+        a: &[crate::model_observation::CombatActionRef],
+        p: &[crate::position::ActionPreview],
+        cache: &StaticObservationCache,
+    ) -> Result<SearchGuideOutput, String> {
+        self.inner.predict_tactical_direct(c, a, p, cache)
+    }
+    fn record_tactical_direct(
+        &mut self,
+        c: &Combat,
+        a: &[crate::model_observation::CombatActionRef],
+        p: &[crate::position::ActionPreview],
+        cache: &StaticObservationCache,
+    ) -> Result<Self::TacticalRecord, String> {
+        self.inner.record_tactical_direct(c, a, p, cache)
+    }
+}
+
+pub fn evaluate_campaign_forks(
+    catalog: std::sync::Arc<BoardGameCatalog>,
+    model: &CampaignModel,
+    case: CampaignForkCase,
+    config: &ForkEvalConfig,
+) -> Result<ForkEvalReport, String> {
+    evaluate_campaigns_forks(catalog, model, &[case], config)
+}
+
+pub fn evaluate_campaigns_forks(
+    catalog: std::sync::Arc<BoardGameCatalog>,
+    model: &CampaignModel,
+    cases: &[CampaignForkCase],
+    config: &ForkEvalConfig,
+) -> Result<ForkEvalReport, String> {
+    if config.replicates == 0 {
+        return Err("replicates must be at least one".into());
+    }
+    if config.categories.is_empty() {
+        return Err("categories must not be empty".into());
+    }
+    if config.tactical_mode == crate::runner::ContinuationTacticalMode::Search
+        && (config.simulations == 0 || config.depth == 0)
+    {
+        return Err("search tactical mode requires positive simulations and depth".into());
+    }
+    let _ = StaticObservationCache::init_global(&catalog)?;
+    let potion_pool = default_potion_pool(&catalog)?;
+    let runner_config = RunnerConfig {
+        limit: config.max_decisions,
+        combat_limit: config.combat_limit,
+        evaluation: true,
+        collect: false,
+        search: SearchConfig {
+            simulations: config.simulations,
+            depth: config.depth,
+            exploration: config.exploration,
+            dirichlet_noise: false,
+            ..SearchConfig::default()
+        },
+        potion_pool: Some(potion_pool),
+    };
+    let mut forks = Vec::new();
+    for case in cases {
+        let campaign = campaign_case(catalog.clone(), case.seed, case.character, case.ascension)?;
+        let mut driver = RecordingDriver {
+            inner: CampaignModelDriver::new(model),
+            config,
+            snapshots: Vec::new(),
+            counts: BTreeMap::new(),
+            decisions: 0,
+        };
+        let _ = runner::run_campaign_loop_with_tactical_mode(
+            campaign.run,
+            campaign.policy_rng,
+            &mut driver,
+            &runner_config,
+            config.tactical_mode,
+        )?;
+        for snap in driver.snapshots {
+            let pairs = pairing_indices(&snap.group, config.pairing, snap.chosen)?;
+            let seed = fork_seed(
+                case.seed,
+                snap.decision_index,
+                snap.group.category,
+                &snap.group.slot,
+            );
+            let mut evaluator = CampaignModelDriver::new(model);
+            let evaluation = evaluate_fork(
+                &snap.run,
+                snap.progress,
+                &snap.group,
+                &pairs,
+                config.replicates,
+                seed,
+                &mut evaluator,
+                &runner_config,
+                ContinuationConfig {
+                    max_floors_after_fork: config.max_floors_after_fork,
+                    tactical_mode: Some(config.tactical_mode),
+                    search_seed: None,
+                },
+            )?;
+            forks.push(EvaluatedDecisionFork {
+                seed: case.seed,
+                character: snap
+                    .run
+                    .character
+                    .map_or_else(String::new, |character| character.as_str().to_owned()),
+                ascension: case.ascension,
+                region: snap.run.region.as_str().to_owned(),
+                floor: snap.run.floor,
+                decision_index: snap.decision_index,
+                category: snap.group.category,
+                slot: snap.group.slot,
+                chosen_option_index: snap.chosen,
+                options: snap.group.options,
+                evaluation,
+            });
+        }
+    }
+    let distinct_seeds = cases
+        .iter()
+        .map(|c| c.seed)
+        .collect::<std::collections::BTreeSet<_>>()
+        .len();
+    let mut by_category = BTreeMap::new();
+    for category in [
+        DecisionForkCategory::Reward,
+        DecisionForkCategory::Upgrade,
+        DecisionForkCategory::Route,
+        DecisionForkCategory::Shop,
+    ] {
+        let rows: Vec<_> = forks.iter().filter(|f| f.category == category).collect();
+        by_category.insert(category, summarize(&rows));
+    }
+    let overall = summarize(&forks.iter().collect::<Vec<_>>());
+    Ok(ForkEvalReport {
+        cases_evaluated: cases.len(),
+        distinct_seeds,
+        forks,
+        by_category,
+        overall,
+    })
+}
+
+fn pairing_indices(
+    group: &DecisionForkGroup,
+    pairing: ForkPairingStrategy,
+    chosen: Option<usize>,
+) -> Result<Vec<(usize, usize)>, String> {
+    match pairing {
+        ForkPairingStrategy::ChosenVsAlternatives => pair_indices(
+            group,
+            &PairingMode::ChosenVsAlternatives(chosen.ok_or("chosen fork option missing")?),
+        ),
+        ForkPairingStrategy::TakeVsSkip => pair_indices(group, &PairingMode::TakeVsSkip),
+        ForkPairingStrategy::AllPairs => pair_indices(group, &PairingMode::AllPairs),
+    }
+}
+
+fn fork_seed(seed: i64, decision: usize, category: DecisionForkCategory, slot: &str) -> u64 {
+    let mut h = seed as u64 ^ (decision as u64).rotate_left(17);
+    for b in category.as_str().bytes().chain(slot.bytes()) {
+        h = (h ^ u64::from(b)).wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+fn summarize(forks: &[&EvaluatedDecisionFork]) -> ForkCategorySummary {
+    let mut s = ForkCategorySummary {
+        forks: forks.len(),
+        distinct_seeds: forks
+            .iter()
+            .map(|f| f.seed)
+            .collect::<std::collections::BTreeSet<_>>()
+            .len(),
+        ..ForkCategorySummary::default()
+    };
+    let mut progress = 0.0;
+    let mut wins = 0.0;
+    let mut floors = 0.0;
+    let mut regret = 0.0;
+    let mut regret_n = 0;
+    let mut non_skip_minus_skip = 0.0;
+    let mut take_skip_n = 0;
+    for f in forks {
+        let mut means = vec![Vec::new(); f.options.len()];
+        for p in &f.evaluation.pairs {
+            s.pairs += 1;
+            progress += p.mean.progress_delta;
+            wins += p.mean.win_delta;
+            floors += p.mean.floors_delta;
+            match p.mean.comparison.as_str() {
+                "better" => s.better_pairs += 1,
+                "worse" => s.worse_pairs += 1,
+                _ => s.tied_pairs += 1,
+            };
+            for (a, b, _) in &p.replicates {
+                means[p.indices.0].push(a.progress);
+                means[p.indices.1].push(b.progress);
+            }
+            let (a, b) = p.indices;
+            if f.options[a].is_skip != f.options[b].is_skip {
+                s.skip_pairs += 1;
+                non_skip_minus_skip += if f.options[a].is_skip {
+                    -p.mean.progress_delta
+                } else {
+                    p.mean.progress_delta
+                };
+                take_skip_n += 1;
+            }
+        }
+        s.evaluated_branch_rollouts += f.evaluation.evaluated_branch_rollouts;
+        if let Some(chosen) = f.chosen_option_index {
+            if !means[chosen].is_empty() {
+                let avg = |values: &[f64]| values.iter().sum::<f64>() / values.len() as f64;
+                let best = means
+                    .iter()
+                    .filter(|values| !values.is_empty())
+                    .map(|values| avg(values))
+                    .fold(f64::NEG_INFINITY, f64::max);
+                regret += (best - avg(&means[chosen])).max(0.0);
+                regret_n += 1;
+            }
+        }
+    }
+    if s.pairs > 0 {
+        let n = s.pairs as f64;
+        s.mean_progress_delta = progress / n;
+        s.mean_win_delta = wins / n;
+        s.mean_floors_delta = floors / n;
+    }
+    if regret_n > 0 {
+        s.mean_chosen_regret = regret / regret_n as f64;
+    }
+    if take_skip_n > 0 {
+        s.mean_chosen_vs_skip_progress_delta = Some(non_skip_minus_skip / take_skip_n as f64);
+    }
+    s
 }
 
 impl DecisionForkCategory {
@@ -99,30 +577,33 @@ pub fn discover_forks(
         let a = &pair.engine_action;
         let action_label = match a {
             RunAction::Smith(card) => format!("Smith {}", card_label(run, card)),
-            RunAction::EnterRoom(room) => format!("Enter {}", crate::trace::format_label(room)),
+            RunAction::EnterRoom(room) => format!("Enter {} ({room})", room_label(run, room)),
             RunAction::IgnorePath(_, room) => {
-                format!("Ignore path to {}", crate::trace::format_label(room))
+                format!("Ignore path to {} ({room})", room_label(run, room))
             }
             RunAction::Shop(crate::merchant::ShopAction::ShopRemove(card)) => {
                 format!("Remove {}", card_label(run, card))
             }
-            RunAction::Shop(crate::merchant::ShopAction::BuyShopItem(i)) => {
-                format!("Buy shop item {}", i + 1)
-            }
+            RunAction::Shop(crate::merchant::ShopAction::BuyShopItem(i)) => run
+                .shop
+                .as_ref()
+                .and_then(|s| s.stock.get(*i))
+                .map(|o| format!("Buy {} ({} gold)", shop_item_name(&o.item), o.price))
+                .unwrap_or_else(|| format!("Buy shop item {}", i + 1)),
             RunAction::Shop(crate::merchant::ShopAction::DiscardShopPotion(i)) => {
                 format!("Discard potion {}", i + 1)
             }
             RunAction::Shop(crate::merchant::ShopAction::CloseShop) => "Close shop".into(),
             RunAction::Item(RunItemAction::JumpRoom(room)) => {
-                format!("Jump to {}", crate::trace::format_label(room))
+                format!("Jump to {} ({room})", room_label(run, room))
             }
             RunAction::Item(RunItemAction::BuyItem) => "Buy item".into(),
             RunAction::Item(RunItemAction::SkipItemPurchase) => "Skip purchase".into(),
             RunAction::Reward(RewardAction::SkipReward(kind)) => {
                 format!("Skip {} reward", crate::trace::format_label(kind.as_str()))
             }
-            RunAction::Reward(RewardAction::ClaimReward(kind, _)) => {
-                format!("Claim {} reward", crate::trace::format_label(kind.as_str()))
+            RunAction::Reward(RewardAction::ClaimReward(kind, claim)) => {
+                reward_label(run, *kind, claim)
             }
             RunAction::Reward(RewardAction::ClaimBonusPotion(i)) => {
                 format!("Take bonus potion {}", i + 1)
@@ -343,6 +824,91 @@ pub fn discover_forks(
             options,
         })
         .collect())
+}
+
+fn room_label(run: &Run, key: &str) -> String {
+    run.maps
+        .get(&run.region)
+        .and_then(|m| m.rooms.get(key))
+        .map(|r| crate::trace::format_label(r.kind.as_str()))
+        .unwrap_or_else(|| "Room".into())
+}
+fn shop_item_name(item: &crate::merchant::ShopItem) -> String {
+    match item {
+        crate::merchant::ShopItem::Card(c) => crate::trace::localized_name(&c.key),
+        crate::merchant::ShopItem::Relic(r) => crate::trace::localized_name(&r.key),
+        crate::merchant::ShopItem::Potion(p) => crate::trace::localized_name(&p.key),
+    }
+}
+fn reward_label(run: &Run, kind: RewardKind, claim: &crate::run_rewards::RewardClaim) -> String {
+    if let crate::run_rewards::RewardClaim::Item(action) = claim {
+        match action {
+            RunItemAction::ClaimRunReward(index) => {
+                if let Some(crate::run_rewards::RevealedReward::Offer(RunItemPending::Pack {
+                    cards,
+                    ..
+                })) = run.rewards.revealed.get(&kind)
+                {
+                    if let Some(item) = cards.get(*index) {
+                        return match item {
+                            crate::run_items::RunOfferItem::Card(card) => {
+                                format!("Claim {}", crate::trace::localized_name(&card.key))
+                            }
+                            crate::run_items::RunOfferItem::Relic(relic) => {
+                                format!("Claim {}", crate::trace::localized_name(&relic.key))
+                            }
+                        };
+                    }
+                }
+            }
+            RunItemAction::ChooseRunCards(cards) if cards.is_empty() => {
+                return "Skip upgrade".into();
+            }
+            RunItemAction::ChooseRunCards(cards) => {
+                if let Some(card) = cards.first() {
+                    return format!("Claim {}", card_label(run, card));
+                }
+            }
+            _ => {}
+        }
+    }
+    match run.rewards.revealed.get(&kind) {
+        Some(crate::run_rewards::RevealedReward::Potion(p)) => {
+            format!("Claim {}", crate::trace::localized_name(&p.key))
+        }
+        Some(crate::run_rewards::RevealedReward::Offer(RunItemPending::Pack { cards, .. })) => {
+            match claim {
+                crate::run_rewards::RewardClaim::Item(RunItemAction::ClaimRunReward(index)) => {
+                    cards.get(*index)
+                }
+                _ => cards.first(),
+            }
+            .map(|item| match item {
+                crate::run_items::RunOfferItem::Card(c) => {
+                    format!("Claim {}", crate::trace::localized_name(&c.key))
+                }
+                crate::run_items::RunOfferItem::Relic(r) => {
+                    format!("Claim {}", crate::trace::localized_name(&r.key))
+                }
+            })
+            .unwrap_or_else(|| {
+                format!("Claim {} reward", crate::trace::format_label(kind.as_str()))
+            })
+        }
+        Some(crate::run_rewards::RevealedReward::Offer(RunItemPending::Cards {
+            candidates,
+            ..
+        })) => match claim {
+            crate::run_rewards::RewardClaim::Item(RunItemAction::ChooseRunCards(cards)) => cards
+                .first()
+                .map(|c| format!("Claim {}", card_label(run, c))),
+            _ => candidates
+                .first()
+                .map(|c| format!("Claim {}", card_label(run, c))),
+        }
+        .unwrap_or_else(|| format!("Claim {} reward", crate::trace::format_label(kind.as_str()))),
+        _ => format!("Claim {} reward", crate::trace::format_label(kind.as_str())),
+    }
 }
 
 pub fn pair_indices(
@@ -651,6 +1217,172 @@ mod tests {
             );
         }
         assert!(DecisionForkCategory::from_str("unknown").is_err());
+    }
+
+    #[test]
+    fn fork_pairing_strategy_round_trips() {
+        for strategy in [
+            ForkPairingStrategy::ChosenVsAlternatives,
+            ForkPairingStrategy::TakeVsSkip,
+            ForkPairingStrategy::AllPairs,
+        ] {
+            assert_eq!(
+                ForkPairingStrategy::from_str(strategy.as_str()),
+                Ok(strategy)
+            );
+        }
+        assert!(ForkPairingStrategy::from_str("bad").is_err());
+    }
+
+    #[test]
+    fn labels_include_revealed_reward_shop_price_and_room_kind() {
+        let catalog = std::sync::Arc::new(
+            BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
+                .unwrap(),
+        );
+        let mut run = campaign_case(catalog.clone(), 7, CharacterSelection::Ironclad, 0)
+            .unwrap()
+            .run;
+        let potion = catalog.potion_physical_copies.first().unwrap();
+        let potion = catalog.potion(potion).unwrap().clone();
+        let name = crate::trace::localized_name(&potion.key);
+        run.rewards.revealed.insert(
+            RewardKind::Potion,
+            crate::run_rewards::RevealedReward::Potion(potion.clone()),
+        );
+        assert_eq!(
+            reward_label(
+                &run,
+                RewardKind::Potion,
+                &crate::run_rewards::RewardClaim::Take
+            ),
+            format!("Claim {name}")
+        );
+        let offered = run
+            .items
+            .reveal_reward_cards(crate::run_items::RunItemDeckKind::Normal, 3)
+            .unwrap()
+            .into_iter()
+            .map(|(_, item)| item)
+            .collect::<Vec<_>>();
+        run.rewards.revealed.insert(
+            RewardKind::Normal,
+            crate::run_rewards::RevealedReward::Offer(RunItemPending::Pack {
+                kind: crate::run_items::RunItemDeckKind::Normal,
+                cards: offered,
+                sources: vec![crate::run_items::RunItemDeckKind::Normal],
+                packs: 1,
+                size: 3,
+                minimum: 0,
+                upgraded: false,
+            }),
+        );
+        let labels = (0..3)
+            .map(|index| {
+                reward_label(
+                    &run,
+                    RewardKind::Normal,
+                    &crate::run_rewards::RewardClaim::Item(RunItemAction::ClaimRunReward(index)),
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(labels.len(), 3);
+        assert!(labels.iter().all(|label| label.starts_with("Claim ")));
+        assert!(labels.windows(2).all(|pair| pair[0] != pair[1]));
+        assert_eq!(
+            reward_label(
+                &run,
+                RewardKind::Upgrade,
+                &crate::run_rewards::RewardClaim::Item(RunItemAction::ChooseRunCards(Vec::new()))
+            ),
+            "Skip upgrade"
+        );
+        assert_eq!(
+            shop_item_name(&crate::merchant::ShopItem::Potion(potion.clone())),
+            name
+        );
+        let room = run
+            .maps
+            .get(&run.region)
+            .unwrap()
+            .rooms
+            .values()
+            .next()
+            .unwrap();
+        assert_eq!(
+            room_label(&run, &room.key),
+            crate::trace::format_label(room.kind.as_str())
+        );
+        let offer = crate::merchant::ShopOffer {
+            source: crate::merchant::ShopSource::Potion,
+            item: crate::merchant::ShopItem::Potion(potion),
+            price: 12,
+        };
+        run.shop = Some(crate::merchant::Merchant {
+            stock: vec![offer],
+            ..crate::merchant::Merchant::default()
+        });
+        assert_eq!(
+            format!(
+                "Buy {} ({} gold)",
+                shop_item_name(&run.shop.as_ref().unwrap().stock[0].item),
+                run.shop.as_ref().unwrap().stock[0].price
+            ),
+            format!("Buy {name} (12 gold)")
+        );
+    }
+
+    #[test]
+    fn campaign_fork_report_is_deterministic_and_serializable() {
+        let catalog = std::sync::Arc::new(
+            BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
+                .unwrap(),
+        );
+        let model = CampaignModel::zero(8, 2, 1).unwrap();
+        let config = ForkEvalConfig {
+            simulations: 0,
+            depth: 1,
+            tactical_mode: crate::runner::ContinuationTacticalMode::GreedyPreview,
+            max_floors_after_fork: Some(2),
+            max_forks_per_run: Some(3),
+            ..ForkEvalConfig::default()
+        };
+        let cases = [
+            CampaignForkCase {
+                seed: 17,
+                character: CharacterSelection::Ironclad,
+                ascension: 0,
+            },
+            CampaignForkCase {
+                seed: 29,
+                character: CharacterSelection::Silent,
+                ascension: 0,
+            },
+        ];
+        let first = evaluate_campaigns_forks(catalog.clone(), &model, &cases, &config).unwrap();
+        assert_eq!(first.cases_evaluated, cases.len());
+        assert_eq!(first.distinct_seeds, 2);
+        assert!(!first.forks.is_empty());
+        assert!(first.forks.iter().all(|fork| {
+            matches!(fork.character.as_str(), "ironclad" | "silent") && fork.region == "exordium"
+        }));
+        assert!(first.overall.mean_chosen_regret >= 0.0);
+        assert_eq!(
+            first.forks.len(),
+            first.by_category.values().map(|s| s.forks).sum::<usize>()
+        );
+        assert_eq!(
+            first.overall.pairs,
+            first.by_category.values().map(|s| s.pairs).sum::<usize>()
+        );
+        let json = serde_json::to_string(&first).unwrap();
+        let decoded: ForkEvalReport = serde_json::from_str(&json).unwrap();
+        assert_eq!(decoded.cases_evaluated, first.cases_evaluated);
+        assert_eq!(decoded.distinct_seeds, first.distinct_seeds);
+        assert_eq!(decoded.forks.len(), first.forks.len());
+        assert_eq!(decoded.by_category.len(), first.by_category.len());
+        let second = evaluate_campaigns_forks(catalog, &model, &cases, &config).unwrap();
+        assert_eq!(first, second);
     }
 
     #[test]

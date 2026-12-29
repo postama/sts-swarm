@@ -448,7 +448,36 @@ pub fn run_campaign_loop<D: CampaignDriver>(
     driver: &mut D,
     config: &RunnerConfig,
 ) -> Result<CampaignRunResult<D::StrategicRecord, D::TacticalRecord>, String> {
-    run_campaign_inner(run, policy_rng, Some(driver), None, config, None, None)
+    run_campaign_inner(
+        run,
+        policy_rng,
+        Some(driver),
+        None,
+        config,
+        None,
+        None,
+        None,
+    )
+}
+
+/// Runs a campaign with an explicit tactical policy while sharing the canonical loop.
+pub(crate) fn run_campaign_loop_with_tactical_mode<D: CampaignDriver>(
+    run: Run,
+    policy_rng: Rng,
+    driver: &mut D,
+    config: &RunnerConfig,
+    tactical_mode: ContinuationTacticalMode,
+) -> Result<CampaignRunResult<D::StrategicRecord, D::TacticalRecord>, String> {
+    run_campaign_inner(
+        run,
+        policy_rng,
+        Some(driver),
+        None,
+        config,
+        None,
+        None,
+        Some(tactical_mode),
+    )
 }
 
 /// Resumes a campaign fork through the canonical campaign loop with coupled real-world events.
@@ -485,6 +514,7 @@ pub fn run_campaign_continuation<D: CampaignDriver>(
         runner,
         None,
         Some(&mut state),
+        None,
     )?;
     let floors_after_fork = campaign.floors.saturating_sub(initial_cleared);
     let boss_clears_after_fork = state
@@ -568,6 +598,7 @@ where
         Some(replay),
         &config,
         Some(&mut observe),
+        None,
         None,
     )
 }
@@ -661,6 +692,7 @@ fn run_campaign_inner<S, T>(
     config: &RunnerConfig,
     mut observe: Option<&mut dyn FnMut(&Run, &RunAction, &Run) -> Result<(), String>>,
     mut continuation: Option<&mut ContinuationState<'_>>,
+    base_tactical_mode: Option<ContinuationTacticalMode>,
 ) -> Result<CampaignRunResult<S, T>, String> {
     if let Some(bg) = &run.catalog {
         let _ = StaticObservationCache::init_global(bg)?;
@@ -813,9 +845,11 @@ fn run_campaign_inner<S, T>(
 
                     let (selected, policy_vec, fallback) = if frame.actions.len() == 1 {
                         (0usize, vec![1.0], false)
-                    } else if continuation.as_ref().is_some_and(|s| {
-                        s.config.tactical_mode == Some(ContinuationTacticalMode::GreedyPreview)
-                    }) {
+                    } else if base_tactical_mode == Some(ContinuationTacticalMode::GreedyPreview)
+                        || continuation.as_ref().is_some_and(|s| {
+                            s.config.tactical_mode == Some(ContinuationTacticalMode::GreedyPreview)
+                        })
+                    {
                         let greedy = baseline::greedy_action_direct(
                             &combat.player,
                             &frame.actions,

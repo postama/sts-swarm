@@ -314,7 +314,7 @@ pub(crate) struct CampaignModelDriver<'a> {
 }
 
 impl<'a> CampaignModelDriver<'a> {
-    fn new(model: &'a CampaignModel) -> Self {
+    pub(crate) fn new(model: &'a CampaignModel) -> Self {
         Self {
             model,
             dictionary: TokenDictionary::new(),
