@@ -3,9 +3,9 @@ import test from "node:test";
 import {
   buildExperimentBehaviorReport,
   fetchBehaviorRollups,
-  MAX_BEHAVIOR_ROUND_SPAN,
   planBehaviorScope,
 } from "./behavior_report.js";
+import { MAX_BEHAVIOR_ROUND_SPAN } from "./operation_rules.js";
 import { aggregateTrends } from "./trends.js";
 
 const d1 = "1".repeat(64);
@@ -23,6 +23,7 @@ test("public behavior planning enforces bounded ranges and characters", () => {
   });
   assert.equal(range.ok, false);
   assert.equal(range.error.code, "RANGE_TOO_LARGE");
+  assert.deepEqual(range.error.details, { requestedSpan: 51, maxRoundSpan: 50, suggestedToRound: 50 });
   assert.equal(range.error.details.suggestedToRound, MAX_BEHAVIOR_ROUND_SPAN);
 
   const character = planBehaviorScope({ experiments: [entry] }, { seriesId: "s-beh", character: "hermit" });
@@ -340,6 +341,15 @@ test("fetchBehaviorRollups deduplicates digests, bounds concurrency, and cancels
     ["timeout", "skipped_timeout"].includes(res.rollupOutcomes.get(dMiss).status),
     `expected timeout/skipped_timeout for tail digest, got ${res.rollupOutcomes.get(dMiss).status}`,
   );
+});
+
+test("fetchBehaviorRollups uses its default timeout when omitted", async () => {
+  const res = await fetchBehaviorRollups({
+    digests: [d1],
+    loadAnalytics: async () => makeRollup({ ironclad: makeCharBucket() }),
+  });
+  assert.equal(res.fetchMeta.timedOut, false);
+  assert.equal(res.rollupOutcomes.get(d1).status, "loaded");
 });
 
 test("behavior metrics share missing versus zero semantics and reject unscoped or evaluation results", () => {

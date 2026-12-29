@@ -456,6 +456,34 @@ test("observer queryExperimentPreview delegates proposal resolution to OTP", asy
   assert.ok(called.observation);
 });
 
+test("observer shared reads redact invite tokens and preserve preview field issues", async () => {
+  const fake = makeFakeSession({
+    loadAnalytics: async () => { throw new Error(`failed with token ${validInvite}`); },
+  });
+  fake.session.previewLaunch = async () => {
+    const error = new Error(`invalid token ${validInvite}`);
+    error.field = "config.rounds";
+    throw error;
+  };
+  const adapter = createObserverAdapter({ createSession: () => fake.session });
+  const reads = ["replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics"];
+  for (const method of reads) await assert.rejects(async () => adapter[method](...(method === "loadAnalytics" ? ["c".repeat(64)] : [])), /not initialized/);
+  await adapter.init({ room: "main", admin: validPin, engineVersion: validEngine, invite: validInvite });
+  await assert.rejects(() => adapter.loadAnalytics("c".repeat(64)), (error) => error.message === "failed with token [redacted]");
+  const preview = await adapter.queryExperimentPreview();
+  assert.deepEqual(preview.error.details.issues, [{ field: "config.rounds", code: "INVALID_LAUNCH_PROPOSAL", message: "invalid token [redacted]" }]);
+  assert.equal(preview.error.field, undefined);
+  assert.equal(adapter.queryExperimentsList().ok, true);
+  assert.equal(adapter.replica().schemaVersion, 1);
+  for (const method of ["queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress"]) {
+    const result = await adapter[method](null);
+    assert.equal(result.status.mode, "observer");
+    assert.equal(result.ok, false);
+  }
+  adapter.close();
+  for (const method of reads) await assert.rejects(async () => adapter[method](...(method === "loadAnalytics" ? ["c".repeat(64)] : [])), /closed/);
+});
+
 test("observer queryExperimentBehavior cancels in-flight rollup fetches on close", async () => {
   let aborted = false;
   const fake = makeFakeSession({

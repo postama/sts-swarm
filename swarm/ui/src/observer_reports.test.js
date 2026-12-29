@@ -462,3 +462,11 @@ test("buildRoundsCompareInputsReport paginates bounded inputs, binds observation
   assert.equal(pageMutated.ok, true);
   assert.notEqual(pageMutated.report.observationFingerprint, page1.report.observationFingerprint);
 });
+
+test("buildRoundsCompareInputsReport rejects explicit null pagination values", async () => {
+  for (const options of [{ offset: null }, { limit: null }]) {
+    const result = await buildRoundsCompareInputsReport({}, { seriesId: "s", baselineRound: 1, comparisonRound: 2, ...options });
+    assert.equal(result.ok, false);
+    assert.equal(result.error.code, "BAD_ARGS");
+  }
+});

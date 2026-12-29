@@ -3,12 +3,8 @@ import { test } from "node:test";
 import {
   executeRoundReplay,
   executeRoundsAnalyze,
-  MAX_ANALYZE_EXAMPLE_LIMIT,
-  MAX_ANALYZE_FINDING_LIMIT,
-  MAX_ANALYZE_LIMIT,
-  MAX_ANALYZE_OPPORTUNITY_LIMIT,
-  MAX_REPLAY_WINDOW_SIZE,
 } from "./replay_report.js";
+import { MAX_ANALYZE_EXAMPLE_LIMIT, MAX_ANALYZE_FINDING_LIMIT, MAX_ANALYZE_LIMIT, MAX_ANALYZE_OPPORTUNITY_LIMIT, MAX_REPLAY_WINDOW_SIZE } from "./operation_rules.js";
 import { buildRoundsCompareReport } from "./observer_reports.js";
 import { MAX_IPC_RESPONSE_BYTES } from "../../cli/config.mjs";
 import { buildReportResponse } from "../../cli/status.mjs";
@@ -245,6 +241,49 @@ test("executeRoundReplay returns bounded windows, repeat visits, navigation curs
   assert.equal(assetFail.report.window, null);
 });
 
+test("executeRoundReplay separates blob start and operation deadlines", async () => {
+  const replica = { connected: 1, experiments: [makeEvalEntry("s1", 1, MODEL_1, [{ floors: 4 }])] };
+  let normalStartTimeoutMs;
+  const availableAfterPeerRotation = await executeRoundReplay({
+    replica,
+    options: { seriesId: "s1", round: 1, phase: "eval", seed: 100 },
+    replayAvailability: () => true,
+    inspect: async (_manifestId, _chunkIndex, _seed, { startTimeoutMs }) => {
+      normalStartTimeoutMs = startTimeoutMs;
+      await new Promise((resolve) => setTimeout(resolve, 3_100));
+      return makeTrace();
+    },
+  });
+  assert.ok(normalStartTimeoutMs > 15_000);
+  assert.equal(availableAfterPeerRotation.report.evidenceStatus, "available");
+
+  const unavailable = await executeRoundReplay({
+    replica,
+    options: { seriesId: "s1", round: 1, phase: "eval", seed: 100 },
+    replayAvailability: () => true,
+    inspect: async (_manifestId, _chunkIndex, _seed, { startTimeoutMs }) => {
+      assert.ok(startTimeoutMs > 15_000);
+      throw new Error("No peer started the recording transfer.");
+    },
+  });
+  assert.equal(unavailable.report.evidenceStatus, "unavailable");
+
+  let tightStartTimeoutMs;
+  const timedOut = await executeRoundReplay({
+    replica,
+    options: { seriesId: "s1", round: 1, phase: "eval", seed: 100, timeoutMs: 20 },
+    replayAvailability: () => true,
+    inspect: async (_manifestId, _chunkIndex, _seed, { signal, startTimeoutMs }) => {
+      tightStartTimeoutMs = startTimeoutMs;
+      return await new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    },
+  });
+  assert.ok(tightStartTimeoutMs > 20);
+  assert.equal(timedOut.report.evidenceStatus, "timed_out");
+});
+
 test("executeRoundsAnalyze selects by |delta| with seed tie-break, preserves full aggregates, counts unchanged opportunities, and reverses direction", async () => {
   // 4 seeds: 100 (ironclad), 101 (silent), 102 (defect), 103 (watcher)
   // Deltas: seed 100 => +3, seed 101 => -3 (tie on |delta|=3, 100 comes before 101), seed 102 => +1, seed 103 => 0
@@ -399,7 +438,7 @@ test("executeRoundsAnalyze classifies missing/outside/invalid/timed-out without 
   // Coverage buckets: 100 analyzed, 101 outside_retention, 102 unavailable, 103 invalid
   const mixed = await executeRoundsAnalyze({
     replica,
-    options: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [100, 101, 102, 103] },
+    options: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [100, 101, 102, 103, 100] },
     replayAvailability: (digest) => digest !== outsideDigest,
     inspect: async (_manifestId, _chunkIndex, seed) => {
       if (seed === 100) return trace;

@@ -10,11 +10,11 @@ import {
   statePaths,
   validateConfigObject,
 } from "./config.mjs";
-import { DEFAULT_BEHAVIOR_TIMEOUT_MS } from "../ui/src/behavior_report.js";
 import {
   DEFAULT_ANALYZE_TIMEOUT_MS,
+  DEFAULT_BEHAVIOR_TIMEOUT_MS,
   DEFAULT_REPLAY_TIMEOUT_MS,
-} from "../ui/src/replay_report.js";
+} from "../ui/src/operation_rules.js";
 import {
   BUDGET_CAVEATS,
   computeConcurrencyOccupancy,

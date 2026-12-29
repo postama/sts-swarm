@@ -16,7 +16,7 @@ import {
   statePaths,
 } from "./config.mjs";
 import { validateRequestId } from "./controller_store.mjs";
-import { probeDaemonSocket, sendIpcRequest } from "./ipc.mjs";
+import { probeDaemonSocket, sendIpcRequest, validateIpcParams } from "./ipc.mjs";
 import { loadLaunchConfigFile } from "./launch_config.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
 import { runMcpStdioServer } from "./mcp_server.mjs";
@@ -30,49 +30,20 @@ import {
 import {
   createInvestigation,
   listInvestigations,
-  MAX_LIST_INVESTIGATIONS,
   readEvidence,
   readInvestigation,
   readJsonInputFile,
   resolveArchiveDir,
   updateInvestigation,
 } from "./research_store.mjs";
-import { DEFAULT_STALL_WINDOW_MS, waitForRound } from "./round_wait.mjs";
+import { waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 import {
-  MAX_EVENT_LIST_LIMIT,
-  MAX_WATCH_LIST_LIMIT,
-  MAX_WATCH_POLL_INTERVAL_MS,
-  MAX_WATCH_TIMEOUT_MS,
-  MIN_WATCH_POLL_INTERVAL_MS,
-  MIN_WATCH_TIMEOUT_MS,
-  VALID_DECISION_ACTIONS,
-  VALID_EVENT_KINDS,
-  VALID_EVENT_STATUSES,
-  VALID_WATCH_MODES,
-  VALID_WATCH_STATUSES,
-} from "./watch_store.mjs";
-import {
   DEFAULT_BEHAVIOR_TIMEOUT_MS,
-  MAX_BEHAVIOR_ROUND_SPAN,
-  MAX_BEHAVIOR_TABLE_LIMIT,
-  MAX_BEHAVIOR_TIMEOUT_MS,
-  VALID_BEHAVIOR_CHARACTERS,
-} from "../ui/src/behavior_report.js";
-import {
   DEFAULT_ANALYZE_TIMEOUT_MS,
   DEFAULT_REPLAY_TIMEOUT_MS,
-  MAX_ANALYZE_EXAMPLE_LIMIT,
-  MAX_ANALYZE_FINDING_LIMIT,
-  MAX_ANALYZE_LIMIT,
-  MAX_ANALYZE_OPPORTUNITY_LIMIT,
-  MAX_ANALYZE_SEEDS,
-  MAX_ANALYZE_TIMEOUT_MS,
-  MAX_REPLAY_TIMEOUT_MS,
-  MAX_REPLAY_WINDOW_SIZE,
-  VALID_REPLAY_CHARACTERS,
-  VALID_REPLAY_PHASES,
-} from "../ui/src/replay_report.js";
+  validateOperationParams,
+} from "../ui/src/operation_rules.js";
 
 const DAEMON_SCRIPT = join(import.meta.dirname, "daemon.mjs");
 
@@ -115,6 +86,67 @@ function parseStrictInt(raw, name, { min = 0, max = Number.MAX_SAFE_INTEGER } = 
     throw new SpireError("BAD_ARGS", `${name} must be an integer between ${min} and ${max}.`);
   }
   return value;
+}
+
+function validateCliParams(action, params) {
+  try {
+    if (action === "rounds.wait") {
+      const result = validateOperationParams(action, params, { errorCode: "BAD_ARGS" });
+      if (!result.ok) throw new SpireError(result.error.code, result.error.message, result.error.details);
+      return result.params;
+    }
+    return validateIpcParams(action, params);
+  } catch (error) {
+    if (error instanceof SpireError && error.code === "BAD_REQUEST") {
+      throw new SpireError("BAD_ARGS", error.message, error.details);
+    }
+    throw error;
+  }
+}
+
+function parseReadOperationParams(action, positionals, options) {
+  const seriesId = positionals[0]?.trim();
+  const params = { seriesId };
+  const number = (raw, flag) => parseStrictInt(raw, flag);
+  if (action === "experiments.behavior") {
+    if (options["from-round"] !== undefined) params.fromRound = number(options["from-round"], "--from-round");
+    if (options["to-round"] !== undefined) params.toRound = number(options["to-round"], "--to-round");
+    if (options.character !== undefined) params.character = options.character.trim();
+    if (options["min-offers"] !== undefined) params.minOffers = number(options["min-offers"], "--min-offers");
+    if (options["table-limit"] !== undefined) params.tableLimit = number(options["table-limit"], "--table-limit");
+    if (options["timeout-ms"] !== undefined) params.timeoutMs = number(options["timeout-ms"], "--timeout-ms");
+  } else if (action === "rounds.compare") {
+    params.baselineRound = number(positionals[1], "BASELINE_ROUND");
+    params.comparisonRound = number(positionals[2], "COMPARISON_ROUND");
+    if (options.seed?.length > 1) throw new SpireError("BAD_ARGS", "This command accepts at most one --seed option.");
+    if (options.seed?.length) params.seed = number(options.seed[0], "--seed");
+  } else if (action === "rounds.replay") {
+    if (options.seed?.length !== 1) throw new SpireError("BAD_ARGS", "This command requires exactly one --seed SEED.");
+    params.round = number(positionals[1], "ROUND");
+    params.seed = number(options.seed[0], "--seed");
+    if (options.phase !== undefined) params.phase = options.phase.trim();
+    if (options.cursor !== undefined) params.cursor = number(options.cursor, "--cursor");
+    if (options["window-size"] !== undefined) params.windowSize = number(options["window-size"], "--window-size");
+    if (options["timeout-ms"] !== undefined) params.timeoutMs = number(options["timeout-ms"], "--timeout-ms");
+  } else if (action === "rounds.analyze") {
+    params.baselineRound = number(positionals[1], "BASELINE_ROUND");
+    params.comparisonRound = number(positionals[2], "COMPARISON_ROUND");
+    if (options.limit !== undefined) params.limit = number(options.limit, "--limit");
+    if (options.character !== undefined) params.character = options.character.trim();
+    if (options.seed?.length) {
+      const tokens = options.seed.flatMap((entry) => entry.split(",").map((value) => value.trim()).filter(Boolean));
+      params.seeds = tokens.map((token) => number(token, "--seed"));
+    }
+    for (const [option, field] of [["example-limit", "exampleLimit"], ["example-offset", "exampleOffset"], ["finding-limit", "findingLimit"], ["finding-offset", "findingOffset"], ["opportunity-limit", "opportunityLimit"], ["opportunity-offset", "opportunityOffset"], ["timeout-ms", "timeoutMs"]]) {
+      if (options[option] !== undefined) params[field] = number(options[option], `--${option}`);
+    }
+    if (options["finding-id"] !== undefined) params.findingId = options["finding-id"];
+  }
+  return params;
+}
+
+function sendCliRequest(socketPath, action, params, options = {}) {
+  return sendIpcRequest(socketPath, action, { ...options, params: validateCliParams(action, params) });
 }
 
 function formatHumanReport(commandKey, payload) {
@@ -534,9 +566,9 @@ async function handleExperimentsList(options, restPositionals) {
   const paths = statePaths(stateDir);
   const params = {};
   if (options.limit !== undefined) {
-    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: 100 });
+    params.limit = parseStrictInt(options.limit, "--limit");
   }
-  return await sendIpcRequest(paths.socketPath, "experiments.list", { params, timeoutMs: 20_000 });
+  return await sendCliRequest(paths.socketPath, "experiments.list", params, { timeoutMs: 20_000 });
 }
 
 async function handleExperimentsShow(options, restPositionals) {
@@ -551,59 +583,18 @@ async function handleExperimentsShow(options, restPositionals) {
   const paths = statePaths(stateDir);
   const params = { seriesId };
   if (options.limit !== undefined) {
-    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: 50 });
+    params.limit = parseStrictInt(options.limit, "--limit");
   }
   if (options["before-round"] !== undefined) {
-    params.beforeRound = parseStrictInt(options["before-round"], "--before-round", { min: 1 });
+    params.beforeRound = parseStrictInt(options["before-round"], "--before-round");
   }
-  return await sendIpcRequest(paths.socketPath, "experiments.show", { params, timeoutMs: 20_000 });
+  return await sendCliRequest(paths.socketPath, "experiments.show", params, { timeoutMs: 20_000 });
 }
 
 async function handleExperimentsBehavior(options, restPositionals) {
-  if (restPositionals.length !== 1) {
-    throw new SpireError("BAD_ARGS", `Expected exactly one SERIES argument for 'experiments behavior'.\n${USAGE}`);
-  }
-  const seriesId = restPositionals[0].trim();
-  if (!seriesId) {
-    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
-  }
-  const params = { seriesId };
-  if (options["from-round"] !== undefined) {
-    params.fromRound = parseStrictInt(options["from-round"], "--from-round", { min: 1 });
-  }
-  if (options["to-round"] !== undefined) {
-    params.toRound = parseStrictInt(options["to-round"], "--to-round", { min: 1 });
-  }
-  if (params.fromRound !== undefined && params.toRound !== undefined) {
-    if (params.fromRound > params.toRound) {
-      throw new SpireError("BAD_ARGS", `--from-round (${params.fromRound}) cannot exceed --to-round (${params.toRound}).`);
-    }
-    const span = params.toRound - params.fromRound + 1;
-    if (span > MAX_BEHAVIOR_ROUND_SPAN) {
-      throw new SpireError(
-        "RANGE_TOO_LARGE",
-        `Requested round range (${params.fromRound}..${params.toRound}, ${span} rounds) exceeds maximum span of ${MAX_BEHAVIOR_ROUND_SPAN} rounds. Narrow --from-round/--to-round or paginate in chunks of at most ${MAX_BEHAVIOR_ROUND_SPAN} rounds.`,
-      );
-    }
-  }
-  if (options.character !== undefined) {
-    const ch = options.character.trim();
-    if (!VALID_BEHAVIOR_CHARACTERS.includes(ch)) {
-      throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_BEHAVIOR_CHARACTERS.join(", ")}.`);
-    }
-    params.character = ch;
-  }
-  if (options["min-offers"] !== undefined) {
-    params.minOffers = parseStrictInt(options["min-offers"], "--min-offers", { min: 0 });
-  }
-  if (options["table-limit"] !== undefined) {
-    params.tableLimit = parseStrictInt(options["table-limit"], "--table-limit", { min: 1, max: MAX_BEHAVIOR_TABLE_LIMIT });
-  }
-  if (options["timeout-ms"] !== undefined) {
-    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_BEHAVIOR_TIMEOUT_MS });
-  }
-  const stateDir = resolveStateDir(options["state-dir"]);
-  const paths = statePaths(stateDir);
+  if (restPositionals.length !== 1) throw new SpireError("BAD_ARGS", `Expected exactly one SERIES argument for 'experiments behavior'.\n${USAGE}`);
+  const params = validateCliParams("experiments.behavior", parseReadOperationParams("experiments.behavior", restPositionals, options));
+  const paths = statePaths(resolveStateDir(options["state-dir"]));
   const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_BEHAVIOR_TIMEOUT_MS) + 15_000;
   return await sendIpcRequest(paths.socketPath, "experiments.behavior", { params, timeoutMs: ipcTimeoutMs });
 }
@@ -617,9 +608,9 @@ async function handleExperimentsPreview(options, restPositionals) {
   const paths = statePaths(stateDir);
   const params = { config };
   if (options["schedule-limit"] !== undefined) {
-    params.scheduleLimit = parseStrictInt(options["schedule-limit"], "--schedule-limit", { min: 1, max: 50 });
+    params.scheduleLimit = parseStrictInt(options["schedule-limit"], "--schedule-limit");
   }
-  return await sendIpcRequest(paths.socketPath, "experiments.preview", { params, timeoutMs: 20_000 });
+  return await sendIpcRequest(paths.socketPath, "experiments.preview", { params: validateCliParams("experiments.preview", params), timeoutMs: 20_000 });
 }
 
 async function handleProvisionController(options) {
@@ -712,10 +703,7 @@ async function handleExperimentsLaunch(options, restPositionals) {
   const config = await loadLaunchConfigFile(options.config);
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "experiments.launch", {
-    params: { config, requestId },
-    timeoutMs: 60_000,
-  });
+  return await sendCliRequest(paths.socketPath, "experiments.launch", { config, requestId }, { timeoutMs: 60_000 });
 }
 
 async function handleExperimentsExtend(options, restPositionals) {
@@ -726,14 +714,11 @@ async function handleExperimentsExtend(options, restPositionals) {
   if (!seriesId) {
     throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
   }
-  const rounds = parseStrictInt(options.rounds, "--rounds", { min: 1, max: 1000 });
+  const rounds = parseStrictInt(options.rounds, "--rounds");
   const requestId = validateRequestId(options["request-id"]);
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "experiments.extend", {
-    params: { seriesId, rounds, requestId },
-    timeoutMs: 60_000,
-  });
+  return await sendCliRequest(paths.socketPath, "experiments.extend", { seriesId, rounds, requestId }, { timeoutMs: 60_000 });
 }
 
 async function handleExperimentsPauseOrResume(action, options, restPositionals) {
@@ -748,129 +733,28 @@ async function handleExperimentsPauseOrResume(action, options, restPositionals) 
   const requestId = validateRequestId(options["request-id"]);
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, action, {
-    params: { seriesId, requestId },
-    timeoutMs: 60_000,
-  });
+  return await sendCliRequest(paths.socketPath, action, { seriesId, requestId }, { timeoutMs: 60_000 });
 }
 
 async function handleRoundsCompare(options, restPositionals) {
-  if (restPositionals.length !== 3) {
-    throw new SpireError(
-      "BAD_ARGS",
-      `Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'rounds compare'.\n${USAGE}`,
-    );
-  }
-  const [rawSeries, rawBaseline, rawComparison] = restPositionals;
-  const seriesId = rawSeries.trim();
-  if (!seriesId) {
-    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
-  }
-  const baselineRound = parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 });
-  const comparisonRound = parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 });
-  const stateDir = resolveStateDir(options["state-dir"]);
-  const paths = statePaths(stateDir);
-  const params = { seriesId, baselineRound, comparisonRound };
-  if (options.seed !== undefined && options.seed.length > 0) {
-    if (options.seed.length > 1) {
-      throw new SpireError("BAD_ARGS", "'rounds compare' accepts at most one --seed option.");
-    }
-    params.seed = parseStrictInt(options.seed[0], "--seed", { min: 0 });
-  }
+  if (restPositionals.length !== 3) throw new SpireError("BAD_ARGS", `Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'rounds compare'.\n${USAGE}`);
+  const params = validateCliParams("rounds.compare", parseReadOperationParams("rounds.compare", restPositionals, options));
+  const paths = statePaths(resolveStateDir(options["state-dir"]));
   return await sendIpcRequest(paths.socketPath, "rounds.compare", { params, timeoutMs: 20_000 });
 }
 
 async function handleRoundsReplay(options, restPositionals) {
-  if (restPositionals.length !== 2) {
-    throw new SpireError("BAD_ARGS", `Expected SERIES ROUND for 'rounds replay'.\n${USAGE}`);
-  }
-  const [rawSeries, rawRound] = restPositionals;
-  const seriesId = rawSeries.trim();
-  if (!seriesId) {
-    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
-  }
-  const round = parseStrictInt(rawRound, "ROUND", { min: 1 });
-  if (!options.seed || options.seed.length !== 1) {
-    throw new SpireError("BAD_ARGS", "'rounds replay' requires exactly one --seed SEED.");
-  }
-  const seed = parseStrictInt(options.seed[0], "--seed", { min: 0 });
-  const params = { seriesId, round, seed };
-  if (options.phase !== undefined) {
-    const phase = options.phase.trim();
-    if (!VALID_REPLAY_PHASES.includes(phase)) {
-      throw new SpireError("BAD_ARGS", `--phase must be one of: ${VALID_REPLAY_PHASES.join(", ")}.`);
-    }
-    params.phase = phase;
-  }
-  if (options.cursor !== undefined) {
-    params.cursor = parseStrictInt(options.cursor, "--cursor", { min: 0 });
-  }
-  if (options["window-size"] !== undefined) {
-    params.windowSize = parseStrictInt(options["window-size"], "--window-size", { min: 1, max: MAX_REPLAY_WINDOW_SIZE });
-  }
-  if (options["timeout-ms"] !== undefined) {
-    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_REPLAY_TIMEOUT_MS });
-  }
-  const stateDir = resolveStateDir(options["state-dir"]);
-  const paths = statePaths(stateDir);
+  if (restPositionals.length !== 2) throw new SpireError("BAD_ARGS", `Expected SERIES ROUND for 'rounds replay'.\n${USAGE}`);
+  const params = validateCliParams("rounds.replay", parseReadOperationParams("rounds.replay", restPositionals, options));
+  const paths = statePaths(resolveStateDir(options["state-dir"]));
   const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_REPLAY_TIMEOUT_MS) + 15_000;
   return await sendIpcRequest(paths.socketPath, "rounds.replay", { params, timeoutMs: ipcTimeoutMs });
 }
 
 async function handleRoundsAnalyze(options, restPositionals) {
-  if (restPositionals.length !== 3) {
-    throw new SpireError(
-      "BAD_ARGS",
-      `Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'rounds analyze'.\n${USAGE}`,
-    );
-  }
-  const [rawSeries, rawBaseline, rawComparison] = restPositionals;
-  const seriesId = rawSeries.trim();
-  if (!seriesId) {
-    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
-  }
-  const baselineRound = parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 });
-  const comparisonRound = parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 });
-  const params = { seriesId, baselineRound, comparisonRound };
-  if (options.limit !== undefined) {
-    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_ANALYZE_LIMIT });
-  }
-  if (options.character !== undefined) {
-    const ch = options.character.trim();
-    if (!VALID_REPLAY_CHARACTERS.includes(ch)) {
-      throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_REPLAY_CHARACTERS.join(", ")}.`);
-    }
-    params.character = ch;
-  }
-  if (options.seed !== undefined && options.seed.length > 0) {
-    const rawTokens = options.seed.flatMap((entry) => entry.split(",").map((s) => s.trim()).filter((s) => s.length > 0));
-    if (rawTokens.length === 0 || rawTokens.length > MAX_ANALYZE_SEEDS) {
-      throw new SpireError("BAD_ARGS", `--seed must provide between 1 and ${MAX_ANALYZE_SEEDS} seeds.`);
-    }
-    params.seeds = rawTokens.map((tok) => parseStrictInt(tok, "--seed", { min: 0 }));
-  }
-  if (options["example-limit"] !== undefined) {
-    params.exampleLimit = parseStrictInt(options["example-limit"], "--example-limit", { min: 1, max: MAX_ANALYZE_EXAMPLE_LIMIT });
-  }
-  if (options["finding-id"] !== undefined) params.findingId = options["finding-id"];
-  if (options["example-offset"] !== undefined) params.exampleOffset = parseStrictInt(options["example-offset"], "--example-offset", { min: 0 });
-  if (options["finding-limit"] !== undefined) {
-    params.findingLimit = parseStrictInt(options["finding-limit"], "--finding-limit", { min: 1, max: MAX_ANALYZE_FINDING_LIMIT });
-  }
-  if (options["finding-offset"] !== undefined) {
-    params.findingOffset = parseStrictInt(options["finding-offset"], "--finding-offset", { min: 0 });
-  }
-  if (options["opportunity-limit"] !== undefined) {
-    params.opportunityLimit = parseStrictInt(options["opportunity-limit"], "--opportunity-limit", { min: 1, max: MAX_ANALYZE_OPPORTUNITY_LIMIT });
-  }
-  if (options["opportunity-offset"] !== undefined) {
-    params.opportunityOffset = parseStrictInt(options["opportunity-offset"], "--opportunity-offset", { min: 0 });
-  }
-  if (options["timeout-ms"] !== undefined) {
-    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_ANALYZE_TIMEOUT_MS });
-  }
-  const stateDir = resolveStateDir(options["state-dir"]);
-  const paths = statePaths(stateDir);
+  if (restPositionals.length !== 3) throw new SpireError("BAD_ARGS", `Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'rounds analyze'.\n${USAGE}`);
+  const params = validateCliParams("rounds.analyze", parseReadOperationParams("rounds.analyze", restPositionals, options));
+  const paths = statePaths(resolveStateDir(options["state-dir"]));
   const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 20_000;
   return await sendIpcRequest(paths.socketPath, "rounds.analyze", { params, timeoutMs: ipcTimeoutMs });
 }
@@ -881,14 +765,13 @@ async function handleRoundsWait(options, restPositionals) {
   }
   const [rawSeries, rawRound] = restPositionals;
   const seriesId = rawSeries.trim();
-  if (!seriesId) {
-    throw new SpireError("BAD_ARGS", "SERIES must be non-empty.");
-  }
-  const round = parseStrictInt(rawRound, "ROUND", { min: 1 });
-  const timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: 86_400_000 });
-  const stallMs = options["stall-ms"] !== undefined
-    ? parseStrictInt(options["stall-ms"], "--stall-ms", { min: 1, max: 86_400_000 })
-    : DEFAULT_STALL_WINDOW_MS;
+  const round = parseStrictInt(rawRound, "ROUND");
+  const { timeoutMs, stallMs } = validateCliParams("rounds.wait", {
+    seriesId,
+    round,
+    timeoutMs: parseStrictInt(options["timeout-ms"], "--timeout-ms"),
+    ...(options["stall-ms"] !== undefined ? { stallMs: parseStrictInt(options["stall-ms"], "--stall-ms") } : {}),
+  });
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
   return await waitForRound({
@@ -967,7 +850,7 @@ async function handleResearchList(options, restPositionals) {
   }
   const archiveDir = resolveArchiveDir(options["archive-dir"]);
   const limit = options.limit !== undefined
-    ? parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_LIST_INVESTIGATIONS })
+    ? parseStrictInt(options.limit, "--limit")
     : 50;
   const status = options.status !== undefined ? options.status.trim() : null;
   const listed = await listInvestigations(archiveDir, { limit, status });
@@ -1024,23 +907,13 @@ async function handleResearchCapture(options, restPositionals) {
     if (kindArgs.length !== 3) {
       throw new SpireError("BAD_ARGS", "Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'research capture <ID> compare'.");
     }
-    const [rawSeries, rawBaseline, rawComparison] = kindArgs;
-    const params = {
-      seriesId: rawSeries.trim(),
-      baselineRound: parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 }),
-      comparisonRound: parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 }),
-    };
-    if (options.seed !== undefined && options.seed.length > 0) {
-      if (options.seed.length > 1) {
-        throw new SpireError("BAD_ARGS", "'research capture ... compare' accepts at most one --seed option.");
-      }
-      params.seed = parseStrictInt(options.seed[0], "--seed", { min: 0 });
-    }
+    const params = parseReadOperationParams("rounds.compare", kindArgs, options);
+    const validatedParams = validateCliParams("rounds.compare", params);
     captured = await captureCompareEvidence({
       archiveDir,
       investigationId,
       ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: 30_000 }),
-      params,
+      params: validatedParams,
       label,
       expectedScope,
     });
@@ -1048,25 +921,14 @@ async function handleResearchCapture(options, restPositionals) {
     if (kindArgs.length !== 1) {
       throw new SpireError("BAD_ARGS", "Expected SERIES for 'research capture <ID> behavior'.");
     }
-    const params = { seriesId: kindArgs[0].trim() };
-    if (options["from-round"] !== undefined) params.fromRound = parseStrictInt(options["from-round"], "--from-round", { min: 1 });
-    if (options["to-round"] !== undefined) params.toRound = parseStrictInt(options["to-round"], "--to-round", { min: 1 });
-    if (options.character !== undefined) {
-      const ch = options.character.trim();
-      if (!VALID_BEHAVIOR_CHARACTERS.includes(ch)) {
-        throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_BEHAVIOR_CHARACTERS.join(", ")}.`);
-      }
-      params.character = ch;
-    }
-    if (options["min-offers"] !== undefined) params.minOffers = parseStrictInt(options["min-offers"], "--min-offers", { min: 0 });
-    if (options["table-limit"] !== undefined) params.tableLimit = parseStrictInt(options["table-limit"], "--table-limit", { min: 1, max: MAX_BEHAVIOR_TABLE_LIMIT });
-    if (options["timeout-ms"] !== undefined) params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_BEHAVIOR_TIMEOUT_MS });
+    const params = parseReadOperationParams("experiments.behavior", kindArgs, options);
     const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_BEHAVIOR_TIMEOUT_MS) + 15_000;
+    const validatedParams = validateCliParams("experiments.behavior", params);
     captured = await captureBehaviorEvidence({
       archiveDir,
       investigationId,
       ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
-      params,
+      params: validatedParams,
       label,
       expectedScope,
     });
@@ -1074,31 +936,14 @@ async function handleResearchCapture(options, restPositionals) {
     if (kindArgs.length !== 2) {
       throw new SpireError("BAD_ARGS", "Expected SERIES ROUND for 'research capture <ID> replay'.");
     }
-    const [rawSeries, rawRound] = kindArgs;
-    if (!options.seed || options.seed.length !== 1) {
-      throw new SpireError("BAD_ARGS", "'research capture ... replay' requires exactly one --seed SEED.");
-    }
-    const params = {
-      seriesId: rawSeries.trim(),
-      round: parseStrictInt(rawRound, "ROUND", { min: 1 }),
-      seed: parseStrictInt(options.seed[0], "--seed", { min: 0 }),
-    };
-    if (options.phase !== undefined) {
-      const phase = options.phase.trim();
-      if (!VALID_REPLAY_PHASES.includes(phase)) {
-        throw new SpireError("BAD_ARGS", `--phase must be one of: ${VALID_REPLAY_PHASES.join(", ")}.`);
-      }
-      params.phase = phase;
-    }
-    if (options.cursor !== undefined) params.cursor = parseStrictInt(options.cursor, "--cursor", { min: 0 });
-    if (options["window-size"] !== undefined) params.windowSize = parseStrictInt(options["window-size"], "--window-size", { min: 1, max: MAX_REPLAY_WINDOW_SIZE });
-    if (options["timeout-ms"] !== undefined) params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_REPLAY_TIMEOUT_MS });
+    const params = parseReadOperationParams("rounds.replay", kindArgs, options);
     const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_REPLAY_TIMEOUT_MS) + 15_000;
+    const validatedParams = validateCliParams("rounds.replay", params);
     captured = await captureReplayEvidence({
       archiveDir,
       investigationId,
       ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
-      params,
+      params: validatedParams,
       label,
       expectedScope,
     });
@@ -1106,41 +951,14 @@ async function handleResearchCapture(options, restPositionals) {
     if (kindArgs.length !== 3) {
       throw new SpireError("BAD_ARGS", "Expected SERIES BASELINE_ROUND COMPARISON_ROUND for 'research capture <ID> analyze'.");
     }
-    const [rawSeries, rawBaseline, rawComparison] = kindArgs;
-    const params = {
-      seriesId: rawSeries.trim(),
-      baselineRound: parseStrictInt(rawBaseline, "BASELINE_ROUND", { min: 1 }),
-      comparisonRound: parseStrictInt(rawComparison, "COMPARISON_ROUND", { min: 1 }),
-    };
-    if (options.limit !== undefined) params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_ANALYZE_LIMIT });
-    if (options.character !== undefined) {
-      const ch = options.character.trim();
-      if (!VALID_REPLAY_CHARACTERS.includes(ch)) {
-        throw new SpireError("BAD_ARGS", `--character must be one of: ${VALID_REPLAY_CHARACTERS.join(", ")}.`);
-      }
-      params.character = ch;
-    }
-    if (options.seed !== undefined && options.seed.length > 0) {
-      const rawTokens = options.seed.flatMap((entry) => entry.split(",").map((s) => s.trim()).filter((s) => s.length > 0));
-      if (rawTokens.length === 0 || rawTokens.length > MAX_ANALYZE_SEEDS) {
-        throw new SpireError("BAD_ARGS", `--seed must provide between 1 and ${MAX_ANALYZE_SEEDS} seeds.`);
-      }
-      params.seeds = rawTokens.map((tok) => parseStrictInt(tok, "--seed", { min: 0 }));
-    }
-    if (options["example-limit"] !== undefined) params.exampleLimit = parseStrictInt(options["example-limit"], "--example-limit", { min: 1, max: MAX_ANALYZE_EXAMPLE_LIMIT });
-    if (options["finding-id"] !== undefined) params.findingId = options["finding-id"];
-    if (options["example-offset"] !== undefined) params.exampleOffset = parseStrictInt(options["example-offset"], "--example-offset", { min: 0 });
-    if (options["finding-limit"] !== undefined) params.findingLimit = parseStrictInt(options["finding-limit"], "--finding-limit", { min: 1, max: MAX_ANALYZE_FINDING_LIMIT });
-    if (options["finding-offset"] !== undefined) params.findingOffset = parseStrictInt(options["finding-offset"], "--finding-offset", { min: 0 });
-    if (options["opportunity-limit"] !== undefined) params.opportunityLimit = parseStrictInt(options["opportunity-limit"], "--opportunity-limit", { min: 1, max: MAX_ANALYZE_OPPORTUNITY_LIMIT });
-    if (options["opportunity-offset"] !== undefined) params.opportunityOffset = parseStrictInt(options["opportunity-offset"], "--opportunity-offset", { min: 0 });
-    if (options["timeout-ms"] !== undefined) params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", { min: 1, max: MAX_ANALYZE_TIMEOUT_MS });
+    const params = parseReadOperationParams("rounds.analyze", kindArgs, options);
     const ipcTimeoutMs = (params.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 20_000;
+    const validatedParams = validateCliParams("rounds.analyze", params);
     captured = await captureAnalyzeEvidence({
       archiveDir,
       investigationId,
       ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
-      params,
+      params: validatedParams,
       label,
       expectedScope,
     });
@@ -1180,33 +998,20 @@ async function handleWatchesCreate(options, restPositionals) {
   const [rawSeries, rawRound] = restPositionals;
   const seriesId = rawSeries.trim();
   if (!seriesId) throw new SpireError("BAD_ARGS", "SERIES must be a non-empty string.");
-  const round = parseStrictInt(rawRound, "ROUND", { min: 1 });
+  const round = parseStrictInt(rawRound, "ROUND");
   const params = { seriesId, round };
   if (options["watch-id"] !== undefined) params.watchId = options["watch-id"].trim();
   if (options["poll-interval-ms"] !== undefined) {
-    params.pollIntervalMs = parseStrictInt(options["poll-interval-ms"], "--poll-interval-ms", {
-      min: MIN_WATCH_POLL_INTERVAL_MS,
-      max: MAX_WATCH_POLL_INTERVAL_MS,
-    });
+    params.pollIntervalMs = parseStrictInt(options["poll-interval-ms"], "--poll-interval-ms");
   }
   if (options["timeout-ms"] !== undefined) {
-    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms", {
-      min: MIN_WATCH_TIMEOUT_MS,
-      max: MAX_WATCH_TIMEOUT_MS,
-    });
+    params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms");
   }
   if (options["stall-ms"] !== undefined) {
-    params.stallMs = parseStrictInt(options["stall-ms"], "--stall-ms", {
-      min: 0,
-      max: MAX_WATCH_TIMEOUT_MS,
-    });
+    params.stallMs = parseStrictInt(options["stall-ms"], "--stall-ms");
   }
   if (options.mode !== undefined) {
-    const mode = options.mode.trim();
-    if (!VALID_WATCH_MODES.includes(mode)) {
-      throw new SpireError("BAD_ARGS", `--mode must be one of: ${VALID_WATCH_MODES.join(", ")}.`);
-    }
-    params.mode = mode;
+    params.mode = options.mode.trim();
   }
   if (options["unattended-opt-in"]) {
     params.unattendedOptIn = true;
@@ -1218,7 +1023,7 @@ async function handleWatchesCreate(options, restPositionals) {
 
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "watches.create", { params });
+  return await sendCliRequest(paths.socketPath, "watches.create", params);
 }
 
 async function handleWatchesList(options, restPositionals) {
@@ -1227,19 +1032,15 @@ async function handleWatchesList(options, restPositionals) {
   }
   const params = {};
   if (options.status !== undefined) {
-    const status = options.status.trim();
-    if (!VALID_WATCH_STATUSES.includes(status)) {
-      throw new SpireError("BAD_ARGS", `--status must be one of: ${VALID_WATCH_STATUSES.join(", ")}.`);
-    }
-    params.status = status;
+    params.status = options.status.trim();
   }
   if (options["series-id"] !== undefined) params.seriesId = options["series-id"].trim();
   if (options.limit !== undefined) {
-    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_WATCH_LIST_LIMIT });
+    params.limit = parseStrictInt(options.limit, "--limit");
   }
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "watches.list", { params });
+  return await sendCliRequest(paths.socketPath, "watches.list", params);
 }
 
 async function handleWatchesShow(options, restPositionals) {
@@ -1248,9 +1049,7 @@ async function handleWatchesShow(options, restPositionals) {
   }
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "watches.show", {
-    params: { watchId: restPositionals[0].trim() },
-  });
+  return await sendCliRequest(paths.socketPath, "watches.show", { watchId: restPositionals[0].trim() });
 }
 
 async function handleWatchesCancel(options, restPositionals) {
@@ -1261,7 +1060,7 @@ async function handleWatchesCancel(options, restPositionals) {
   if (options.reason !== undefined) params.reason = options.reason.trim();
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "watches.cancel", { params });
+  return await sendCliRequest(paths.socketPath, "watches.cancel", params);
 }
 
 async function handleEventsList(options, restPositionals) {
@@ -1271,27 +1070,19 @@ async function handleEventsList(options, restPositionals) {
   const params = {};
   if (options["watch-id"] !== undefined) params.watchId = options["watch-id"].trim();
   if (options.status !== undefined) {
-    const status = options.status.trim();
-    if (!VALID_EVENT_STATUSES.includes(status)) {
-      throw new SpireError("BAD_ARGS", `--status must be one of: ${VALID_EVENT_STATUSES.join(", ")}.`);
-    }
-    params.status = status;
+    params.status = options.status.trim();
   }
   if (options.kind !== undefined) {
-    const kind = options.kind.trim();
-    if (!VALID_EVENT_KINDS.includes(kind)) {
-      throw new SpireError("BAD_ARGS", `--kind must be one of: ${VALID_EVENT_KINDS.join(", ")}.`);
-    }
-    params.kind = kind;
+    params.kind = options.kind.trim();
   }
   if (options["actionable-only"]) params.actionableOnly = true;
   if (options["pending-only"]) params.pendingOnly = true;
   if (options.limit !== undefined) {
-    params.limit = parseStrictInt(options.limit, "--limit", { min: 1, max: MAX_EVENT_LIST_LIMIT });
+    params.limit = parseStrictInt(options.limit, "--limit");
   }
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "events.list", { params });
+  return await sendCliRequest(paths.socketPath, "events.list", params);
 }
 
 async function handleEventsDecide(options, restPositionals) {
@@ -1300,9 +1091,6 @@ async function handleEventsDecide(options, restPositionals) {
   }
   const eventId = restPositionals[0].trim();
   const action = options.action ? options.action.trim() : "";
-  if (!VALID_DECISION_ACTIONS.includes(action)) {
-    throw new SpireError("BAD_ARGS", `--action must be one of: ${VALID_DECISION_ACTIONS.join(", ")}.`);
-  }
   const params = { eventId, action };
   if (options["watch-id"] !== undefined) params.watchId = options["watch-id"].trim();
   if (options.summary !== undefined) params.summary = options.summary.trim();
@@ -1315,10 +1103,7 @@ async function handleEventsDecide(options, restPositionals) {
   }
   const stateDir = resolveStateDir(options["state-dir"]);
   const paths = statePaths(stateDir);
-  return await sendIpcRequest(paths.socketPath, "events.decide", {
-    params,
-    timeoutMs: action === "launch" ? 45_000 : undefined,
-  });
+  return await sendCliRequest(paths.socketPath, "events.decide", params, { timeoutMs: action === "launch" ? 45_000 : undefined });
 }
 
 export async function runCli(argv = process.argv.slice(2)) {

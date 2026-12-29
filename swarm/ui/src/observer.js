@@ -1,30 +1,8 @@
 import { validRoom } from "../../web/protocol.mjs";
-import {
-  buildExperimentShowReport,
-  buildExperimentsListReport,
-  buildRoundProgressReport,
-  buildRoundsCompareInputsReport,
-  buildRoundsCompareReport,
-} from "./observer_reports.js";
 import { createReadOnlyQueries } from "./readonly_queries.js";
 
 const observerSchemaVersion = 1;
-const observerMethods = Object.freeze([
-  "init",
-  "status",
-  "replica",
-  "queryExperimentsList",
-  "queryExperimentShow",
-  "queryExperimentBehavior",
-  "queryRoundsCompare",
-  "queryRoundsCompareInputs",
-  "queryRoundProgress",
-  "queryRoundReplay",
-  "queryRoundsAnalyze",
-  "queryExperimentPreview",
-  "loadAnalytics",
-  "close",
-]);
+
 
 const allowedConfigKeys = new Set(["room", "admin", "engineVersion", "signaling", "ice", "invite"]);
 const hex64 = /^[0-9a-f]{64}$/;
@@ -284,50 +262,6 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return buildStatus();
   }
 
-  function replica() {
-    if (closed) throw new Error("Observer session is closed.");
-    if (!initialized || !session) throw new Error("Observer session is not initialized.");
-    const snap = session.snapshot();
-    return plainCopy({
-      schemaVersion: observerSchemaVersion,
-      observedAt: now(),
-      room: snap.room,
-      publicKey: snap.publicKey ?? null,
-      engineVersion: snap.engineVersion ?? null,
-      connection: {
-        relayAdmitted: Boolean(snap.joined),
-        admissionRejected: Boolean(snap.locked),
-        readyPeerCount: snap.connected ?? 0,
-        applyingSync: Boolean(snap.applyingSync),
-        receivedSyncBatches: snap.sync?.receivedBatches ?? 0,
-        lastSyncBatchAt: snap.sync?.lastBatchAt ?? null,
-      },
-      experiments: (snap.experiments ?? []).map(({ manifest, lifecycle, results, training, leaseCount }) => ({
-        manifest,
-        lifecycle,
-        results,
-        training: training ?? null,
-        leaseCount,
-      })),
-      learnedModels: snap.learnedModels ?? [],
-      finalPanels: snap.finalPanels ?? {},
-      finalConflicts: snap.finalConflicts ?? {},
-    });
-  }
-
-  async function loadAnalytics(digest) {
-    if (closed) throw new Error("Observer session is closed.");
-    if (!initialized || !session) throw new Error("Observer session is not initialized.");
-    if (typeof digest !== "string" || !hex64.test(digest)) {
-      throw new Error("Analytics digest must be 64 lowercase hex digits.");
-    }
-    try {
-      return plainCopy(await session.loadAnalytics(digest));
-    } catch (reason) {
-      throw new Error(sanitizeObserverMessage(reason?.message ?? "Analytics unavailable.", secretToken));
-    }
-  }
-
   function requireInitializedSnapshot() {
     if (closed) throw new Error("Observer session is closed.");
     if (!initialized || !session) throw new Error("Observer session is not initialized.");
@@ -336,101 +270,22 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     return { observedAt, snap, status: buildStatusFromSnapshot(snap, observedAt) };
   }
 
-  const {
-    queryExperimentBehavior,
-    queryRoundReplay,
-    queryRoundsAnalyze,
-  } = createReadOnlyQueries({
+  const sharedReads = createReadOnlyQueries({
     requireInitializedSnapshot,
     loadAnalytics: (digest, opts) => session.loadAnalytics(digest, opts),
+    previewLaunch: (opts) => session.previewLaunch(opts),
+    schemaVersion: observerSchemaVersion,
+    sanitizeMessage: (message) => sanitizeObserverMessage(message, secretToken),
     replayAvailability: (digest) => session.replayAvailability?.(digest),
     inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
     signal: closeController.signal,
     now,
   });
-
-  function queryExperimentsList(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const result = buildExperimentsListReport(snap, {
-      limit: options?.limit,
-      peers: snap.compute ?? [],
-    });
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  function queryExperimentShow(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const result = buildExperimentShowReport(snap, {
-      seriesId: options?.seriesId,
-      limit: options?.limit,
-      beforeRound: options?.beforeRound,
-      peers: snap.compute ?? [],
-      runtime: {
-        engineVersion: snap.engineVersion,
-        rustWasmSha256: snap.rustWasmSha256,
-        schemaSha256: snap.schemaSha256,
-        trainerSha256: snap.trainerSha256,
-      },
-    });
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  function queryRoundsCompare(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const result = buildRoundsCompareReport(snap, {
-      seriesId: options?.seriesId,
-      baselineRound: options?.baselineRound,
-      comparisonRound: options?.comparisonRound,
-      seed: options?.seed,
-    });
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  async function queryRoundsCompareInputs(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const result = await buildRoundsCompareInputsReport(snap, {
-      seriesId: options?.seriesId,
-      baselineRound: options?.baselineRound,
-      comparisonRound: options?.comparisonRound,
-      offset: options?.offset,
-      limit: options?.limit,
-    });
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  function queryRoundProgress(options = {}) {
-    const { snap, status: observerStatus } = requireInitializedSnapshot();
-    const result = buildRoundProgressReport(snap, {
-      seriesId: options?.seriesId,
-      round: options?.round,
-    });
-    return plainCopy({ status: observerStatus, ...result });
-  }
-
-  async function queryExperimentPreview(options = {}) {
-    const { status: observerStatus } = requireInitializedSnapshot();
-    try {
-      const preview = await session.previewLaunch({
-        config: options?.config,
-        scheduleLimit: options?.scheduleLimit,
-        ...(options?.configFormat ? { configFormat: options.configFormat } : {}),
-        observation: options?.observation ?? {
-          replicaState: observerStatus.replica?.state,
-          connectionState: observerStatus.connection?.state,
-          applyingSync: Boolean(observerStatus.connection?.applyingSync),
-        },
-      });
-      return plainCopy({ status: observerStatus, ok: true, report: { preview } });
-    } catch (reason) {
-      const field = reason?.field ?? null;
-      const code = reason?.code ?? "INVALID_LAUNCH_PROPOSAL";
-      const message = sanitizeObserverMessage(reason?.message ?? "Launch proposal is invalid.", secretToken);
-      return plainCopy({ status: observerStatus, ok: false, error: {
-        code, message,
-        details: reason?.details ?? (field ? { issues: [{ field, code, message }] } : undefined),
-      } });
-    }
-  }
+  const {
+    replica, queryExperimentsList, queryExperimentShow, queryExperimentBehavior,
+    queryRoundsCompare, queryRoundsCompareInputs, queryRoundProgress,
+    queryRoundReplay, queryRoundsAnalyze, queryExperimentPreview, loadAnalytics,
+  } = sharedReads;
 
   function close() {
     if (closed) return { closed: true };

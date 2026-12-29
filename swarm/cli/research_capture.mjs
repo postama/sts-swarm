@@ -4,7 +4,7 @@ import {
   compatibleEvaluations,
   pairedEvaluationReport,
 } from "../ui/src/evaluation_pairs.js";
-import { MAX_COMPARE_INPUTS_LIMIT } from "../ui/src/observer_reports.js";
+import { MAX_COMPARE_INPUTS_LIMIT } from "../ui/src/operation_rules.js";
 import { SpireError } from "./config.mjs";
 import {
   attachImmutableEvidence,
