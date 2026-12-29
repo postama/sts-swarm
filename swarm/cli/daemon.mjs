@@ -1727,6 +1727,7 @@ export async function runDaemon(runtimeConfigPath) {
 
   async function hydrateDurableWatches() {
     if (!watchStore || !activeTab) return;
+    await flushWatchWrites();
     for (const watch of watchStore.listActiveWatches()) {
       const result = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.startRoundWatch(${JSON.stringify({
         id: watch.watchId, kind: "durable", seriesId: watch.seriesId, round: watch.round,
@@ -1904,11 +1905,17 @@ export async function runDaemon(runtimeConfigPath) {
 
   async function handleWatchesCancel(params) {
     await flushWatchWrites();
+    const prior = watchStore.getWatch(params.watchId);
+    if (!prior) await watchStore.cancelWatch(params.watchId);
+    if (prior && prior.status !== "active") {
+      return buildReportResponse({ statusPayload: currentStatusPayload(), report: { canceled: false, watch: prior } });
+    }
     if (activeTab && chrome?.isAlive()) {
       const otp = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.cancelRoundWatch(${JSON.stringify({ id: params.watchId, reason: params.reason ?? "Canceled by operator." })})`, { timeoutMs: 5_000 });
-      if (otp?.watch && otp.watch.status !== "watch_canceled") {
-        const applied = await watchStore.applyAuthoritativeWatch(otp.watch, { settled: true, statusPayload: currentStatusPayload() });
-        return buildReportResponse({ statusPayload: currentStatusPayload(), report: { canceled: false, watch: applied.watch } });
+      if (otp?.watch && otp.watch.status !== "watch_canceled" && otp.watch.status !== "active") {
+        await enqueueWatchSnapshot({ watch: otp.watch, settled: true, status: otp.status });
+        await flushWatchWrites();
+        return buildReportResponse({ statusPayload: currentStatusPayload(), report: { canceled: false, watch: watchStore.getWatch(params.watchId) } });
       }
     }
     const result = await watchStore.cancelWatch(params.watchId, {

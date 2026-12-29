@@ -34,7 +34,7 @@ test("watch ledger persists scoped OTP settlements and idempotent decisions", as
     await ledger.createWatch({ watchId: "w2", seriesId: "s1", round: 2, now: 90 });
     const statusPayload = { observedAt: 100, connection: { state: "synced" }, sync: { synced: true }, coverage: { state: "live" } };
     await ledger.applyAuthoritativeWatch({ id: "w2", kind: "durable", status: "active", connectivity: "synced", lastObservationAt: 100, lastObservationConnectivity: "synced", lastObservation: { complete: false, reason: "last timely progress" } }, { statusPayload, now: 100 });
-    const timeout = await ledger.applyAuthoritativeWatch({ id: "w2", kind: "durable", status: "timed_out", reason: "deadline", lastObservation: { progressKey: "closed-timeout" }, lastObservationAt: 100, lastObservationConnectivity: "synced", lastDisconnectAt: 300, lastDisconnectReason: "closed" }, { settled: true, statusPayload, now: 300 });
+    const timeout = await ledger.applyAuthoritativeWatch({ id: "w2", kind: "durable", status: "timed_out", reason: "deadline", lastObservation: { complete: false, reason: "last timely progress" }, lastObservationAt: 100, lastObservationConnectivity: "synced", lastDisconnectAt: 300, lastDisconnectReason: "closed" }, { settled: true, statusPayload, now: 300 });
     assert.equal(timeout.watch.lastObservation.progress.reason, "last timely progress");
     assert.equal(timeout.watch.lastObservation.observedAt, 100);
     assert.equal(timeout.watch.lastObservation.connectionState, "synced");
@@ -44,9 +44,29 @@ test("watch ledger persists scoped OTP settlements and idempotent decisions", as
     assert.equal(timeout.event.observation.observedAt, 100);
     assert.equal(timeout.event.observation.connectionState, "synced");
 
+    await ledger.createWatch({ watchId: "same-ms", seriesId: "s1", round: 3, now: 90 });
+    await ledger.applyAuthoritativeWatch({ id: "same-ms", status: "active", lastObservationAt: 500,
+      lastObservation: { progressKey: "pending", complete: false } }, { now: 500 });
+    const completed = await ledger.applyAuthoritativeWatch({ id: "same-ms", status: "completed",
+      lastObservationAt: 500, lastObservation: { progressKey: "complete", complete: true } }, { settled: true, now: 501 });
+    assert.equal(completed.watch.lastObservation.progress.progressKey, "complete");
+    assert.equal(completed.watch.lastObservation.progress.complete, true);
+
     const reopened = await WatchLedger.open(file, scope);
     assert.equal(reopened.getWatch("w1").status, "completed");
     await assert.rejects(() => WatchLedger.open(file, { ...scope, room: "other" }), (error) => error.code === "SCOPE_MISMATCH");
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test("removeWatch restores in-memory state when persistence fails", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "spire-watch-remove-failure-"));
+  const target = join(dir, "watches-state.json");
+  const watch = { watchId: "w", status: "active" };
+  try {
+    await mkdir(target);
+    const ledger = new WatchLedger(target, { version: 1, scope, watches: { w: watch }, events: {} });
+    await assert.rejects(() => ledger.removeWatch("w"), (error) => error.code === "WATCH_STORE_FAILURE");
+    assert.deepEqual(ledger.getWatch("w"), watch);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

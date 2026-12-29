@@ -35,6 +35,8 @@ defmodule SpireSwarm.RoundWatch do
        emit: Keyword.get(opts, :emit_fun, &Transport.send_event/1),
        clock: Keyword.get(opts, :clock_fun, fn -> System.system_time(:millisecond) end),
        watches: %{},
+       settled_watches: %{},
+       settled_order: [],
        connectivity: "connecting"
      }}
   end
@@ -44,7 +46,7 @@ defmodule SpireSwarm.RoundWatch do
 
   def handle_call({:start_watch, opts}, _from, s) when is_map(opts) do
     id = opts["id"] || opts[:id] || Integer.to_string(System.unique_integer([:positive]))
-    old = Map.get(s.watches, id, %{})
+    old = Map.get(s.watches, id) || Map.get(s.settled_watches, id, %{})
 
     if terminal?(old) do
       {:reply, %{"ok" => true, "settled" => true, "watch" => public_watch(old)}, s}
@@ -54,12 +56,17 @@ defmodule SpireSwarm.RoundWatch do
   end
 
   def handle_call({:transition, id, input}, _from, s) do
-    case Map.get(s.watches, id) do
+    case Map.get(s.watches, id) || Map.get(s.settled_watches, id) do
       nil ->
         {:reply, %{"ok" => true}, s}
 
       w when is_map(w) ->
-        {w, s} = apply_transition(w, input, s, s.clock.(), true)
+        previous_status = w["status"]
+        {w, s} = apply_transition(w, input, s, s.clock.(), false)
+
+        if w["status"] != previous_status and w["status"] != "watch_canceled",
+          do: emit(s, w, terminal?(w))
+
         {:reply, %{"ok" => true, "watch" => public_watch(w)}, put_watch(s, w)}
     end
   end
@@ -470,6 +477,25 @@ defmodule SpireSwarm.RoundWatch do
     if terminal?(w),
       do: %{s | watches: Map.delete(s.watches, w["id"])},
       else: %{s | watches: Map.put(s.watches, w["id"], w)}
+  end
+
+  defp put_watch(s, %{"kind" => "durable"} = w) do
+    if terminal?(w) do
+      id = w["id"]
+      order = Enum.reject(s.settled_order, &(&1 == id)) ++ [id]
+      settled = Map.put(s.settled_watches, id, w)
+      evicted = Enum.take(order, max(length(order) - 64, 0))
+      order = Enum.drop(order, max(length(order) - 64, 0))
+
+      %{
+        s
+        | watches: Map.delete(s.watches, id),
+          settled_watches: Map.drop(settled, evicted),
+          settled_order: order
+      }
+    else
+      %{s | watches: Map.put(s.watches, w["id"], w)}
+    end
   end
 
   defp put_watch(s, w), do: %{s | watches: Map.put(s.watches, w["id"], w)}

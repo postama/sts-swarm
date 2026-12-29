@@ -258,8 +258,14 @@ export class WatchLedger {
   updateDecisionExecution(...args) { return this.#enqueue(() => this.#updateDecisionExecution(...args)); }
 
   async #removeWatch(watchId) {
+    const prev = this.#state.watches[watchId];
     delete this.#state.watches[watchId];
-    await this.persist();
+    try {
+      await this.persist();
+    } catch (error) {
+      if (prev) this.#state.watches[watchId] = prev;
+      throw error;
+    }
   }
 
   getWatch(watchId) {
@@ -448,7 +454,10 @@ export class WatchLedger {
     watch.updatedAt = now;
     watch.interveningDisconnect = snapshot.interveningDisconnect ?? watch.interveningDisconnect;
     const observationIsNew = snapshot.lastObservation && snapshot.lastObservationAt != null &&
-      (watch.lastObservation == null || snapshot.lastObservationAt > watch.lastObservation.observedAt);
+      (watch.lastObservation == null || snapshot.lastObservationAt > watch.lastObservation.observedAt ||
+        (snapshot.lastObservationAt === watch.lastObservation.observedAt &&
+          (snapshot.lastObservation.progressKey !== watch.lastObservation.progress?.progressKey ||
+            snapshot.lastObservation.complete !== watch.lastObservation.progress?.complete)));
     if (observationIsNew) {
       const raw = snapshot.lastObservation;
       watch.lastObservation = {

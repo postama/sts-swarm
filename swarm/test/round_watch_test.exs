@@ -379,6 +379,104 @@ defmodule SpireSwarm.RoundWatchTest do
     assert %{"watch" => %{"status" => "timed_out"}} = RoundWatch.cancel(server, "equal-window")
   end
 
+  test "cancel emits only when the deadline wins the transition" do
+    {:ok, source} = Source.start_link()
+    test_pid = self()
+    {:ok, clock} = Agent.start_link(fn -> 1_000 end)
+
+    {:ok, server} =
+      RoundWatch.start_link(
+        name: nil,
+        replica: source,
+        clock_fun: fn -> Agent.get(clock, & &1) end,
+        emit_fun: fn event -> send(test_pid, {:event, event}) end
+      )
+
+    assert %{"settled" => false} =
+             RoundWatch.start_watch(server, %{
+               "id" => "normal-cancel",
+               "kind" => "durable",
+               "seriesId" => "s",
+               "round" => 1,
+               "timeoutMs" => 10_000,
+               "deadlineAt" => 11_000
+             })
+
+    assert %{"watch" => %{"status" => "watch_canceled"}} =
+             RoundWatch.cancel(server, "normal-cancel")
+
+    refute_receive {:event, _}
+
+    assert %{"settled" => false} =
+             RoundWatch.start_watch(server, %{
+               "id" => "deadline-cancel",
+               "kind" => "durable",
+               "seriesId" => "s",
+               "round" => 1,
+               "timeoutMs" => 10_000,
+               "deadlineAt" => 11_000
+             })
+
+    Agent.update(clock, fn _ -> 11_000 end)
+    assert %{"watch" => %{"status" => "timed_out"}} = RoundWatch.cancel(server, "deadline-cancel")
+
+    assert_receive {:event,
+                    %{"event" => "round_watch_event", "watch" => %{"status" => "timed_out"}}}
+  end
+
+  test "settled durable watches leave reevaluation and recent settled IDs are bounded" do
+    {:ok, source} = Source.start_link()
+    test_pid = self()
+
+    {:ok, server} =
+      RoundWatch.start_link(
+        name: nil,
+        replica: source,
+        emit_fun: fn event -> send(test_pid, {:event, event}) end
+      )
+
+    assert %{"settled" => false} =
+             RoundWatch.start_watch(server, %{
+               "id" => "settled-0",
+               "kind" => "durable",
+               "seriesId" => "s",
+               "round" => 1,
+               "timeoutMs" => 10_000
+             })
+
+    assert %{"watch" => %{"status" => "watch_canceled"}} =
+             RoundWatch.cancel(server, "settled-0")
+
+    refute_receive {:event, _}
+    :ok = Source.set(source, [entry(%{result_count: 2, training: %{"completed_at" => 2_000}})])
+    RoundWatch.replica_changed(server)
+    refute_receive {:event, _}
+
+    for index <- 1..64 do
+      id = "settled-#{index}"
+
+      assert %{"settled" => false} =
+               RoundWatch.start_watch(server, %{
+                 "id" => id,
+                 "kind" => "durable",
+                 "seriesId" => "s",
+                 "round" => 1,
+                 "timeoutMs" => 10_000
+               })
+
+      assert %{"watch" => %{"status" => "watch_canceled"}} = RoundWatch.cancel(server, id)
+    end
+
+    assert %{"settled" => false, "watch" => %{"status" => "active"}} =
+             RoundWatch.start_watch(server, %{
+               "id" => "settled-0",
+               "kind" => "durable",
+               "seriesId" => "s",
+               "round" => 1,
+               "timeoutMs" => 10_000
+             })
+  end
+
   test "session pause, connectivity, and replica changes update watches without polling" do
     test_pid = self()
 
