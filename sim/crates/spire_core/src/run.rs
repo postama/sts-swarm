@@ -798,7 +798,8 @@ impl Run {
     /// Executes one legal `RunAction` and settles opening/events/defeat (`Spire.Run.step/2`).
     #[inline(never)]
     pub fn step(self, action: &RunAction) -> Result<Self, String> {
-        if !self.is_legal_action(action)? {
+        let legal = self.is_legal_action(action)?;
+        if !legal {
             return Err("illegal run action".to_owned());
         }
         self.step_legal(action)
@@ -821,6 +822,7 @@ impl Run {
     /// (`Spire.Run.preview_transition/2`).
     #[inline(never)]
     pub fn preview_transition(self, action: &RunAction) -> Result<RunTransition, String> {
+        let _suspended = crate::coupled_rng::suspend();
         if !self.is_legal_action(action)? {
             return Err("illegal run action".to_owned());
         }
@@ -1225,8 +1227,25 @@ impl Run {
         self = next_run;
         let lineup = RunEncounterDeck::fetch_encounter(&catalog, &key, i64::from(self.ascension))?;
 
+        let coupled_combat_key = self.active_encounter.as_ref().and_then(|(kind, _)| {
+            crate::coupled_rng::begin_combat(match kind {
+                ActiveEncounterKind::First => "first",
+                ActiveEncounterKind::Combat => "combat",
+                ActiveEncounterKind::Elite => "elite",
+                ActiveEncounterKind::Boss => "boss",
+                ActiveEncounterKind::Event => "event",
+            })
+        });
+
         let mut members: Vec<(EnemyDefinition, usize)> = Vec::with_capacity(lineup.slots.len());
-        let mut rng = self.rng;
+        let mut rng = coupled_combat_key
+            .map(|combat_key| {
+                Rng::from_state(
+                    crate::coupled_rng::keyed_priority("enemy_pool", &[combat_key])
+                        .unwrap_or(combat_key),
+                )
+            })
+            .unwrap_or(self.rng);
         for slot in &lineup.slots {
             let (monster_key, row, pool_key) = &slot.items;
             let resolved_key = match pool_key {
@@ -1267,7 +1286,12 @@ impl Run {
             .and_then(|o| o.combat_reward.clone())
             .or_else(|| Some(lineup.reward.clone()));
 
-        let combat_seed = rng.next53() as i64;
+        let combat_seed = coupled_combat_key
+            .map(|combat_key| {
+                crate::coupled_rng::keyed_priority("combat_misc", &[combat_key])
+                    .unwrap_or(combat_key) as i64
+            })
+            .unwrap_or_else(|| rng.next53() as i64);
         let burn_base = catalog
             .card("BGBurn")
             .ok_or_else(|| "missing BGBurn in catalog".to_owned())?;
@@ -1329,6 +1353,7 @@ impl Run {
     }
 
     fn enter_region(mut self, region: ActRegion) -> Result<Self, String> {
+        crate::coupled_rng::set_region(region);
         let owner = self.items.owner.clone();
         let mut actor = self.items.state.actor(&owner)?.clone();
         actor.hp = if self.ascension >= 6 {
@@ -1506,7 +1531,13 @@ impl Run {
                     .take()
                     .ok_or_else(|| "event phase missing active event".to_owned())?;
                 let catalog_arc = self.catalog.clone();
-                match event.advance_with_catalog(self.items, self.rng, catalog_arc.as_deref())? {
+                let event_rng = crate::coupled_rng::event_rng(
+                    "event_advance",
+                    crate::coupled_rng::stable_hash(&event.definition.key),
+                )
+                .map(Rng::from_state)
+                .unwrap_or(self.rng);
+                match event.advance_with_catalog(self.items, event_rng, catalog_arc.as_deref())? {
                     EventAdvance::Waiting { event, items, rng } => {
                         self.event = Some(event);
                         self.items = items;
@@ -1582,13 +1613,19 @@ impl Run {
             return self.draw_event(&next_skipped);
         }
 
+        crate::coupled_rng::set_event_key(&key);
+
         self.event_decks.insert(self.region, remaining);
         let skip_opt = if skip {
             def.first_skip_option.clone()
         } else {
             None
         };
-        let (mut event, rng) = RunEventState::reveal(def, &self.items, self.rng, skip_opt)?;
+        let event_rng =
+            crate::coupled_rng::event_rng("event_reveal", crate::coupled_rng::stable_hash(&key))
+                .map(Rng::from_state)
+                .unwrap_or(self.rng);
+        let (mut event, rng) = RunEventState::reveal(def, &self.items, event_rng, skip_opt)?;
         let mut available = Vec::new();
         if !self
             .encounter_decks
@@ -1642,7 +1679,7 @@ impl Run {
         }
     }
 
-    fn deal_events(mut self) -> Result<Self, String> {
+    pub(crate) fn deal_events(mut self) -> Result<Self, String> {
         if self.event_decks.contains_key(&self.region) {
             return Ok(self);
         }
@@ -1679,7 +1716,17 @@ impl Run {
             if keys.is_empty() {
                 return Err("event encounter key list is empty".to_owned());
             }
-            let val = self.rng.random();
+            let val = crate::coupled_rng::event_random(
+                "explicit_event_encounter",
+                crate::coupled_rng::stable_hash(
+                    &self
+                        .event_encounter
+                        .as_ref()
+                        .map(|option| option.key.as_str())
+                        .unwrap_or("event"),
+                ),
+            )
+            .unwrap_or_else(|| self.rng.random());
             let idx = (val * (keys.len() as f64)) as usize;
             let key = keys[idx].clone();
             self.active_encounter = Some((ActiveEncounterKind::Event, key.clone()));
@@ -1759,20 +1806,24 @@ impl Run {
         Ok(self.current_map()?.room(pos)?.burning)
     }
 
-    fn prepare_map(mut self) -> Result<Self, String> {
+    pub(crate) fn prepare_map(mut self) -> Result<Self, String> {
         let map = self.current_map()?.clone();
+        let coupled_rng = crate::coupled_rng::keyed_priority("map_burning_elite", &[]);
+        let map_rng = coupled_rng.map(Rng::from_state).unwrap_or(self.rng);
         let (next_map, next_rng) =
             if self.act_four_unlocked && !self.act_keys.contains(&ActKey::Emerald) {
-                map.mark_burning_elite(self.rng)?
+                map.mark_burning_elite(map_rng)?
             } else {
-                (map.clear_burning_elites(), self.rng)
+                (map.clear_burning_elites(), map_rng)
             };
         self.maps.insert(self.region, next_map);
-        self.rng = next_rng;
+        if coupled_rng.is_none() {
+            self.rng = next_rng;
+        }
         Ok(self)
     }
 
-    fn deal_encounters(mut self) -> Result<Self, String> {
+    pub(crate) fn deal_encounters(mut self) -> Result<Self, String> {
         if self.encounter_decks.contains_key(&self.region) {
             return Ok(self);
         }
@@ -2220,6 +2271,391 @@ mod tests {
         let player = run.items.state.actor("player").unwrap();
         assert_eq!(player.orb_board, Some(OrbBoard::Defect));
         assert_eq!(player.orb_slots, 3);
+    }
+
+    #[test]
+    fn coupled_fork_predeals_future_act_decks_deterministically() {
+        let cat = bg_catalog();
+        let mut first = Run::board_game_seeded(
+            cat.clone(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 210,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let mut second = first.clone();
+        let original_rng = first.rng;
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut first, 9001).unwrap();
+        crate::coupled_rng::prepare_coupled_fork_run(&mut second, 9001).unwrap();
+        assert_eq!(first.rng, original_rng);
+        assert_eq!(first.encounter_decks, second.encounter_decks);
+        assert_eq!(first.event_decks, second.event_decks);
+        for region in [ActRegion::Exordium, ActRegion::City, ActRegion::Beyond] {
+            assert!(first.encounter_decks.contains_key(&region));
+            assert!(first.event_decks.contains_key(&region));
+        }
+        assert_eq!(context.seed(), 9001);
+    }
+
+    #[test]
+    fn coupled_fork_leaves_visible_maps_alone_and_keys_future_burning_elite() {
+        let mut fork = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 212,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        fork.act_four_unlocked = true;
+        let visible_maps = fork.maps.clone();
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut fork, 9002).unwrap();
+        assert_eq!(fork.maps, visible_maps);
+        let mut left = fork.clone();
+        let mut right = fork;
+        let mut left_context = context.clone();
+        let mut right_context = context;
+        {
+            let _guard = left_context.enter();
+            left = left.prepare_map().unwrap();
+        }
+        {
+            let _guard = right_context.enter();
+            right = right.prepare_map().unwrap();
+        }
+        assert_eq!(left.maps, right.maps);
+        assert_eq!(left.rng, right.rng);
+    }
+
+    #[test]
+    fn inactive_coupling_context_preserves_run_step_bit_for_bit() {
+        let run = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 211,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let action = RunAction::EnterRoom(run.current_map().unwrap().start.clone());
+        let baseline = run.clone().step(&action).unwrap();
+        let context = crate::coupled_rng::CoupledRunContext::new(123456);
+        let observed = run.step(&action).unwrap();
+        assert_eq!(context.seed(), 123456);
+        assert_eq!(baseline, observed);
+    }
+
+    #[test]
+    fn coupled_real_combat_steps_align_dice_and_shared_draw_order() {
+        fn start_combat(
+            mut run: Run,
+            context: &mut crate::coupled_rng::CoupledRunContext,
+            add_card: bool,
+        ) -> Run {
+            if add_card {
+                let card = run
+                    .catalog
+                    .as_ref()
+                    .unwrap()
+                    .card("BGClothesline")
+                    .unwrap()
+                    .clone();
+                let copy = run
+                    .items
+                    .catalog
+                    .instantiate(&mut run.items.state, card)
+                    .unwrap();
+                run.items.deck.push(copy);
+            }
+            let start = run.current_map().unwrap().start.clone();
+            let _guard = context.enter();
+            run = run.step(&RunAction::EnterRoom(start)).unwrap();
+            run.step(&RunAction::BeginCombat).unwrap()
+        }
+
+        let mut fork = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 314,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut fork, 1776).unwrap();
+        let mut left_context = context.clone();
+        let mut right_context = context;
+        let left = start_combat(fork.clone(), &mut left_context, true);
+        let right = start_combat(fork, &mut right_context, false);
+        let left_combat = left.combat.as_ref().unwrap();
+        let right_combat = right.combat.as_ref().unwrap();
+        assert_eq!(left_combat.state.die.face, right_combat.state.die.face);
+        let left_shared = left_combat
+            .state
+            .zones(&left_combat.player)
+            .unwrap()
+            .draw
+            .iter()
+            .filter(|copy| {
+                right_combat
+                    .state
+                    .zones(&right_combat.player)
+                    .unwrap()
+                    .draw
+                    .contains(copy)
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        let right_shared = right_combat
+            .state
+            .zones(&right_combat.player)
+            .unwrap()
+            .draw
+            .iter()
+            .filter(|copy| {
+                left_combat
+                    .state
+                    .zones(&left_combat.player)
+                    .unwrap()
+                    .draw
+                    .contains(copy)
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(left_shared, right_shared);
+
+        let mut left = left;
+        let mut right = right;
+        {
+            let _guard = left_context.enter();
+            left = left
+                .step(&RunAction::Combat(CombatAction::EndTurn))
+                .unwrap();
+        }
+        {
+            let _guard = right_context.enter();
+            right = right
+                .step(&RunAction::Combat(CombatAction::EndTurn))
+                .unwrap();
+        }
+        assert_eq!(
+            left.combat.as_ref().unwrap().state.die.face,
+            right.combat.as_ref().unwrap().state.die.face
+        );
+    }
+
+    #[test]
+    fn coupled_advance_region_ignores_act_one_rng_and_supply_size_divergence() {
+        let mut fork = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 315,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut fork, 1777).unwrap();
+        let mut left = fork.clone();
+        let mut right = fork;
+        left.phase = RunPhase::BossDefeated;
+        right.phase = RunPhase::BossDefeated;
+        let normal = left.items.decks.get("normal").unwrap();
+        let unique = normal
+            .iter()
+            .position(|item| {
+                let key = match item {
+                    crate::run_decks::DeckItem::Card(card) => &card.key,
+                    crate::run_decks::DeckItem::Relic(relic) => &relic.key,
+                    crate::run_decks::DeckItem::GoldenTicket => return true,
+                };
+                normal
+                    .iter()
+                    .filter(|other| match other {
+                        crate::run_decks::DeckItem::Card(card) => &card.key == key,
+                        crate::run_decks::DeckItem::Relic(relic) => &relic.key == key,
+                        crate::run_decks::DeckItem::GoldenTicket => false,
+                    })
+                    .count()
+                    == 1
+            })
+            .unwrap();
+        left.items.decks.get_mut("normal").unwrap().remove(unique);
+        left.rng.next53();
+        let mut left_context = context.clone();
+        let mut right_context = context;
+        {
+            let _guard = left_context.enter();
+            left = left.step(&RunAction::AdvanceRegion).unwrap();
+        }
+        {
+            let _guard = right_context.enter();
+            right = right.step(&RunAction::AdvanceRegion).unwrap();
+        }
+        assert_eq!(left.region, ActRegion::City);
+        assert_eq!(
+            left.encounter_decks[&ActRegion::City],
+            right.encounter_decks[&ActRegion::City]
+        );
+        assert_eq!(
+            left.event_decks[&ActRegion::City],
+            right.event_decks[&ActRegion::City]
+        );
+        let item_key = |item: &crate::run_decks::DeckItem| match item {
+            crate::run_decks::DeckItem::Card(card) => card.key.clone(),
+            crate::run_decks::DeckItem::Relic(relic) => relic.key.clone(),
+            crate::run_decks::DeckItem::GoldenTicket => "golden_ticket".to_owned(),
+        };
+        let left_keys = left.items.decks["normal"]
+            .iter()
+            .map(item_key)
+            .collect::<Vec<_>>();
+        let right_keys = right.items.decks["normal"]
+            .iter()
+            .map(item_key)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            left_keys,
+            right_keys
+                .into_iter()
+                .filter(|key| left_keys.contains(key))
+                .collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn coupled_real_combat_shuffle_aligns_upgrade_and_shifted_instance_branches() {
+        fn enter_combat(mut run: Run, context: &mut crate::coupled_rng::CoupledRunContext) -> Run {
+            let start = run.current_map().unwrap().start.clone();
+            let _guard = context.enter();
+            run = run.step(&RunAction::EnterRoom(start)).unwrap();
+            run.step(&RunAction::BeginCombat).unwrap()
+        }
+        fn base_draw_keys(run: &Run) -> Vec<String> {
+            let combat = run.combat.as_ref().unwrap();
+            combat
+                .state
+                .zones(&combat.player)
+                .unwrap()
+                .draw
+                .iter()
+                .map(|copy| {
+                    combat
+                        .catalog
+                        .card_in_state(&combat.state, copy)
+                        .unwrap()
+                        .key
+                        .split('+')
+                        .next()
+                        .unwrap()
+                        .to_owned()
+                })
+                .collect()
+        }
+
+        let mut fork = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 316,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut fork, 1778).unwrap();
+        let mut left = fork.clone();
+        let mut right = fork;
+        let upgradeable = left
+            .items
+            .deck
+            .iter()
+            .filter(|copy| {
+                left.items
+                    .catalog
+                    .card_in_state(&left.items.state, copy)
+                    .unwrap()
+                    .upgrade
+                    .is_some()
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        left.items.upgrade(&upgradeable[0]).unwrap();
+        right.items.upgrade(&upgradeable[1]).unwrap();
+        let mut left_context = context.clone();
+        let mut right_context = context;
+        left = enter_combat(left, &mut left_context);
+        right = enter_combat(right, &mut right_context);
+        assert_eq!(base_draw_keys(&left), base_draw_keys(&right));
+
+        let mut fork = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 317,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut fork, 1779).unwrap();
+        let mut left = fork.clone();
+        let mut right = fork;
+        let card = left
+            .catalog
+            .as_ref()
+            .unwrap()
+            .card("BGClothesline")
+            .unwrap()
+            .clone();
+        let left_copy = left
+            .items
+            .catalog
+            .instantiate(&mut left.items.state, card.clone())
+            .unwrap();
+        left.items.deck.push(left_copy.clone());
+        let dummy = right
+            .catalog
+            .as_ref()
+            .unwrap()
+            .card("BGAnger")
+            .unwrap()
+            .clone();
+        right
+            .items
+            .catalog
+            .instantiate(&mut right.items.state, dummy)
+            .unwrap();
+        let right_copy = right
+            .items
+            .catalog
+            .instantiate(&mut right.items.state, card)
+            .unwrap();
+        right.items.deck.push(right_copy.clone());
+        let instance_index = |copy: &str| {
+            copy.strip_prefix("@instance/")
+                .unwrap()
+                .parse::<u64>()
+                .unwrap()
+        };
+        assert_eq!(
+            instance_index(right_copy.as_str()),
+            instance_index(left_copy.as_str()) + 1
+        );
+        let mut left_context = context.clone();
+        let mut right_context = context;
+        left = enter_combat(left, &mut left_context);
+        right = enter_combat(right, &mut right_context);
+        assert_eq!(base_draw_keys(&left), base_draw_keys(&right));
     }
 
     #[test]

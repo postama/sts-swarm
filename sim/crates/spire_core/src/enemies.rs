@@ -1186,9 +1186,17 @@ impl SummonOps {
                 .ok_or_else(|| "summon requires a player actor".to_owned())?;
             let enemy = if let Some(pool_key) = &rule.pool {
                 let variants: Vec<String> = (0..rule.roster.len()).map(|i| i.to_string()).collect();
+                let pool_rng = crate::coupled_rng::next_misc(
+                    "summon_pool",
+                    crate::coupled_rng::stable_hash(pool_key),
+                )
+                .map(crate::rng::Rng::from_state)
+                .unwrap_or(state.rng);
                 let (selected, next_rng) =
-                    EnemyPoolOps::draw(pool_key, &variants, &mut state.summon_pools, state.rng)?;
-                state.rng = next_rng;
+                    EnemyPoolOps::draw(pool_key, &variants, &mut state.summon_pools, pool_rng)?;
+                if crate::coupled_rng::active_seed().is_none() {
+                    state.rng = next_rng;
+                }
                 let roster_idx: usize = selected
                     .parse()
                     .map_err(|_| "invalid summon pool selection".to_owned())?;

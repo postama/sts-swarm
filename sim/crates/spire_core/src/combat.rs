@@ -566,7 +566,8 @@ impl Combat {
 
     /// Executes a legal combat action and settles to the next window (`Spire.Combat.step/2`).
     pub fn step(mut self, action: &CombatAction) -> Result<(Combat, Vec<TraceEvent>), String> {
-        if !self.is_legal_action(action)? {
+        let legal = self.is_legal_action(action)?;
+        if !legal {
             return Err("illegal combat action".to_owned());
         }
         let mut trace = Vec::new();
@@ -581,6 +582,7 @@ impl Combat {
 
     /// Previews a legal action up to the next boundary (`Spire.Combat.preview_transition/2`).
     pub fn preview_transition(self, action: &CombatAction) -> Result<CombatTransition, String> {
+        let _suspended = crate::coupled_rng::suspend();
         if !self.is_legal_action(action)? {
             return Err("illegal combat action".to_owned());
         }
@@ -595,6 +597,7 @@ impl Combat {
         action: &CombatAction,
         turn: usize,
     ) -> Result<CombatTransition, String> {
+        let _suspended = crate::coupled_rng::suspend();
         if !self.is_legal_action(action)? {
             return Err("illegal combat action".to_owned());
         }
@@ -1429,7 +1432,9 @@ fn advance_setup(
     }
 
     let mut rng = state.rng;
-    rng.shuffle(&mut zones.draw);
+    if !crate::coupled_rng::priority_shuffle(&mut zones.draw, Some(&combat.catalog), &state) {
+        rng.shuffle(&mut zones.draw);
+    }
     zones.forget_draw_order();
     state.rng = rng;
     state.put_zones(&combat.player, zones)?;
@@ -1608,6 +1613,7 @@ fn advance_start_turn_reset(
     }
     EnemyIntentOps::sync(combat)?;
     combat.turn += 1;
+    crate::coupled_rng::set_combat_turn(combat.turn);
     combat.phase = CombatPhase::Draw;
     Ok(())
 }

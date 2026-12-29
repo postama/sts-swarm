@@ -14,6 +14,7 @@ pub(crate) mod catalog;
 pub(crate) mod choices;
 pub(crate) mod combat;
 pub(crate) mod consequence;
+pub(crate) mod coupled_rng;
 pub(crate) mod enemies;
 pub(crate) mod eval;
 pub(crate) mod events;
@@ -53,6 +54,7 @@ pub use campaign_self_play::{
 };
 pub use catalog::BoardGameCatalog;
 pub use catalog::Potion;
+pub use coupled_rng::{prepare_coupled_fork_run, CoupledRunContext, CoupledRunGuard};
 pub use model_observation::StaticObservationCache;
 pub use model_observation::{CombatActionRef, CombatObsKey};
 pub use nn::{CampaignModel, ModelConfig, Stw2Model};

@@ -951,7 +951,19 @@ impl RunItems {
     #[inline(never)]
     pub fn roll_event_die(&mut self) -> Result<(), String> {
         self.ensure_settled()?;
-        let (die, next_rng) = DieOps::roll(self.state.rng);
+        let (die, next_rng) = if let Some(face) = crate::coupled_rng::active_event_die() {
+            (
+                Die {
+                    initial: Some(i64::from(face)),
+                    face: Some(i64::from(face)),
+                    locked: false,
+                    pending: None,
+                },
+                self.state.rng,
+            )
+        } else {
+            DieOps::roll(self.state.rng)
+        };
         self.state.rng = next_rng;
         self.state.die = die;
         self.state = PotionInventoryOps::register_die_controls(
