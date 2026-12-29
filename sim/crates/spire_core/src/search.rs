@@ -1667,8 +1667,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    #[ignore = "comparison fixture for Tactical search changes"]
-    fn measure_tactical_tree() {
+    fn tactical_search_preserves_root_invariants_and_looks_ahead() {
         use crate::nn::{expected_weight_count, ModelConfig};
         use crate::tensor::tactical_vocab;
 
@@ -1757,10 +1756,53 @@ pub(crate) mod tests {
                     _ => None,
                 })
                 .sum();
-            let visits: Vec<_> = result.visits.iter().map(|(_, n)| *n).collect();
-            eprintln!(
-                "HP {enemy_hp}: root visits {visits:?}, duplicate visit mass {duplicate_visit_mass:.6}, effective branching {effective_branching:.6}, NN evals {evals}, forced evals {forced_evals}, max play/end-turn plies at inference {max_plies}"
+            let total_visits: usize = result.visits.iter().map(|(_, n)| n).sum();
+            assert_eq!(total_visits, 64, "HP {enemy_hp}: root visit budget");
+            assert_eq!(
+                duplicate_visit_mass, 0.0,
+                "HP {enemy_hp}: duplicate policy mass"
             );
+            assert!(
+                result.visits.iter().all(|(action, visits)| {
+                    !matches!(action, CombatActionRef::Play(play)
+                        if matches!(play.copy.as_str(), "c2" | "c3" | "c5"))
+                        || *visits == 0
+                }),
+                "HP {enemy_hp}: duplicate root copies received visits"
+            );
+            assert_eq!(forced_evals, 0, "HP {enemy_hp}: forced-action inference");
+            assert!(
+                max_plies >= if enemy_hp == 1 { 2 } else { 3 },
+                "HP {enemy_hp}: expected multi-ply lookahead, got {max_plies}"
+            );
+
+            if enemy_hp == 1 {
+                let lethal_visits = result
+                    .visits
+                    .iter()
+                    .find_map(|(action, visits)| match action {
+                        CombatActionRef::Play(play) if play.copy == "c1" => Some(*visits),
+                        _ => None,
+                    })
+                    .expect("lethal Strike representative c1 must be a root action");
+                assert!(
+                    result.visits.iter().all(|(action, visits)| {
+                        matches!(action, CombatActionRef::Play(play) if play.copy == "c1")
+                            || lethal_visits >= *visits
+                    }),
+                    "lethal Strike representative c1 must be preferred"
+                );
+                assert!(evals < 64, "terminal wins should prune NN evaluations");
+            } else {
+                assert!(
+                    effective_branching > 1.0,
+                    "search should explore multiple root actions"
+                );
+                assert!(
+                    evals <= 65,
+                    "NN evaluations should stay bounded by root + simulations"
+                );
+            }
         }
     }
 
