@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { attachRelay } from "../signaling/local.mjs";
 import { convergenceData, shortExperiment } from "../ui/src/metrics.js";
-import { launchCampaign, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
+import { launchCampaign, mountAlternateEngine, reports, selectExperiment, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 import { signAdmin } from "./protocol.mjs";
 
@@ -22,12 +22,17 @@ if (!options.headless) throw new Error("Run with --headless");
 
 function instrumentControl() {
   window.workerBoots = 0;
+  window.controlWorkerUrls = JSON.parse(sessionStorage.getItem("spire-control-worker-urls") ?? "[]");
   Object.defineProperty(navigator, "clipboard", {
     value: { writeText: async (value) => { window.copiedText = value; } },
   });
   window.Worker = class extends window.Worker {
     constructor(...args) {
       const target = String(args[0]);
+      if (target.endsWith("/out/worker.mjs")) {
+        window.controlWorkerUrls.push(new URL(target, location.href).pathname);
+        sessionStorage.setItem("spire-control-worker-urls", JSON.stringify(window.controlWorkerUrls));
+      }
       if (!target.endsWith("/train_worker.mjs") && !target.endsWith("/out/worker.mjs")) {
         window.workerBoots++;
         if (!window.allowReplayWorker) throw new Error("The phone control plane attempted to boot a compute worker");
@@ -143,7 +148,7 @@ async function cacheRecords(version, records) {
   }
 }
 
-async function exercise(devtools, browser, origin, engineVersion, downloadPath) {
+async function exercise(devtools, browser, origin, engineVersion, downloadPath, files) {
   const evaluate = (tab, script) => devtools.evaluate(tab.sessionId, script);
   const cacheKeys = (tab, version = 5, scopes = []) =>
     evaluate(tab, `(${cacheRecords.toString()})(${version}, ${JSON.stringify(
@@ -416,6 +421,14 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
       if (${attempted}) sessionStorage.setItem("spire-engine-update-attempt", JSON.stringify({
         from: ${JSON.stringify(oldEngine)}, to: ${JSON.stringify(engineVersion)},
       }));
+      const controlVmUrls = JSON.parse(sessionStorage.getItem("spire-control-vm-urls") ?? "[]");
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const path = new URL(entry.name).pathname;
+          if (path.endsWith("/control_vm.mjs")) controlVmUrls.push(path);
+        }
+        sessionStorage.setItem("spire-control-vm-urls", JSON.stringify(controlVmUrls));
+      }).observe({ type: "resource", buffered: true });
       const fetch = window.fetch;
       window.fetch = async (url, options) => {
         const response = await fetch(url, options);
@@ -455,8 +468,63 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(await evaluate(reloaded, 'sessionStorage.getItem("spire-engine-update-attempt")'), null);
   assert.ok(Number(await evaluate(reloaded, 'sessionStorage.getItem("spire-engine-update-test-reads")')) >= 3,
     "initial boot, update check, and post-reload boot all read engine metadata");
+  const workerUrls = await evaluate(reloaded, "window.controlWorkerUrls");
+  assert.ok(workerUrls.includes(`/engine/${oldEngine}/out/worker.mjs`), JSON.stringify(workerUrls));
+  assert.ok(workerUrls.includes(`/engine/${engineVersion}/out/worker.mjs`), JSON.stringify(workerUrls));
+  assert.ok(workerUrls.every((path) => path.startsWith("/engine/") && path !== "/out/worker.mjs"),
+    `Reload used an unpinned or unexpected worker: ${JSON.stringify(workerUrls)}`);
+  const controlVmUrls = await evaluate(reloaded, 'JSON.parse(sessionStorage.getItem("spire-control-vm-urls"))');
+  assert.ok(controlVmUrls.includes(`/engine/${oldEngine}/control_vm.mjs`), JSON.stringify(controlVmUrls));
+  assert.ok(controlVmUrls.includes(`/engine/${engineVersion}/control_vm.mjs`), JSON.stringify(controlVmUrls));
   await devtools.close(reloaded);
   await devtools.call("Target.disposeBrowserContext", { browserContextId: reloadContextId });
+
+  const mismatchVersion = engineVersion.startsWith("0") ? `1${engineVersion.slice(1)}` : `0${engineVersion.slice(1)}`;
+  mountAlternateEngine(files, engineVersion, mismatchVersion, { shimStatus: false });
+  const mismatchUrl = new URL(origin);
+  mismatchUrl.searchParams.set("room", "engine-mismatch");
+  const mismatchPeer = await devtools.open(mismatchUrl.href, undefined, mobile);
+  await until([mismatchPeer], "mismatch room peer joins", ([view]) => view.joined);
+  const { browserContextId: mismatchContextId } = await devtools.call("Target.createBrowserContext");
+  const seededTab = await devtools.open(mismatchUrl.href, undefined, { browserContextId: mismatchContextId });
+  await until([seededTab], "mismatch test browser context initializes", ([view]) => view.joined);
+  const seededPublicKey = await evaluate(seededTab, "window.swarmStatus().publicKey");
+  assert.ok(seededPublicKey, "seeded tab exposes its local admin public key");
+  const mismatchOldScope = ["engine-mismatch", seededPublicKey, "f".repeat(64)];
+  await cacheKeys(seededTab, 5, [mismatchOldScope]);
+  await devtools.close(seededTab);
+  const mismatchTab = await devtools.open(mismatchUrl.href, undefined, {
+    ...mobile,
+    browserContextId: mismatchContextId,
+    init: `${mobile.init}; (() => {
+      const fetch = window.fetch;
+      window.fetch = async (url, options) => {
+        const response = await fetch(url, options);
+        if (url !== "/engine-version.json") return response;
+        const metadata = await response.json();
+        metadata.engine_version = ${JSON.stringify(mismatchVersion)};
+        return Response.json(metadata);
+      };
+    })()`,
+  });
+  const mismatchState = await waitFor(async () => {
+    const state = await evaluate(mismatchTab, "window.swarmStatus()");
+    return state.error ? state : null;
+  }, "mismatched compiled Popcorn VM rejects boot");
+  assert.equal(mismatchState.joined, false);
+  assert.equal(mismatchState.connected, 0);
+  assert.equal(mismatchState.otpReady, false);
+  assert.match(mismatchState.error, /Engine version mismatch/);
+  await waitFor(() => evaluate(mismatchTab, 'Boolean(document.querySelector("[role=alert]"))'),
+    "engine version mismatch error renders");
+  assert.match(await evaluate(mismatchTab, 'document.querySelector("[role=alert]").textContent'), /Engine version mismatch/);
+  assert.equal((await evaluate(mismatchPeer, "window.swarmStatus()")).connected, 0);
+  assert.deepEqual(await cacheKeys(mismatchTab), [
+    [[...mismatchOldScope, "test-record"]], [[...mismatchOldScope, "test-record"]],
+  ]);
+  await devtools.close(mismatchTab);
+  await devtools.close(mismatchPeer);
+  await devtools.call("Target.disposeBrowserContext", { browserContextId: mismatchContextId });
 
   await waitFor(() => evaluate(recovered, selectExperiment(local.manifest.id)), "the cached campaign round opens");
   await chartText(recovered, "Convergence", "Seed");
@@ -895,12 +963,16 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
 const files = await loadSwarmAssets(options["skip-build"]);
 
 const { engine_version: engineVersion } = JSON.parse(files.get("/engine-version.json").raw);
+mountAlternateEngine(files, engineVersion, "0".repeat(64));
+// Make the legacy unpinned cache path unusable so stale `/out/` assets cannot silently satisfy a reload.
+const unpinnedWorker = files.get("/out/worker.mjs");
+files.set("/out/worker.mjs", { ...unpinnedWorker, raw: Buffer.from("throw new Error('stale unpinned Popcorn worker');") });
 const directory = await mkdtemp(join(tmpdir(), "spire-control-store-"));
 let service;
 try {
   service = await serve(files, { attach: attachRelay });
   await withChrome(options.chrome, (devtools, browser) =>
-    exercise(devtools, browser, service.origin, engineVersion, directory));
+    exercise(devtools, browser, service.origin, engineVersion, directory, files));
 } finally {
   if (service) {
     for (const socket of service.relay.clients) socket.terminate();

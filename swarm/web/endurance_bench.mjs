@@ -34,16 +34,17 @@ assert(durationMin >= 1);
 assert(sampleSec >= 5);
 
 function instrumentAssets(files) {
-  const workerAsset = files.get("/out/worker.mjs");
-  assert(workerAsset, "Missing /out/worker.mjs");
-  let src = workerAsset.raw.toString("utf8");
-  src = src.replace(
-    "moduleConfig.wasmMemory = new WebAssembly.Memory({",
-    "self.__spireMaxMemoryBytes = opts.maxMemoryBytes; moduleConfig.wasmMemory = self.__spireWasmMemory = new WebAssembly.Memory({",
-  );
-  src = src.replace(
-    "async function dispatch(event) {",
-    `async function dispatch(event) {
+  const workers = [...files].filter(([path]) => path === "/out/worker.mjs" || path.endsWith("/out/worker.mjs"));
+  assert(workers.length > 0, "Missing Popcorn worker in swarm assets");
+  for (const [path, workerAsset] of workers) {
+    let src = workerAsset.raw.toString("utf8");
+    src = src.replace(
+      "moduleConfig.wasmMemory = new WebAssembly.Memory({",
+      "self.__spireMaxMemoryBytes = opts.maxMemoryBytes; moduleConfig.wasmMemory = self.__spireWasmMemory = new WebAssembly.Memory({",
+    );
+    src = src.replace(
+      "async function dispatch(event) {",
+      `async function dispatch(event) {
     if (event?.data?.type === "__spire_mem_probe") {
       self.postMessage({
         type: "__spire_mem_probe_reply",
@@ -53,8 +54,9 @@ function instrumentAssets(files) {
       });
       return;
     }`,
-  );
-  files.set("/out/worker.mjs", { type: workerAsset.type, raw: Buffer.from(src) });
+    );
+    files.set(path, { type: workerAsset.type, raw: Buffer.from(src) });
+  }
 
   for (const [path, asset] of [...files.entries()]) {
     if (path === "/control_vm.mjs" || path.endsWith("/control_vm.mjs")) {

@@ -11,7 +11,7 @@ import { roomName } from "../signaling/room.mjs";
 import { sha256 } from "./blobs.mjs";
 import { addCampaignAnalytics, encodeCampaignExperience, encodeCampaignRollup } from "./campaign_experience.mjs";
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
-import { waitFor, withChrome } from "./chrome.mjs";
+import { mountAlternateEngine, waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 import { signAdmin, toHex } from "./protocol.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
@@ -581,6 +581,7 @@ try {
     raw: Buffer.from(JSON.stringify({ ...rawEngineJson, engine_version: otherEngineVersion }), "utf8"),
     type: "application/json",
   });
+  mountAlternateEngine(assets2, engineVersion, otherEngineVersion);
   service2 = await startFixtureServer(assets2, fixture.pin);
   const invite2 = await signInvite({ room: "other-engine-room", exp: Date.now() + inviteLifetimeMs }, fixture.keys.privateKey);
   const inviteFile2 = join(workDir, "inv2.tok");

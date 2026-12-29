@@ -77,20 +77,21 @@ function parseMemorySpec(spec) {
 // Instrument the served Popcorn worker in-memory (without modifying production files or engine_version)
 // so we can read exact WASM linear memory size and override maxMemoryBytes cleanly.
 function instrumentAssets(files) {
-  const workerAsset = files.get("/out/worker.mjs");
-  assert(workerAsset, "Missing /out/worker.mjs in swarm assets");
-  let workerSource = workerAsset.raw.toString("utf8");
+  const workerAssets = [...files].filter(([path]) => path === "/out/worker.mjs" || path.endsWith("/out/worker.mjs"));
+  assert(workerAssets.length > 0, "Missing Popcorn worker in swarm assets");
   const memAnchor = "moduleConfig.wasmMemory = new WebAssembly.Memory({";
-  assert(workerSource.includes(memAnchor), "Could not locate wasmMemory creation in /out/worker.mjs");
-  workerSource = workerSource.replace(
-    memAnchor,
-    `self.__spireMaxMemoryBytes = opts.maxMemoryBytes; moduleConfig.wasmMemory = self.__spireWasmMemory = new WebAssembly.Memory({`,
-  );
   const dispatchAnchor = "async function dispatch(event) {";
-  assert(workerSource.includes(dispatchAnchor), "Could not locate dispatch(event) in /out/worker.mjs");
-  workerSource = workerSource.replace(
-    dispatchAnchor,
-    `async function dispatch(event) {
+  for (const [path, workerAsset] of workerAssets) {
+    let workerSource = workerAsset.raw.toString("utf8");
+    assert(workerSource.includes(memAnchor), `Could not locate wasmMemory creation in ${path}`);
+    workerSource = workerSource.replace(
+      memAnchor,
+      `self.__spireMaxMemoryBytes = opts.maxMemoryBytes; moduleConfig.wasmMemory = self.__spireWasmMemory = new WebAssembly.Memory({`,
+    );
+    assert(workerSource.includes(dispatchAnchor), `Could not locate dispatch(event) in ${path}`);
+    workerSource = workerSource.replace(
+      dispatchAnchor,
+      `async function dispatch(event) {
     if (event?.data?.type === "__spire_mem_probe") {
       self.postMessage({
         type: "__spire_mem_probe_reply",
@@ -102,8 +103,9 @@ function instrumentAssets(files) {
       });
       return;
     }`,
-  );
-  files.set("/out/worker.mjs", { type: workerAsset.type, raw: Buffer.from(workerSource) });
+    );
+    files.set(path, { type: workerAsset.type, raw: Buffer.from(workerSource) });
+  }
 
   // Also instrument control_vm.mjs in memory to expose the controlVm handle for optional BEAM stats
   // without altering production code or engine_version.

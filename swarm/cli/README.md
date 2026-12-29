@@ -75,11 +75,13 @@ invite. Select Chrome with `chrome` in the config, `--chrome PATH`, or
 ```
 
 - **Offline restart:** After a warm session activates `/control-sw.js` (which
-  caches `/observer.html`, observer assets, `/engine-version.json`,
-  `/control_vm.mjs`, and the Popcorn OTP control VM assets), stopping and
-  restarting against the same origin and engine pin restores cached IndexedDB
-  coverage (`state: "cached_offline"`) even when both the app host and relay
-  are unreachable.
+  caches `/observer.html`, observer assets, `/engine-version.json`, and the
+  pinned `/engine/<engine_version>/control_vm.mjs` plus Popcorn assets under
+  `/engine/<engine_version>/out/`), stopping and restarting against the same
+  origin and engine pin restores cached IndexedDB coverage
+  (`state: "cached_offline"`) even when both the app host and relay are
+  unreachable. The control VM verifies its booted `status.engine_version`
+  before pruning IndexedDB records or joining the mesh.
 - **Crash recovery:** Profile ownership is enforced on the canonical resolved
   profile path (including symlinks). If a daemon crashes and leaves a stale lock
   or dead socket, `start`, recovery, and `stop` share one exclusive state-lock

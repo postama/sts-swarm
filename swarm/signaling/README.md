@@ -17,10 +17,13 @@ npx wrangler deploy --config signaling/wrangler.toml
 ```
 
 The build writes `/engine-version.json` with the compiled simulator and browser
-compute fingerprint. The PWA reads it at startup, and compute peers check it
-against their WASM runtime before claiming chunks. The Service Worker caches
-pinned compute assets, including the Tactical WebGPU shader, when requested and
-serves cached copies if the network fails.
+compute fingerprint. The PWA reads it at startup and boots the Popcorn control
+VM from `/engine/<engine_version>/control_vm.mjs` with runtime assets under
+`/engine/<engine_version>/out/`. Before pruning IndexedDB records or joining the
+mesh, the browser verifies the VM's `status.engine_version`; compute peers also
+check the fingerprint against their WASM runtime before claiming chunks. The
+Service Worker caches pinned compute assets, including the Tactical WebGPU
+shader, when requested and serves cached copies if the network fails.
 
 The signaling relay announces engine changes across versions. Browsers verify
 the deployment, finish and publish in-flight work, then reload and rejoin with

@@ -11,7 +11,9 @@ if (!values.headless) throw new Error("Run with --headless");
 const artifacts = process.env.SWARM_WORKSPACE_ARTIFACTS;
 if (artifacts) await mkdir(artifacts, { recursive: true });
 
-const service = await serve(await loadSwarmAssets(values["skip-build"]), { attach: attachRelay });
+const files = await loadSwarmAssets(values["skip-build"]);
+const { engine_version: engineVersion } = JSON.parse(files.get("/engine-version.json").raw);
+const service = await serve(files, { attach: attachRelay });
 try {
   await withChrome(values.chrome, async (devtools) => {
     const { tab: admin, workerUrl } = await openAdmin(devtools, service.origin, "workspace");
@@ -85,7 +87,7 @@ try {
         window.Worker = class extends RealWorker {
           constructor(url, options) {
             super(url, options);
-            if (new URL(url, location.href).pathname === "/out/worker.mjs") window.testControlWorker = this;
+            if (new URL(url, location.href).pathname === ${JSON.stringify(`/engine/${engineVersion}/out/worker.mjs`)}) window.testControlWorker = this;
           }
         };
       ` }));

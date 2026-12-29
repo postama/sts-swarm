@@ -15,6 +15,27 @@ export async function waitFor(read, label, timeout = 120_000) {
   throw new Error(`Timed out waiting for ${label}`);
 }
 
+export function mountAlternateEngine(files, engineVersion, alternateVersion, { shimStatus = true } = {}) {
+  const prefix = `/engine/${engineVersion}/`;
+  const alternatePrefix = `/engine/${alternateVersion}/`;
+  for (const [path, asset] of [...files]) {
+    if (!path.startsWith(prefix)) continue;
+    const alternatePath = `${alternatePrefix}${path.slice(prefix.length)}`;
+    if (shimStatus && alternatePath.endsWith("/control_vm.mjs")) {
+      const source = asset.raw.toString("utf8");
+      const anchor = "status = await vm.call(controlTarget, atom(\"status\"), { timeoutMs: 10_000 });";
+      if (!source.includes(anchor)) throw new Error(`Could not locate status check in ${path}`);
+      files.set(alternatePath, {
+        ...asset,
+        raw: Buffer.from(source.replace(anchor,
+          `${anchor}\n      status = { ...status, engine_version: ${JSON.stringify(alternateVersion)} };`)),
+      });
+    } else {
+      files.set(alternatePath, asset);
+    }
+  }
+}
+
 export function inspectorPlayback(evaluate, tab, selector, modelRevision) {
   return evaluate(tab, `(async () => {
     const calls = [];

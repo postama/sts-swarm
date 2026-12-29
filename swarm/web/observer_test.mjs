@@ -175,9 +175,9 @@ async function verify(devtools, origin, engineVersion, fixture) {
       assert.equal(afterTickStatus.workers, 0);
       assert.equal(afterTickStatus.canSign, false);
 
-      // Check workers started (only Popcorn control worker /out/worker.mjs), zero WASM simulator, zero signed messages.
+      // Check workers started (only the pinned Popcorn control worker), zero WASM simulator, zero signed messages.
       const workers = await evalObs("window.observerWorkers");
-      assert.ok(workers.length >= 1 && workers.every((path) => path === "/out/worker.mjs"),
+      assert.ok(workers.length >= 1 && workers.every((path) => path === `/engine/${engineVersion}/out/worker.mjs`),
         `Unexpected worker boots: ${JSON.stringify(workers)}`);
       assert.equal(await evalObs('performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.includes("/rust_wasm/"))'), false);
 
@@ -313,7 +313,7 @@ async function verify(devtools, origin, engineVersion, fixture) {
       assert.equal(afterTick.replica.experimentCount, 3);
 
       const workers = await evalObs("window.observerWorkers");
-      assert.ok(workers.length >= 1 && workers.every((path) => path === "/out/worker.mjs"));
+      assert.ok(workers.length >= 1 && workers.every((path) => path === `/engine/${engineVersion}/out/worker.mjs`));
       const sent = await evalObs("window.observerSentMessages");
       assert.deepEqual(sent.filter((m) => m.signature), [], "seeded backup must never cause signed emissions");
       await evalObs("window.spireObserver.close()");
