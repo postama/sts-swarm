@@ -17,7 +17,7 @@ export class OtpMesh {
 
   constructor({
     controlVm, url, getInvite, getIceServers, hello, persistSync,
-    onChange, onError, onLocked, onPeerReady, onEngineUpdate, onEngineMismatch, onReconnected, blobs,
+    onChange, onError, onLocked, onPeerReady, blobs,
   }) {
     this.controlVm = controlVm;
     this.persistSync = persistSync;
@@ -77,14 +77,6 @@ export class OtpMesh {
         this.#finishSync(payload.remote_id, false);
       } else if (payload.event === "mesh_locked") {
         this.onLocked?.();
-      } else if (payload.event === "mesh_engine_update") {
-        onEngineUpdate?.({
-          engineVersion: payload.engine_version, from: payload.from, updating: payload.updating,
-        });
-      } else if (payload.event === "mesh_engine_mismatch") {
-        onEngineMismatch?.(payload.remote_id);
-      } else if (payload.event === "mesh_reconnected") {
-        onReconnected?.();
       }
     });
 
@@ -174,11 +166,6 @@ export class OtpMesh {
     return { ...this.#updatingPeers };
   }
 
-  announceEngineUpdate(engineVersion, updating = true) {
-    if (!this.#closed) {
-      void this.controlVm.controlCast(["mesh_announce_engine_update", engineVersion, Boolean(updating)]);
-    }
-  }
 
   async flush() {
     if (this.#closed) return;

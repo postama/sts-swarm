@@ -11,6 +11,7 @@ defmodule SpireSwarm.Control do
 
   use GenServer
 
+  alias SpireSwarm.EngineUpdate
   alias SpireSwarm.EngineVersion
   alias SpireSwarm.BlobCoordinator
   alias SpireSwarm.Launch
@@ -41,6 +42,7 @@ defmodule SpireSwarm.Control do
        mesh: nil,
        mesh_id: nil,
        scheduler: nil,
+       engine_update: Keyword.get(opts, :engine_update, :spire_swarm_engine_update),
        started_at: System.monotonic_time(:millisecond)
      }}
   end
@@ -278,6 +280,7 @@ defmodule SpireSwarm.Control do
         end
       )
 
+    if EngineUpdate.target_version(state.engine_update), do: Scheduler.drain(pid)
     {:reply, %{"ok" => true}, %{state | scheduler: pid}}
   end
 
@@ -353,19 +356,14 @@ defmodule SpireSwarm.Control do
         BlobCoordinator.peer_disconnected(state.blob_coordinator, remote_id)
         Transport.send_event(%{"event" => "mesh_peer_closed", "remote_id" => remote_id})
 
-      {:mesh_engine_update, version, from, updating?} ->
-        Transport.send_event(%{
-          "event" => "mesh_engine_update",
-          "engine_version" => version,
-          "from" => from,
-          "updating" => updating?
-        })
+      {:mesh_engine_update, version, _from, _updating?} ->
+        EngineUpdate.notice(state.engine_update, version)
 
-      {:mesh_engine_mismatch, remote_id} ->
-        Transport.send_event(%{"event" => "mesh_engine_mismatch", "remote_id" => remote_id})
+      {:mesh_engine_mismatch, _remote_id} ->
+        EngineUpdate.mismatch(state.engine_update)
 
       {:mesh_reconnected, _peer_id} ->
-        Transport.send_event(%{"event" => "mesh_reconnected"})
+        EngineUpdate.reconnect(state.engine_update)
 
       {:mesh_locked} ->
         Transport.send_event(%{"event" => "mesh_locked"})
@@ -383,6 +381,9 @@ defmodule SpireSwarm.Control do
         ice_servers: Map.get(config, "ice_servers", []),
         on_event: on_event
       )
+
+    if target = EngineUpdate.target_version(state.engine_update),
+      do: Mesh.announce_engine_update(pid, target)
 
     {:reply, %{"ok" => true}, %{state | mesh: pid, mesh_id: config["mesh_id"]}}
   end
@@ -441,9 +442,48 @@ defmodule SpireSwarm.Control do
     {:noreply, state}
   end
 
-  def handle_cast(["mesh_announce_engine_update", version, updating?], %{mesh: pid} = state)
-      when is_pid(pid) do
-    Mesh.announce_engine_update(pid, version, updating?)
+  def handle_cast({:engine_update_target, version}, state) do
+    if is_pid(state.mesh) and Process.alive?(state.mesh),
+      do: Mesh.announce_engine_update(state.mesh, version)
+
+    if is_pid(state.scheduler) and Process.alive?(state.scheduler),
+      do: Scheduler.drain(state.scheduler)
+
+    {:noreply, state}
+  end
+
+  def handle_cast(["engine_update_initialize", version, auto_reload], state) do
+    EngineUpdate.initialize(state.engine_update, version, auto_reload)
+    {:noreply, state}
+  end
+
+  def handle_cast(["engine_update_fetch_result", token, version], state) do
+    EngineUpdate.fetch_result(state.engine_update, token, version)
+    {:noreply, state}
+  end
+
+  def handle_cast(["engine_update_drain_ready"], state) do
+    EngineUpdate.drain_ready(state.engine_update)
+    {:noreply, state}
+  end
+
+  def handle_cast(["engine_update_idle", idle?, closed?], state) do
+    EngineUpdate.idle(state.engine_update, idle?, closed?)
+    {:noreply, state}
+  end
+
+  def handle_cast(["engine_update_flush_result", idle?, closed?, attempt], state) do
+    EngineUpdate.flush_result(state.engine_update, idle?, closed?, attempt)
+    {:noreply, state}
+  end
+
+  def handle_cast(["engine_update_flush_failed", idle?, closed?], state) do
+    EngineUpdate.flush_failed(state.engine_update, idle?, closed?)
+    {:noreply, state}
+  end
+
+  def handle_cast(["engine_update_storage_result", ok?], state) do
+    EngineUpdate.storage_result(state.engine_update, ok?)
     {:noreply, state}
   end
 

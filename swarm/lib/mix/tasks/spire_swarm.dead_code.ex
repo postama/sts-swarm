@@ -26,7 +26,6 @@ defmodule Mix.Tasks.SpireSwarm.DeadCode do
                             {SpireSwarm.Session, :record_message},
                             {SpireSwarm.Session, :set_authorized_series},
                             {SpireSwarm.Session, :set_paused_series},
-                            {SpireSwarm.Session, :set_auto_tick},
                             {SpireSwarm.Session, :on_peer_ready},
                             {SpireSwarm.Session, :mark_model_loaded},
                             {SpireSwarm.Session, :prefetch_done},

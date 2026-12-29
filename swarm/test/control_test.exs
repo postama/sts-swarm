@@ -1,9 +1,15 @@
 defmodule SpireSwarm.ControlTest do
   use ExUnit.Case, async: false
 
+  @current String.duplicate("a", 64)
+  @deployed String.duplicate("b", 64)
+
   alias SpireSwarm.Control
   alias SpireSwarm.BlobCoordinator
+  alias SpireSwarm.EngineUpdate
   alias SpireSwarm.EngineVersion
+  alias SpireSwarm.Session
+  alias SpireSwarm.Scheduler
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
   alias SpireSwarm.Transport
@@ -382,6 +388,123 @@ defmodule SpireSwarm.ControlTest do
     assert GenServer.call(ctrl, :status)["manifest_count"] == 0
 
     GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
+  test "mesh update triggers enter OTP and an active target is announced on replacement meshes" do
+    test_pid = self()
+    {:ok, session} = Session.start_link(name: nil)
+    emit = fn event -> send(test_pid, {:engine_update_event, event}) end
+
+    {:ok, update} =
+      EngineUpdate.start_link(
+        name: nil,
+        session: session,
+        control: :control_for_engine_update_test,
+        emit_fun: emit
+      )
+
+    mesh_start_fun = fn opts ->
+      send(test_pid, {:mesh_options, opts})
+      GenServer.start_link(MeshProbe, test_pid)
+    end
+
+    {:ok, replica} = Replica.start_link(name: nil)
+
+    {:ok, ctrl} =
+      Control.start_link(
+        name: :control_for_engine_update_test,
+        replica: replica,
+        engine_update: update,
+        mesh_start_fun: mesh_start_fun
+      )
+
+    Process.unlink(session)
+    Process.unlink(update)
+    Process.unlink(replica)
+    Process.unlink(ctrl)
+
+    config = %{
+      "mesh_id" => "engine-update-mesh-1",
+      "peer_id" => "local",
+      "url" => "ws://localhost/room",
+      "hello" => %{
+        "peer_id" => "local",
+        "runtime" => "control_plane",
+        "workers" => 0,
+        "engine_version" => @deployed
+      }
+    }
+
+    EngineUpdate.initialize(update, @current, false)
+    assert %{"ok" => true} = GenServer.call(ctrl, ["mesh_open", config])
+    assert_receive {:mesh_options, opts}
+    on_event = Keyword.fetch!(opts, :on_event)
+    on_event.({:mesh_engine_update, @deployed, "peer", false})
+
+    assert_receive {:engine_update_event, %{"event" => "engine_update_fetch", "token" => token}},
+                   500
+
+    EngineUpdate.fetch_result(update, token, @deployed)
+    assert_receive {:engine_update_event, %{"event" => "engine_update_drain"}}, 500
+    assert_receive {:mesh_cast, {:announce_engine_update, @deployed, true}}, 500
+
+    assert %{"ok" => true} =
+             GenServer.call(ctrl, ["mesh_open", %{config | "mesh_id" => "engine-update-mesh-2"}])
+
+    assert_receive {:mesh_options, _}
+    assert_receive {:mesh_cast, {:announce_engine_update, @deployed, true}}, 500
+
+    GenServer.stop(ctrl)
+    GenServer.stop(update)
+    GenServer.stop(session)
+    GenServer.stop(replica)
+  end
+
+  test "an active update drains existing and newly started schedulers" do
+    test_pid = self()
+    {:ok, session} = Session.start_link(name: nil)
+    emit = fn event -> send(test_pid, {:engine_update_event, event}) end
+    control_name = :control_for_scheduler_update_test
+
+    {:ok, update} =
+      EngineUpdate.start_link(name: nil, session: session, control: control_name, emit_fun: emit)
+
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, ctrl} = Control.start_link(name: control_name, replica: replica, engine_update: update)
+    Process.unlink(session)
+    Process.unlink(update)
+    Process.unlink(replica)
+    Process.unlink(ctrl)
+
+    target = String.duplicate("b", 64)
+    EngineUpdate.initialize(update, String.duplicate("a", 64), false)
+    assert %{"ok" => true} = GenServer.call(ctrl, ["scheduler_start", "local", "engine", 1])
+    EngineUpdate.notice(update, target)
+
+    assert_receive {:engine_update_event, %{"event" => "engine_update_fetch", "token" => token}},
+                   500
+
+    EngineUpdate.fetch_result(update, token, target)
+    assert_receive {:engine_update_event, %{"event" => "engine_update_drain"}}, 500
+    assert target == EngineUpdate.target_version(update)
+    Process.sleep(10)
+    state = :sys.get_state(ctrl)
+    assert %{draining: true} = Scheduler.status(state.scheduler)
+
+    assert %{"ok" => true} = GenServer.call(ctrl, ["scheduler_start", "local", "engine", 1])
+    state = :sys.get_state(ctrl)
+    assert %{draining: true} = Scheduler.status(state.scheduler)
+
+    EngineUpdate.initialize(update, String.duplicate("c", 64), false)
+    assert is_nil(EngineUpdate.target_version(update))
+    assert %{"ok" => true} = GenServer.call(ctrl, ["scheduler_start", "local", "engine", 1])
+    state = :sys.get_state(ctrl)
+    assert %{draining: false} = Scheduler.status(state.scheduler)
+
+    GenServer.stop(ctrl)
+    GenServer.stop(update)
+    GenServer.stop(session)
     GenServer.stop(replica)
   end
 end

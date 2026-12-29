@@ -9,6 +9,7 @@ defmodule SpireSwarm.Application do
       SpireSwarm.PeerSupervisor,
       SpireSwarm.BlobCoordinator,
       SpireSwarm.Session,
+      SpireSwarm.EngineUpdate,
       SpireSwarm.Control
     ]
 

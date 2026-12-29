@@ -10,7 +10,7 @@ import { sha256 } from "../../web/blobs.mjs";
 import { exportBackup, importBackup, keyStorage, roomCredentials, strictRoomCredentials } from "./authority.js";
 import { experimentId } from "./metrics.js";
 import { workerSlots } from "./worker_slots.js";
-import { consumeRejoinWorkers, createEngineUpdateController, fetchEngineMetadata } from "./engine_update.js";
+import { clearStaleAttempt, consumeRejoinWorkers, fetchEngineMetadata, persistReloadAttempt, readReloadAttempt, reloadAfterServiceWorkerCheck } from "./engine_update.js";
 
 const sessionTarget = "spire_swarm_session";
 const prefetchStartTimeout = 15_000;
@@ -96,8 +96,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
   let locked = false;
   let engineVersion;
   let expectedEngineVersion;
-  let engineUpdate;
-  let announcedMesh;
+  let engineUpdate = { status: "idle", targetVersion: null };
   let rustWasmSha256;
   let schemaSha256;
   let trainerSha256;
@@ -146,53 +145,82 @@ export function createSession(onChange, { mode = "app" } = {}) {
         autoStartCount = Math.min(workers, initialWorkerSlots.max);
       }
     }
-    engineUpdate = createEngineUpdateController({
-      currentVersion: engineVersion,
-      autoReload: !headless,
-      storage: updateStorage,
-      announce: announceUpdate,
-      async beginDrain() {
-        progressionEnabled = false;
-        await Promise.all([
-          compute?.drain(),
-          !observer && controlVm?.call(sessionTarget, ["set_auto_tick", false], { timeoutMs: 5000 }),
-        ]);
-      },
-      isIdle: () => !initializing && !busy && !launching && !clearingCache && !learnerView &&
-        (!compute || compute.isDrained()),
-      isClosed: () => closed || Boolean(controlFailure),
-      async flushBeforeReload() {
-        await controllerMutationQueue;
-        await projectionWork;
-        await mesh?.enqueue(() => {}, { notify: false });
-        await mesh?.flush();
-      },
-      getWorkers: () => compute?.count ?? autoStartCount,
-      async reload() {
-        let timeout;
-        try {
-          await Promise.race([
-            Promise.resolve().then(async () => (await navigator.serviceWorker?.getRegistration())?.update()),
-            new Promise((resolve) => { timeout = setTimeout(resolve, 400); }),
-          ]);
-        } catch {} finally { clearTimeout(timeout); }
-        if (!closed) location.reload();
-      },
-      onChange: notify,
-      onError: (reason) => { error = reason.message; notify(); },
-    });
+    clearStaleAttempt(updateStorage, engineVersion);
+    engineUpdate = { status: "idle", targetVersion: null };
     notify();
     return engineVersion;
   }).catch((reason) => { error = reason.message; notify(); });
 
   function updatePending() {
-    return Boolean(engineUpdate?.status().targetVersion);
+    return Boolean(engineUpdate.targetVersion);
   }
 
-  function announceUpdate(version) {
-    if (!mesh || announcedMesh === mesh) return;
-    announcedMesh = mesh;
-    mesh.announceEngineUpdate(version);
+  function runtimeIsActive(vm) {
+    return Boolean(vm) && !closed && !controlFailure && vm === controlVm;
+  }
+
+  function hostIsIdle() {
+    return !initializing && !busy && !launching && !clearingCache && !learnerView &&
+      (!compute || compute.isDrained());
+  }
+
+  function sendEngineUpdateIdle(vm, afterDrain = false) {
+    if (runtimeIsActive(vm) && (afterDrain || engineUpdate.status === "draining")) {
+      vm.cast("spire_swarm_control", ["engine_update_idle", hostIsIdle(), false]);
+    }
+  }
+
+  function handleEngineUpdateEvent(payload, vm) {
+    if (!runtimeIsActive(vm)) return;
+    if (payload.event === "engine_update_state") {
+      engineUpdate = { status: payload.status, targetVersion: payload.target_version ?? null };
+      notify();
+    } else if (payload.event === "engine_update_fetch") {
+      void fetchEngineMetadata()
+        .then((metadata) => {
+          if (runtimeIsActive(vm)) vm.cast("spire_swarm_control", ["engine_update_fetch_result", payload.token, metadata?.engine_version ?? null]);
+        })
+        .catch(() => {
+          if (runtimeIsActive(vm)) vm.cast("spire_swarm_control", ["engine_update_fetch_result", payload.token, null]);
+        });
+    } else if (payload.event === "engine_update_drain") {
+      progressionEnabled = false;
+      void Promise.resolve()
+        .then(() => compute?.drain())
+        .then(() => {
+          if (!runtimeIsActive(vm)) return;
+          sendEngineUpdateIdle(vm, true);
+          vm.cast("spire_swarm_control", ["engine_update_drain_ready"]);
+        })
+        .catch((reason) => {
+          if (!runtimeIsActive(vm)) return;
+          error = reason.message;
+          notify();
+        });
+    } else if (payload.event === "engine_update_flush") {
+      void (async () => {
+        try {
+          await controllerMutationQueue;
+          await projectionWork;
+          await mesh?.enqueue(() => {}, { notify: false });
+          await mesh?.flush();
+          if (runtimeIsActive(vm)) {
+            vm.cast("spire_swarm_control", ["engine_update_flush_result", hostIsIdle(), false, readReloadAttempt(updateStorage)]);
+          }
+        } catch (reason) {
+          if (!runtimeIsActive(vm)) return;
+          error = reason.message;
+          notify();
+          vm.cast("spire_swarm_control", ["engine_update_flush_failed", hostIsIdle(), false]);
+        }
+      })();
+    } else if (payload.event === "engine_update_persist") {
+      if (!runtimeIsActive(vm)) return;
+      const ok = persistReloadAttempt(updateStorage, engineVersion, payload.target_version, compute?.count ?? autoStartCount);
+      vm.cast("spire_swarm_control", ["engine_update_storage_result", ok]);
+    } else if (payload.event === "engine_update_reload") {
+      void reloadAfterServiceWorkerCheck(() => runtimeIsActive(vm));
+    }
   }
 
   function syncSessionFlags() {
@@ -203,14 +231,13 @@ export function createSession(onChange, { mode = "app" } = {}) {
       clearing: clearingCache,
       applying_sync: Boolean(mesh?.applyingSync),
       busy: busy || launching || initializing,
-      updating: updatePending(),
       has_ready_peers: Boolean(mesh?.ready.size),
     }]);
   }
 
   function notify() {
     syncSessionFlags();
-    void engineUpdate?.maybeFinishDrain();
+    if (engineUpdate.status === "draining") sendEngineUpdateIdle(controlVm);
     if (closed || notification !== undefined) return;
     notification = setTimeout(() => {
       notification = undefined;
@@ -259,7 +286,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     const seconds = run ? ((run.end ?? now) - run.start) / 1000 : 0;
     const totalSims = results.reduce((sum, { summary }) => sum + summary.count, 0);
     const selectedAdvanceStatus = run?.state.lifecycle.status === "active" ? run.advanceStatus : undefined;
-    const update = engineUpdate?.status() ?? { status: "idle", targetVersion: null };
+    const update = engineUpdate;
     return {
       peerId, mode, room: authority?.room ?? initialSettings.room, publicKey: authority?.publicHex,
       progressionEnabled,
@@ -346,7 +373,9 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   function handleOtpSessionEvent(payload) {
     if (closed || controlFailure || !payload || typeof payload !== "object") return;
-    if (payload.event === "replica_changes") {
+    if (typeof payload.event === "string" && payload.event.startsWith("engine_update_")) {
+      handleEngineUpdateEvent(payload, controlVm);
+    } else if (payload.event === "replica_changes") {
       if (!clearingCache) projectReplicaChanges(payload);
     } else if (payload.event === "session_gradient_batch") {
       mesh?.broadcast(payload.message);
@@ -676,13 +705,8 @@ export function createSession(onChange, { mode = "app" } = {}) {
       },
       onChange: () => {
         notify();
-        const target = engineUpdate?.status().targetVersion;
-        if (target && announcedMesh !== mesh) announceUpdate(target);
         compute?.schedule();
       },
-      onEngineUpdate: (notice) => engineUpdate?.onNotice(notice),
-      onEngineMismatch: () => engineUpdate?.onEngineMismatch(),
-      onReconnected: () => engineUpdate?.onReconnect(),
       onError: (reason) => { error = reason.message; notify(); },
       onLocked: () => {
         locked = true;
@@ -911,6 +935,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         }
         unsubscribeSession = vm.onEvent(handleOtpSessionEvent);
         controlVm = vm;
+        vm.cast("spire_swarm_control", ["engine_update_initialize", loadedVersion, !headless]);
         otpStatus = status;
         if (observer) {
           observerTickTimer = setInterval(() => { void runObserverSchedulerTick(); }, 1000);
@@ -2044,7 +2069,10 @@ function recordMatchesBody(record, type, body) {
       if (!controller) throw new Error("Only controller sessions support enableProgression.");
       if (closed || controlFailure || !controlVm) throw new Error("Controller session is not ready.");
       progressionEnabled = Boolean(enabled) && !updatePending();
-      await controlVm.call(sessionTarget, ["set_auto_tick", progressionEnabled], { timeoutMs: 5000 });
+      const res = await controlVm.call(sessionTarget, ["set_auto_tick", progressionEnabled], { timeoutMs: 5000 });
+      if (typeof res?.auto_tick === "boolean") {
+        progressionEnabled = progressionEnabled && !updatePending() && res.auto_tick;
+      }
       notify();
       return progressionEnabled;
     },
