@@ -124,11 +124,10 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     if (!session) session = createSession(() => {}, {
         mode: "controller",
       onWatchEvent: (payload) => {
-        if (!initialized || closed) return;
-        try {
-          const status = buildStatusFromSnapshot(session.snapshot(), now());
-          globalThis.__spireWatchEvent?.(JSON.stringify({ ...payload, status }));
-        } catch {}
+        if (closed) return;
+        let status;
+        try { status = buildStatusFromSnapshot(session.snapshot(), now()); } catch {}
+        globalThis.__spireWatchEvent?.(JSON.stringify({ ...payload, ...(status ? { status } : {}) }));
       },
     });
     return session;

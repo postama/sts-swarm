@@ -171,6 +171,7 @@ export function checkFollowUpLaunchBudget(launchConfig, followUpBudget) {
 export class WatchLedger {
   #filePath;
   #state;
+  #queue = Promise.resolve();
 
   constructor(filePath, state) {
     this.#filePath = filePath;
@@ -233,8 +234,32 @@ export class WatchLedger {
     return { ...this.#state.scope };
   }
 
+  #enqueue(operation) {
+    const result = this.#queue.then(operation);
+    this.#queue = result.catch(() => {});
+    return result;
+  }
+
+  flush() {
+    return this.#queue;
+  }
+
   async persist() {
     await atomicWriteJson(this.#filePath, this.#state, "WATCH_STORE_FAILURE", "Failed to persist watch store");
+  }
+
+  removeWatch(...args) { return this.#enqueue(() => this.#removeWatch(...args)); }
+  createWatch(...args) { return this.#enqueue(() => this.#createWatch(...args)); }
+  cancelWatch(...args) { return this.#enqueue(() => this.#cancelWatch(...args)); }
+  applyAuthoritativeWatch(...args) { return this.#enqueue(() => this.#applyAuthoritativeWatch(...args)); }
+  markDisconnected(...args) { return this.#enqueue(() => this.#markDisconnected(...args)); }
+  recordBudgetRejection(...args) { return this.#enqueue(() => this.#recordBudgetRejection(...args)); }
+  recordDecision(...args) { return this.#enqueue(() => this.#recordDecision(...args)); }
+  updateDecisionExecution(...args) { return this.#enqueue(() => this.#updateDecisionExecution(...args)); }
+
+  async #removeWatch(watchId) {
+    delete this.#state.watches[watchId];
+    await this.persist();
   }
 
   getWatch(watchId) {
@@ -294,7 +319,7 @@ export class WatchLedger {
     };
   }
 
-  async createWatch({
+  async #createWatch({
     watchId = null,
     seriesId,
     round,
@@ -353,7 +378,7 @@ export class WatchLedger {
     return structuredClone(entry);
   }
 
-  async cancelWatch(watchId, { now = Date.now(), reason = "Canceled by operator." } = {}) {
+  async #cancelWatch(watchId, { now = Date.now(), reason = "Canceled by operator." } = {}) {
     const existing = this.#state.watches[watchId];
     if (!existing) {
       throw new SpireError("WATCH_NOT_FOUND", `Watch '${watchId}' was not found.`, { watchId });
@@ -415,26 +440,28 @@ export class WatchLedger {
     return { created: true, event };
   }
 
-  async applyAuthoritativeWatch(snapshot, { settled = false, statusPayload = null, now = Date.now() } = {}) {
+  async #applyAuthoritativeWatch(snapshot, { settled = false, statusPayload = null, now = Date.now() } = {}) {
     const watch = this.#state.watches[snapshot?.id];
     if (!watch || watch.status !== "active") return { watch: watch ? structuredClone(watch) : null, event: null, transitioned: false };
     const prevWatch = structuredClone(watch);
     const prevEvents = structuredClone(this.#state.events);
     watch.updatedAt = now;
     watch.interveningDisconnect = snapshot.interveningDisconnect ?? watch.interveningDisconnect;
-    if (snapshot.lastObservation) {
+    const observationIsNew = snapshot.lastObservation && snapshot.lastObservationAt != null &&
+      (watch.lastObservation == null || snapshot.lastObservationAt > watch.lastObservation.observedAt);
+    if (observationIsNew) {
       const raw = snapshot.lastObservation;
-      watch.lastObservation = raw.progress
-        ? structuredClone(raw)
-        : {
-          observedAt: statusPayload?.observedAt ?? snapshot.observedAt ?? now,
-          recordedAt: now,
-          connectionState: statusPayload?.connection?.state ?? snapshot.connectivity ?? "unknown",
-          sync: statusPayload?.sync ?? null,
-          coverage: statusPayload?.coverage ?? null,
-          progress: structuredClone(raw),
-        };
+      watch.lastObservation = {
+        observedAt: snapshot.lastObservationAt,
+        recordedAt: now,
+        connectionState: snapshot.lastObservationConnectivity ?? "unknown",
+        sync: statusPayload?.sync ?? null,
+        coverage: statusPayload?.coverage ?? null,
+        progress: structuredClone(raw.progress ?? raw),
+      };
     }
+    if (snapshot.lastDisconnectAt != null) watch.lastDisconnectAt = snapshot.lastDisconnectAt;
+    if (snapshot.lastDisconnectReason != null) watch.lastDisconnectReason = snapshot.lastDisconnectReason;
     watch.lastProgressKey = snapshot.lastProgressKey ?? watch.lastProgressKey;
     const terminalStatus = snapshot.status;
     let emittedEvent = null;
@@ -459,7 +486,7 @@ export class WatchLedger {
     return { watch: structuredClone(watch), event: emittedEvent ? structuredClone(emittedEvent) : null, transitioned: Boolean(emittedEvent) };
   }
 
-  async markDisconnected(reason, { now = Date.now() } = {}) {
+  async #markDisconnected(reason, { now = Date.now() } = {}) {
     let changed = false;
     for (const watch of Object.values(this.#state.watches)) {
       if (watch.status !== "active") continue;
@@ -474,7 +501,7 @@ export class WatchLedger {
     if (changed) await this.persist();
   }
 
-  async recordBudgetRejection({
+  async #recordBudgetRejection({
     requestId,
     operation,
     seriesId = null,
@@ -517,7 +544,7 @@ export class WatchLedger {
     return { created, event: structuredClone(event) };
   }
 
-  async recordDecision({
+  async #recordDecision({
     eventId,
     watchId = null,
     action,
@@ -614,7 +641,7 @@ export class WatchLedger {
     };
   }
 
-  async updateDecisionExecution(eventId, { executionState, launchResult = undefined, lastError = undefined, now = Date.now() }) {
+  async #updateDecisionExecution(eventId, { executionState, launchResult = undefined, lastError = undefined, now = Date.now() }) {
     const event = this.#state.events[eventId];
     if (!event || !event.decision) {
       throw new SpireError("EVENT_NOT_FOUND", `Decision for event '${eventId}' was not found.`, { eventId });

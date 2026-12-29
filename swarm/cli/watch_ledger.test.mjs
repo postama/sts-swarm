@@ -31,12 +31,17 @@ test("watch ledger persists scoped OTP settlements and idempotent decisions", as
       (error) => error.code === "WATCH_MISMATCH",
     );
 
-    await ledger.createWatch({ watchId: "w2", seriesId: "s1", round: 2, now: 210 });
-    const statusPayload = { observedAt: 220, connection: { state: "synced" }, sync: { synced: true }, coverage: { state: "live" } };
-    await ledger.applyAuthoritativeWatch({ id: "w2", kind: "durable", status: "active", connectivity: "synced", lastObservation: { complete: false, reason: "last timely progress" } }, { statusPayload, now: 220 });
-    const timeout = await ledger.applyAuthoritativeWatch({ id: "w2", kind: "durable", status: "timed_out", reason: "deadline" }, { settled: true, statusPayload, now: 300 });
+    await ledger.createWatch({ watchId: "w2", seriesId: "s1", round: 2, now: 90 });
+    const statusPayload = { observedAt: 100, connection: { state: "synced" }, sync: { synced: true }, coverage: { state: "live" } };
+    await ledger.applyAuthoritativeWatch({ id: "w2", kind: "durable", status: "active", connectivity: "synced", lastObservationAt: 100, lastObservationConnectivity: "synced", lastObservation: { complete: false, reason: "last timely progress" } }, { statusPayload, now: 100 });
+    const timeout = await ledger.applyAuthoritativeWatch({ id: "w2", kind: "durable", status: "timed_out", reason: "deadline", lastObservation: { progressKey: "closed-timeout" }, lastObservationAt: 100, lastObservationConnectivity: "synced", lastDisconnectAt: 300, lastDisconnectReason: "closed" }, { settled: true, statusPayload, now: 300 });
     assert.equal(timeout.watch.lastObservation.progress.reason, "last timely progress");
+    assert.equal(timeout.watch.lastObservation.observedAt, 100);
+    assert.equal(timeout.watch.lastObservation.connectionState, "synced");
+    assert.equal(timeout.watch.lastDisconnectAt, 300);
+    assert.equal(timeout.watch.lastDisconnectReason, "closed");
     assert.equal(timeout.event.observation.progress.reason, "last timely progress");
+    assert.equal(timeout.event.observation.observedAt, 100);
     assert.equal(timeout.event.observation.connectionState, "synced");
 
     const reopened = await WatchLedger.open(file, scope);
@@ -81,4 +86,24 @@ test("round wait IPC validates and returns disconnect fallback", async () => {
   const response = await sendRoundWaitRequest(join(tmpdir(), `missing-spire-${process.pid}.sock`), params);
   assert.equal(response.error.code, "DISCONNECTED");
   assert.equal(response.wait.status, "disconnected");
+});
+
+
+test("concurrent watch ledger mutations serialize without losing watch or event updates", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "spire-watch-ledger-concurrent-"));
+  try {
+    const ledger = await WatchLedger.open(join(dir, "watches-state.json"), scope);
+    await Promise.all(Array.from({ length: 12 }, (_, index) => ledger.createWatch({
+      watchId: `parallel-${index}`, seriesId: "s", round: index + 1, now: 100 + index,
+    })));
+    await Promise.all(Array.from({ length: 12 }, (_, index) => ledger.recordBudgetRejection({
+      requestId: `parallel-req-${index}`, operation: "launch", violation: { message: "over budget" }, now: 200 + index,
+    })));
+    await ledger.flush();
+    assert.equal(ledger.listWatches({ limit: 100 }).total, 12);
+    assert.equal(ledger.listEvents({ limit: 100 }).total, 12);
+    const reopened = await WatchLedger.open(join(dir, "watches-state.json"), scope);
+    assert.equal(reopened.listWatches({ limit: 100 }).total, 12);
+    assert.equal(reopened.listEvents({ limit: 100 }).total, 12);
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });

@@ -127,6 +127,8 @@ defmodule SpireSwarm.RoundWatchTest do
       "status" => "active",
       "deadlineAt" => 100,
       "lastObservation" => %{"progressKey" => "a"},
+      "lastObservationAt" => 5,
+      "lastObservationConnectivity" => "synced",
       "lastProgressKey" => "a",
       "lastProgressAt" => 1,
       "lastConnectedProgressAt" => 1
@@ -136,6 +138,8 @@ defmodule SpireSwarm.RoundWatchTest do
       result = transition(original, {:observe, progress, "closed"}, 10)
       assert result["status"] == "active"
       assert result["lastObservation"] == original["lastObservation"]
+      assert result["lastObservationAt"] == 5
+      assert result["lastObservationConnectivity"] == "synced"
       assert result["lastConnectedProgressAt"] == nil
       assert result["interveningDisconnect"]
       assert result["lastDisconnectAt"] == 10
@@ -147,6 +151,11 @@ defmodule SpireSwarm.RoundWatchTest do
     expired = transition(%{disconnected | "deadlineAt" => 50}, :deadline, 50)
     assert expired["status"] == "timed_out"
     assert expired["reason"] == "Watch deadline expired while disconnected."
+    assert expired["lastObservationAt"] == 5
+    assert expired["lastObservationConnectivity"] == "synced"
+    offline_terminal = transition(original, {:observe, %{"paused" => true}, "closed"}, 15)
+    assert offline_terminal["lastObservationAt"] == 5
+    assert offline_terminal["lastObservationConnectivity"] == "synced"
     reconnected = transition(disconnected, {:observe, %{"progressKey" => "b"}, "connected"}, 20)
     assert reconnected["status"] == "active"
     assert reconnected["lastConnectedProgressAt"] == 20
@@ -248,8 +257,35 @@ defmodule SpireSwarm.RoundWatchTest do
     refute_receive {:event, %{"watch" => %{"status" => "stalled"}}, _}, 70
     assert_receive {:event, %{"settled" => true, "watch" => %{"status" => "stalled"}}}, 150
 
+    assert %{"settled" => false, "watch" => %{"status" => "active", "kind" => "interactive"}} =
+             RoundWatch.start_watch(server, %{
+               "id" => "reset",
+               "kind" => "interactive",
+               "seriesId" => "s",
+               "round" => 1,
+               "timeoutMs" => 500,
+               "stallMs" => 0
+             })
+
+    assert %{"settled" => false, "watch" => %{"status" => "active"}} =
+             RoundWatch.start_watch(server, %{
+               "id" => "durable-reset",
+               "kind" => "durable",
+               "seriesId" => "s",
+               "round" => 1,
+               "timeoutMs" => 500,
+               "stallMs" => 120
+             })
+
+    Process.sleep(140)
+
     assert %{"settled" => true, "watch" => %{"status" => "stalled"}} =
-             RoundWatch.start_watch(server, %{"id" => "reset", "seriesId" => "s", "round" => 1})
+             RoundWatch.start_watch(server, %{
+               "id" => "durable-reset",
+               "kind" => "durable",
+               "seriesId" => "s",
+               "round" => 1
+             })
 
     assert %{"settled" => false} =
              RoundWatch.start_watch(server, %{

@@ -23,7 +23,6 @@ defmodule SpireSwarm.RoundWatch do
     do: GenServer.call(server, {:transition, id, {:cancel, reason}})
 
   def replica_changed(server \\ @name), do: GenServer.cast(server, :reevaluate)
-  def session_changed(server \\ @name), do: GenServer.cast(server, :reevaluate)
   def paused_series(server \\ @name, ids), do: GenServer.cast(server, {:paused_series, ids})
   def connectivity(server \\ @name, value), do: GenServer.cast(server, {:connectivity, value})
 
@@ -86,6 +85,14 @@ defmodule SpireSwarm.RoundWatch do
             value(opts, "deadlineAt", now + value(opts, "timeoutMs", 60_000))
           ),
         "lastObservation" => last_observation,
+        "lastObservationAt" =>
+          Map.get(old, "lastObservationAt", value(opts, "lastObservationAt", nil)),
+        "lastObservationConnectivity" =>
+          Map.get(
+            old,
+            "lastObservationConnectivity",
+            value(opts, "lastObservationConnectivity", nil)
+          ),
         "lastProgressKey" =>
           Map.get(
             old,
@@ -393,18 +400,22 @@ defmodule SpireSwarm.RoundWatch do
           acc
 
         w ->
-          old_key = w["lastProgressKey"]
-          old_status = w["status"]
-          old_conn = w["connectivity"]
-          {next, acc} = observe(w, acc, acc.clock.())
+          if terminal?(w) do
+            acc
+          else
+            old_key = w["lastProgressKey"]
+            old_status = w["status"]
+            old_conn = w["connectivity"]
+            {next, acc} = observe(w, acc, acc.clock.())
 
-          changed =
-            old_key != next["lastProgressKey"] or old_status != next["status"] or
-              old_conn != next["connectivity"] or
-              w["lastDisconnectAt"] != next["lastDisconnectAt"]
+            changed =
+              old_key != next["lastProgressKey"] or old_status != next["status"] or
+                old_conn != next["connectivity"] or
+                w["lastDisconnectAt"] != next["lastDisconnectAt"]
 
-          if changed and next != w, do: emit(acc, next, terminal?(next))
-          put_watch(acc, next)
+            if changed and next != w, do: emit(acc, next, terminal?(next))
+            put_watch(acc, next)
+          end
       end
     end)
   end
@@ -454,6 +465,13 @@ defmodule SpireSwarm.RoundWatch do
 
   defp timer_key(kind, :ref), do: if(kind == :deadline, do: "deadlineTimer", else: "stallTimer")
   defp timer_key(kind, :token), do: if(kind == :deadline, do: "deadlineToken", else: "stallToken")
+
+  defp put_watch(s, %{"kind" => "interactive"} = w) do
+    if terminal?(w),
+      do: %{s | watches: Map.delete(s.watches, w["id"])},
+      else: %{s | watches: Map.put(s.watches, w["id"], w)}
+  end
+
   defp put_watch(s, w), do: %{s | watches: Map.put(s.watches, w["id"], w)}
 
   defp emit(s, w, settled),
@@ -586,9 +604,6 @@ defmodule SpireSwarm.RoundWatch.Transition do
            Map.merge(w, %{
              "connectivity" => connectivity,
              "progress" => progress,
-             "lastObservation" => progress,
-             "lastProgressKey" => progress["progressKey"],
-             "lastProgressAt" => now,
              "lastConnectedProgressAt" => nil,
              "cachedOffline" => true,
              "offlineLabel" => "cached_offline"
@@ -614,8 +629,7 @@ defmodule SpireSwarm.RoundWatch.Transition do
              "connectivity" => connectivity,
              "lastDisconnectAt" => now,
              "lastDisconnectReason" => connectivity,
-             "progress" => progress,
-             "lastObservation" => progress
+             "progress" => progress
            }),
            "disconnected",
            "Connection lost before the round settled.",
@@ -637,6 +651,8 @@ defmodule SpireSwarm.RoundWatch.Transition do
             "connectivity" => connectivity,
             "progress" => progress,
             "lastObservation" => progress,
+            "lastObservationAt" => now,
+            "lastObservationConnectivity" => connectivity,
             "lastProgressKey" => key
           })
 
@@ -656,15 +672,21 @@ defmodule SpireSwarm.RoundWatch.Transition do
   defp observe_terminal(w, progress, status, connectivity, now) do
     status = if status == "completed", do: status, else: status
 
+    next = Map.merge(w, %{"progress" => progress, "connectivity" => connectivity})
+
     next =
-      Map.merge(w, %{
-        "progress" => progress,
-        "connectivity" => connectivity,
-        "lastObservation" => progress,
-        "lastProgressKey" => progress["progressKey"],
-        "lastProgressAt" => now,
-        "lastConnectedProgressAt" => now
-      })
+      if connected?(connectivity) do
+        Map.merge(next, %{
+          "lastObservation" => progress,
+          "lastObservationAt" => now,
+          "lastObservationConnectivity" => connectivity,
+          "lastProgressKey" => progress["progressKey"],
+          "lastProgressAt" => now,
+          "lastConnectedProgressAt" => now
+        })
+      else
+        next
+      end
 
     {finish(next, status, progress["reason"], now), true}
   end

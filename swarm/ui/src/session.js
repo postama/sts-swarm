@@ -899,6 +899,7 @@ export function createSession(onChange, { mode = "app", onWatchEvent } = {}) {
             if (closed || !vm || controlVm !== vm || controlFailure) return;
             controlFailure = vm.diagnostics().trim() || "Popcorn control VM exited.";
             releaseRuntime();
+            try { onWatchEvent?.({ event: "round_watch_unavailable", reason: controlFailure }); } catch {}
             notify();
           }),
         });

@@ -408,8 +408,6 @@ defmodule SpireSwarm.Session do
       |> maybe_put_flag(:has_ready_peers, flags, "has_ready_peers")
       |> maybe_put_flag(:has_compute_peers, flags, "has_compute_peers")
 
-    SpireSwarm.RoundWatch.session_changed(state.round_watch)
-
     if next.locked or next.clearing or not next.can_sign or not next.has_compute_peers do
       {:noreply, cancel_gradient_waiter(next)}
     else

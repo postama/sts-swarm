@@ -607,8 +607,8 @@ export async function probeDaemonSocket(socketPath, { timeoutMs = 1_000 } = {}) 
   }
 }
 
-export async function sendRoundWaitRequest(socketPath, params, { timeoutMs = params.timeoutMs + 5_000, signal, request = sendIpcRequest } = {}) {
-  try { return await request(socketPath, "rounds.wait", { params, timeoutMs, signal }); }
+export async function sendRoundWaitRequest(socketPath, params, { timeoutMs = params.timeoutMs + 5_000, signal, request = (action, opts) => sendIpcRequest(socketPath, action, opts) } = {}) {
+  try { return await request("rounds.wait", { params, timeoutMs, signal }); }
   catch (error) {
     const observedAt = Date.now();
     const code = error?.code === "REQUEST_TIMEOUT" ? "WAIT_TIMEOUT" : "DISCONNECTED";

@@ -149,11 +149,56 @@ defmodule SpireSwarm.ControlTest do
     callback.({:mesh_state, %{"joined" => true, "ready" => [], "computePeers" => []}})
     assert get_connectivity.("relay") == "relay_only"
 
+    assert %{"settled" => false} =
+             GenServer.call(ctrl, [
+               "round_watch_start",
+               %{
+                 "id" => "disconnect-wait",
+                 "kind" => "interactive",
+                 "seriesId" => "watch-series",
+                 "round" => 1,
+                 "timeoutMs" => 10_000
+               }
+             ])
+
+    callback.({:mesh_state, %{"joined" => false, "ready" => [], "computePeers" => []}})
+
+    assert_receive {:transport_event,
+                    %{
+                      "event" => "round_watch_event",
+                      "watch" => %{
+                        "id" => "disconnect-wait",
+                        "status" => "disconnected",
+                        "errorCode" => "DISCONNECTED"
+                      }
+                    }}
+
     callback.({:mesh_state, %{"joined" => true, "ready" => ["peer"], "computePeers" => []}})
     assert get_connectivity.("connected-peers") == "connected_peers"
 
     callback.({:mesh_state, %{"joined" => false, "ready" => ["peer"], "computePeers" => []}})
     assert get_connectivity.("direct") == "direct_peers_only"
+
+    assert %{"settled" => false, "watch" => %{"connectivity" => "direct_peers_only"}} =
+             GenServer.call(ctrl, [
+               "round_watch_start",
+               %{
+                 "id" => "direct-wait",
+                 "kind" => "interactive",
+                 "seriesId" => "watch-series",
+                 "round" => 1,
+                 "timeoutMs" => 10_000
+               }
+             ])
+
+    callback.({:mesh_state, %{"joined" => false, "ready" => ["peer"], "computePeers" => []}})
+
+    refute_receive {:transport_event,
+                    %{
+                      "event" => "round_watch_event",
+                      "watch" => %{"id" => "direct-wait", "status" => "disconnected"}
+                    }},
+                   20
 
     callback.({:mesh_sync_batch, "peer"})
     callback.({:mesh_state, %{"joined" => true, "ready" => ["peer"], "computePeers" => []}})

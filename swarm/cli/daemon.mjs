@@ -297,6 +297,7 @@ export async function runDaemon(runtimeConfigPath) {
   let controllerStore = null;
   let watchStore = null;
   let watchEventQueue = Promise.resolve();
+  const pendingTerminalWatches = new Map();
   const interactiveWaiters = new Map();
   const decisionInFlight = new Map();
   let launchQueue = Promise.resolve();
@@ -1730,27 +1731,46 @@ export async function runDaemon(runtimeConfigPath) {
       const result = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.startRoundWatch(${JSON.stringify({
         id: watch.watchId, kind: "durable", seriesId: watch.seriesId, round: watch.round,
         timeoutMs: watch.timeoutMs, stallMs: watch.stallMs ?? 30_000, deadlineAt: watch.deadlineAt,
-        lastObservation: watch.lastObservation?.progress ?? null, lastProgressKey: watch.lastProgressKey,
+        lastObservation: watch.lastObservation?.progress ?? null,
+        lastObservationAt: watch.lastObservation?.observedAt ?? null,
+        lastObservationConnectivity: watch.lastObservation?.connectionState ?? null, lastProgressKey: watch.lastProgressKey,
         interveningDisconnect: watch.interveningDisconnect,
       })})`, { timeoutMs: 10_000 });
       if (result?.watch) enqueueWatchSnapshot(result);
     }
-    await watchEventQueue;
+    await flushWatchWrites();
   }
 
   function enqueueWatchSnapshot(payload) {
     if (payload.status) lastObserverStatus = payload.status;
     const statusPayload = currentStatusPayload(lastObserverStatus, { observedAt: payload.status?.observedAt });
-    watchEventQueue = watchEventQueue.catch(() => {})
-      .then(() => watchStore?.applyAuthoritativeWatch(payload.watch, { settled: Boolean(payload.settled), statusPayload }))
-      .catch(() => {});
+    watchEventQueue = watchEventQueue.catch(() => {}).then(async () => {
+      try {
+        await watchStore?.applyAuthoritativeWatch(payload.watch, { settled: Boolean(payload.settled), statusPayload });
+        if (payload.settled) pendingTerminalWatches.delete(payload.watch?.id);
+      } catch (error) {
+        if (payload.settled && payload.watch?.id) pendingTerminalWatches.set(payload.watch.id, { payload, statusPayload });
+        throw error;
+      }
+    }).catch(() => {});
     return watchEventQueue;
+  }
+
+  async function flushWatchWrites() {
+    await watchEventQueue;
+    await watchStore?.flush();
+    for (const [id, pending] of pendingTerminalWatches) {
+      await watchStore.applyAuthoritativeWatch(pending.payload.watch, {
+        settled: true, statusPayload: pending.statusPayload,
+      });
+      pendingTerminalWatches.delete(id);
+    }
+    await watchStore?.flush();
   }
 
   function settleInteractiveWaits(reason) {
     for (const waiter of interactiveWaiters.values()) {
       if (waiter.settled) continue;
-      waiter.settled = true;
       void chrome?.devtools.evaluate(activeTab?.sessionId, `${adapterGlobal}.cancelRoundWatch(${JSON.stringify({ id: waiter.id, reason })})`, { timeoutMs: 2_000 }).catch(() => {});
       waiter.complete(waiter.disconnected(reason));
     }
@@ -1760,10 +1780,15 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   function handleWatchBinding(event) {
+    if ((event.method === "Target.detachedFromTarget" || event.method === "Inspector.targetCrashed") && (event.sessionId === activeTab?.sessionId || event.params?.sessionId === activeTab?.sessionId || event.params?.targetId === activeTab?.targetId)) {
+      void settleInteractiveWaits("Browser control target detached.");
+      return;
+    }
     if (event.method !== "Runtime.bindingCalled" || event.params?.name !== "__spireWatchEvent" || event.sessionId !== activeTab?.sessionId) return;
     let payload;
     try { payload = JSON.parse(event.params.payload); } catch { return; }
     const watch = payload?.watch;
+    if (payload?.event === "round_watch_unavailable") { void settleInteractiveWaits(payload.reason ?? "Round watch service became unavailable."); return; }
     if (!watch?.id) return;
     if (watch.kind === "interactive") {
       const waiter = interactiveWaiters.get(watch.id);
@@ -1813,7 +1838,7 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function handleWatchesCreate(params) {
-    await watchEventQueue;
+    await flushWatchWrites();
     if (!watchStore) {
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(),
@@ -1821,6 +1846,7 @@ export async function runDaemon(runtimeConfigPath) {
         message: "Watch store is not initialized.",
       });
     }
+    if (!chrome?.isAlive() || !activeTab) throw new SpireError("BROWSER_UNAVAILABLE", "Browser is unavailable.");
     let normalizedBudget = null;
     if (params.mode === "unattended") {
       if (!isController || !controllerStore) {
@@ -1836,9 +1862,13 @@ export async function runDaemon(runtimeConfigPath) {
       ...params,
       ...(normalizedBudget ? { followUpBudget: normalizedBudget } : {}),
     });
-    if (chrome?.isAlive() && activeTab) {
+    try {
       const started = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.startRoundWatch(${JSON.stringify({ id: watch.watchId, kind: "durable", seriesId: watch.seriesId, round: watch.round, timeoutMs: watch.timeoutMs, stallMs: watch.stallMs, deadlineAt: watch.deadlineAt })})`, { timeoutMs: 10_000 });
+      if (!started?.watch) throw new SpireError("WATCH_START_FAILED", "OTP did not register the durable watch.");
       if (started?.watch) await enqueueWatchSnapshot(started);
+    } catch (error) {
+      await watchStore.removeWatch(watch.watchId);
+      throw error;
     }
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
@@ -1847,7 +1877,7 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function handleWatchesList(params) {
-    await watchEventQueue;
+    await flushWatchWrites();
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
       report: watchStore.listWatches(params ?? {}),
@@ -1855,7 +1885,7 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function handleWatchesShow(params) {
-    await watchEventQueue;
+    await flushWatchWrites();
     const watch = watchStore.getWatch(params.watchId);
     if (!watch) {
       return buildReportErrorResponse({
@@ -1873,13 +1903,17 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function handleWatchesCancel(params) {
-    await watchEventQueue;
+    await flushWatchWrites();
+    if (activeTab && chrome?.isAlive()) {
+      const otp = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.cancelRoundWatch(${JSON.stringify({ id: params.watchId, reason: params.reason ?? "Canceled by operator." })})`, { timeoutMs: 5_000 });
+      if (otp?.watch && otp.watch.status !== "watch_canceled") {
+        const applied = await watchStore.applyAuthoritativeWatch(otp.watch, { settled: true, statusPayload: currentStatusPayload() });
+        return buildReportResponse({ statusPayload: currentStatusPayload(), report: { canceled: false, watch: applied.watch } });
+      }
+    }
     const result = await watchStore.cancelWatch(params.watchId, {
       ...(params.reason ? { reason: params.reason } : {}),
     });
-    if (result.canceled && activeTab && chrome?.isAlive()) {
-      await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.cancelRoundWatch(${JSON.stringify({ id: params.watchId, reason: params.reason ?? "Canceled by operator." })})`, { timeoutMs: 5_000 }).catch(() => {});
-    }
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
       report: result,
@@ -1887,7 +1921,7 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function handleEventsList(params) {
-    await watchEventQueue;
+    await flushWatchWrites();
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
       report: watchStore.listEvents(params ?? {}),
@@ -1907,7 +1941,7 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function executeSerializedEventDecision(params) {
-    await watchEventQueue;
+    await flushWatchWrites();
     const event = watchStore.getEvent(params.eventId);
     if (!event) {
       return buildReportErrorResponse({
@@ -2191,7 +2225,7 @@ export async function runDaemon(runtimeConfigPath) {
         return await runObserverQuery("queryRoundsCompareInputs", params);
       }
       if (action === "rounds.wait") {
-        await watchEventQueue;
+        await flushWatchWrites();
         return await handleRoundWait(params, signal);
       }
       if (action === "rounds.progress") {

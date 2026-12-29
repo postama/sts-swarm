@@ -46,6 +46,7 @@ defmodule SpireSwarm.Control do
        engine_update: Keyword.get(opts, :engine_update, :spire_swarm_engine_update),
        round_watch: Keyword.get(opts, :round_watch, :spire_swarm_round_watch),
        mesh_synced?: false,
+       mesh_connected?: false,
        last_mesh_state: nil,
        started_at: System.monotonic_time(:millisecond)
      }}
@@ -422,7 +423,14 @@ defmodule SpireSwarm.Control do
       do: Mesh.announce_engine_update(pid, target)
 
     {:reply, %{"ok" => true},
-     %{state | mesh: pid, mesh_id: config["mesh_id"], mesh_synced?: false, last_mesh_state: nil}}
+     %{
+       state
+       | mesh: pid,
+         mesh_id: config["mesh_id"],
+         mesh_synced?: false,
+         mesh_connected?: false,
+         last_mesh_state: nil
+     }}
   end
 
   def handle_call(["mesh_close", mesh_id], _from, state) do
@@ -460,8 +468,18 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_cast({:mesh_snapshot, snap}, state) do
-    RoundWatch.connectivity(state.round_watch, mesh_connectivity(snap, state.mesh_synced?))
-    {:noreply, %{state | last_mesh_state: snap}}
+    RoundWatch.connectivity(
+      state.round_watch,
+      mesh_connectivity(snap, state.mesh_synced?, state.mesh_connected?)
+    )
+
+    {:noreply,
+     %{
+       state
+       | last_mesh_state: snap,
+         mesh_connected?:
+           state.mesh_connected? or snap["joined"] == true or (snap["ready"] || []) != []
+     }}
   end
 
   def handle_cast(
@@ -644,7 +662,7 @@ defmodule SpireSwarm.Control do
     end
   end
 
-  defp mesh_connectivity(snap, synced?) do
+  defp mesh_connectivity(snap, synced?, was_connected? \\ false) do
     joined = snap["joined"] == true
     ready = snap["ready"] || []
 
@@ -653,6 +671,7 @@ defmodule SpireSwarm.Control do
       joined and ready != [] and synced? -> "synced"
       joined and ready != [] -> "connected_peers"
       not joined and ready != [] -> "direct_peers_only"
+      not joined and was_connected? -> "disconnected"
       joined -> "relay_only"
       true -> "connecting"
     end
