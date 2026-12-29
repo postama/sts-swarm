@@ -19,6 +19,7 @@ defmodule SpireSwarm.Control do
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
   alias SpireSwarm.Scheduler
+  alias SpireSwarm.RoundWatch
   alias SpireSwarm.Transport
 
   @default_name :spire_swarm_control
@@ -43,6 +44,9 @@ defmodule SpireSwarm.Control do
        mesh_id: nil,
        scheduler: nil,
        engine_update: Keyword.get(opts, :engine_update, :spire_swarm_engine_update),
+       round_watch: Keyword.get(opts, :round_watch, :spire_swarm_round_watch),
+       mesh_synced?: false,
+       last_mesh_state: nil,
        started_at: System.monotonic_time(:millisecond)
      }}
   end
@@ -74,6 +78,7 @@ defmodule SpireSwarm.Control do
     case Protocol.pin_authority(room, public_hex) do
       {:ok, authority} ->
         :ok = Replica.configure(state.replica, authority, engine_version)
+        RoundWatch.replica_changed(state.round_watch)
         {:reply, %{"ok" => true}, state}
 
       {:error, reason} ->
@@ -103,6 +108,29 @@ defmodule SpireSwarm.Control do
   def handle_call(["leases", manifest_id, now_ms], _from, state) do
     {:reply, Replica.leases(state.replica, manifest_id, now_ms), state}
   end
+
+  def handle_call(["round_progress", series_id, round], _from, state) do
+    case RoundWatch.progress(state.round_watch, series_id, round) do
+      %{"error" => reason} -> {:reply, %{"ok" => false, "error" => reason}, state}
+      progress -> {:reply, %{"ok" => true, "progress" => progress}, state}
+    end
+  end
+
+  def handle_call(["round_watch_start", opts], _from, state) when is_map(opts),
+    do: {:reply, RoundWatch.start_watch(state.round_watch, opts), state}
+
+  def handle_call(["round_watch_cancel", id, reason], _from, state),
+    do: {:reply, RoundWatch.cancel(state.round_watch, id, reason), state}
+
+  def handle_call(["round_watch_cancel", id], _from, state),
+    do: {:reply, RoundWatch.cancel(state.round_watch, id), state}
+
+  def handle_call(["round_watch_connectivity", connectivity], _from, state),
+    do:
+      (
+        RoundWatch.connectivity(state.round_watch, connectivity)
+        {:reply, %{"ok" => true}, state}
+      )
 
   def handle_call(["inspect_final_panel", series, opts], _from, state),
     do: {:reply, Launch.inspect_final_panel(series, opts, launch_runs(state.replica)), state}
@@ -332,6 +360,8 @@ defmodule SpireSwarm.Control do
   end
 
   def handle_call(["mesh_open", config], _from, state) when is_map(config) do
+    RoundWatch.connectivity(state.round_watch, "connecting")
+
     if state.mesh && Process.alive?(state.mesh) do
       Mesh.close(state.mesh)
     end
@@ -339,14 +369,18 @@ defmodule SpireSwarm.Control do
     BlobCoordinator.update_peers(state.blob_coordinator, [])
 
     {:ok, hello} = Protocol.wire_message("hello", config["hello"])
+    control_pid = self()
 
     on_event = fn
       {:mesh_state, snap} ->
         SpireSwarm.Session.set_flags(%{has_compute_peers: snap["computePeers"] != []})
+        GenServer.cast(control_pid, {:mesh_snapshot, snap})
+
         BlobCoordinator.update_peers(state.blob_coordinator, snap["ready"])
         Transport.send_event(%{"event" => "mesh_state", "state" => snap})
 
       {:mesh_sync_batch, remote_id} ->
+        GenServer.cast(control_pid, :mesh_synced)
         Transport.send_event(%{"event" => "mesh_sync_batch", "remote_id" => remote_id})
 
       {:mesh_peer_ready, remote_id} ->
@@ -360,12 +394,14 @@ defmodule SpireSwarm.Control do
         EngineUpdate.notice(state.engine_update, version)
 
       {:mesh_engine_mismatch, _remote_id} ->
+        GenServer.cast(control_pid, {:round_watch_connectivity, "engine_mismatch"})
         EngineUpdate.mismatch(state.engine_update)
 
       {:mesh_reconnected, _peer_id} ->
         EngineUpdate.reconnect(state.engine_update)
 
       {:mesh_locked} ->
+        GenServer.cast(control_pid, {:round_watch_connectivity, "admission_rejected"})
         Transport.send_event(%{"event" => "mesh_locked"})
 
       _ ->
@@ -385,7 +421,8 @@ defmodule SpireSwarm.Control do
     if target = EngineUpdate.target_version(state.engine_update),
       do: Mesh.announce_engine_update(pid, target)
 
-    {:reply, %{"ok" => true}, %{state | mesh: pid, mesh_id: config["mesh_id"]}}
+    {:reply, %{"ok" => true},
+     %{state | mesh: pid, mesh_id: config["mesh_id"], mesh_synced?: false, last_mesh_state: nil}}
   end
 
   def handle_call(["mesh_close", mesh_id], _from, state) do
@@ -395,6 +432,7 @@ defmodule SpireSwarm.Control do
       end
 
       BlobCoordinator.update_peers(state.blob_coordinator, [])
+      RoundWatch.connectivity(state.round_watch, "closed")
 
       {:reply, %{"ok" => true}, %{state | mesh: nil, mesh_id: nil}}
     else
@@ -408,6 +446,24 @@ defmodule SpireSwarm.Control do
   end
 
   @impl true
+  def handle_cast(:mesh_synced, state) do
+    if state.last_mesh_state,
+      do:
+        RoundWatch.connectivity(state.round_watch, mesh_connectivity(state.last_mesh_state, true))
+
+    {:noreply, %{state | mesh_synced?: true}}
+  end
+
+  def handle_cast({:round_watch_connectivity, value}, state) do
+    RoundWatch.connectivity(state.round_watch, value)
+    {:noreply, state}
+  end
+
+  def handle_cast({:mesh_snapshot, snap}, state) do
+    RoundWatch.connectivity(state.round_watch, mesh_connectivity(snap, state.mesh_synced?))
+    {:noreply, %{state | last_mesh_state: snap}}
+  end
+
   def handle_cast(
         ["scheduler_model_ready", manifest_id, started_at_ms],
         %{scheduler: pid} = state
@@ -585,6 +641,20 @@ defmodule SpireSwarm.Control do
           "message" => error["message"],
           "details" => error["details"]
         }
+    end
+  end
+
+  defp mesh_connectivity(snap, synced?) do
+    joined = snap["joined"] == true
+    ready = snap["ready"] || []
+
+    cond do
+      snap["engineMismatch"] == true -> "engine_mismatch"
+      joined and ready != [] and synced? -> "synced"
+      joined and ready != [] -> "connected_peers"
+      not joined and ready != [] -> "direct_peers_only"
+      joined -> "relay_only"
+      true -> "connecting"
     end
   end
 end

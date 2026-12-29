@@ -8,6 +8,7 @@ defmodule SpireSwarm.ControlTest do
   alias SpireSwarm.BlobCoordinator
   alias SpireSwarm.EngineUpdate
   alias SpireSwarm.EngineVersion
+  alias SpireSwarm.RoundWatch
   alias SpireSwarm.Session
   alias SpireSwarm.Scheduler
   alias SpireSwarm.Protocol
@@ -69,6 +70,116 @@ defmodule SpireSwarm.ControlTest do
              GenServer.call(:spire_swarm_control, :status)
 
     assert protocol == Protocol.constants()
+  end
+
+  test "isolated control bridges progress, watch lifecycle, and mesh connectivity states" do
+    test_pid = self()
+    {:ok, replica} = Replica.start_link(name: nil)
+    {:ok, round_watch} = RoundWatch.start_link(name: nil, replica: replica)
+    {:ok, blobs} = BlobCoordinator.start_link(name: nil)
+    {:ok, engine_update} = EngineUpdate.start_link(name: nil)
+
+    mesh_start_fun = fn opts ->
+      send(test_pid, {:mesh_callback, opts[:on_event]})
+      Agent.start_link(fn -> opts[:on_event] end)
+    end
+
+    {:ok, ctrl} =
+      Control.start_link(
+        name: nil,
+        replica: replica,
+        round_watch: round_watch,
+        blob_coordinator: blobs,
+        engine_update: engine_update,
+        mesh_start_fun: mesh_start_fun
+      )
+
+    {pub, _priv} = :crypto.generate_key(:eddsa, :ed25519)
+
+    assert %{"ok" => true} =
+             GenServer.call(ctrl, [
+               "configure_replica",
+               "watch-room",
+               Base.encode16(pub, case: :lower),
+               "engine"
+             ])
+
+    assert %{"ok" => true, "progress" => %{"seriesFound" => false, "round" => 1}} =
+             GenServer.call(ctrl, ["round_progress", "watch-series", 1])
+
+    assert %{"ok" => false, "error" => "invalid_params"} =
+             GenServer.call(ctrl, ["round_progress", "  ", 0])
+
+    config = %{
+      "mesh_id" => "watch-mesh",
+      "peer_id" => "local",
+      "url" => "ws://localhost/room",
+      "hello" => %{
+        "peer_id" => "local",
+        "runtime" => "control_plane",
+        "workers" => 0,
+        "engine_version" => "e"
+      }
+    }
+
+    assert %{"ok" => true} = GenServer.call(ctrl, ["mesh_open", config])
+    assert_receive {:mesh_callback, callback}
+
+    get_connectivity = fn id ->
+      assert %{"settled" => false, "watch" => watch} =
+               GenServer.call(ctrl, [
+                 "round_watch_start",
+                 %{
+                   "id" => id,
+                   "seriesId" => "watch-series",
+                   "round" => 1,
+                   "kind" => "durable",
+                   "timeoutMs" => 10_000
+                 }
+               ])
+
+      assert %{"ok" => true, "watch" => %{"status" => "watch_canceled"}} =
+               GenServer.call(ctrl, ["round_watch_cancel", id, "test"])
+
+      watch["connectivity"]
+    end
+
+    assert get_connectivity.("opened") == "connecting"
+
+    callback.({:mesh_state, %{"joined" => true, "ready" => [], "computePeers" => []}})
+    assert get_connectivity.("relay") == "relay_only"
+
+    callback.({:mesh_state, %{"joined" => true, "ready" => ["peer"], "computePeers" => []}})
+    assert get_connectivity.("connected-peers") == "connected_peers"
+
+    callback.({:mesh_state, %{"joined" => false, "ready" => ["peer"], "computePeers" => []}})
+    assert get_connectivity.("direct") == "direct_peers_only"
+
+    callback.({:mesh_sync_batch, "peer"})
+    callback.({:mesh_state, %{"joined" => true, "ready" => ["peer"], "computePeers" => []}})
+    assert get_connectivity.("synced") == "synced"
+
+    callback.(
+      {:mesh_state,
+       %{"joined" => true, "ready" => ["peer"], "computePeers" => [], "engineMismatch" => true}}
+    )
+
+    assert get_connectivity.("mismatch") == "engine_mismatch"
+
+    callback.({:mesh_engine_mismatch, "peer"})
+    assert get_connectivity.("mismatch-callback") == "engine_mismatch"
+
+    callback.({:mesh_locked})
+    assert get_connectivity.("locked") == "admission_rejected"
+
+    assert %{"ok" => true} = GenServer.call(ctrl, ["mesh_close", "watch-mesh"])
+    assert get_connectivity.("closed") == "closed"
+
+    GenServer.stop(ctrl)
+    GenServer.stop(round_watch)
+    GenServer.stop(replica)
+    GenServer.stop(blobs)
+    GenServer.stop(engine_update)
   end
 
   test "control process bridges replica configuration, message apply, and inventory/delta" do

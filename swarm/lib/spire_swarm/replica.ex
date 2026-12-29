@@ -1045,6 +1045,7 @@ defmodule SpireSwarm.Replica do
       lifecycle: entry.lifecycle,
       training: entry.training,
       result_count: entry.result_count,
+      reissue_chunks: MapSet.to_list(entry.reissue_chunks),
       reissue_count: MapSet.size(entry.reissue_chunks)
     }
   end

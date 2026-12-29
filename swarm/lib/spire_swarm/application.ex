@@ -9,6 +9,7 @@ defmodule SpireSwarm.Application do
       SpireSwarm.PeerSupervisor,
       SpireSwarm.BlobCoordinator,
       SpireSwarm.Session,
+      SpireSwarm.RoundWatch,
       SpireSwarm.EngineUpdate,
       SpireSwarm.Control
     ]
@@ -30,6 +31,11 @@ defmodule SpireSwarm.Application do
 
   defp project_replica_event(%{"event" => "gradient_batch_expired"} = event) do
     GenServer.cast(:spire_swarm_session, {:gradient_event, event})
+    SpireSwarm.Transport.send_event(event)
+  end
+
+  defp project_replica_event(%{"event" => "replica_changes"} = event) do
+    SpireSwarm.RoundWatch.replica_changed()
     SpireSwarm.Transport.send_event(event)
   end
 
