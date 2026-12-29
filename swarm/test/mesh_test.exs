@@ -359,7 +359,7 @@ defmodule SpireSwarm.MeshTest do
                      %{
                        "ready" => ["peer-a"],
                        "computePeers" => [
-                         %{"peerId" => "peer-a", "slotSimsPerSec" => [0.0, 0.0]}
+                         %{"peerId" => "peer-a", "slotSimsPerSec" => [+0.0, +0.0]}
                        ]
                      }}},
                    1_000

@@ -28,8 +28,8 @@ export class PeerBlobs {
       const transfer = this.#transfers.get(digest);
       if (!transfer || transfer.outcome) return;
       const previous = transfer.attempt;
-      const peer = [...this.peers()].find(
-        (candidate) => candidate.remoteId === peerId && candidate.channel?.readyState === "open",
+      const peer = [...this.peers(), globalThis.__spireOtpPeers?.get(peerId)].find(
+        (candidate) => candidate?.remoteId === peerId && candidate.channel?.readyState === "open",
       );
       const attempt = { peerId, number: (previous?.number ?? 0) + 1, stream: [], reportedAt: 0 };
       transfer.attempt = attempt;

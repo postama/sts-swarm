@@ -107,6 +107,30 @@ defmodule SpireSwarm.BlobCoordinatorTest do
     assert :ok = Task.await(task, 200)
   end
 
+  test "peer replacement clears removed assignments and rotates immediately" do
+    test_pid = self()
+
+    {:ok, coord} =
+      BlobCoordinator.start_link(
+        name: nil,
+        request_fun: fn peer, digest -> send(test_pid, {:requested, peer, digest}) end,
+        stall_timeout_ms: 5_000
+      )
+
+    BlobCoordinator.update_peers(coord, ["old"])
+    task = Task.async(fn -> BlobCoordinator.fetch(coord, @digest) end)
+    assert_receive {:requested, "old", @digest}
+
+    BlobCoordinator.update_peers(coord, [])
+    assert %{peer_id: nil} = :sys.get_state(coord).pending[@digest]
+
+    BlobCoordinator.update_peers(coord, ["new"])
+    assert_receive {:requested, "new", @digest}, 200
+
+    BlobCoordinator.complete(coord, @digest)
+    assert :ok = Task.await(task, 200)
+  end
+
   test "sole holder last behind silent peers is reached on subsequent retries after waiter timeout" do
     test_pid = self()
     peers = for i <- 1..12, do: "peer-#{String.pad_leading(Integer.to_string(i), 2, "0")}"

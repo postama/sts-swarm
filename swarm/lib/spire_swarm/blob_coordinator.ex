@@ -151,14 +151,18 @@ defmodule SpireSwarm.BlobCoordinator do
     state = %{state | peer_ids: peer_ids}
 
     pending =
-      if peer_ids != [] do
-        Map.new(state.pending, fn
-          {digest, %{peer_id: nil} = transfer} -> {digest, rotate(transfer, digest, state)}
-          pair -> pair
-        end)
-      else
-        state.pending
-      end
+      Map.new(state.pending, fn {digest, transfer} ->
+        transfer = %{transfer | tried: MapSet.intersection(transfer.tried, MapSet.new(peer_ids))}
+
+        if transfer.peer_id in peer_ids do
+          {digest, transfer}
+        else
+          cancel_timer(transfer.stall_timer)
+          unassigned = %{transfer | peer_id: nil, stall_timer: nil}
+          next = if peer_ids == [], do: unassigned, else: rotate(unassigned, digest, state)
+          {digest, next}
+        end
+      end)
 
     {:noreply, %{state | pending: pending}}
   end

@@ -152,6 +152,25 @@ test("mesh_peer_closed clears local sends without casting disconnect metadata to
   blobs.close();
 });
 
+test("blob requests use the OTP peer while the UI peer snapshot is pending", async () => {
+  const { blobs, digest, peers, requests, emit } = await fixture();
+  const [peer] = peers;
+  peers.splice(0, 1);
+  const previous = globalThis.__spireOtpPeers;
+  globalThis.__spireOtpPeers = new Map([[peer.remoteId, peer]]);
+  try {
+    const pending = blobs.get(digest);
+    await turn();
+    emit({ event: "blob_request", peer_id: peer.remoteId, digest });
+    assert.deepEqual(requests, [peer.remoteId]);
+    blobs.close();
+    await assert.rejects(pending, /Peer transfers closed/);
+  } finally {
+    if (previous === undefined) delete globalThis.__spireOtpPeers;
+    else globalThis.__spireOtpPeers = previous;
+  }
+});
+
 test("integrity rejection waits for OTP recovery and reaches all timed-out callers", async () => {
   const { blobs, digest, peers: [peer], request, part, timeout, casts } = await fixture();
   const stages = [];
