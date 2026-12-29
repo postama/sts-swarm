@@ -4,8 +4,7 @@ import { runRustCampaign } from "./rust_engine.mjs";
 // Float32 inference (no Popcorn VM slicing or JS<->WASM boundary crossings).
 async function rollout(seed, simulations, {
   signal, ascension = 0, evaluation = false, character = "all",
-  width, heads, layers, engineVersion, expectedWasmSha256,
-  modelBytes = globalThis.spireCampaignModelBytes,
+  width, heads, layers, engineVersion, expectedWasmSha256, modelBytes,
 } = {}) {
   signal?.throwIfAborted();
   const engineOptions = { version: engineVersion, expectedWasmSha256 };

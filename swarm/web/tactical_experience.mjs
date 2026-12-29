@@ -42,11 +42,16 @@ export class TacticalExperience {
     };
     this.#slots.set(slot, entry);
     const { worker } = entry;
+    const revision = payload.manifest?.model_revision;
+    const warm = typeof revision === "string" && revision.length > 0 && entry.acknowledgedRevision === revision;
+    const { modelBytes, ...rest } = payload;
     const message = {
-      ...payload,
+      ...rest,
+      ...(payload.manifest && !warm ? { modelBytes } : {}),
       engineVersion: this.#engineVersion,
       expectedWasmSha256: this.#expectedWasmSha256,
     };
+    if (payload.manifest && !warm) entry.acknowledgedRevision = undefined;
     return new Promise((resolve, reject) => {
       const cleanup = () => {
         clearTimeout(timeout);
@@ -68,6 +73,12 @@ export class TacticalExperience {
         if (data.error) {
           fail(new Error(data.error));
         } else {
+          if (payload.manifest) {
+            entry.acknowledgedRevision =
+              typeof revision === "string" && revision.length > 0 && data.modelRevision === revision
+                ? revision
+                : undefined;
+          }
           cleanup();
           resolve(data);
         }

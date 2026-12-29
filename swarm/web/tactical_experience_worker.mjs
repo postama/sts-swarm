@@ -18,16 +18,24 @@ self.onmessage = async ({ data }) => {
       model_revision: revision, start_seed: seed, simulations, ascension, phase, character,
       width, heads, layers,
     } = manifest;
-    if (loadedRevision !== revision || !cachedModelBytes) {
-      cachedModelBytes = modelBytes instanceof ArrayBuffer ? new Uint8Array(modelBytes) : modelBytes;
-      loadedRevision = revision;
-    }
+    const hasRevision = typeof revision === "string" && revision.length > 0;
+    const suppliedModelBytes = modelBytes instanceof ArrayBuffer ? new Uint8Array(modelBytes) : modelBytes;
+    const nextModelBytes = suppliedModelBytes ??
+      (hasRevision && loadedRevision === revision ? cachedModelBytes : undefined);
+    if (!nextModelBytes) throw new Error(`Missing model bytes for revision ${revision ?? ""}`);
     const { episode, summary } = await runCampaign(seed + index, simulations, {
       ascension, evaluation: phase === "eval", character, width, heads, layers,
-      engineVersion, expectedWasmSha256, modelBytes: cachedModelBytes,
+      engineVersion, expectedWasmSha256, modelBytes: nextModelBytes,
     });
     const bytes = encodeCampaignExperience(manifest, index, episode);
-    self.postMessage({ bytes, summary }, [bytes.buffer]);
+    if (hasRevision) {
+      cachedModelBytes = nextModelBytes;
+      loadedRevision = revision;
+    } else {
+      cachedModelBytes = undefined;
+      loadedRevision = undefined;
+    }
+    self.postMessage({ bytes, summary, ...(hasRevision ? { modelRevision: revision } : {}) }, [bytes.buffer]);
   } catch (error) {
     self.postMessage({ error: error.stack ?? String(error) });
   }
