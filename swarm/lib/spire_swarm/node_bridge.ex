@@ -19,6 +19,7 @@ defmodule SpireSwarm.NodeBridge do
         response =
           case JSON.decode(line) do
             {:ok, ["ping"]} -> GenServer.call(control, :ping, :infinity)
+            {:ok, ["status"]} -> GenServer.call(control, :status, :infinity)
             {:ok, request} -> GenServer.call(control, request, :infinity)
             {:error, _} -> %{"ok" => false, "error" => "invalid_json"}
           end

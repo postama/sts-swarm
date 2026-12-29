@@ -46,6 +46,8 @@ defmodule SpireSwarm.ProtocolTest do
   test "prepares canonical admin payloads and exposes protocol constants" do
     assert Protocol.constants()["campaign_characters"] == Protocol.campaign_characters()
     assert Protocol.constants()["protocol_version"] == 3
+    assert Protocol.constants()["blob_part_bytes"] == 12 * 1024
+    assert Protocol.constants()["max_blob_parts"] == 2048
     assert Protocol.constants()["gradient_batch_ms"] == Protocol.gradient_batch_ms()
 
     {:ok, %{message: message, payload: payload}} =
@@ -54,6 +56,20 @@ defmodule SpireSwarm.ProtocolTest do
     assert message["created_at"] == 123
     assert payload == Protocol.canonical_payload(message)
     assert {:error, :invalid_admin_message} = Protocol.prepare_admin("hello", %{}, @room, 123)
+  end
+
+  test "blob frames are not OTP wire messages" do
+    digest = String.duplicate("a", 64)
+
+    for {type, body} <- [
+          {"blob_request", %{"digest" => digest}},
+          {"blob_part", %{"digest" => digest, "index" => 0, "parts" => 1, "data" => "YQ=="}}
+        ] do
+      frame = Map.merge(body, %{"type" => type, "protocol_version" => 3})
+      assert {:error, :invalid_message} = Protocol.validate(frame)
+      assert {:error, :invalid_message} = Protocol.wire_message(type, body)
+      assert {:error, :version_mismatch} = Protocol.validate(%{frame | "protocol_version" => 2})
+    end
   end
 
   test "learned manifests validate signed settings and the entire training seed span" do

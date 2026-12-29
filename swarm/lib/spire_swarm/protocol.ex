@@ -29,8 +29,6 @@ defmodule SpireSwarm.Protocol do
     "lifecycle" => ~w(manifest_id status revision),
     "training" =>
       ~w(manifest_id model_revision initial_loss epochs examples optimizer_steps completed_at),
-    "blob_request" => ~w(digest),
-    "blob_part" => ~w(digest index parts data),
     "presence" => ~w(peer_id slot_sims_per_sec_milli),
     "sync" => ~w(manifests),
     "sync_done" => []
@@ -376,19 +374,6 @@ defmodule SpireSwarm.Protocol do
         do: m["strategic_epochs"] == [],
         else: epochs?(m["strategic_epochs"], &finite_number?/1)
       )
-  end
-
-  defp valid_fields?("blob_request", m), do: hex?(m["digest"], 32)
-
-  defp valid_fields?("blob_part", m) do
-    hex?(m["digest"], 32) and
-      positive?(m["parts"]) and
-      m["parts"] <= @max_blob_parts and
-      nonnegative?(m["index"]) and
-      m["index"] < m["parts"] and
-      is_binary(m["data"]) and
-      byte_size(m["data"]) > 0 and
-      byte_size(m["data"]) <= div(@blob_part_bytes * 4, 3)
   end
 
   defp valid_fields?("presence", m) do
