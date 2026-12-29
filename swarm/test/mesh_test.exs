@@ -421,6 +421,8 @@ defmodule SpireSwarm.MeshTest do
         notify_pid: self()
       )
 
+    assert_receive {:mesh_joined, "peer-a"}, 1_000
+
     {:ok, mesh_b} =
       Mesh.start_link(
         peer_id: "peer-b",
