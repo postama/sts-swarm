@@ -343,6 +343,15 @@ test("fetchBehaviorRollups deduplicates digests, bounds concurrency, and cancels
   );
 });
 
+test("fetchBehaviorRollups uses its default timeout when omitted", async () => {
+  const res = await fetchBehaviorRollups({
+    digests: [d1],
+    loadAnalytics: async () => makeRollup({ ironclad: makeCharBucket() }),
+  });
+  assert.equal(res.fetchMeta.timedOut, false);
+  assert.equal(res.rollupOutcomes.get(d1).status, "loaded");
+});
+
 test("behavior metrics share missing versus zero semantics and reject unscoped or evaluation results", () => {
   const entry = makeTrainEntry(1, {
     rounds: 1, character: "ironclad", chunkCount: 1, chunkSize: 2, withTraining: false,

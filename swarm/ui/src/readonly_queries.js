@@ -29,6 +29,7 @@ export function createReadOnlyQueries({
   previewLaunch,
   schemaVersion,
   sanitizeMessage = (message) => message,
+  projectPreviewError = null,
   signal,
   now,
 }) {
@@ -111,6 +112,7 @@ export function createReadOnlyQueries({
       });
       return plainCopy({ status, ok: true, report: { preview } });
     } catch (reason) {
+      if (projectPreviewError) return plainCopy({ status, ok: false, error: projectPreviewError(reason) });
       const code = reason?.code ?? "INVALID_LAUNCH_PROPOSAL";
       const message = sanitizeMessage(reason?.message ?? "Launch proposal is invalid.");
       const field = reason?.field ?? null;

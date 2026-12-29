@@ -1,11 +1,10 @@
 import { campaignCharacters } from "../../web/protocol.mjs";
-import { MAX_BEHAVIOR_ROUND_SPAN, MAX_BEHAVIOR_TABLE_LIMIT, MAX_BEHAVIOR_TIMEOUT_MS, validateOperationParams } from "./operation_rules.js";
+import { DEFAULT_BEHAVIOR_TIMEOUT_MS, MAX_BEHAVIOR_ROUND_SPAN, MAX_BEHAVIOR_TABLE_LIMIT, MAX_BEHAVIOR_TIMEOUT_MS, validateOperationParams } from "./operation_rules.js";
 import { formatCatalogKey } from "./entity_meta.js";
 import { cardResearch, trainingMetrics } from "./training_behavior.js";
 import { accumulateRollups, cardPickRateDelta, compareWindows, deriveRoundMetrics, manifestCharacters, rollupMix, scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
 
 
-const DEFAULT_BEHAVIOR_MIN_OFFERS = 1;
 const MAX_BEHAVIOR_FETCH_CONCURRENCY = 4;
 
 const LOSS_ATTRIBUTION_CAVEAT =

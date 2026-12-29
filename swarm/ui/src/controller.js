@@ -205,6 +205,12 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     previewLaunch: (opts) => session.previewLaunch(opts),
     schemaVersion: controllerSchemaVersion,
     sanitizeMessage: (message) => sanitizeObserverMessage(message),
+    projectPreviewError: (reason) => ({
+      field: reason?.field ?? null,
+      code: reason?.code ?? "INVALID_LAUNCH_PROPOSAL",
+      message: sanitizeObserverMessage(reason?.message ?? "Launch proposal is invalid."),
+      details: reason?.details,
+    }),
     replayAvailability: (digest) => session.replayAvailability?.(digest),
     inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
     signal: closeController.signal,

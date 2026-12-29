@@ -3,7 +3,6 @@ import { DAEMON_SCHEMA_VERSION, SpireError } from "./config.mjs";
 import { DEFAULT_STALL_WINDOW_MS } from "../ui/src/operation_rules.js";
 
 const DEFAULT_POLL_INTERVAL_MS = 250;
-export { DEFAULT_STALL_WINDOW_MS };
 const MAX_POLL_TIMEOUT_MS = 10_000;
 
 function isConnectedState(response) {

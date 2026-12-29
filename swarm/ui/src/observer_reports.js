@@ -1,5 +1,5 @@
 import { sha256 } from "../../web/blobs.mjs";
-import { DEFAULT_COMPARE_INPUTS_LIMIT, DEFAULT_LIST_LIMIT, DEFAULT_SHOW_ROUND_LIMIT, MAX_COMPARE_INPUTS_LIMIT, validateOperationParams } from "./operation_rules.js";
+import { validateOperationParams } from "./operation_rules.js";
 import {
   completedEvaluation,
   compatibleEvaluations,
@@ -240,7 +240,7 @@ function summarizeTrainEntry(entry, peers = []) {
 
 export function buildExperimentsListReport(
   replica,
-  { limit = DEFAULT_LIST_LIMIT, peers = [] } = {},
+  { limit, peers = [] } = {},
 ) {
   const validated = validateOperationParams("experiments.list", { limit }, { defaults: true });
   if (!validated.ok) return validated;
@@ -343,7 +343,7 @@ export function buildExperimentShowReport(
   replica,
   {
     seriesId,
-    limit = DEFAULT_SHOW_ROUND_LIMIT,
+    limit,
     beforeRound = null,
     peers = [],
     runtime = {},
@@ -722,8 +722,8 @@ export async function buildRoundsCompareInputsReport(
     seriesId,
     baselineRound,
     comparisonRound,
-    offset = 0,
-    limit = DEFAULT_COMPARE_INPUTS_LIMIT,
+    offset,
+    limit,
   } = {},
 ) {
   const validated = validateOperationParams("rounds.compare_inputs", { seriesId, baselineRound, comparisonRound, offset, limit }, { defaults: true });

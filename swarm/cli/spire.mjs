@@ -30,21 +30,18 @@ import {
 import {
   createInvestigation,
   listInvestigations,
-  MAX_LIST_INVESTIGATIONS,
   readEvidence,
   readInvestigation,
   readJsonInputFile,
   resolveArchiveDir,
   updateInvestigation,
 } from "./research_store.mjs";
-import { DEFAULT_STALL_WINDOW_MS, waitForRound } from "./round_wait.mjs";
+import { waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 import {
   DEFAULT_BEHAVIOR_TIMEOUT_MS,
   DEFAULT_ANALYZE_TIMEOUT_MS,
   DEFAULT_REPLAY_TIMEOUT_MS,
-  MAX_ROUND_WAIT_MS,
-  MAX_SCHEDULE_LIMIT,
   validateOperationParams,
 } from "../ui/src/operation_rules.js";
 
@@ -915,7 +912,7 @@ async function handleResearchCapture(options, restPositionals) {
     captured = await captureCompareEvidence({
       archiveDir,
       investigationId,
-      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: validateCliParams(action, p), timeoutMs: 30_000 }),
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: 30_000 }),
       params: validatedParams,
       label,
       expectedScope,
@@ -930,7 +927,7 @@ async function handleResearchCapture(options, restPositionals) {
     captured = await captureBehaviorEvidence({
       archiveDir,
       investigationId,
-      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: validateCliParams(action, p), timeoutMs: ipcTimeoutMs }),
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
       params: validatedParams,
       label,
       expectedScope,
@@ -945,7 +942,7 @@ async function handleResearchCapture(options, restPositionals) {
     captured = await captureReplayEvidence({
       archiveDir,
       investigationId,
-      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: validateCliParams(action, p), timeoutMs: ipcTimeoutMs }),
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
       params: validatedParams,
       label,
       expectedScope,
@@ -960,7 +957,7 @@ async function handleResearchCapture(options, restPositionals) {
     captured = await captureAnalyzeEvidence({
       archiveDir,
       investigationId,
-      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: validateCliParams(action, p), timeoutMs: ipcTimeoutMs }),
+      ipcRequest: (action, p) => sendIpcRequest(paths.socketPath, action, { params: p, timeoutMs: ipcTimeoutMs }),
       params: validatedParams,
       label,
       expectedScope,

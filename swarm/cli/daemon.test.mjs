@@ -21,6 +21,10 @@ import { buildDaemonStatus, buildStoppedStatus } from "./status.mjs";
 const validPin = "a".repeat(64);
 const validEngine = "b".repeat(64);
 
+test("daemon module loads and exports runDaemon", async () => {
+  const daemon = await import("./daemon.mjs");
+  assert.equal(typeof daemon.runDaemon, "function");
+});
 
 test("public IPC boundary enforces the allowlist and reporting/replay/analyze bounds", async () => {
   const dir = await mkdtemp(join(tmpdir(), "spire-ipc-contract-"));
@@ -63,6 +67,15 @@ test("public IPC boundary enforces the allowlist and reporting/replay/analyze bo
     assert.equal(largeBehavior.error.code, "RANGE_TOO_LARGE");
     const unknownField = await stub.request("rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, unexpected: true });
     assert.equal(unknownField.error.code, "BAD_REQUEST");
+    for (const action of ["experiments.list", "experiments.show"]) {
+      const explicitNull = await stub.request(action, { ...(action === "experiments.show" ? { seriesId: "s1" } : {}), limit: null });
+      assert.equal(explicitNull.ok, false);
+      assert.equal(explicitNull.error.code, "BAD_REQUEST");
+    }
+    const omittedCompareInputs = await stub.request("rounds.compare_inputs", {
+      seriesId: "s1", baselineRound: 1, comparisonRound: 2, offset: null, limit: null,
+    });
+    assert.equal(omittedCompareInputs.ok, true);
   } finally {
     await stub.close();
     await rm(dir, { recursive: true, force: true });

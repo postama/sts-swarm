@@ -31,14 +31,6 @@ const REPLAY_RECORDING_SCOPE_CAVEAT =
 const PAIRED_DESCRIPTIVE_EVIDENCE_CAVEAT =
   "Paired replay findings are descriptive evidence over recorded trajectories and do not establish causation or playing strength, especially after paths, observations, or choices diverge. A ready peer link or offered digest establishes retention eligibility at most, not retrievability.";
 
-function isPositiveInt(value) {
-  return Number.isInteger(value) && value >= 1;
-}
-
-function isNonNegativeSafeInt(value) {
-  return Number.isSafeInteger(value) && value >= 0;
-}
-
 function repeatedFloorVisits(floors) {
   const counts = new Map();
   return floors.map(({ act, floor }) => {

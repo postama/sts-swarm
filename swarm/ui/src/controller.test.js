@@ -132,8 +132,10 @@ test("controller shared reads guard lifecycle and preserve preview field issue s
   }
   await assert.rejects(() => adapter.loadAnalytics("c".repeat(64)), /\?invite=\[redacted\]/);
   const preview = await adapter.queryExperimentPreview();
-  assert.deepEqual(preview.error.details.issues, [{ field: "config.rounds", code: "INVALID_LAUNCH_PROPOSAL", message: "bad ?invite=[redacted]" }]);
-  assert.equal(preview.error.field, undefined);
+  assert.equal(preview.error.field, "config.rounds");
+  assert.equal(preview.error.code, "INVALID_LAUNCH_PROPOSAL");
+  assert.equal(preview.error.message, "bad ?invite=[redacted]");
+  assert.equal(preview.error.details, undefined);
   adapter.close();
   for (const method of reads) await assert.rejects(async () => adapter[method](...(method === "loadAnalytics" ? ["c".repeat(64)] : [])), /closed/);
 });

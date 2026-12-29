@@ -35,6 +35,10 @@ test("CLI direct and research capture commands share read argument errors", asyn
 });
 
 test("browser operation defaults keep list and show pages at 20", () => {
-  assert.equal(validateOperationParams("experiments.list", { limit: null }, { defaults: true }).params.limit, 20);
-  assert.equal(validateOperationParams("experiments.show", { seriesId: "s", limit: null }, { defaults: true }).params.limit, 20);
+  assert.equal(validateOperationParams("experiments.list", {}, { defaults: true }).params.limit, 20);
+  assert.equal(validateOperationParams("experiments.show", { seriesId: "s" }, { defaults: true }).params.limit, 20);
+  for (const [action, params] of [["experiments.list", { limit: null }], ["experiments.show", { seriesId: "s", limit: null }]]) {
+    assert.equal(validateOperationParams(action, params, { defaults: true }).ok, false);
+    assert.equal(validateOperationParams(action, params, { defaults: false }).ok, false);
+  }
 });

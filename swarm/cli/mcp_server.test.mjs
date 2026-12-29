@@ -199,6 +199,15 @@ test("stdio MCP server defaults to read-only tools and serves offline archive re
       assert.equal(blockedLaunch.result.isError, true);
       assert.equal(blockedLaunch.result.structuredContent.error.code, "CONTROLLER_DISABLED");
 
+      for (const [name, args] of [
+        ["watches_create", { mode: " unattended ", seriesId: "s1", round: 1 }],
+        ["events_decide", { eventId: "e1", action: " launch " }],
+      ]) {
+        const blocked = await client.request("tools/call", { name, arguments: args });
+        assert.equal(blocked.result.isError, true, name);
+        assert.equal(blocked.result.structuredContent.error.code, "CONTROLLER_DISABLED", name);
+      }
+
       const invalidCompare = await client.request("tools/call", {
         name: "rounds_compare",
         arguments: { seriesId: "s1", baselineRound: 2, comparisonRound: 2 },

@@ -4,8 +4,8 @@ export const MAX_SERIES_ID_LENGTH = 128;
 export const MAX_EXTEND_ROUNDS = 1000;
 export const MAX_LIST_LIMIT = 100;
 export const MAX_SHOW_ROUND_LIMIT = 50;
-export const DEFAULT_LIST_LIMIT = 20;
-export const DEFAULT_SHOW_ROUND_LIMIT = 20;
+const DEFAULT_LIST_LIMIT = 20;
+const DEFAULT_SHOW_ROUND_LIMIT = 20;
 export const MAX_BEHAVIOR_ROUND_SPAN = 50;
 const DEFAULT_BEHAVIOR_TABLE_LIMIT = 25;
 export const MAX_BEHAVIOR_TABLE_LIMIT = 100;
@@ -28,7 +28,7 @@ export const MAX_ANALYZE_OPPORTUNITY_LIMIT = 100;
 export const DEFAULT_ANALYZE_TIMEOUT_MS = 30_000;
 export const MAX_ANALYZE_TIMEOUT_MS = 120_000;
 export const MAX_ANALYZE_SEEDS = 50;
-export const DEFAULT_COMPARE_INPUTS_LIMIT = 100;
+const DEFAULT_COMPARE_INPUTS_LIMIT = 100;
 export const MAX_COMPARE_INPUTS_LIMIT = 100;
 export const MAX_SCHEDULE_LIMIT = 50;
 export const MAX_ROUND_WAIT_MS = 86_400_000;
@@ -75,6 +75,7 @@ export function validateOperationParams(action, input = {}, { errorCode = "BAD_A
   const params = {};
   let error;
   if (["experiments.list", "experiments.show"].includes(action)) {
+    if (Object.hasOwn(input, "limit") && input.limit === null) return fail(errorCode, "limit must be an integer when provided.");
     if (action === "experiments.show") {
       const [id, idError] = seriesId(input.seriesId, errorCode);
       if (idError) return fail(idError.code, idError.message);
@@ -120,6 +121,7 @@ export function validateOperationParams(action, input = {}, { errorCode = "BAD_A
     if (action === "rounds.compare") {
       if (input.seed != null) { error = setInt(params, input, "seed", 0, Number.MAX_SAFE_INTEGER, errorCode, false); if (error) return finish(params, { ...error, message: "seed must be a non-negative integer." }); }
     } else if (action === "rounds.compare_inputs") {
+      if (defaults && ((Object.hasOwn(input, "offset") && input.offset === null) || (Object.hasOwn(input, "limit") && input.limit === null))) return fail(errorCode, "offset and limit must be integers when provided.");
       error = setInt(params, input, "offset", 0, Number.MAX_SAFE_INTEGER, errorCode); if (error) return finish(params, error);
       error = setInt(params, input, "limit", 1, MAX_COMPARE_INPUTS_LIMIT, errorCode); if (error) return finish(params, error);
       if (defaults) { params.offset ??= 0; params.limit ??= DEFAULT_COMPARE_INPUTS_LIMIT; }

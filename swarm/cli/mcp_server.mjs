@@ -61,6 +61,7 @@ const MCP_SERVER_INFO = Object.freeze({
 });
 
 const SUPPORTED_PROTOCOL_VERSIONS = new Set(["2025-03-26", "2024-11-05"]);
+const MAX_ID_LENGTH = 128;
 
 const CONTROLLER_TOOL_NAMES = new Set([
   "experiments_launch",
@@ -261,7 +262,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
         seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         round: { type: "integer", minimum: 1 },
         pollIntervalMs: { type: "integer", minimum: MIN_WATCH_POLL_INTERVAL_MS, maximum: MAX_WATCH_POLL_INTERVAL_MS },
@@ -295,7 +296,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
       },
       required: ["watchId"],
       additionalProperties: false,
@@ -307,7 +308,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
         reason: { type: "string", maxLength: 512 },
       },
       required: ["watchId"],
@@ -320,7 +321,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
         status: { type: "string", enum: VALID_EVENT_STATUSES },
         kind: { type: "string", enum: VALID_EVENT_KINDS },
         actionableOnly: { type: "boolean" },
@@ -336,13 +337,13 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        eventId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
-        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        eventId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
         action: { type: "string", enum: VALID_DECISION_ACTIONS },
         summary: { type: "string", maxLength: 2048 },
         recommendation: { type: "object", additionalProperties: true },
         launchConfig: LAUNCH_CONFIG_SCHEMA,
-        consumerId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        consumerId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
       },
       required: ["eventId", "action"],
       additionalProperties: false,
@@ -366,8 +367,8 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        id: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
-        evidenceId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        id: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
+        evidenceId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
       },
       required: ["id"],
       additionalProperties: false,
@@ -379,8 +380,8 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        id: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
-        evidenceId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        id: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
+        evidenceId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
       },
       required: ["id"],
       additionalProperties: false,
@@ -395,7 +396,7 @@ const CONTROLLER_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
         config: LAUNCH_CONFIG_SCHEMA,
       },
       required: ["requestId", "config"],
@@ -410,7 +411,7 @@ const CONTROLLER_TOOLS = [
       properties: {
         seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         rounds: { type: "integer", minimum: 1, maximum: MAX_EXTEND_ROUNDS },
-        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
       },
       required: ["seriesId", "rounds", "requestId"],
       additionalProperties: false,
@@ -423,7 +424,7 @@ const CONTROLLER_TOOLS = [
       type: "object",
       properties: {
         seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
-        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
       },
       required: ["seriesId", "requestId"],
       additionalProperties: false,
@@ -436,7 +437,7 @@ const CONTROLLER_TOOLS = [
       type: "object",
       properties: {
         seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
-        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
       },
       required: ["seriesId", "requestId"],
       additionalProperties: false,
@@ -528,7 +529,7 @@ function createMcpToolHandler({
       }
 
       if (name === "watches_create") {
-        if (args.mode === "unattended" && !enableController) {
+        if (typeof args.mode === "string" && args.mode.trim() === "unattended" && !enableController) {
           throw new SpireError(
             "CONTROLLER_DISABLED",
             "Unattended watch mode requires starting the MCP server with --enable-controller.",
@@ -559,7 +560,7 @@ function createMcpToolHandler({
       }
 
       if (name === "events_decide") {
-        if (args.action === "launch" && !enableController) {
+        if (typeof args.action === "string" && args.action.trim() === "launch" && !enableController) {
           throw new SpireError(
             "CONTROLLER_DISABLED",
             "Follow-up launch execution is disabled in read-only MCP mode. Start the MCP server with --enable-controller.",
