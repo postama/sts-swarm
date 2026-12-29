@@ -68,9 +68,12 @@ returns unusable data. Gradient batches and their data are transient.
   materializes them as in-memory tensors; sparse action joins are also in-memory
   model data. Feature/tensor widths, `PAD=0`/`UNK=1`, and vocabulary generation
   stay aligned with Rust. `SWC2` bundles Strategic and Tactical `STW2` weights
-  and Adam state. Both models use pre-RMSNorm board attention, catalog-generated
-  4-character vocabularies, and dynamic `(width, heads, layers, learning_rate)`
-  parameters. Tactical uses pure AlphaZero MCTS; Strategic uses PPO-Clip
+  and Adam state. Both models use pre-RMSNorm board attention and
+  catalog-generated 4-character vocabularies, and share the experiment's
+  configured `(width, heads, layers)` architecture (default width `16`, `2`
+  heads, `1` layer, learning rate `0.003`). The checked-in `strategic_exla/`
+  reference fixture remains width `12`. Tactical uses pure AlphaZero MCTS;
+  Strategic uses PPO-Clip
   (`ε = 0.2`, importance ratio capped at `10`), undiscounted GAE
   (`γ = 1.0, λ = 0.95`), and global L2 gradient clipping (`maxNorm = 5.0`) with
   atomic Float32 Adam updates.

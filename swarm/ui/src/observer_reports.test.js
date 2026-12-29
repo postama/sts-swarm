@@ -158,6 +158,11 @@ test("buildExperimentsListReport orders by persisted latest activity with determ
   );
   assert.equal(full.report.series[0].latestActivityAt, 9000);
   assert.equal(full.report.series[0].launchedAt, 1000);
+  assert.equal(full.report.series[0].progress.trainRunsPlanned, 10);
+  assert.equal(full.report.series[0].config.chunkCount, 2);
+  for (const key of ["chunkSize", "strategicReplayRounds", "tacticalReplayRounds"]) {
+    assert.equal(Object.hasOwn(full.report.series[0].config, key), false);
+  }
 
   const limited = buildExperimentsListReport(replica, { limit: 3 });
   assert.equal(limited.ok, true);
@@ -248,6 +253,7 @@ test("buildExperimentShowReport represents gaps, missing training, in-progress e
   assert.equal(round4.evaluation.status, "in_progress");
   assert.equal(round4.evaluation.chunksObserved, 3);
   assert.equal(round4.evaluation.chunksExpected, 7);
+  assert.equal(round4.evaluation.runsExpected, 7);
   assert.equal(round4.evaluation.completedForPairing, false);
 
   // Separate series with eval_runs: 0 explicitly reports evaluation.status === "not_scheduled".

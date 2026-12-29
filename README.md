@@ -32,7 +32,9 @@ representations, self-play, and peer-to-peer browser compute.
   root Dirichlet noise in self-play, highest-visit selection in eval) and
   Strategic (run-level PPO-Clip + undiscounted GAE) use the same
   encode-board-once pre-RMSNorm Transformer architecture with independent
-  weights, vocabularies, and widths, co-trained in closed-loop full-run
+  weights and vocabularies and the experiment's shared configured
+  `(width, layers, heads)` architecture (default width 16, 1 layer, 2 heads,
+  and learning rate 0.003), co-trained in closed-loop full-run
   self-play. Inference (`spire_wasm`) and CPU training use deterministic
   Float32; Tactical training also supports hardware WebGPU.
 - **Evaluation discipline:** Keep exploratory training rollups and paired

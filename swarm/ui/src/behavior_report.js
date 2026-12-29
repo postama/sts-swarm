@@ -308,7 +308,7 @@ export function buildExperimentBehaviorReport(
       characterExcludedRounds.push(round);
     } else {
       qualifyingRounds.push(round);
-      if (resultCov.status === "partial" || resultCov.status === "missing" || resultCov.status === "unscoped_chunk_size") {
+      if (resultCov.status === "partial" || resultCov.status === "missing") {
         partialResultRounds.push(round);
       }
       if (!entry.training) {
@@ -373,7 +373,6 @@ export function buildExperimentBehaviorReport(
         status: resultCov.status,
         chunksObserved: resultCov.chunksObserved,
         chunksExpected: resultCov.chunksExpected,
-        chunkSize: resultCov.chunkSize,
         completeForCharacter: resultCov.completeForCharacter,
       },
       metrics: formattedMetrics,

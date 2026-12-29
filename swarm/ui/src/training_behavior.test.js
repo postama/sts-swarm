@@ -70,18 +70,6 @@ test("training metrics preserve missing and zero counts, and exclude evaluation 
   assert.equal(otherCharacter, undefined);
 });
 
-test("specific-character result counts require one run per chunk", () => {
-  const [entry, digest] = fixture(1);
-  entry.manifest.chunk_size = 2;
-  const [row] = trainingBehavior([entry], new Map([digest]),
-    { ascension: 0, series: "all", character: "ironclad" });
-  assert.deepEqual(row.metrics, {
-    floors: [2, 1], wins: [0, 1], upgrades: [0, 1], campfire: [2, 3], resting: [1, 3],
-    elites: [1, 1], eliteWins: [0, 1], buys: [0, 1], removals: [0, 1],
-  });
-  assert.equal(row.losses, undefined);
-});
-
 test("shared per-round helpers reject evaluation results and non-v1 rollup schemas", () => {
   const [entry, digest] = fixture(1);
   const evaluation = { ...entry, manifest: { ...entry.manifest, phase: "eval" } };

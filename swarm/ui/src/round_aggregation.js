@@ -17,18 +17,16 @@ export function manifestCharacters(manifest) {
 export function scopedResultSummary(round, character = "all") {
   const manifest = round?.manifest;
   if (!manifest || manifest.phase !== "train") {
-    return { status: "missing", chunksObserved: 0, chunksExpected: null, chunkSize: null,
+    return { status: "missing", chunksObserved: 0, chunksExpected: null,
       completeForCharacter: false, counts: null };
   }
   const results = Array.isArray(round.results) ? round.results : [];
   const chunksObserved = results.length;
   const chunksExpected = Number.isInteger(manifest.chunk_count) ? manifest.chunk_count : 0;
-  const chunkSize = Number.isInteger(manifest.chunk_size) ? manifest.chunk_size : 1;
-  const coverage = (status, counts = null) => ({ status, chunksObserved, chunksExpected, chunkSize,
+  const coverage = (status, counts = null) => ({ status, chunksObserved, chunksExpected,
     completeForCharacter: status === "complete", counts });
   if (chunksObserved === 0) return coverage("missing");
   if (chunksObserved !== chunksExpected) return coverage("partial");
-  if (character !== "all" && chunkSize !== 1) return coverage("unscoped_chunk_size");
   const scoped = results.filter(({ chunk_index }) => character === "all" ||
     campaignCharacter(manifest.character, manifest.start_seed + chunk_index) === character);
   if (!scoped.length) return coverage("missing");

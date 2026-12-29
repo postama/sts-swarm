@@ -131,11 +131,15 @@ fetching checkpoint bytes, signing records, or publishing manifests:
   "layers": 1,
   "heads": 2,
   "evalRuns": 8,
-  "evalStartSeed": 1000000,
-  "strategicReplayRounds": 1,
-  "tacticalReplayRounds": 3
+  "evalStartSeed": 1000000
 }
 ```
+
+Fresh launches default to width `16`, layers `1`, heads `2`, learning rate
+`0.003`, `4` simulations, character `"all"`, ascension `0`, `3` rounds,
+`8` training runs per round, and `8` held-out eval runs per round. Protocol v3
+fixes the workload to campaign self-play, chunk size `1`, and replay windows of
+`1` Strategic and `3` Tactical rounds.
 
 - **Fresh vs. resume:** Set `"launchMode": "fresh"` with an explicit
   non-negative integer `"initSeed"`, or `"launchMode": "resume"` with

@@ -132,12 +132,9 @@ function seriesConfig(manifest) {
     learningRate: manifest.learning_rate ?? null,
     simulations: manifest.simulations ?? null,
     chunkCount: manifest.chunk_count ?? null,
-    chunkSize: manifest.chunk_size ?? null,
     roundsPlanned: manifest.rounds ?? null,
     evalRuns: manifest.eval_runs ?? 0,
     evalStartSeed: manifest.eval_runs ? (manifest.eval_start_seed ?? null) : null,
-    strategicReplayRounds: manifest.strategic_replay_rounds ?? null,
-    tacticalReplayRounds: manifest.tactical_replay_rounds ?? null,
   };
 }
 
@@ -182,7 +179,7 @@ function summarizeEvalEntry(entry, peers = []) {
   const chunksExpected = manifest.chunk_count;
   const complete = chunksExpected > 0 && chunksObserved === chunksExpected;
   const metrics = summarizeResults(results);
-  const runsExpected = chunksExpected * (manifest.chunk_size ?? 1);
+  const runsExpected = chunksExpected;
   return {
     present: true,
     scheduled: true,
@@ -213,7 +210,7 @@ function summarizeTrainEntry(entry, peers = []) {
   const chunksExpected = manifest.chunk_count;
   const complete = chunksExpected > 0 && chunksObserved === chunksExpected;
   const metrics = summarizeResults(results);
-  const runsExpected = chunksExpected * (manifest.chunk_size ?? 1);
+  const runsExpected = chunksExpected;
   const trainingSummary = formatTrainingReport(training);
   return {
     present: true,
@@ -262,7 +259,7 @@ export function buildExperimentsListReport(
     const devEvalRoundsObserved = group.rounds.filter(({ evaluation }) => Boolean(evaluation)).length;
     const roundsPlanned = group.manifest.rounds ?? null;
     const trainRunsPlanned = latestTrainManifest && Number.isInteger(roundsPlanned)
-      ? latestTrainManifest.chunk_count * (latestTrainManifest.chunk_size ?? 1) * roundsPlanned
+      ? latestTrainManifest.chunk_count * roundsPlanned
       : null;
 
     const evalMetrics = latestCompletedEval ? summarizeResults(latestCompletedEval.results) : null;
