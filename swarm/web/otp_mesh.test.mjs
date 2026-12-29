@@ -2,22 +2,20 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { OtpMesh } from "./otp_mesh.mjs";
 
-test("relays update callbacks and tracks updating peers outside the ready mesh", async (t) => {
+test("keeps updating peer projections without relaying engine update triggers", async (t) => {
   let receive;
-  const events = [];
+  const calls = [];
   const mesh = new OtpMesh({
     controlVm: {
       onEvent(listener) { receive = listener; return () => {}; },
-      controlCast(request) { events.push(request); },
-      async controlCall(request, options) { events.push([request[0], options?.timeoutMs]); },
+      controlCast(request) { calls.push(request); },
+      async controlCall(request) { calls.push(request); },
     },
     hello: { peer_id: "local" },
     url: "ws://localhost/rooms/test",
-    onEngineUpdate: (notice) => events.push(notice),
-    onEngineMismatch: (peerId) => events.push(["mismatch", peerId]),
-    onReconnected: () => events.push(["reconnected"]),
   });
   t.after(() => mesh.close());
+  assert.equal(mesh.announceEngineUpdate, undefined);
   receive({ event: "mesh_engine_mismatch", remote_id: "old" });
   receive({ event: "mesh_engine_update", from: "old", engine_version: "new", updating: true });
   receive({ event: "mesh_state", state: { joined: true, ready: [], updatingPeers: { old: "new" } } });
@@ -26,16 +24,8 @@ test("relays update callbacks and tracks updating peers outside the ready mesh",
   delete peers.old;
   assert.deepEqual(mesh.updatingPeers(), { old: "new" });
   assert.equal(mesh.ready.size, 0);
-  mesh.announceEngineUpdate("new");
   await mesh.flush();
-  assert.deepEqual(events, [
-    ["mesh_open", 15_000],
-    ["mismatch", "old"],
-    { engineVersion: "new", from: "old", updating: true },
-    ["reconnected"],
-    ["mesh_announce_engine_update", "new", true],
-    ["mesh_flush", 5000],
-  ]);
+  assert.deepEqual(calls.map((call) => call[0]), ["mesh_open", "mesh_flush"]);
   receive({ event: "mesh_state", state: { joined: true, ready: [] } });
   assert.deepEqual(mesh.updatingPeers(), {});
 });
