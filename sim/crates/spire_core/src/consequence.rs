@@ -7,14 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
-use crate::ast::{
-    AttackRetaliation, CardBonus, CardCostSpec, CardFilter, CardPlayRule, CardPlayRuleConsume,
-    CardPlayRuleCost, CardRef, Condition, Effect, EffectTarget, EnemyRecovery, EnemyRegrowth,
-    EnemySelection, HitBonus, HitTargets, HpLossCap, OrbModifier, PowerRestriction, Program,
-    Quantity, QuantityExpr, Rule, RunItemEffect, Target, Trigger,
-};
-use crate::card_play::history_copy_eligible_filter;
-use crate::catalog::{Card, EnemyDefinition, EnemyMove, EnemyPattern, Power, ResetRetention};
+use crate::ast::{Program, Rule};
 use crate::combat::CombatTransition;
 use crate::resolver::{BlockedEffect, DieOps, TraceEvent};
 use crate::run::{Run, RunAction, RunTransition};
@@ -22,8 +15,6 @@ use crate::state::State;
 #[cfg(test)]
 use crate::types::Actor;
 use crate::types::{Combat, CombatAction, CombatPhase, PendingReaction, RuntimeRule, Stance};
-
-const SHIV_CAPACITY: i64 = 5;
 
 /// Complete single-step combat consequence preview matching `Spire.Consequence.preview/2`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -211,7 +202,7 @@ impl Consequence {
                 return Err("unexpected combat transition for non-combat action".to_owned());
             }
         };
-        let keys_gained = unordered_values(
+        let keys_gained = crate::model_observation::unordered_values(
             next.act_keys
                 .iter()
                 .filter(|k| !run.act_keys.contains(k))
@@ -259,22 +250,26 @@ fn combat_features(
         .ok_or_else(|| "boundary missing kind".to_owned())?
         .to_owned();
 
-    let old_ids: BTreeSet<u64> = before
-        .state
-        .reactions
-        .pending
-        .iter()
-        .map(|r| r.id)
-        .collect();
-    let new_reactions: Vec<&PendingReaction> = next
-        .state
-        .reactions
-        .pending
-        .iter()
-        .filter(|r| !old_ids.contains(&r.id))
-        .collect();
+    let new_reactions: Vec<&PendingReaction> = if next.state.reactions.pending.is_empty() {
+        Vec::new()
+    } else {
+        let old_ids: BTreeSet<u64> = before
+            .state
+            .reactions
+            .pending
+            .iter()
+            .map(|reaction| reaction.id)
+            .collect();
+        next.state
+            .reactions
+            .pending
+            .iter()
+            .filter(|reaction| !old_ids.contains(&reaction.id))
+            .collect()
+    };
 
-    let history_slots = build_history_slots(&next.state.card_history);
+    let history_slots = (!new_reactions.is_empty())
+        .then(|| crate::model_observation::history_slots(&next.state.card_history));
     let mut queued_batches = Vec::new();
     let mut idx = 0;
     while idx < new_reactions.len() {
@@ -285,7 +280,12 @@ fn combat_features(
         }
         let mut projected = Vec::with_capacity(idx - start);
         for reaction in &new_reactions[start..idx] {
-            projected.push(project_pending_reaction(reaction, &history_slots)?);
+            projected.push(crate::model_observation::project_pending_reaction(
+                reaction,
+                history_slots
+                    .as_ref()
+                    .expect("new reactions have history slots"),
+            )?);
         }
         let multiplicities = build_multiplicities(projected)?;
         queued_batches.push(QueuedReactionBatch {
@@ -761,7 +761,7 @@ fn combat_boundary(transition: &CombatTransition, next: &Combat) -> Result<Value
                         json!({
                             "pool_remaining": alloc.pool_remaining,
                             "amount_per_target": alloc.amount_per_target,
-                            "targets": unordered_values(targets),
+                            "targets": crate::model_observation::unordered_values(targets),
                         }),
                     );
                 }
@@ -969,91 +969,10 @@ fn runtime_rule_op(rule: &RuntimeRule) -> Result<&str, String> {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Self-contained `Spire.*.mechanics` + `ModelObservation.mechanics_with_history`
-// ---------------------------------------------------------------------------
-
-fn build_history_slots(history: &[crate::types::CardHistoryEntry]) -> BTreeMap<i64, usize> {
-    history
-        .iter()
-        .enumerate()
-        .map(|(slot, entry)| (entry.id, slot))
-        .collect()
-}
-
-fn project_pending_reaction(
-    reaction: &PendingReaction,
-    history_slots: &BTreeMap<i64, usize>,
-) -> Result<Value, String> {
-    Ok(json!({
-        "body": project_runtime_rule(&reaction.body, history_slots)?,
-        "condition": project_condition(&reaction.condition),
-    }))
-}
-
-fn canonical_json_string(value: &Value) -> String {
-    serde_json::to_string(&canonicalize_value(value)).unwrap_or_default()
-}
-
-fn canonicalize_value(value: &Value) -> Value {
-    match value {
-        Value::Object(map) => {
-            let mut sorted = Map::new();
-            let mut entries: Vec<(&String, &Value)> = map.iter().collect();
-            entries.sort_by(|(a, _), (b, _)| a.cmp(b));
-            for (k, v) in entries {
-                sorted.insert(k.clone(), canonicalize_value(v));
-            }
-            Value::Object(sorted)
-        }
-        Value::Array(items) => Value::Array(items.iter().map(canonicalize_value).collect()),
-        other => other.clone(),
-    }
-}
-
-fn ordered_values(items: Vec<Value>) -> Value {
-    json!({
-        "ordering": "ordered",
-        "items": items,
-    })
-}
-
-fn unordered_values(items: Vec<Value>) -> Value {
-    let mut keyed: BTreeMap<String, Value> = BTreeMap::new();
-    for item in items {
-        let canon = canonical_json_string(&item);
-        keyed.entry(canon).or_insert(item);
-    }
-    let sorted_items: Vec<Value> = keyed.into_values().collect();
-    json!({
-        "ordering": "unordered",
-        "items": sorted_items,
-    })
-}
-
-fn bag_values(items: Vec<Value>) -> Value {
-    let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
-    for item in items {
-        let canon = canonical_json_string(&item);
-        counts
-            .entry(canon)
-            .and_modify(|(_, count)| *count += 1)
-            .or_insert((item, 1));
-    }
-    let entries: Vec<Value> = counts
-        .into_values()
-        .map(|(key, count)| json!({ "key": key, "count": count }))
-        .collect();
-    json!({
-        "ordering": "unordered",
-        "multiplicities": entries,
-    })
-}
-
 fn build_multiplicities(items: Vec<Value>) -> Result<Vec<MultiplicityEntry>, String> {
     let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
     for item in items {
-        let canon = canonical_json_string(&item);
+        let canon = crate::model_observation::canonical_json(&item);
         counts
             .entry(canon)
             .and_modify(|(_, count)| *count += 1)
@@ -1065,1305 +984,23 @@ fn build_multiplicities(items: Vec<Value>) -> Result<Vec<MultiplicityEntry>, Str
         .collect())
 }
 
-fn literal_q(unit: &str, value: i64) -> Value {
-    json!({
-        "op": "literal",
-        "unit": unit,
-        "value": value,
-    })
-}
-
-fn project_target(t: &Target) -> Value {
-    match t {
-        Target::Id(id) => Value::String(id.clone()),
-        Target::Binding(name) => json!({ "binding": name }),
-        Target::Event(name) => json!({ "event_binding": name }),
-    }
-}
-
-fn project_card_ref(c: &CardRef) -> Value {
-    match c {
-        CardRef::Copy(copy) => Value::String(copy.clone()),
-        CardRef::Binding(name) => json!({ "binding": name }),
-    }
-}
-
-fn project_card_filter(f: &CardFilter) -> Value {
-    match f {
-        CardFilter::Flag(flag, value) => json!({
-            "op": "flag",
-            "flag": flag,
-            "value": value,
-        }),
-        CardFilter::Kind(kind) => json!({ "op": "kind", "kind": kind }),
-        CardFilter::Rarity(rarity) => json!({ "op": "rarity", "rarity": rarity }),
-        CardFilter::Tag(tag) => json!({ "op": "tag", "tag": tag }),
-        CardFilter::All(args) => json!({
-            "op": "all",
-            "arguments": args.iter().map(project_card_filter).collect::<Vec<_>>(),
-        }),
-        CardFilter::Any(args) => json!({
-            "op": "any",
-            "arguments": args.iter().map(project_card_filter).collect::<Vec<_>>(),
-        }),
-        CardFilter::Not(inner) => json!({
-            "op": "not",
-            "arguments": [project_card_filter(inner)],
-        }),
-    }
-}
-
-fn project_enemy_selection(sel: &EnemySelection) -> Value {
-    match sel.scope.as_str() {
-        "all_enemies" => json!({ "scope": "all_enemies" }),
-        "ally_in_row" => json!({
-            "scope": "ally_in_row",
-            "anchor": sel.anchor.as_ref().map(project_target),
-            "trait": sel.trait_name,
-        }),
-        _ => json!({
-            "scope": sel.scope,
-            "anchor": sel.anchor.as_ref().map(project_target),
-        }),
-    }
-}
-
-fn project_quantity(q: &Quantity) -> Value {
-    let mut map = Map::new();
-    map.insert("unit".to_owned(), Value::String(q.unit.clone()));
-    match &q.expression {
-        QuantityExpr::Literal(v) => {
-            map.insert("op".to_owned(), json!("literal"));
-            map.insert("value".to_owned(), json!(v));
-        }
-        QuantityExpr::Conditional(cond, yes, no) => {
-            map.insert("op".to_owned(), json!("conditional"));
-            map.insert("condition".to_owned(), project_condition(cond));
-            map.insert("yes".to_owned(), project_quantity(yes));
-            map.insert("no".to_owned(), project_quantity(no));
-        }
-        QuantityExpr::CardCount(owner, zone, filter) => {
-            map.insert("op".to_owned(), json!("card_count"));
-            map.insert("owner".to_owned(), project_target(owner));
-            map.insert("zone".to_owned(), json!(zone));
-            map.insert("filter".to_owned(), project_card_filter(filter));
-        }
-        QuantityExpr::Resource(actor, resource) => {
-            map.insert("op".to_owned(), json!("resource"));
-            map.insert("actor".to_owned(), project_target(actor));
-            map.insert("resource".to_owned(), json!(resource));
-        }
-        QuantityExpr::CardBonus(owner, traits, fixed_zero) => {
-            map.insert("op".to_owned(), json!("card_bonus"));
-            map.insert("owner".to_owned(), project_target(owner));
-            map.insert("traits".to_owned(), traits.clone());
-            map.insert("fixed_zero".to_owned(), json!(fixed_zero));
-        }
-        QuantityExpr::TurnStat(actor, field) => {
-            map.insert("op".to_owned(), json!("turn_stat"));
-            map.insert("actor".to_owned(), project_target(actor));
-            map.insert("field".to_owned(), json!(field));
-        }
-        QuantityExpr::CombatStat(actor, field) => {
-            map.insert("op".to_owned(), json!("combat_stat"));
-            map.insert("actor".to_owned(), project_target(actor));
-            map.insert("field".to_owned(), json!(field));
-        }
-        QuantityExpr::As(input) => {
-            map.insert("op".to_owned(), json!("as"));
-            map.insert("input".to_owned(), project_quantity(input));
-        }
-        QuantityExpr::Add(left, right) => {
-            map.insert("op".to_owned(), json!("add"));
-            map.insert("left".to_owned(), project_quantity(left));
-            map.insert("right".to_owned(), project_quantity(right));
-        }
-        QuantityExpr::Subtract(left, right) => {
-            map.insert("op".to_owned(), json!("subtract"));
-            map.insert("floor".to_owned(), literal_q(&q.unit, 0));
-            map.insert("left".to_owned(), project_quantity(left));
-            map.insert("right".to_owned(), project_quantity(right));
-        }
-        QuantityExpr::Multiply(input, count) => {
-            map.insert("op".to_owned(), json!("multiply"));
-            map.insert("input".to_owned(), project_quantity(input));
-            map.insert("count".to_owned(), project_quantity(count));
-        }
-        QuantityExpr::Scale(input, factor) => {
-            if let QuantityExpr::As(inner) = &input.expression {
-                let inner_scale = Quantity {
-                    struct_tag: Default::default(),
-                    unit: inner.unit.clone(),
-                    expression: QuantityExpr::Scale(inner.clone(), *factor),
-                };
-                map.insert("op".to_owned(), json!("as"));
-                map.insert("input".to_owned(), project_quantity(&inner_scale));
-            } else {
-                map.insert("op".to_owned(), json!("scale"));
-                map.insert("input".to_owned(), project_quantity(input));
-                map.insert("factor".to_owned(), literal_q("count", *factor));
-            }
-        }
-        QuantityExpr::EventAmount => {
-            map.insert("op".to_owned(), json!("event_amount"));
-        }
-        QuantityExpr::Saved => {
-            map.insert("op".to_owned(), json!("saved"));
-        }
-        QuantityExpr::SelectionCount => {
-            map.insert("op".to_owned(), json!("selection_count"));
-        }
-        QuantityExpr::IntendedHits(actor) => {
-            map.insert("op".to_owned(), json!("intended_hits"));
-            map.insert("actor".to_owned(), project_target(actor));
-        }
-        QuantityExpr::LivingSummons(actor) => {
-            map.insert("op".to_owned(), json!("living_summons"));
-            map.insert("actor".to_owned(), project_target(actor));
-        }
-        QuantityExpr::Shared(resource) => {
-            map.insert("op".to_owned(), json!("shared"));
-            map.insert("resource".to_owned(), json!(resource));
-        }
-        QuantityExpr::PlayedCard(resource) => {
-            map.insert("op".to_owned(), json!("played_card"));
-            map.insert("resource".to_owned(), json!(resource));
-        }
-        QuantityExpr::Power(resource) => {
-            map.insert("op".to_owned(), json!("power"));
-            map.insert("resource".to_owned(), json!(resource));
-        }
-    }
-    Value::Object(map)
-}
-
-fn project_condition(cond: &Condition) -> Value {
-    match cond {
-        Condition::CardRetentionGranted(owner, card) => json!({
-            "op": "card_retention_granted",
-            "owner": project_target(owner),
-            "card": project_card_ref(card),
-        }),
-        Condition::HistoryMatch(owner, cost, card) => json!({
-            "op": "history_match",
-            "owner": project_target(owner),
-            "cost": project_quantity(cost),
-            "current_card": card.as_ref().map(project_card_ref),
-            "scope": "any_player_this_turn",
-            "cost_rules": "copying_player_current_cost",
-        }),
-        Condition::CardIn(owner, card, zone) => json!({
-            "op": "card_in",
-            "owner": project_target(owner),
-            "card": project_card_ref(card),
-            "zone": zone,
-        }),
-        Condition::StanceIs(owner, stance) => json!({
-            "op": "stance_is",
-            "owner": project_target(owner),
-            "stance": stance,
-        }),
-        Condition::DefeatedAlly(sel) => json!({
-            "op": "defeated_ally",
-            "selection": project_enemy_selection(sel),
-        }),
-        Condition::DieRolled => json!({ "op": "die_rolled", "arguments": [] }),
-        Condition::All(args) => json!({
-            "op": "all",
-            "arguments": args.iter().map(project_condition).collect::<Vec<_>>(),
-        }),
-        Condition::Any(args) => json!({
-            "op": "any",
-            "arguments": args.iter().map(project_condition).collect::<Vec<_>>(),
-        }),
-        Condition::Not(inner) => json!({
-            "op": "not",
-            "arguments": [project_condition(inner)],
-        }),
-        Condition::Eq(l, r) => json!({
-            "op": "eq",
-            "arguments": [project_quantity(l), project_quantity(r)],
-        }),
-        Condition::Lt(l, r) => json!({
-            "op": "lt",
-            "arguments": [project_quantity(l), project_quantity(r)],
-        }),
-        Condition::Lte(l, r) => json!({
-            "op": "lte",
-            "arguments": [project_quantity(l), project_quantity(r)],
-        }),
-        Condition::Gt(l, r) => {
-            if matches!(
-                (&l.expression, &r.expression),
-                (QuantityExpr::PlayedCard(res), QuantityExpr::Literal(0)) if res == "retained_last_turn"
-            ) {
-                json!({ "op": "played_card_retained" })
-            } else {
-                json!({
-                    "op": "gt",
-                    "arguments": [project_quantity(l), project_quantity(r)],
-                })
-            }
-        }
-        Condition::Gte(l, r) => json!({
-            "op": "gte",
-            "arguments": [project_quantity(l), project_quantity(r)],
-        }),
-    }
-}
-
-fn project_trigger(t: &Trigger, history_slots: &BTreeMap<i64, usize>) -> Result<Value, String> {
-    Ok(json!({
-        "event": t.event,
-        "actor": t.actor.as_ref().map(project_target),
-        "actor_role": t.actor_role,
-        "card": t.card.as_ref().map(project_card_ref),
-        "card_filter": t.card_filter.as_ref().map(project_card_filter),
-        "body": project_rule(&t.body, history_slots)?,
-        "condition": project_condition(&t.condition),
-        "resolution_condition": project_condition(&t.resolution_condition),
-        "max_per_turn": t.max_per_turn.map(|n| literal_q("count", n)),
-        "max_per_combat": t.max_per_combat.map(|n| literal_q("count", n)),
-    }))
-}
-
-fn project_card_cost_spec(cost: &CardCostSpec) -> Value {
-    match cost {
-        CardCostSpec::Fixed(q) => project_quantity(q),
-        CardCostSpec::XCost(c) => json!({
-            "op": "x_cost",
-            "unit": "energy",
-            "waived": c.waived,
-            "minimum": project_quantity(&c.minimum),
-            "maximum": "available_energy_and_miracles",
-            "free_play_x": literal_q("energy", 0),
-            "discard_order": {
-                "op": "fixed_sort_key",
-                "key": literal_q("count", 11),
-            }
-        }),
-    }
-}
-
-fn project_card(card: &Card, history_slots: &BTreeMap<i64, usize>) -> Result<Value, String> {
-    let mut intrinsic_items = Vec::new();
-    for trigger in &card.intrinsic {
-        let mut obj = match project_trigger(trigger, history_slots)? {
-            Value::Object(m) => m,
-            _ => unreachable!(),
-        };
-        obj.insert("timing".to_owned(), json!("queued"));
-        intrinsic_items.push(Value::Object(obj));
-    }
-    if let Some(scry) = &card.on_scry_discard {
-        intrinsic_items.push(json!({
-            "event": "scry_discard",
-            "timing": "inline",
-            "body": project_rule(scry, history_slots)?,
-        }));
-    }
-    if let Some(draw) = &card.on_draw {
-        intrinsic_items.push(json!({
-            "event": "card_drawn",
-            "timing": "inline",
-            "body": project_rule(draw, history_slots)?,
-        }));
-    }
-
-    let tags: Vec<Value> = card.tags.iter().map(|t| json!(t)).collect();
-
-    Ok(json!({
-        "cost": project_card_cost_spec(&card.cost),
-        "printed_cost": card.printed_cost.as_ref().map(project_card_cost_spec),
-        "kind": card.kind,
-        "body": project_rule(&card.body, history_slots)?,
-        "target": card.target,
-        "destination": card.destination,
-        "playable": card.playable,
-        "copyable": card.copyable,
-        "replayable": card.replayable,
-        "copyable_by_history": card.copyable_by_history,
-        "unplayable_destination": card.unplayable_destination,
-        "play_condition": project_condition(&card.play_condition),
-        "retain": card.retain,
-        "ethereal": card.ethereal,
-        "exhaust_destination": card.exhaust_destination,
-        "intrinsic": bag_values(intrinsic_items),
-        "rarity": card.rarity,
-        "character": card.character,
-        "tags": unordered_values(tags),
-        "contains_strike": card.contains_strike,
-        "recoverable_from_exhaust": card.recoverable_from_exhaust,
-        "purgeable": card.purgeable,
-        "on_master_deck_remove": card.on_master_deck_remove.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-        "upgrade": card.upgrade.as_ref().map(|c| project_card(c, history_slots)).transpose()?,
-    }))
-}
-
-fn project_reset_retention(r: &ResetRetention) -> Value {
-    let (resource, amount) = match r {
-        ResetRetention::Resource(res) => (
-            res.as_str(),
-            Quantity {
-                struct_tag: Default::default(),
-                unit: res.clone(),
-                expression: QuantityExpr::Resource(Target::Binding("self".to_owned()), res.clone()),
-            },
-        ),
-        ResetRetention::Quantity(q) => (q.unit.as_str(), q.clone()),
-    };
-    json!({
-        "at": "turn_reset",
-        "resource": resource,
-        "amount": project_quantity(&amount),
-    })
-}
-
-fn project_card_play_rule(r: &CardPlayRule) -> Value {
-    let cost = match &r.cost {
-        CardPlayRuleCost::Keyword(k) => json!(k),
-        CardPlayRuleCost::Quantity(q) => project_quantity(q),
-    };
-    let consume = match &r.consume {
-        CardPlayRuleConsume::Keyword(k) => json!(k),
-        CardPlayRuleConsume::Count(n) => literal_q("count", *n),
-    };
-    json!({
-        "filter": project_card_filter(&r.filter),
-        "cost": cost,
-        "destination": r.destination,
-        "consume": consume,
-        "copies": literal_q("count", r.copies),
-        "consume_at": "card_start",
-    })
-}
-
-fn project_card_bonus(b: &CardBonus) -> Value {
-    json!({
-        "filter": project_card_filter(&b.filter),
-        "amount": project_quantity(&b.amount),
-        "cost_requirement": b.cost_requirement,
-    })
-}
-
-fn project_hit_bonus(b: &HitBonus) -> Value {
-    let mut map = Map::new();
-    map.insert("op".to_owned(), json!("hit_bonus"));
-    map.insert("applies_to".to_owned(), json!(b.applies_to));
-    map.insert("condition".to_owned(), project_condition(&b.condition));
-    map.insert("amount".to_owned(), project_quantity(&b.amount));
-    if b.binding != "owner" {
-        map.insert("binding".to_owned(), json!(b.binding));
-    }
-    Value::Object(map)
-}
-
-fn project_orb_modifier(m: &OrbModifier) -> Value {
-    json!({
-        "orb": m.orb,
-        "timing": m.timing,
-        "op": m.op,
-        "amount": m.amount.as_ref().map(project_quantity),
-    })
-}
-
-fn project_hp_loss_cap(cap: &HpLossCap) -> Value {
-    json!({
-        "op": "hp_loss_cap",
-        "limit": project_quantity(&cap.limit),
-        "scope": "until_next_turn",
-        "accounts_for": "hp_lost_this_turn",
-        "reapplication": "tighten_remaining",
-        "protects": ["damage", "direct_hp_loss"],
-    })
-}
-
-fn project_attack_retaliation(ret: &AttackRetaliation) -> Value {
-    json!({
-        "damage": project_quantity(&ret.damage),
-        "timing": "attack_played",
-        "scope": "targeted_once",
-        "requires_ongoing_combat": true,
-    })
-}
-
-fn project_enemy_recovery(rec: &EnemyRecovery) -> Value {
-    let clear: Vec<Value> = rec.clear.iter().map(|s| json!(s)).collect();
-    json!({
-        "heal": project_quantity(&rec.heal),
-        "next_index": rec.next_index,
-        "strength": rec.strength.as_ref().map(project_quantity),
-        "clear": unordered_values(clear),
-    })
-}
-
-fn project_enemy_regrowth(reg: &EnemyRegrowth) -> Value {
-    json!({
-        "hp": project_quantity(&reg.hp),
-        "condition": "living_same_group",
-        "timing": "round_start",
-    })
-}
-
-fn project_power_restriction(r: &PowerRestriction) -> Value {
-    if r.op == "block_card_play" {
-        json!({ "op": "block_card_play" })
-    } else {
-        let exempt: Vec<Value> = r.exempt_tags.iter().map(|t| json!(t)).collect();
-        json!({
-            "op": "card_play_budget",
-            "resource": "card_plays_remaining",
-            "spend": literal_q("count", r.spend),
-            "minimum_to_play": literal_q("count", r.minimum_to_play),
-            "consume_at": "card_start",
-            "exempt_tags": unordered_values(exempt),
-            "persists_at_zero": true,
-        })
-    }
-}
-
-fn project_power(p: &Power, history_slots: &BTreeMap<i64, usize>) -> Result<Value, String> {
-    let mut map = Map::new();
-    let triggers = p
-        .triggers
-        .iter()
-        .map(|t| project_trigger(t, history_slots))
-        .collect::<Result<Vec<_>, _>>()?;
-    map.insert("triggers".to_owned(), bag_values(triggers));
-    map.insert(
-        "active".to_owned(),
-        match &p.active {
-            Some(t) => project_trigger(t, history_slots)?,
-            None => Value::Null,
-        },
-    );
-    map.insert(
-        "hp_loss_cap".to_owned(),
-        match &p.hp_loss_cap {
-            Some(cap) => project_hp_loss_cap(cap),
-            None => Value::Null,
-        },
-    );
-    map.insert(
-        "turn_bonuses".to_owned(),
-        bag_values(p.turn_bonuses.iter().map(project_quantity).collect()),
-    );
-    map.insert(
-        "blocked_gains".to_owned(),
-        unordered_values(p.blocked_gains.iter().map(|g| json!(g)).collect()),
-    );
-    map.insert(
-        "reset_retention".to_owned(),
-        bag_values(
-            p.reset_retention
-                .iter()
-                .map(project_reset_retention)
-                .collect(),
-        ),
-    );
-    map.insert(
-        "card_rules".to_owned(),
-        ordered_values(p.card_rules.iter().map(project_card_play_rule).collect()),
-    );
-    map.insert(
-        "card_bonuses".to_owned(),
-        bag_values(p.card_bonuses.iter().map(project_card_bonus).collect()),
-    );
-    map.insert(
-        "hit_bonuses".to_owned(),
-        bag_values(p.hit_bonuses.iter().map(project_hit_bonus).collect()),
-    );
-    map.insert(
-        "orb_modifiers".to_owned(),
-        bag_values(p.orb_modifiers.iter().map(project_orb_modifier).collect()),
-    );
-    map.insert(
-        "card_block_bonus".to_owned(),
-        match &p.card_block_bonus {
-            Some(q) => project_quantity(q),
-            None => Value::Null,
-        },
-    );
-    map.insert("stacking".to_owned(), json!(p.stacking));
-    map.insert("trigger_resolution".to_owned(), json!(p.trigger_resolution));
-    map.insert("duration".to_owned(), json!(p.duration));
-    map.insert(
-        "restriction".to_owned(),
-        match &p.restriction {
-            Some(r) => project_power_restriction(r),
-            None => Value::Null,
-        },
-    );
-    map.insert(
-        "max_stacks".to_owned(),
-        match p.max_stacks {
-            Some(n) => literal_q("count", n),
-            None => Value::Null,
-        },
-    );
-
-    if p.skip_end_turn_discard {
-        map.insert("skip_end_turn_discard".to_owned(), json!(true));
-    }
-    if let Some(q) = &p.hp_floor {
-        map.insert("hp_floor".to_owned(), project_quantity(q));
-    }
-    if let Some(rec) = &p.enemy_recovery {
-        map.insert("enemy_recovery".to_owned(), project_enemy_recovery(rec));
-    }
-    if let Some(reg) = &p.regrowth {
-        map.insert("regrowth".to_owned(), project_enemy_regrowth(reg));
-    }
-    if let Some(q) = &p.escape_gold_cost {
-        map.insert("escape_gold_cost".to_owned(), project_quantity(q));
-    }
-    if let Some(ret) = &p.attack_retaliation {
-        map.insert(
-            "attack_retaliation".to_owned(),
-            project_attack_retaliation(ret),
-        );
-    }
-    if let Some(fr) = &p.facing_role {
-        map.insert("facing_role".to_owned(), json!(fr));
-    }
-    if let Some(exp) = &p.expiry {
-        map.insert("expiry".to_owned(), project_rule(exp, history_slots)?);
-    }
-    if !p.death_arrival.is_empty() {
-        let items = p
-            .death_arrival
-            .iter()
-            .map(|r| project_rule(r, history_slots))
-            .collect::<Result<Vec<_>, _>>()?;
-        map.insert("death_arrival".to_owned(), ordered_values(items));
-    }
-    if let Some(q) = &p.incoming_hit_cap {
-        map.insert("incoming_hit_cap".to_owned(), project_quantity(q));
-    }
-    if let Some(q) = &p.outgoing_damage_cap {
-        map.insert("outgoing_damage_cap".to_owned(), project_quantity(q));
-    }
-    if let Some(q) = &p.incoming_hit_bonus {
-        map.insert("incoming_hit_bonus".to_owned(), project_quantity(q));
-    }
-    if let Some(q) = &p.block_after_damage {
-        map.insert("block_after_damage".to_owned(), project_quantity(q));
-    }
-    if let Some(q) = &p.lethal_revival {
-        map.insert("lethal_revival".to_owned(), project_quantity(q));
-    }
-
-    Ok(Value::Object(map))
-}
-
-fn project_enemy_move(
-    m: &EnemyMove,
-    history_slots: &BTreeMap<i64, usize>,
-) -> Result<Value, String> {
-    let faces: Vec<bool> = (1..=6).map(|face| m.faces.contains(&face)).collect();
-    let branches = m
-        .branches
-        .iter()
-        .map(|b| {
-            json!({
-                "condition": project_condition(&b.items.0),
-                "next_index": b.items.1,
-            })
-        })
-        .collect::<Vec<_>>();
-
-    Ok(json!({
-        "body": project_rule(&m.body, history_slots)?,
-        "faces": faces,
-        "face_probability": {
-            "favorable": m.faces.len(),
-            "total": 6,
-        },
-        "intent": project_rule(&m.intent, history_slots)?,
-        "facing": m.facing.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-        "sleep_until": m.sleep_until.as_ref().map(project_condition),
-        "next_index": m.next_index,
-        "acts_last": m.acts_last,
-        "branches": ordered_values(branches),
-    }))
-}
-
-fn project_enemy_pattern(
-    p: &EnemyPattern,
-    history_slots: &BTreeMap<i64, usize>,
-) -> Result<Value, String> {
-    let script = p
-        .script
-        .iter()
-        .map(|m| project_enemy_move(m, history_slots))
-        .collect::<Result<Vec<_>, _>>()?;
-    let die_moves = p
-        .die_moves
-        .iter()
-        .map(|m| project_enemy_move(m, history_slots))
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok(json!({
-        "script": ordered_values(script),
-        "die_moves": ordered_values(die_moves),
-        "loop_start": p.loop_start,
-        "setup": project_rule(&p.setup, history_slots)?,
-    }))
-}
-
-fn project_enemy_definition(
-    def: &EnemyDefinition,
-    history_slots: &BTreeMap<i64, usize>,
-) -> Result<Value, String> {
-    let traits: Vec<Value> = def.traits.iter().map(|t| json!(t)).collect();
-    Ok(json!({
-        "starting_hp": literal_q("hp", def.hp),
-        "traits": unordered_values(traits),
-        "pattern": project_enemy_pattern(&def.pattern, history_slots)?,
-    }))
-}
-
-fn project_run_item_effect(e: &RunItemEffect) -> Value {
-    json!({
-        "op": e.op,
-        "amount": e.amount.as_ref().map(project_quantity),
-        "filter": e.filter.as_ref().map(project_card_filter),
-        "minimum": literal_q("count", e.minimum),
-    })
-}
-
-fn project_rule(rule: &Rule, history_slots: &BTreeMap<i64, usize>) -> Result<Value, String> {
-    match rule {
-        Rule::Runtime(r) => project_runtime_rule(r, history_slots),
-        Rule::Program(p) => match p {
-            Program::Sequence(rules) => {
-                let items = rules
-                    .iter()
-                    .map(|r| project_rule(r, history_slots))
-                    .collect::<Result<Vec<_>, _>>()?;
-                Ok(json!({
-                    "op": "sequence",
-                    "effects": ordered_values(items),
-                }))
-            }
-            Program::Conditional { condition, yes, no } => Ok(json!({
-                "op": "conditional",
-                "condition": project_condition(condition),
-                "yes": project_rule(yes, history_slots)?,
-                "no": project_rule(no, history_slots)?,
-            })),
-            Program::EachEnemy { selection, body } => Ok(json!({
-                "op": "each_enemy",
-                "selection": project_enemy_selection(selection),
-                "body": project_rule(body, history_slots)?,
-                "order": "actor_id",
-                "candidates": "living_on_entry",
-                "skip_defeated": true,
-            })),
-            Program::Repeat { count, body } => Ok(json!({
-                "op": "repeat",
-                "count": project_quantity(count),
-                "body": project_rule(body, history_slots)?,
-            })),
-            Program::Snapshot { quantity, body } => Ok(json!({
-                "op": "snapshot",
-                "quantity": project_quantity(quantity),
-                "body": project_rule(body, history_slots)?,
-            })),
-            Program::TransferAll {
-                owner,
-                from,
-                to,
-                reason,
-                filter,
-                order_by,
-            } => Ok(json!({
-                "op": "transfer_all",
-                "order_by": order_by,
-                "owner": project_target(owner),
-                "from": from,
-                "to": to,
-                "reason": reason,
-                "timing": "simultaneous",
-                "filter": project_card_filter(filter),
-            })),
-            Program::ReactionCheckpoint => Ok(json!({
-                "op": "reaction_checkpoint",
-                "wait_for": "all_pending_reactions",
-            })),
-            Program::Hits {
-                source,
-                targets,
-                amounts,
-                count,
-                kind,
-            } => Ok(json!({
-                "op": "hits",
-                "kind": kind,
-                "source": project_target(source),
-                "targets": match targets {
-                    HitTargets::Selection(sel) => project_enemy_selection(sel),
-                    HitTargets::Targets(ts) => Value::Array(ts.iter().map(project_target).collect()),
-                },
-                "amounts": amounts.iter().map(project_quantity).collect::<Vec<_>>(),
-                "count": project_quantity(count),
-            })),
-        },
-        Rule::Effect(e) => Ok(project_effect(e)),
-        Rule::Orbs(o) => Ok(json!({
-            "op": o.op,
-            "owner": project_target(&o.owner),
-            "orb": o.orb_type,
-            "count": project_quantity(&o.count),
-        })),
-        Rule::CardEconomy(e) => Ok(json!({
-            "op": e.op,
-            "owner": project_target(&e.owner),
-            "cost": e.cost.as_ref().map(project_quantity),
-            "card": e.card.as_ref().map(project_card_ref),
-            "body": e.body.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-            "otherwise": e.otherwise.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-        })),
-        Rule::HpLossGuard(g) => Ok(json!({
-            "op": "guard_hp_loss",
-            "owner": project_target(&g.owner),
-            "card": project_card_ref(&g.card),
-            "count": project_quantity(&g.count),
-            "scope": "any_hp_loss",
-            "on_depletion": "exhaust_source",
-        })),
-        Rule::StanceChange(s) => {
-            let (hit_b, exit_e, end_d) = match s.stance.as_str() {
-                "neutral" => (0, 0, 0),
-                "calm" => (0, 2, 0),
-                "wrath" => (1, 0, 1),
-                other => return Err(format!("unknown stance: {other}")),
-            };
-            Ok(json!({
-                "op": "change_stance",
-                "owner": project_target(&s.owner),
-                "stance": {
-                    "stance": s.stance,
-                    "hit_bonus": literal_q("damage", hit_b),
-                    "exit_energy": literal_q("energy", exit_e),
-                    "end_turn_damage": literal_q("damage", end_d),
-                }
-            }))
-        }
-        Rule::Deferred(d) => Ok(json!({
-            "op": "defer",
-            "lifetime": "once",
-            "trigger": project_trigger(&d.trigger, history_slots)?,
-        })),
-        Rule::SelectedHits(s) => {
-            let mut map = Map::new();
-            map.insert("op".to_owned(), json!(s.op));
-            map.insert("source".to_owned(), project_target(&s.source));
-            map.insert(
-                "target".to_owned(),
-                s.target.as_ref().map(project_target).unwrap_or(Value::Null),
-            );
-            map.insert(
-                "amounts".to_owned(),
-                Value::Array(s.amounts.iter().map(project_quantity).collect()),
-            );
-            map.insert(
-                "modifiers".to_owned(),
-                match &s.modifiers {
-                    None => Value::Null,
-                    Some(m) => json!({
-                        "strength": literal_q("strength", m.strength),
-                        "weak": m.weak,
-                        "stance_bonus": literal_q("damage", m.stance_bonus),
-                        "power_bonus": literal_q("damage", m.power_bonus),
-                    }),
-                },
-            );
-            map.insert("vulnerability".to_owned(), json!(s.vulnerability));
-            map.insert("cleanup".to_owned(), json!("once_per_attack"));
-            if !s.damage_totals.is_empty() {
-                let mut totals = Map::new();
-                for (k, v) in &s.damage_totals {
-                    totals.insert(k.clone(), literal_q("hp", *v));
-                }
-                map.insert("damage_totals".to_owned(), Value::Object(totals));
-            }
-            Ok(Value::Object(map))
-        }
-        Rule::DefeatBonus(d) => Ok(json!({
-            "op": "on_hit_defeat",
-            "hit": project_rule(&d.hit, history_slots)?,
-            "bonus": project_rule(&d.bonus, history_slots)?,
-            "eligibility": project_condition(&d.condition),
-            "eligibility_timing": "before_hit",
-            "reward_timing": "same_hit",
-        })),
-        Rule::RunItemEffect(e) => Ok(project_run_item_effect(e)),
-        Rule::RunItemHandoff(h) => Ok(json!({
-            "op": "run_item_handoff",
-            "owner": project_target(&h.owner),
-            "effect": project_run_item_effect(&h.effect),
-        })),
-        Rule::PotionReward(p) => Ok(json!({
-            "op": "offer_potions",
-            "owner": project_target(&p.owner),
-            "count": project_quantity(&p.count),
-            "from": "hidden_potion_deck",
-        })),
-        Rule::DieAbilityCopy(d) => Ok(json!({
-            "op": "copy_die_relic_ability",
-            "owner": project_target(&d.owner),
-            "faces": d.faces.iter().map(|f| literal_q("die_face", *f)).collect::<Vec<_>>(),
-            "fallback": project_rule(&d.fallback, history_slots)?,
-            "scope": "owned_noncopier_die_abilities",
-        })),
-        Rule::DrawAndPlay(d) => Ok(json!({
-            "op": "draw_and_play",
-            "owner": project_target(&d.owner),
-            "count": project_quantity(&d.count),
-            "drawn": d.drawn,
-            "timing": "choose_each_after_previous_play",
-            "energy": literal_q("energy", 0),
-        })),
-        Rule::DrawBranch(d) => Ok(json!({
-            "op": "draw_branch",
-            "owner": project_target(&d.owner),
-            "count": literal_q("count", 1),
-            "filter": project_card_filter(&d.filter),
-            "matched": project_rule(&d.matched, history_slots)?,
-            "unmatched": project_rule(&d.unmatched, history_slots)?,
-            "examines": "actually_drawn_card",
-            "matched_card_binding": "drawn",
-            "timing": "after_mandatory_draw_callback",
-        })),
-        Rule::TimedPower(t) => Ok(json!({
-            "op": "timed_power",
-            "owner": project_target(&t.owner),
-            "power": project_power(&t.power, history_slots)?,
-            "remaining": project_quantity(&t.remaining),
-            "unit": "rounds",
-            "activation": t.activation,
-            "expiry": t.expiry.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-            "instances": "independent",
-            "tick": "chosen_ability_resolution",
-        })),
-        Rule::VirtualAttack(v) => {
-            if v.op == "finish_virtual_attack" {
-                Ok(json!({
-                    "op": "finish_virtual_attack",
-                    "owner": project_target(&v.owner),
-                }))
-            } else {
-                Ok(json!({
-                    "op": "virtual_attack",
-                    "owner": project_target(&v.owner),
-                    "body": project_rule(&v.body, history_slots)?,
-                    "history": v.history.as_ref().map(|c| project_card(c, history_slots)).transpose()?,
-                    "attack_plays": literal_q("count", 1),
-                    "card_plays": literal_q("count", 0),
-                    "spends_card_budget": false,
-                }))
-            }
-        }
-        Rule::Shivs(s) => project_shivs(s, history_slots),
-        Rule::CardAttachment(a) => {
-            if a.op == "release_card_attachment" {
-                Ok(json!({
-                    "op": "release_card_attachment",
-                    "owner": project_target(&a.owner),
-                    "card": project_card_ref(&a.card),
-                    "destination": "discard",
-                }))
-            } else {
-                Ok(json!({
-                    "op": "attach_card",
-                    "owner": project_target(&a.owner),
-                    "card": project_card_ref(&a.card),
-                    "target": a.target.as_ref().map(project_target),
-                    "power": a.power.as_ref().map(|p| project_power(p, history_slots)).transpose()?,
-                    "damage": a.damage.as_ref().map(project_quantity),
-                    "uniqueness": "combat_per_definition",
-                    "copy_marker": "physical_source",
-                    "terminal_cleanup": "discard_without_damage",
-                }))
-            }
-        }
-        Rule::CardSupply(s) => {
-            let shared_face = s.template.kind == "status"
-                && !s.template.ethereal
-                && s.template.tags.iter().any(|t| t == "board_game_status");
-            Ok(json!({
-                "op": "gain_card_from_supply",
-                "owner": project_target(&s.owner),
-                "template": project_card(&s.template, history_slots)?,
-                "count": project_quantity(&s.count),
-                "source": "shared_physical_supply",
-                "destination": s.destination,
-                "matching": if shared_face { "status_face_or_mechanics" } else { "immutable_mechanics" },
-                "insufficient_supply": "take_available",
-            }))
-        }
-        Rule::EnemyEscape(e) => Ok(json!({
-            "op": "enemy_escape",
-            "owner": project_target(&e.owner),
-            "row_player": project_target(&e.row_player),
-            "defeat": false,
-        })),
-        Rule::Summon(s) => {
-            let roster_items = if s.hidden_roster {
-                Vec::new()
-            } else {
-                s.roster
-                    .iter()
-                    .map(|d| project_enemy_definition(d, history_slots))
-                    .collect::<Result<Vec<_>, _>>()?
-            };
-            let selection = if s.pool.is_some() {
-                "draw_without_replacement"
-            } else {
-                "ordered"
-            };
-            let roster = if selection == "ordered" {
-                ordered_values(roster_items)
-            } else {
-                bag_values(roster_items)
-            };
-            Ok(json!({
-                "op": "summon_enemy",
-                "owner": project_target(&s.owner),
-                "roster": roster,
-                "hidden_roster": s.hidden_roster,
-                "inherit_boss": s.inherit_boss,
-                "on_arrival": s.on_arrival.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-                "count": project_quantity(&s.count),
-                "limit": s.limit.map(|l| literal_q("count", l)),
-                "placement": s.placement,
-                "selection": selection,
-            }))
-        }
-        Rule::HistoryCopy(h) => {
-            let elig = history_copy_eligible_filter();
-            Ok(json!({
-                "op": "copy_last_matching_history",
-                "owner": project_target(&h.owner),
-                "cost": project_quantity(&h.cost),
-                "target": h.target.as_ref().map(project_target),
-                "scope": "any_player_this_turn",
-                "cost_rules": "copying_player_current_cost",
-                "eligibility": project_card_filter(&elig),
-            }))
-        }
-        Rule::Autoplay(a) => Ok(json!({
-            "op": "autoplay_card",
-            "owner": project_target(&a.owner),
-            "card": project_card_ref(&a.card),
-            "from": a.from,
-            "target": a.target.as_ref().map(project_target),
-            "body": a.body.as_ref().map(|r| project_rule(r, history_slots)).transpose()?,
-            "energy_cost": "free",
-            "cleanup": a.cleanup,
-            "copies": literal_q("count", a.copies),
-            "on_skip": a.on_skip,
-        })),
-        Rule::Scry(s) => Ok(json!({
-            "op": "scry",
-            "owner": project_target(&s.owner),
-            "count": project_quantity(&s.count),
-            "reshuffle": false,
-            "remainder_order": "preserve",
-            "discard_limit": "any_revealed",
-        })),
-        Rule::CardCostGrant(g) => {
-            let mut map = Map::new();
-            map.insert(
-                "op".to_owned(),
-                json!(if g.amount.is_some() {
-                    "discount_card_cost"
-                } else {
-                    "waive_card_cost"
-                }),
-            );
-            map.insert("owner".to_owned(), project_target(&g.owner));
-            map.insert("scope".to_owned(), json!(g.scope));
-            map.insert(
-                "card".to_owned(),
-                g.card.as_ref().map(project_card_ref).unwrap_or(Value::Null),
-            );
-            map.insert("expires".to_owned(), json!("leaving_hand_or_end_turn"));
-            if let Some(amt) = &g.amount {
-                map.insert("amount".to_owned(), project_quantity(amt));
-                map.insert("applies_to".to_owned(), json!("fixed_costs"));
-            }
-            Ok(Value::Object(map))
-        }
-        Rule::CardRetention(r) => Ok(json!({
-            "op": "retain_card",
-            "owner": project_target(&r.owner),
-            "card": project_card_ref(&r.card),
-            "expires": "end_turn_discard",
-        })),
-        Rule::DrawControl(d) => Ok(json!({
-            "op": "set_draw_blocked",
-            "owner": project_target(&d.owner),
-            "blocked": d.blocked,
-            "expires": "next_turn_reset",
-        })),
-        Rule::CardMove(m) => Ok(json!({
-            "op": "move_card",
-            "owner": project_target(&m.owner),
-            "card": project_card_ref(&m.card),
-            "from": m.from,
-            "to": m.to,
-            "reason": m.reason,
-        })),
-        Rule::PowerChange(p) => Ok(json!({
-            "op": p.op,
-            "owner": project_target(&p.owner),
-            "power": project_power(&p.power, history_slots)?,
-            "amount": project_quantity(&p.amount),
-        })),
-        Rule::Shuffle(s) => Ok(json!({
-            "op": "shuffle_draw_pile",
-            "owner": project_target(&s.owner),
-            "preserve_known_contents": true,
-            "reveal_order": false,
-        })),
-        Rule::ChooseCards(c) => {
-            let timing = if matches!(c.maximum.expression, QuantityExpr::Literal(1)) {
-                "sequential"
-            } else {
-                c.timing.as_str()
-            };
-            let after_selection = match &c.after_selection {
-                Some(r) => project_rule(r, history_slots)?,
-                None => project_rule(&Rule::empty_sequence(), history_slots)?,
-            };
-            Ok(json!({
-                "op": "choose_cards",
-                "owner": project_target(&c.owner),
-                "zone": c.zone,
-                "minimum": project_quantity(&c.minimum),
-                "maximum": project_quantity(&c.maximum),
-                "body": project_rule(&c.body, history_slots)?,
-                "filter": project_card_filter(&c.filter),
-                "condition": project_condition(&c.condition),
-                "timing": timing,
-                "order_by": c.order_by,
-                "after_selection": after_selection,
-            }))
-        }
-        Rule::ChooseOption(c) => {
-            let options = c
-                .options
-                .iter()
-                .map(|r| project_rule(r, history_slots))
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok(json!({
-                "op": "choose_option",
-                "owner": project_target(&c.owner),
-                "options": options,
-            }))
-        }
-        Rule::ChoosePlayer(c) => Ok(json!({
-            "op": if c.all { "each_player" } else { "choose_player" },
-            "owner": project_target(&c.owner),
-            "body": project_rule(&c.body, history_slots)?,
-            "scope": "living_players",
-            "auto_single": c.auto_single,
-        })),
-        Rule::ChooseEnemy(c) => Ok(json!({
-            "op": "choose_enemy",
-            "owner": project_target(&c.owner),
-            "scope": c.scope,
-            "exclude": c.exclude.iter().map(project_target).collect::<Vec<_>>(),
-            "optional": c.optional,
-            "if_none": project_rule(&c.if_none, history_slots)?,
-            "body": project_rule(&c.body, history_slots)?,
-        })),
-    }
-}
-
-fn project_effect(e: &Effect) -> Value {
-    let mut map = Map::new();
-    map.insert("op".to_owned(), json!(e.op));
-    let is_sel = matches!(e.target, EffectTarget::Selection(_));
-    map.insert(
-        "target".to_owned(),
-        match &e.target {
-            EffectTarget::Selection(sel) => project_enemy_selection(sel),
-            EffectTarget::Target(t) => project_target(t),
-        },
-    );
-    map.insert("amount".to_owned(), project_quantity(&e.amount));
-    if let Some(src) = &e.source {
-        map.insert("source".to_owned(), project_target(src));
-    } else if e.op == "reroll_enemy_die" {
-        map.insert("scope".to_owned(), json!("enemy_intents"));
-        map.insert("retriggers_lock".to_owned(), json!(false));
-    } else if e.op == "apply_poison" && is_sel {
-        map.insert("scarce_allocation".to_owned(), json!("random_target_order"));
-    }
-    Value::Object(map)
-}
-
-fn project_shivs(
-    s: &crate::ast::Shivs,
-    history_slots: &BTreeMap<i64, usize>,
-) -> Result<Value, String> {
-    match s.op.as_str() {
-        "gain_shivs" | "shiv_overflow" => Ok(json!({
-            "op": s.op,
-            "owner": project_target(&s.owner),
-            "count": s.count.as_ref().map(project_quantity),
-            "capacity": literal_q("count", SHIV_CAPACITY),
-            "overflow": "attack_or_skip",
-        })),
-        "use_shiv" | "use_excess_shiv" => {
-            let target = s
-                .target
-                .as_ref()
-                .ok_or_else(|| "use_shiv missing target".to_owned())?;
-            let bonus = s
-                .bonus_damage
-                .clone()
-                .unwrap_or_else(|| Quantity::literal("damage", 0));
-            let dmg = Quantity {
-                struct_tag: Default::default(),
-                unit: "damage".to_owned(),
-                expression: QuantityExpr::Add(
-                    Box::new(Quantity::literal("damage", 1)),
-                    Box::new(bonus.clone()),
-                ),
-            };
-            let attack = json!({
-                "op": "virtual_attack",
-                "owner": project_target(&s.owner),
-                "body": {
-                    "op": "hits",
-                    "kind": "shiv_token",
-                    "source": project_target(&s.owner),
-                    "targets": [project_target(target)],
-                    "amounts": [project_quantity(&dmg)],
-                    "count": literal_q("count", 1),
-                },
-                "history": Value::Null,
-                "attack_plays": literal_q("count", 1),
-                "card_plays": literal_q("count", 0),
-                "spends_card_budget": false,
-            });
-            let surrogate = crate::subsystems::ShivsOps::surrogate("@shiv-token", dmg);
-            let template = project_card(&surrogate, history_slots)?;
-            Ok(json!({
-                "op": s.op,
-                "owner": project_target(&s.owner),
-                "target": project_target(target),
-                "bonus_damage": project_quantity(&bonus),
-                "attack": attack,
-                "history": {
-                    "template": template,
-                    "additional_snapshot_scope": "token_specific_hit_bonuses",
-                    "source": "nonphysical",
-                    "timing": "before_attack",
-                },
-                "tokens_spent": literal_q("count", if s.op == "use_shiv" { 1 } else { 0 }),
-            }))
-        }
-        other => Err(format!("unknown Shivs op: {other}")),
-    }
-}
-
-fn project_runtime_rule(
-    rule: &RuntimeRule,
-    history_slots: &BTreeMap<i64, usize>,
-) -> Result<Value, String> {
-    match rule {
-        RuntimeRule::Ast(r) => project_rule(r, history_slots),
-        RuntimeRule::Poison(_) => Ok(json!({
-            "op": "proc_poison",
-            "resource": "poison",
-            "hp_per_token": literal_q("hp", 1),
-            "consumes_tokens": false,
-            "ignores_block": true,
-            "targets": "all_poisoned_enemies",
-        })),
-        RuntimeRule::CardCopy(c) => match c.op.as_str() {
-            "finish_card_copy" => Ok(json!({
-                "op": "finish_card_copy",
-                "owner": project_target(&c.owner),
-                "copy": c.copy.as_ref().map(project_card_ref),
-                "kind": c.kind,
-            })),
-            "play_history_card_copy" => {
-                let history_slot = c.history.and_then(|id| history_slots.get(&id).copied());
-                Ok(json!({
-                    "op": "play_history_card_copy",
-                    "owner": project_target(&c.owner),
-                    "history_slot": history_slot,
-                    "target": c.target.as_ref().map(project_target),
-                    "x_energy": c.x_energy.as_ref().map(project_quantity),
-                    "retained_last_turn": c.retained_last_turn.as_ref().map(project_quantity),
-                    "eligibility": c.eligibility.as_ref().map(project_card_filter),
-                    "energy_cost": "free",
-                    "cleanup": "vanish",
-                    "copies_cannot_be_copied": true,
-                }))
-            }
-            "play_card_copy" => Ok(json!({
-                "op": "play_card_copy",
-                "owner": project_target(&c.owner),
-                "source": c.source.as_ref().map(project_card_ref),
-                "target": c.target.as_ref().map(project_target),
-                "x_energy": c.x_energy.as_ref().map(project_quantity),
-                "retained_last_turn": c.retained_last_turn.as_ref().map(project_quantity),
-                "eligibility": c.eligibility.as_ref().map(project_card_filter),
-                "energy_cost": "free",
-                "cleanup": "vanish",
-                "copies_cannot_be_copied": true,
-            })),
-            other => Err(format!("unknown CardCopy op: {other}")),
-        },
-        RuntimeRule::CardHistory(h) => Ok(json!({
-            "op": "record_card_body_start",
-            "owner": project_target(&h.owner),
-            "card": project_card_ref(&h.card),
-        })),
-        RuntimeRule::CardReplay(r) => Ok(json!({
-            "op": "resume_original_card",
-            "owner": project_target(&r.owner),
-            "card": project_card_ref(&r.card),
-            "target": r.target.as_ref().map(project_target),
-            "body": project_runtime_rule(&r.body, history_slots)?,
-            "x_energy": literal_q("energy", r.x_energy),
-            "retained_last_turn": literal_q("count", r.retained_last_turn),
-            "manual_play": literal_q("count", r.manual_play),
-        })),
-        RuntimeRule::FinishScry(f) => Ok(json!({
-            "op": "finish_scry_discards",
-            "owner": project_target(&f.owner),
-            "cards": f.cards.iter().map(project_card_ref).collect::<Vec<_>>(),
-        })),
-        RuntimeRule::FinishCard(f) => Ok(json!({
-            "op": "finish_card",
-            "owner": project_target(&f.owner),
-            "card": project_card_ref(&f.card),
-            "kind": f.kind,
-            "destination": f.destination,
-            "force_destination": f.force_destination,
-        })),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ast::RunItemEffect;
     use crate::ast::{
-        CardCopy, CardMove, ChooseCards, DieControl, DrawAndPlay, DrawBranch, PowerChange,
-        RunItemHandoff, SelectedHits, SelectedHitsModifiers, StructTag, Summon, Tuple,
+        CardCopy, CardFilter, CardMove, CardRef, ChooseCards, Condition, DieControl, DrawAndPlay,
+        DrawBranch, Effect, EffectTarget, HitTargets, PowerChange, Program, Quantity, QuantityExpr,
+        Rule, RunItemHandoff, SelectedHits, SelectedHitsModifiers, StructTag, Summon, Target,
     };
-    use crate::catalog::{BoardGameCatalog, Catalog};
+    use crate::card_play::history_copy_eligible_filter;
+    use crate::catalog::{
+        BoardGameCatalog, Card, Catalog, EnemyDefinition, EnemyMove, EnemyPattern,
+    };
     use crate::combat::CombatOptions;
     use crate::resolver::{DamageResponseTrace, DrawCallbackTrace};
     use crate::state::Zones;
-    use crate::types::{Action, ActorRole, CardHistoryEntry, EnemyTrack};
+    use crate::types::{Action, ActorRole, EnemyTrack};
 
     fn bg_catalog() -> BoardGameCatalog {
         BoardGameCatalog::from_json(include_str!("../../../data/board_game_catalog.json"))
@@ -2754,10 +1391,10 @@ mod tests {
     fn end_turn_reaches_enemy_turn_and_tracks_ethereal_exhausts() {
         let bg = bg_catalog();
         let dazed = bg.cards["BGDazed"].clone();
-        let mut combat = simple_combat(vec![dazed], 10, 4);
-        // Remove s1/d1 from hand so only ethereal BGDazed is in hand, and put a known card on draw
+        let mut combat = simple_combat(vec![dazed.clone(), dazed], 10, 4);
+        // Keep only the ethereal BGDazed copies in hand and put known cards on draw.
         let mut z = combat.state.zones("player").unwrap().clone();
-        z.hand = vec!["x0".to_owned()];
+        z.hand = vec!["x0".to_owned(), "x1".to_owned()];
         z.draw = vec!["s1".to_owned(), "d1".to_owned()];
         z.known_top = vec!["d1".to_owned(), "s1".to_owned()];
         z.discard = vec![];
@@ -2766,15 +1403,131 @@ mod tests {
         let step1 = Consequence::preview(&combat, &CombatAction::EndTurn).unwrap();
         // Ethereal BGDazed queues a TurnEnd reaction!
         assert_eq!(step1.status, "requires_reaction");
-        assert_eq!(step1.queued_reaction_count, 1);
+        assert_eq!(step1.queued_reaction_count, 2);
         assert_eq!(
             step1.queued_reactions.items[0].multiplicities[0].key["body"]["op"],
             "move_card"
         );
 
         let (after_end, _) = combat.clone().step(&CombatAction::EndTurn).unwrap();
+        let cache = crate::model_observation::StaticObservationCache::new();
+        let observed =
+            crate::model_observation::observe_combat_with_cache(&after_end, &cache).unwrap();
+        let observed_pending = &observed["state"]["reactions"]["pending"]["items"][0]["items"];
+        let preview_reactions: Vec<_> = step1
+            .queued_reactions
+            .items
+            .iter()
+            .flat_map(|batch| batch.multiplicities.iter())
+            .flat_map(|entry| std::iter::repeat_n(&entry.key, entry.count))
+            .collect();
+        assert_eq!(
+            preview_reactions.len(),
+            observed_pending.as_array().unwrap().len()
+        );
+        for (slot, preview_reaction) in preview_reactions.iter().enumerate() {
+            let mut without_slot = observed_pending[slot].clone();
+            without_slot.as_object_mut().unwrap().remove("slot");
+            assert_eq!(
+                crate::model_observation::canonical_json(preview_reaction),
+                crate::model_observation::canonical_json(&without_slot)
+            );
+            let direct = crate::model_observation::direct_action_source(
+                &after_end,
+                &crate::model_observation::CombatActionRef::Reaction(slot),
+                &cache,
+            )
+            .unwrap();
+            assert_eq!(
+                crate::model_observation::canonical_json(preview_reaction),
+                crate::model_observation::canonical_json(&direct)
+            );
+            assert_eq!(
+                crate::features::walk_value(preview_reaction, "reaction", 2, &Default::default()),
+                crate::features::walk_value(&direct, "reaction", 2, &Default::default())
+            );
+        }
         let r_id = after_end.state.reactions.pending[0].id;
-        let cons_r = Consequence::preview(&after_end, &CombatAction::Reaction(r_id)).unwrap();
+
+        let mut hidden_base = combat.clone();
+        hidden_base
+            .state
+            .zones
+            .get_mut(&hidden_base.player)
+            .unwrap()
+            .known_top
+            .clear();
+        let mut hidden_variant = hidden_base.clone();
+        hidden_variant
+            .state
+            .zones
+            .get_mut(&hidden_variant.player)
+            .unwrap()
+            .draw
+            .reverse();
+        hidden_variant.state.rng = crate::rng::Rng::new(9999);
+        hidden_base.validate().unwrap();
+        hidden_variant.validate().unwrap();
+        let hidden_preview = Consequence::preview(&hidden_base, &CombatAction::EndTurn).unwrap();
+        let hidden_variant_preview =
+            Consequence::preview(&hidden_variant, &CombatAction::EndTurn).unwrap();
+        assert_eq!(hidden_preview.queued_reaction_count, 2);
+        assert_eq!(hidden_variant_preview.queued_reaction_count, 2);
+        assert_eq!(
+            crate::model_observation::canonical_json(
+                &serde_json::to_value(&hidden_preview.queued_reactions).unwrap()
+            ),
+            crate::model_observation::canonical_json(
+                &serde_json::to_value(&hidden_variant_preview.queued_reactions).unwrap()
+            )
+        );
+        assert_eq!(
+            crate::features::walk_value(
+                &serde_json::to_value(&hidden_preview.queued_reactions).unwrap(),
+                "queued_reactions",
+                2,
+                &Default::default()
+            ),
+            crate::features::walk_value(
+                &serde_json::to_value(&hidden_variant_preview.queued_reactions).unwrap(),
+                "queued_reactions",
+                2,
+                &Default::default()
+            )
+        );
+        let (hidden_stepped, _) = hidden_base.clone().step(&CombatAction::EndTurn).unwrap();
+        let (hidden_variant_stepped, _) =
+            hidden_variant.clone().step(&CombatAction::EndTurn).unwrap();
+        let hidden_obs =
+            crate::model_observation::observe_combat_with_cache(&hidden_stepped, &cache).unwrap();
+        let hidden_variant_obs =
+            crate::model_observation::observe_combat_with_cache(&hidden_variant_stepped, &cache)
+                .unwrap();
+        let hidden_pending = &hidden_obs["state"]["reactions"]["pending"]["items"][0]["items"];
+        let hidden_variant_pending =
+            &hidden_variant_obs["state"]["reactions"]["pending"]["items"][0]["items"];
+        assert_eq!(
+            crate::model_observation::canonical_json(&hidden_pending),
+            crate::model_observation::canonical_json(&hidden_variant_pending)
+        );
+        assert_eq!(
+            crate::features::walk_value(&hidden_pending, "reaction", 2, &Default::default()),
+            crate::features::walk_value(
+                &hidden_variant_pending,
+                "reaction",
+                2,
+                &Default::default()
+            )
+        );
+        let first_reaction =
+            Consequence::preview(&after_end, &CombatAction::Reaction(r_id)).unwrap();
+        assert_eq!(first_reaction.status, "requires_reaction");
+        let (after_first, _) = after_end
+            .clone()
+            .step(&CombatAction::Reaction(r_id))
+            .unwrap();
+        let next_id = after_first.state.reactions.pending[0].id;
+        let cons_r = Consequence::preview(&after_first, &CombatAction::Reaction(next_id)).unwrap();
         assert_eq!(cons_r.status, "requires_chance");
         assert_eq!(cons_r.boundary["op"], "roll_die");
         assert_eq!(cons_r.phase.after, "roll");
@@ -2827,10 +1580,10 @@ mod tests {
     }
 
     #[test]
-    fn mechanics_with_history_rebases_history_and_normalizes_all_rules() {
+    fn shared_projector_preserves_history_rebasing_and_normalization() {
         let bg = bg_catalog();
         let strike = bg.cards["BGStrike_R"].clone();
-        let mut history_slots = BTreeMap::new();
+        let mut history_slots = std::collections::HashMap::new();
         history_slots.insert(42i64, 0usize);
 
         let reaction = PendingReaction {
@@ -2935,7 +1688,18 @@ mod tests {
             ),
         };
 
-        let projected = project_pending_reaction(&reaction, &history_slots).unwrap();
+        let projected =
+            crate::model_observation::project_pending_reaction(&reaction, &history_slots).unwrap();
+        let projected_again =
+            crate::model_observation::project_pending_reaction(&reaction, &history_slots).unwrap();
+        assert_eq!(
+            crate::model_observation::canonical_json(&projected),
+            crate::model_observation::canonical_json(&projected_again)
+        );
+        assert_eq!(
+            crate::features::prewalk_value(&projected, "reaction", &["state"], 2).specs,
+            crate::features::prewalk_value(&projected_again, "reaction", &["state"], 2).specs
+        );
         assert_eq!(
             projected["condition"],
             json!({ "op": "played_card_retained" })
@@ -2948,6 +1712,18 @@ mod tests {
         assert!(effects[0].get("history_id").is_none());
         // HistoryCopy 2 missing -> null
         assert_eq!(effects[1]["history_slot"], Value::Null);
+        let no_history = crate::model_observation::project_pending_reaction(
+            &reaction,
+            &std::collections::HashMap::new(),
+        )
+        .unwrap();
+        assert_eq!(
+            no_history["body"]["effects"]["items"][0]["history_slot"],
+            Value::Null
+        );
+        assert!(no_history["body"]["effects"]["items"][0]
+            .get("history_id")
+            .is_none());
         // Scale(As(...)) swapped to As(Scale(...)) with literal factor
         let scaled = &effects[2]["amounts"][0];
         assert_eq!(scaled["op"], "as");
@@ -2981,7 +1757,9 @@ mod tests {
         let mut card_with_cb = strike;
         card_with_cb.on_draw = Some(Box::new(Rule::empty_sequence()));
         card_with_cb.on_scry_discard = Some(Box::new(Rule::empty_sequence()));
-        let proj_card = project_card(&card_with_cb, &history_slots).unwrap();
+        let proj_card = crate::model_observation::mechanics(
+            crate::mechanics::card_mechanics(&card_with_cb).unwrap(),
+        );
         assert!(proj_card.get("key").is_none());
         assert!(proj_card.get("on_draw").is_none());
         assert!(proj_card.get("on_scry_discard").is_none());
@@ -2994,45 +1772,41 @@ mod tests {
         );
 
         // DrawAndPlay & DrawBranch compilation/projection sanity
-        let _dap = project_rule(
-            &Rule::DrawAndPlay(DrawAndPlay {
+        let _dap = crate::model_observation::mechanics(
+            crate::mechanics::rule_mechanics(&Rule::DrawAndPlay(DrawAndPlay {
                 owner: Target::Id("player".to_owned()),
                 count: Quantity::literal("count", 2),
                 drawn: None,
-            }),
-            &history_slots,
-        )
-        .unwrap();
-        let _db = project_rule(
-            &Rule::DrawBranch(DrawBranch {
+            }))
+            .unwrap(),
+        );
+        let _db = crate::model_observation::mechanics(
+            crate::mechanics::rule_mechanics(&Rule::DrawBranch(DrawBranch {
                 owner: Target::Id("player".to_owned()),
                 filter: CardFilter::All(Vec::new()),
                 matched: Box::new(Rule::empty_sequence()),
                 unmatched: Box::new(Rule::empty_sequence()),
-            }),
-            &history_slots,
-        )
-        .unwrap();
-        let _ = CardHistoryEntry {
-            id: 42,
-            owner: "player".to_owned(),
-            source: None,
-            card: card_with_cb,
-            x_energy: 0,
-            fixed_zero: false,
-        };
-        let _ = Tuple {
-            items: (Condition::always(), 0i64),
-        };
+            }))
+            .unwrap(),
+        );
+        assert_eq!(_dap["op"], "draw_and_play");
+        assert_eq!(_db["op"], "draw_branch");
     }
 
     #[test]
     fn canonical_unordered_and_bag_sorting_and_shiv_budget_deltas() {
-        let u = unordered_values(vec![json!({"b": 1, "a": 2}), json!({"b": 1, "a": 1})]);
+        let u = crate::model_observation::unordered_values(vec![
+            json!({"b": 1, "a": 2}),
+            json!({"b": 1, "a": 1}),
+        ]);
         assert_eq!(u["items"][0]["a"], 1);
         assert_eq!(u["items"][1]["a"], 2);
 
-        let b = bag_values(vec![json!({"x": 2}), json!({"x": 1}), json!({"x": 2})]);
+        let b = crate::model_observation::bag_values(vec![
+            json!({"x": 2}),
+            json!({"x": 1}),
+            json!({"x": 2}),
+        ]);
         let mult = b["multiplicities"].as_array().unwrap();
         assert_eq!(mult.len(), 2);
         assert_eq!(mult[0], json!({"key": {"x": 1}, "count": 1}));
