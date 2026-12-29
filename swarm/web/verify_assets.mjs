@@ -155,6 +155,8 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
   assert.match(headers, /Cross-Origin-Opener-Policy:\s*same-origin/);
   assert.match(headers, /Cross-Origin-Embedder-Policy:\s*require-corp/);
   assert.match(headers, /\/engine\/\*[\s\S]*Cache-Control:\s*public, max-age=31536000, immutable/);
+  assert.match(headers, /\/engine\/:version\/out\/\*[\s\S]*! Cache-Control\s+Cache-Control:\s*public, max-age=0, must-revalidate/, "Missing cooked asset revalidation headers");
+  assert.match(headers, /\/engine\/:version\/out\/otp\/lib\/\*[\s\S]*! Cache-Control\s+Cache-Control:\s*public, max-age=31536000, immutable/, "Missing content-hashed bundle cache headers");
   const sw = await readFile(join(dist, "control-sw.js"), "utf8");
   const shell = JSON.parse(sw.match(/const shell = (\[[^;]+\]);/)[1]);
   const pinned = JSON.parse(sw.match(/const pinned = (\[[^;]+\]);/)[1]);

@@ -36,6 +36,15 @@ test("verifies production dist, Vite config, and generated WASM exports", async 
     await assert.rejects(verifyDist(copy), /Missing shipped asset: \/control_vm\.mjs/);
   });
 
+  await t.test("rejects cooked asset headers without manifest revalidation", async () => {
+    const copy = join(root, "missing-cooked-revalidation");
+    await cp(dist, copy, { recursive: true });
+    const path = join(copy, "_headers");
+    const headers = await readFile(path, "utf8");
+    await writeFile(path, headers.replace(/\n\/engine\/:version\/out\/\*[\s\S]*?(?=\n\/engine\/:version\/out\/otp\/lib\/\*)/, ""));
+    await assert.rejects(verifyDist(copy), /Missing cooked asset revalidation headers/);
+  });
+
   await t.test("rejects missing or different pinned cooked Popcorn assets", async () => {
     const version = JSON.parse(await readFile(join(dist, "engine-version.json"), "utf8")).engine_version;
     const missing = join(root, "missing-pinned-cooked");

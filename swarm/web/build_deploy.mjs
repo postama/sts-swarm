@@ -53,6 +53,14 @@ try {
 
 /engine/*
   Cache-Control: public, max-age=31536000, immutable
+
+/engine/:version/out/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/engine/:version/out/otp/lib/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 `);
 
   const builtShellAssets = (await readdir(join(staging, "assets")))

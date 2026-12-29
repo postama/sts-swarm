@@ -457,6 +457,26 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath, 
   await devtools.call("Target.disposeBrowserContext", { browserContextId: blockedContextId });
 
   const { browserContextId: reloadContextId } = await devtools.call("Target.createBrowserContext");
+  const cookedManifestPath = `/engine/${engineVersion}/out/otp/manifest.json`;
+  const cookedManifestAsset = files.get(cookedManifestPath);
+  const cookedManifest = JSON.parse(cookedManifestAsset.raw);
+  const [bundleName, bundle] = Object.entries(cookedManifest.bundles)[0];
+  const bundlePath = `/engine/${engineVersion}/out/otp/${bundle.tar}`;
+  const retiredTar = bundle.tar.replace(/\.tar$/, "-retired.tar");
+  const retiredPath = `/engine/${engineVersion}/out/otp/${retiredTar}`;
+  const retiredManifest = structuredClone(cookedManifest);
+  retiredManifest.bundles[bundleName].tar = retiredTar;
+  files.set(retiredPath, { ...files.get(bundlePath), raw: Buffer.from(files.get(bundlePath).raw) });
+  files.set(cookedManifestPath, { ...cookedManifestAsset, raw: Buffer.from(JSON.stringify(retiredManifest)) });
+  const warmTab = await devtools.open(recoveryUrl.href, undefined, { browserContextId: reloadContextId });
+  await waitFor(() => evaluate(warmTab, `fetch(${JSON.stringify(cookedManifestPath)}).then(async (response) => {
+    const manifest = await response.json();
+    const bundle = manifest.bundles[${JSON.stringify(bundleName)}];
+    return (await fetch(new URL(bundle.tar, new URL(${JSON.stringify(cookedManifestPath)}, location.href)))).ok;
+  })`), "Chrome warms the cooked manifest and retired bundle");
+  await devtools.close(warmTab);
+  files.set(cookedManifestPath, cookedManifestAsset);
+  files.delete(retiredPath);
   const reloaded = await engineUpdateTab(reloadContextId, false);
   await waitFor(() => evaluate(reloaded, `typeof window.swarmStatus === "function" && (() => {
     const view = swarmStatus();
@@ -468,6 +488,10 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath, 
   assert.equal(await evaluate(reloaded, 'sessionStorage.getItem("spire-engine-update-attempt")'), null);
   assert.ok(Number(await evaluate(reloaded, 'sessionStorage.getItem("spire-engine-update-test-reads")')) >= 3,
     "initial boot, update check, and post-reload boot all read engine metadata");
+  const reloadedManifest = await evaluate(reloaded,
+    `fetch(${JSON.stringify(cookedManifestPath)}).then((response) => response.json())`);
+  assert.equal(reloadedManifest.bundles[bundleName].tar, bundle.tar,
+    "Reload must revalidate the cooked manifest and see the replacement bundle");
   const workerUrls = await evaluate(reloaded, "window.controlWorkerUrls");
   assert.ok(workerUrls.includes(`/engine/${oldEngine}/out/worker.mjs`), JSON.stringify(workerUrls));
   assert.ok(workerUrls.includes(`/engine/${engineVersion}/out/worker.mjs`), JSON.stringify(workerUrls));
