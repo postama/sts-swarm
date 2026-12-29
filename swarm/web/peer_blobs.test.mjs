@@ -45,6 +45,7 @@ async function fixture({ quota = false } = {}) {
   }, () => peers, () => true, { controlVm });
   return {
     blobs, bytes, digest, peers, requests, calls, casts,
+    emit: (payload) => onEvent(payload),
     request(peer) { onEvent({ event: "blob_request", peer_id: peer.remoteId, digest }); },
     part(peer, index, data = bytes.subarray(index * blobPartBytes, (index + 1) * blobPartBytes)) {
       blobs.receive(peer, blobPart({ digest, parts: 2, index, data: data.toBase64() }));
@@ -97,7 +98,7 @@ test("shared callers see the same cache failure, then a retry verifies and cache
 });
 
 test("disconnect rotates progress and canceled waiters stop observing shared transfers", async () => {
-  const { blobs, digest, bytes, peers: [first, second], request, part } = await fixture();
+  const { blobs, digest, bytes, peers: [first, second], request, part, emit, casts } = await fixture();
   const controller = new AbortController();
   const canceled = [];
   const live = [];
@@ -109,7 +110,7 @@ test("disconnect rotates progress and canceled waiters stop observing shared tra
   part(first, 0);
   controller.abort();
   await rejection;
-  blobs.disconnect(first);
+  emit({ event: "mesh_peer_closed", remote_id: first.remoteId });
   request(second);
   assert.equal(live.at(-1).attempt, 2);
   assert.equal(live.at(-1).received, undefined);
@@ -120,7 +121,54 @@ test("disconnect rotates progress and canceled waiters stop observing shared tra
   assert.deepEqual(await retained, bytes);
   assert.equal(canceled.at(-1).received, 1);
   assert.equal(canceled.at(-1).attempt, 1);
+  assert(!casts.includes("update_peers"));
+  assert(!casts.includes("peer_disconnected"));
   blobs.close();
+});
+
+test("mesh_peer_closed clears local sends without casting disconnect metadata to BEAM", async () => {
+  let onEvent;
+  let reads = 0;
+  const peer = { remoteId: "sending-peer", channel: { readyState: "open", send() {} } };
+  const controlVm = {
+    onEvent(handler) { onEvent = handler; return () => {}; },
+    async cast(_target, [operation]) { assert.notEqual(operation, "update_peers"); assert.notEqual(operation, "peer_disconnected"); },
+    async call() {},
+  };
+  const blobs = new PeerBlobs({
+    async getBlob() {
+      reads++;
+      return new Promise(() => {});
+    },
+  }, () => [peer], () => true, { controlVm });
+  const request = { type: "blob_request", protocol_version: protocolVersion, digest: "a".repeat(64) };
+  blobs.receive(peer, request);
+  blobs.receive(peer, request);
+  assert.equal(reads, 1);
+
+  onEvent({ event: "mesh_peer_closed", remote_id: peer.remoteId });
+  blobs.receive(peer, request);
+  assert.equal(reads, 2);
+  blobs.close();
+});
+
+test("blob requests use the OTP peer while the UI peer snapshot is pending", async () => {
+  const { blobs, digest, peers, requests, emit } = await fixture();
+  const [peer] = peers;
+  peers.splice(0, 1);
+  const previous = globalThis.__spireOtpPeers;
+  globalThis.__spireOtpPeers = new Map([[peer.remoteId, peer]]);
+  try {
+    const pending = blobs.get(digest);
+    await turn();
+    emit({ event: "blob_request", peer_id: peer.remoteId, digest });
+    assert.deepEqual(requests, [peer.remoteId]);
+    blobs.close();
+    await assert.rejects(pending, /Peer transfers closed/);
+  } finally {
+    if (previous === undefined) delete globalThis.__spireOtpPeers;
+    else globalThis.__spireOtpPeers = previous;
+  }
 });
 
 test("integrity rejection waits for OTP recovery and reaches all timed-out callers", async () => {

@@ -260,6 +260,7 @@ defmodule SpireSwarm.MeshTest do
 
     {:ok, sup_a} = PeerSupervisor.start_link(name: nil)
     {:ok, sup_b} = PeerSupervisor.start_link(name: nil)
+    {:ok, clock} = Agent.start_link(fn -> 100_000 end)
 
     # Seed peer A with a signed manifest before peer B joins
     manifest = sample_manifest(priv, ev)
@@ -275,7 +276,7 @@ defmodule SpireSwarm.MeshTest do
         signaling_driver: TestSignalingDriver,
         peer_driver: TestPeerDriver,
         ice_servers: [fabric_key],
-        rates_fun: fn -> [1500, 2000] end,
+        clock_fun: fn -> Agent.get(clock, & &1) end,
         notify_pid: self(),
         presence_interval_ms: 20,
         presence_timeout_ms: 100,
@@ -283,6 +284,13 @@ defmodule SpireSwarm.MeshTest do
       )
 
     assert_receive {:mesh_joined, "peer-a"}
+    Mesh.record_completion(mesh_a, 0, 3)
+    Mesh.record_completion(mesh_a, 1, 6)
+    Mesh.record_completion(mesh_a, -1, 100)
+    Mesh.record_completion(mesh_a, 2, 100)
+    Mesh.record_completion(mesh_a, 0, 0)
+    Mesh.record_completion(mesh_a, 0, -1)
+    Mesh.publish_presence(mesh_a)
 
     {:ok, mesh_b} =
       Mesh.start_link(
@@ -323,8 +331,35 @@ defmodule SpireSwarm.MeshTest do
                          %{
                            "peerId" => "peer-a",
                            "workers" => 2,
-                           "slotSimsPerSec" => [1.5, 2.0]
+                           "slotSimsPerSec" => [0.05, 0.1]
                          }
+                       ]
+                     }}},
+                   1_000
+
+    # The periodic OTP tick observes new counts without a JS rates callback.
+    Mesh.record_completion(mesh_a, 0, 3)
+
+    assert_receive {"peer-b",
+                    {:mesh_state,
+                     %{
+                       "computePeers" => [
+                         %{"peerId" => "peer-a", "slotSimsPerSec" => [0.1, 0.1]}
+                       ]
+                     }}},
+                   1_000
+
+    # Presence publication uses the same OTP rolling window and expires entries
+    # at the 60-second boundary.
+    Agent.update(clock, &(&1 + 60_000))
+    Mesh.publish_presence(mesh_a)
+
+    assert_receive {"peer-b",
+                    {:mesh_state,
+                     %{
+                       "ready" => ["peer-a"],
+                       "computePeers" => [
+                         %{"peerId" => "peer-a", "slotSimsPerSec" => [+0.0, +0.0]}
                        ]
                      }}},
                    1_000

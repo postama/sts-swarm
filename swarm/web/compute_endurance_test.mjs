@@ -38,20 +38,19 @@ async function installPeer(scope, id = "fixture") {
         controlVm,
         url: location.origin.replace(/^http/, "ws") + "/rooms/" + scope.room, getIceServers: async () => [],
         hello: { peer_id, engine_version: scope.engineVersion, runtime: "control_plane", workers: 0 },
-        rates: () => [], onChange() {},
+        onChange() {},
         onError: (error) => { throw error; },
         blobs: {
           receive(peer, message) {
             if (message.type === "blob_request") requests.push({ digest: message.digest, at: Date.now() });
             blobs.receive(peer, message);
           },
-          disconnect: (peer) => blobs.disconnect(peer),
         },
       });
     },
     ready: () => mesh.ready.size,
     sources: () => mesh.blobPeers().map(({ remoteId }) => remoteId).sort(),
-    disconnectSource: (id) => mesh.disconnectPeer(id),
+    closeMesh: () => mesh.close(),
     async fetch(digest) { return new TextDecoder().decode(await blobs.get(digest)); },
     send(messages) { for (const message of messages) mesh.broadcast(message); },
     async seed(strings) {
@@ -224,7 +223,7 @@ async function transferRotation(devtools, origin) {
     const stalled = await waitFor(() => latest(b), "request rotates after a silent source stalls");
     assert.equal(stalled.digest, digest);
     assert.equal(await latest(c), undefined);
-    const disconnectedAt = await evaluate(reader, 'fixture.disconnectSource("source-b"); Date.now()');
+    const disconnectedAt = await evaluate(b, 'fixture.closeMesh(); Date.now()');
     const last = await waitFor(() => latest(c), "request rotates immediately on disconnect");
     assert.equal(last.digest, digest);
     assert(stalled.at - first.at >= 1900);

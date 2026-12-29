@@ -5,7 +5,6 @@ export class OtpMesh {
   #lastSyncBatchAt = null;
   #syncCaches = new Map();
   #unsubscribe;
-  #presenceTimer;
   #closed = false;
   #meshId = crypto.randomUUID();
   #computePeers = [];
@@ -17,12 +16,11 @@ export class OtpMesh {
   sync = { requests: 0, sentManifests: 0, sentResults: 0 };
 
   constructor({
-    controlVm, url, getInvite, getIceServers, hello, persistSync, rates,
+    controlVm, url, getInvite, getIceServers, hello, persistSync,
     onChange, onError, onLocked, onPeerReady, onEngineUpdate, onEngineMismatch, onReconnected, blobs,
   }) {
     this.controlVm = controlVm;
     this.persistSync = persistSync;
-    this.rates = rates;
     this.onChange = onChange;
     this.onError = onError;
     this.onLocked = onLocked;
@@ -60,7 +58,6 @@ export class OtpMesh {
         nextReady.set(id, { remoteId: id, channel: entry?.channel, sentDelta: true });
       }
       this.ready = nextReady;
-      this.blobs?.updatePeers?.();
       this.onChange?.();
     };
 
@@ -78,7 +75,6 @@ export class OtpMesh {
         void this.enqueue(() => this.onPeerReady?.(), { notify: false });
       } else if (payload.event === "mesh_peer_closed") {
         this.#finishSync(payload.remote_id, false);
-        this.blobs?.disconnect({ remoteId: payload.remote_id });
       } else if (payload.event === "mesh_locked") {
         this.onLocked?.();
       } else if (payload.event === "mesh_engine_update") {
@@ -93,7 +89,6 @@ export class OtpMesh {
     });
 
     void this.#boot(url, getInvite, getIceServers, hello);
-    this.#presenceTimer = setInterval(() => this.publishPresence(), 2000);
   }
 
   async #boot(url, getInvite, getIceServers, hello) {
@@ -168,7 +163,7 @@ export class OtpMesh {
 
   publishPresence() {
     if (this.#closed) return;
-    void this.controlVm.controlCast(["mesh_publish_presence", this.rates()]);
+    void this.controlVm.controlCast(["mesh_publish_presence"]);
   }
 
   computePeers() {
@@ -205,16 +200,9 @@ export class OtpMesh {
     return peers;
   }
 
-  disconnectPeer(remoteId) {
-    const entry = globalThis.__spireOtpPeers?.get(remoteId);
-    try { entry?.channel?.close(); } catch {}
-    try { entry?.connection?.close(); } catch {}
-  }
-
   close() {
     if (this.#closed) return;
     this.#closed = true;
-    clearInterval(this.#presenceTimer);
     for (const remoteId of this.#syncCaches.keys()) this.#finishSync(remoteId, false);
     this.#unsubscribe?.();
     this.#unsubscribe = undefined;

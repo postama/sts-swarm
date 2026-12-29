@@ -44,6 +44,10 @@ defmodule SpireSwarm.BlobCoordinator do
     GenServer.cast(coordinator, {:complete, digest})
   end
 
+  def update_peers(coordinator, peer_ids) when is_list(peer_ids) do
+    GenServer.cast(coordinator, {:update_peers, peer_ids})
+  end
+
   def peer_disconnected(coordinator, peer_id) do
     GenServer.cast(coordinator, {:peer_disconnected, peer_id})
   end
@@ -143,18 +147,22 @@ defmodule SpireSwarm.BlobCoordinator do
   end
 
   @impl true
-  def handle_cast(["update_peers", peer_ids], state) when is_list(peer_ids) do
+  def handle_cast({:update_peers, peer_ids}, state) when is_list(peer_ids) do
     state = %{state | peer_ids: peer_ids}
 
     pending =
-      if peer_ids != [] do
-        Map.new(state.pending, fn
-          {digest, %{peer_id: nil} = transfer} -> {digest, rotate(transfer, digest, state)}
-          pair -> pair
-        end)
-      else
-        state.pending
-      end
+      Map.new(state.pending, fn {digest, transfer} ->
+        transfer = %{transfer | tried: MapSet.intersection(transfer.tried, MapSet.new(peer_ids))}
+
+        if transfer.peer_id in peer_ids do
+          {digest, transfer}
+        else
+          cancel_timer(transfer.stall_timer)
+          unassigned = %{transfer | peer_id: nil, stall_timer: nil}
+          next = if peer_ids == [], do: unassigned, else: rotate(unassigned, digest, state)
+          {digest, next}
+        end
+      end)
 
     {:noreply, %{state | pending: pending}}
   end
@@ -165,10 +173,6 @@ defmodule SpireSwarm.BlobCoordinator do
 
   def handle_cast(["complete", digest], state) do
     handle_cast({:complete, digest}, state)
-  end
-
-  def handle_cast(["peer_disconnected", peer_id], state) do
-    handle_cast({:peer_disconnected, peer_id}, state)
   end
 
   def handle_cast({:part_progress, digest, peer_id}, state) do
@@ -232,6 +236,11 @@ defmodule SpireSwarm.BlobCoordinator do
   end
 
   def handle_cast({:peer_disconnected, peer_id}, state) do
+    peer_ids =
+      if is_list(state.peer_ids), do: List.delete(state.peer_ids, peer_id), else: state.peer_ids
+
+    state = %{state | peer_ids: peer_ids}
+
     pending =
       Map.new(state.pending, fn {digest, transfer} ->
         transfer = %{transfer | tried: MapSet.delete(transfer.tried, peer_id)}

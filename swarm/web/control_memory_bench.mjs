@@ -838,7 +838,6 @@ async function runSyncScaleScenario(devtools, origin) {
               url: location.origin.replace(/^http/, "ws") + "/rooms/" + ${JSON.stringify(room)},
               getIceServers: async () => [],
               hello: { peer_id: id, runtime: "control_plane", workers: 0, engine_version: ${JSON.stringify(engineVersion)} },
-              rates: () => [],
               onChange() {},
               onError(err) { meshError = String(err?.message ?? err); },
               async persistSync(batch) {

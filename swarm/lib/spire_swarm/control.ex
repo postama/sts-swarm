@@ -12,6 +12,7 @@ defmodule SpireSwarm.Control do
   use GenServer
 
   alias SpireSwarm.EngineVersion
+  alias SpireSwarm.BlobCoordinator
   alias SpireSwarm.Launch
   alias SpireSwarm.Mesh
   alias SpireSwarm.Protocol
@@ -29,10 +30,14 @@ defmodule SpireSwarm.Control do
   @impl true
   def init(opts) do
     replica = Keyword.get(opts, :replica, :spire_swarm_replica)
+    blob_coordinator = Keyword.get(opts, :blob_coordinator, :spire_swarm_blob_coordinator)
+    mesh_start_fun = Keyword.get(opts, :mesh_start_fun, &Mesh.start_link/1)
 
     {:ok,
      %{
        replica: replica,
+       blob_coordinator: blob_coordinator,
+       mesh_start_fun: mesh_start_fun,
        mesh: nil,
        mesh_id: nil,
        scheduler: nil,
@@ -307,10 +312,16 @@ defmodule SpireSwarm.Control do
         %{scheduler: pid} = state
       )
       when is_pid(pid) do
-    {:ok, %{broadcasted: broadcasted, busy_count: count}} =
+    {:ok, %{broadcasted: broadcasted, busy_count: busy_count}} =
       Scheduler.complete_slot(pid, slot, manifest_id, chunk_index, digest, summary)
 
-    {:reply, %{"ok" => true, "broadcasted" => broadcasted, "busy_count" => count}, state}
+    count = if is_map(summary), do: Map.get(summary, "count"), else: nil
+
+    if is_pid(state.mesh) and Process.alive?(state.mesh) and is_integer(count) and count > 0 do
+      Mesh.record_completion(state.mesh, slot, count)
+    end
+
+    {:reply, %{"ok" => true, "broadcasted" => broadcasted, "busy_count" => busy_count}, state}
   end
 
   def handle_call(["scheduler_slot_complete" | _args], _from, state) do
@@ -322,11 +333,14 @@ defmodule SpireSwarm.Control do
       Mesh.close(state.mesh)
     end
 
+    BlobCoordinator.update_peers(state.blob_coordinator, [])
+
     {:ok, hello} = Protocol.wire_message("hello", config["hello"])
 
     on_event = fn
       {:mesh_state, snap} ->
         SpireSwarm.Session.set_flags(%{has_compute_peers: snap["computePeers"] != []})
+        BlobCoordinator.update_peers(state.blob_coordinator, snap["ready"])
         Transport.send_event(%{"event" => "mesh_state", "state" => snap})
 
       {:mesh_sync_batch, remote_id} ->
@@ -336,6 +350,7 @@ defmodule SpireSwarm.Control do
         Transport.send_event(%{"event" => "mesh_peer_ready", "remote_id" => remote_id})
 
       {:mesh_peer_closed, remote_id} ->
+        BlobCoordinator.peer_disconnected(state.blob_coordinator, remote_id)
         Transport.send_event(%{"event" => "mesh_peer_closed", "remote_id" => remote_id})
 
       {:mesh_engine_update, version, from, updating?} ->
@@ -360,7 +375,7 @@ defmodule SpireSwarm.Control do
     end
 
     {:ok, pid} =
-      Mesh.start_link(
+      state.mesh_start_fun.(
         peer_id: config["peer_id"],
         url: config["url"],
         hello: hello,
@@ -377,6 +392,8 @@ defmodule SpireSwarm.Control do
       if state.mesh && Process.alive?(state.mesh) do
         Mesh.close(state.mesh)
       end
+
+      BlobCoordinator.update_peers(state.blob_coordinator, [])
 
       {:reply, %{"ok" => true}, %{state | mesh: nil, mesh_id: nil}}
     else
@@ -430,8 +447,8 @@ defmodule SpireSwarm.Control do
     {:noreply, state}
   end
 
-  def handle_cast(["mesh_publish_presence", rates], %{mesh: pid} = state) when is_pid(pid) do
-    Mesh.publish_presence(pid, rates)
+  def handle_cast(["mesh_publish_presence"], %{mesh: pid} = state) when is_pid(pid) do
+    Mesh.publish_presence(pid)
     {:noreply, state}
   end
 

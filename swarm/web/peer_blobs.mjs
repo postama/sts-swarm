@@ -19,13 +19,17 @@ export class PeerBlobs {
     this.known = known;
     this.controlVm = controlVm;
     this.#unsubscribe = controlVm.onEvent((payload) => {
+      if (payload?.event === "mesh_peer_closed") {
+        this.disconnect({ remoteId: payload.remote_id });
+        return;
+      }
       if (this.#closed || payload?.event !== "blob_request") return;
       const { peer_id: peerId, digest } = payload;
       const transfer = this.#transfers.get(digest);
       if (!transfer || transfer.outcome) return;
       const previous = transfer.attempt;
-      const peer = [...this.peers()].find(
-        (candidate) => candidate.remoteId === peerId && candidate.channel?.readyState === "open",
+      const peer = [...this.peers(), globalThis.__spireOtpPeers?.get(peerId)].find(
+        (candidate) => candidate?.remoteId === peerId && candidate.channel?.readyState === "open",
       );
       const attempt = { peerId, number: (previous?.number ?? 0) + 1, stream: [], reportedAt: 0 };
       transfer.attempt = attempt;
@@ -81,12 +85,6 @@ export class PeerBlobs {
     const cached = await this.local.getBlob(digest);
     activeSignal.throwIfAborted();
     if (cached) return cached;
-
-    const peerIds = [...this.peers()]
-      .filter(({ channel }) => channel?.readyState === "open")
-      .map(({ remoteId }) => remoteId);
-    await this.controlVm.cast(blobCoordinatorTarget, ["update_peers", peerIds]);
-    activeSignal.throwIfAborted();
 
     let transfer = this.#transfers.get(digest);
     if (!transfer || transfer.outcome) {
@@ -233,28 +231,15 @@ export class PeerBlobs {
     }
   }
 
-  updatePeers() {
-    if (this.#closed) return;
-    const peerIds = [...this.peers()]
-      .filter(({ channel }) => channel?.readyState === "open")
-      .map(({ remoteId }) => remoteId);
-    void this.controlVm.cast(blobCoordinatorTarget, ["update_peers", peerIds]);
-  }
-
   disconnect(peer) {
     this.#sending.delete(peer.remoteId);
     if (this.#closed) return;
-    const peerIds = [...this.peers()]
-      .filter((candidate) => candidate.remoteId !== peer.remoteId && candidate.channel?.readyState === "open")
-      .map(({ remoteId }) => remoteId);
-    void this.controlVm.cast(blobCoordinatorTarget, ["update_peers", peerIds]);
     for (const transfer of this.#transfers.values()) {
       const attempt = transfer.attempt;
       if (attempt?.peerId === peer.remoteId) {
         this.#publish(transfer, { stage: "interrupted", attempt: attempt.number });
       }
     }
-    void this.controlVm.cast(blobCoordinatorTarget, ["peer_disconnected", peer.remoteId]);
   }
 
   close() {

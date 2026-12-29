@@ -164,7 +164,7 @@ for (const eventFirst of [true, false]) {
       controlCast([command, message]) { events.push(message?.type ?? command); },
     };
     const mesh = new OtpMesh({
-      controlVm, hello: { peer_id: "worker" }, url: "ws://localhost/rooms/main", rates: () => [],
+      controlVm, hello: { peer_id: "worker" }, url: "ws://localhost/rooms/main",
       onEngineUpdate: (received) => update.onNotice(received),
     });
     t.after(() => mesh.close());

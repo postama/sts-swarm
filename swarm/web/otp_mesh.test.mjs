@@ -119,3 +119,44 @@ test("chunked sync accumulates into one persistSync batch and resets applyingSyn
   assert.deepEqual(persistedBatches, [[1, 2, 3], [4]]);
   assert.equal(mesh.applyingSync, false);
 });
+
+test("mesh disconnect events are not relayed to PeerBlobs", (t) => {
+  let receive;
+  const disconnects = [];
+  const mesh = new OtpMesh({
+    controlVm: {
+      onEvent(listener) { receive = listener; return () => {}; },
+      async controlCall() {},
+    },
+    hello: { peer_id: "local" },
+    url: "ws://localhost/room",
+    blobs: { disconnect: (peer) => disconnects.push(peer) },
+  });
+  t.after(() => mesh.close());
+  receive({ event: "mesh_peer_closed", remote_id: "p2" });
+  assert.deepEqual(disconnects, []);
+  assert.equal("disconnectPeer" in mesh, false);
+});
+
+test("presence publication is an explicit cast with no periodic timer", (t) => {
+  let receive;
+  const casts = [];
+  let intervals = 0;
+  const originalSetInterval = globalThis.setInterval;
+  globalThis.setInterval = (...args) => { intervals++; return originalSetInterval(...args); };
+  t.after(() => { globalThis.setInterval = originalSetInterval; });
+  const mesh = new OtpMesh({
+    controlVm: {
+      onEvent(listener) { receive = listener; return () => {}; },
+      controlCast(request) { casts.push(request); },
+      async controlCall() {},
+    },
+    hello: { peer_id: "local" },
+    url: "ws://localhost/room",
+  });
+  t.after(() => mesh.close());
+  mesh.publishPresence();
+  assert.equal(intervals, 0);
+  assert.deepEqual(casts, [["mesh_publish_presence"]]);
+  assert.equal(typeof receive, "function");
+});

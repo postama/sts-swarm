@@ -208,7 +208,6 @@ defmodule SpireSwarm.Peer do
     ice_servers = Keyword.get(opts, :ice_servers, [])
     negotiation_timeout_ms = Keyword.get(opts, :negotiation_timeout_ms, @negotiation_timeout_ms)
     sync_timeout_ms = Keyword.get(opts, :sync_timeout_ms, @sync_timeout_ms)
-    rates_fun = Keyword.get(opts, :rates_fun, fn -> [] end)
 
     case driver.open(self(), %{
            local_id: local_id,
@@ -237,8 +236,7 @@ defmodule SpireSwarm.Peer do
           total_sync_count: 0,
           neg_timer: neg_timer,
           sync_timer: nil,
-          sync_timeout_ms: sync_timeout_ms,
-          rates_fun: rates_fun
+          sync_timeout_ms: sync_timeout_ms
         }
 
         if initiate do
@@ -519,7 +517,7 @@ defmodule SpireSwarm.Peer do
       {:ok, presence} =
         Protocol.wire_message("presence", %{
           "peer_id" => state.local_id,
-          "slot_sims_per_sec_milli" => state.rates_fun.()
+          "slot_sims_per_sec_milli" => List.duplicate(0, Map.get(state.local_hello, "workers", 0))
         })
 
       :ok = send_wire(state, presence, nil)

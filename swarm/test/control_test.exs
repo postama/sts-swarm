@@ -2,6 +2,7 @@ defmodule SpireSwarm.ControlTest do
   use ExUnit.Case, async: false
 
   alias SpireSwarm.Control
+  alias SpireSwarm.BlobCoordinator
   alias SpireSwarm.EngineVersion
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
@@ -20,6 +21,18 @@ defmodule SpireSwarm.ControlTest do
       end
 
       :ok
+    end
+  end
+
+  defmodule MeshProbe do
+    use GenServer
+
+    def start_link(test_pid), do: GenServer.start_link(__MODULE__, test_pid)
+    def init(test_pid), do: {:ok, test_pid}
+
+    def handle_cast(message, test_pid) do
+      send(test_pid, {:mesh_cast, message})
+      {:noreply, test_pid}
     end
   end
 
@@ -101,6 +114,109 @@ defmodule SpireSwarm.ControlTest do
 
     GenServer.stop(ctrl)
     GenServer.stop(replica)
+  end
+
+  test "slot completions feed mesh rates and mesh presence publication has no payload" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    test_pid = self()
+    mesh_start_fun = fn _opts -> MeshProbe.start_link(test_pid) end
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica, mesh_start_fun: mesh_start_fun)
+
+    config = %{
+      "mesh_id" => "mesh-rates",
+      "peer_id" => "local",
+      "url" => "ws://localhost/room",
+      "hello" => %{
+        "peer_id" => "local",
+        "runtime" => "popcorn",
+        "workers" => 2,
+        "engine_version" => "e"
+      }
+    }
+
+    assert %{"ok" => true} = GenServer.call(ctrl, ["mesh_open", config])
+    assert %{"ok" => true} = GenServer.call(ctrl, ["scheduler_start", "local", "e", 2])
+
+    assert %{"ok" => true, "broadcasted" => false} =
+             GenServer.call(ctrl, [
+               "scheduler_slot_complete",
+               1,
+               "missing",
+               0,
+               "digest",
+               %{"count" => 12}
+             ])
+
+    assert_receive {:mesh_cast, {:record_completion, 1, 12}}
+
+    assert %{"ok" => true} =
+             GenServer.call(ctrl, ["scheduler_slot_complete", 1, "missing", 0, "digest", %{}])
+
+    refute_receive {:mesh_cast, {:record_completion, _, _}}, 50
+    :ok = GenServer.cast(ctrl, ["mesh_publish_presence"])
+    assert_receive {:mesh_cast, :publish_presence}
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
+  test "control wires mesh ready, disconnect, replacement, and close directly to blob coordination" do
+    test_pid = self()
+
+    {:ok, blobs} =
+      BlobCoordinator.start_link(
+        name: nil,
+        request_fun: fn peer, digest -> send(test_pid, {:blob_request, peer, digest}) end,
+        stall_timeout_ms: 1_000
+      )
+
+    mesh_start_fun = fn opts ->
+      send(test_pid, {:mesh_options, opts})
+      Agent.start_link(fn -> :mesh end)
+    end
+
+    {:ok, ctrl} =
+      Control.start_link(name: nil, blob_coordinator: blobs, mesh_start_fun: mesh_start_fun)
+
+    config = %{
+      "mesh_id" => "mesh-1",
+      "peer_id" => "local",
+      "url" => "ws://localhost/room",
+      "hello" => %{
+        "peer_id" => "local",
+        "runtime" => "control_plane",
+        "workers" => 0,
+        "engine_version" => "engine"
+      }
+    }
+
+    assert %{"ok" => true} = GenServer.call(ctrl, ["mesh_open", config])
+    assert_receive {:mesh_options, opts}
+    on_event = Keyword.fetch!(opts, :on_event)
+    on_event.({:mesh_state, %{"ready" => ["peer-a", "peer-b"], "computePeers" => []}})
+
+    digest = String.duplicate("b", 64)
+    task = Task.async(fn -> BlobCoordinator.fetch(blobs, digest) end)
+    assert_receive {:blob_request, "peer-a", ^digest}
+
+    on_event.({:mesh_peer_closed, "peer-a"})
+    assert_receive {:blob_request, "peer-b", ^digest}
+
+    assert %{"ok" => true} =
+             GenServer.call(ctrl, ["mesh_open", %{config | "mesh_id" => "mesh-2"}])
+
+    assert_receive {:mesh_options, _replacement_opts}
+
+    next_digest = String.duplicate("c", 64)
+    next = Task.async(fn -> BlobCoordinator.fetch(blobs, next_digest, start_timeout_ms: 20) end)
+    assert {:error, :timeout} = Task.await(next, 200)
+    refute_receive {:blob_request, _, ^next_digest}
+    assert %{"ok" => true} = GenServer.call(ctrl, ["mesh_close", "mesh-2"])
+
+    BlobCoordinator.complete(blobs, digest)
+    assert :ok = Task.await(task, 200)
+    GenServer.stop(ctrl)
+    GenServer.stop(blobs)
   end
 
   test "control bridges protocol preparation, verification, and ID formatting" do
