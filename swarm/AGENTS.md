@@ -18,5 +18,5 @@ Browser-native P2P compute and RL swarm combining Elixir/OTP/Popcorn (`lib/`), b
 
 ## Cross-swarm invariants
 
-- **`engine_version` isolation (`lib/spire_swarm/engine_version.ex`):** Compile-time SHA-256 covers `sim/`, OTP control modules (`lib/spire_swarm/*.ex`), and browser compute/model/WASM assets (`web/hosting.mjs` `tacticalAssets`), and explicitly excludes `ui/` and `signaling/`. UI/signaling-only deploys must never bump `engine_version`; adding a new OTP or compute asset requires updating `engine_version.ex`.
+- **`engine_version` isolation (`lib/spire_swarm/engine_version.ex`):** Compile-time SHA-256 covers `sim/`, OTP control modules (`lib/spire_swarm/*.ex`), and browser compute/model/WASM assets from `web/asset_inventory.json`; it explicitly excludes `ui/` and `signaling/`. UI/signaling-only deploys must never bump `engine_version`; add browser assets to the inventory and OTP modules are discovered from `lib/spire_swarm/`.
 - **Cross-origin isolation:** `SharedArrayBuffer` / Popcorn WASM workers require `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` across `web/dev_server.mjs`, `ui/vite.config.js`, and `web/build_deploy.mjs` (`_headers`).

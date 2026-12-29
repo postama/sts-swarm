@@ -60,10 +60,12 @@ jobs:
       - name: Run Node tests & UI build
         working-directory: swarm
         run: |
+          MIX_ENV=prod mix popcorn.cook --out-dir web/out
+          MIX_ENV=prod mix spire_swarm.engine_version web/engine-version.json
           npm run knip
           npm run knip:prod
           node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
-          npm run build --prefix ui
+          node web/build_deploy.mjs --skip-build
 
   rust-engine:
     name: Rust Engine (sim/)

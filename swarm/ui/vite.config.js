@@ -4,11 +4,12 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import { replayCatalog } from "./replay_catalog.js";
-import { tacticalAssets } from "../web/hosting.mjs";
+import { shippedRuntimeAssets, staticShellAssets } from "../web/hosting.mjs";
 
 const web = resolve(import.meta.dirname, "../web");
-const staticFiles = ["manifest.webmanifest", "control-192.png", "control-512.png"];
-const runtimeFiles = ["engine-version.json", "control_vm.mjs", "replay.mjs", "protocol.mjs", ...tacticalAssets];
+const staticFiles = staticShellAssets;
+const runtimeFiles = shippedRuntimeAssets;
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const headers = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
@@ -54,7 +55,7 @@ export default defineConfig({
     headers,
     proxy: {
       "^/(rooms/|blobs/|turn-credentials$)": { target: "http://127.0.0.1:8787", ws: true },
-      [`^/(?:out/|engine/|rust_wasm/|(?:${runtimeFiles.map((name) => name.replace(".", "\\.")).join("|")})(?:\\?|$))`]:
+      [`^/(?:out/|engine/|rust_wasm/|(?:${runtimeFiles.map(escapeRegex).join("|")})(?:\\?|$))`]:
         { target: "http://127.0.0.1:8787" },
     },
     fs: { allow: [searchForWorkspaceRoot(import.meta.dirname), web] },

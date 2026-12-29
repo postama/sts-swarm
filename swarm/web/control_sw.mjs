@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
+import { staticShellAssets } from "./hosting.mjs";
 
 export function controlServiceWorker(shellAssets, engineVersion, observerBootAssets = [], runtimeAssets = []) {
   const shell = [...new Set([
-    "/index.html", "/control.html", "/swarm.html", "/observer.html", "/controller.html", "/manifest.webmanifest",
-    "/control-192.png", "/control-512.png", "/engine-version.json",
+    "/index.html", "/control.html", "/swarm.html", "/observer.html", "/controller.html",
+    ...staticShellAssets.map((path) => `/${path}`), "/engine-version.json",
     ...shellAssets.map((asset) => `/assets/${asset}`),
     ...observerBootAssets.map((asset) => (asset.startsWith("/") ? asset : `/${asset}`)),
   ])];
