@@ -678,8 +678,7 @@ enum ReplayStatus {
 }
 
 fn campaign_summary(result: &crate::runner::CampaignRunResult<(), ()>) -> Result<Value, String> {
-    serde_json::to_value(crate::campaign_self_play::summary_from_result(result)?)
-        .map_err(|error| error.to_string())
+    Ok(crate::campaign_self_play::summary_from_result(result)?.to_json_value())
 }
 
 fn matches_summary(actual: &Value, expected: &Value) -> bool {
@@ -2024,6 +2023,29 @@ mod tests {
                     .finish(&replayed.final_run, 101, replay_status, replayed.steps, 3)
                     .unwrap();
                 assert_eq!(trace["floors"][0]["decisions"][0]["kind"], "smith");
+            } else {
+                let trace = capture
+                    .finish(
+                        &replayed.final_run,
+                        101,
+                        ReplayStatus::Truncated,
+                        replayed.steps,
+                        1,
+                    )
+                    .unwrap();
+                let followed_by_lock = trace["floors"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|floor| floor["combat"]["turns"].as_array().into_iter().flatten())
+                    .any(|turn| {
+                        turn["actions"].as_array().is_some_and(|actions| {
+                            actions.windows(2).any(|pair| {
+                                pair[0]["kind"] == "die_control" && pair[1]["kind"] == "lock_die"
+                            })
+                        })
+                    });
+                assert!(followed_by_lock);
             }
         }
     }

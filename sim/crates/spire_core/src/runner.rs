@@ -982,33 +982,39 @@ fn step_run(
     }
     // A known event or combat die face is a commitment in self-play. Rerolling reveals new
     // information, so the policy still gets to choose what to do afterward.
-    if let RunAction::Item(RunItemAction::Shared(CombatAction::DieControl { id, .. })) = action {
-        if let Some(control) = run.items.state.die_controls.get(id) {
-            if control.mode != "reroll" {
-                let lock = RunAction::Item(RunItemAction::LockEventDie);
-                let locked = next.clone().step(&lock)?;
-                if let Some(observer) = observe.as_deref_mut() {
-                    observer(&next, &lock, &locked)?;
-                }
-                return Ok(locked);
-            }
-        }
-    }
-    if let RunAction::Combat(combat_action) = action {
-        if run
-            .combat
-            .as_ref()
-            .is_some_and(|combat| position::commits_die_lock(combat, combat_action))
+    let lock = match action {
+        RunAction::Item(RunItemAction::Shared(CombatAction::DieControl { id, .. }))
+            if run
+                .items
+                .state
+                .die_controls
+                .get(id)
+                .is_some_and(|control| control.mode != "reroll") =>
         {
-            let lock = RunAction::Combat(CombatAction::LockDie);
-            let locked = next.clone().step(&lock)?;
-            if let Some(observer) = observe.as_deref_mut() {
-                observer(&next, &lock, &locked)?;
-            }
-            return Ok(locked);
+            Some(RunAction::Item(RunItemAction::LockEventDie))
         }
+        RunAction::Combat(combat_action)
+            if run
+                .combat
+                .as_ref()
+                .is_some_and(|combat| position::commits_die_lock(combat, combat_action)) =>
+        {
+            Some(RunAction::Combat(CombatAction::LockDie))
+        }
+        _ => None,
+    };
+
+    if let Some(lock) = lock {
+        if let Some(observer) = observe.as_deref_mut() {
+            let locked = next.clone().step(&lock)?;
+            observer(&next, &lock, &locked)?;
+            Ok(locked)
+        } else {
+            next.step(&lock)
+        }
+    } else {
+        Ok(next)
     }
-    Ok(next)
 }
 
 fn label_decisions<S>(
