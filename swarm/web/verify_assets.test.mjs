@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { cp, mkdtemp, readFile, rm, writeFile, mkdir } from "node:fs/promises";
+import { cp, mkdtemp, readFile, readdir, rm, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -58,6 +59,63 @@ test("verifies production dist, Vite config, and generated WASM exports", async 
     await assert.rejects(verifyDist(copy, { runtimeAssets }), /Missing shipped asset: \/tactical_gpu\.wgsl/);
   });
 
+  await t.test("rejects a concrete wrong engine version URL", async () => {
+    const copy = join(root, "wrong-engine-version");
+    await cp(dist, copy, { recursive: true });
+    const session = (await readdir(join(copy, "assets"))).find((path) => /^session-.*\.js$/.test(path));
+    assert(session, "expected the assigned session bundle");
+    const sessionPath = join(copy, "assets", session);
+    const source = await readFile(sessionPath, "utf8");
+    for (const suffix of ["", "?v=1", "#worker", '?v=${encodeURIComponent("build 1")}']) {
+      const changed = source.replace(/`\/engine\/\$\{[^}]+\}\/train_worker\.mjs`/, `\`/engine/wrong-version/train_worker.mjs${suffix}\``);
+      assert.notEqual(changed, source, "expected an assigned pinned worker URL in the session bundle");
+      await writeFile(sessionPath, changed);
+      await assert.rejects(verifyDist(copy), /Missing shipped asset: \/engine\/wrong-version\/train_worker\.mjs/);
+    }
+  });
+
+  await t.test("rejects a missing parent-relative import", async () => {
+    const copy = join(root, "missing-parent-import");
+    await cp(dist, copy, { recursive: true });
+    const asset = (await readdir(join(copy, "assets"))).find((path) => path.endsWith(".js"));
+    assert(asset);
+    await appendRuntimeImport(copy, `assets/${asset}`, "../missing-parent.mjs");
+    await assert.rejects(verifyDist(copy), /Missing shipped asset: \/missing-parent\.mjs/);
+  });
+
+  await t.test("rejects a parent-relative import that escapes dist root", async () => {
+    const copy = join(root, "escaping-parent-import");
+    await cp(dist, copy, { recursive: true });
+    await appendRuntimeImport(copy, "tactical_trainer.mjs", "../outside.mjs");
+    await assert.rejects(verifyDist(copy), /Asset reference escapes dist root: \.\.\/outside\.mjs/);
+  });
+
+  await t.test("rejects a missing Vite lazy CSS chunk", async () => {
+    const copy = join(root, "missing-lazy-css");
+    await cp(dist, copy, { recursive: true });
+    const css = (await readdir(join(copy, "assets"))).find((path) => /^PairedEvaluation-.*\.css$/.test(path));
+    assert(css, "expected the Vite lazy CSS chunk");
+    await rm(join(copy, "assets", css));
+    await assert.rejects(verifyDist(copy), /Missing shipped asset: \/assets\/PairedEvaluation-[^/]+\.css/);
+  });
+
+  await t.test("rejects digest-matching WASM that cannot initialize", async () => {
+    const copy = join(root, "invalid-wasm");
+    await cp(dist, copy, { recursive: true });
+    const path = join(copy, "rust_wasm/spire_wasm_bg.wasm");
+    const invalid = Buffer.from("0061736d01000000", "hex");
+    await writeFile(path, invalid);
+    const versionPath = join(copy, "engine-version.json");
+    const version = JSON.parse(await readFile(versionPath, "utf8"));
+    version.rust_wasm_sha256 = createHash("sha256").update(invalid).digest("hex");
+    const updated = JSON.stringify(version);
+    await writeFile(versionPath, updated);
+    const pinned = join(copy, "engine", version.engine_version);
+    await writeFile(join(pinned, "engine-version.json"), updated);
+    await writeFile(join(pinned, "rust_wasm/spire_wasm_bg.wasm"), invalid);
+    await assert.rejects(verifyDist(copy), /wasm\.__wbindgen_start is not a function/);
+  });
+
   await t.test("rejects a missing generated WASM export", async () => {
     const copy = join(root, "missing-export");
     await cp(dist, copy, { recursive: true });
@@ -87,6 +145,18 @@ async function updatePinned(dist, version, update) {
   const pinned = JSON.parse(source.match(/const pinned = (\[[^;]+\]);/)[1]);
   const replacement = `const pinned = ${JSON.stringify(update(pinned))};`;
   await writeFile(path, source.replace(/const pinned = \[[^;]+\];/, replacement));
+}
+
+async function appendRuntimeImport(dist, path, specifier) {
+  const version = JSON.parse(await readFile(join(dist, "engine-version.json"), "utf8")).engine_version;
+  const file = join(dist, path);
+  const source = await readFile(file, "utf8");
+  await writeFile(file, `${source}\nimport ${JSON.stringify(specifier)};\n`);
+  const pinned = join(dist, "engine", version, path);
+  try {
+    await readFile(pinned);
+    await writeFile(pinned, `${source}\nimport ${JSON.stringify(specifier)};\n`);
+  } catch {}
 }
 
 async function verifyViteConfig(config) {

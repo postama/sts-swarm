@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { shippedRuntimeAssets, staticShellAssets, cookedAssets } from "./hosting.mjs";
 
 const pages = ["index.html", "control.html", "swarm.html", "observer.html", "controller.html"];
+let verifySequence = 0;
 const local = (value) => value.startsWith("/") && !value.startsWith("//") ? value.slice(1) : null;
 const refs = (source) => [...source.matchAll(/(?:src|href|poster)=["']([^"']+)["']/gi)].map(([, value]) => value);
 
@@ -24,20 +25,33 @@ function moduleRefs(source) {
   return found;
 }
 
-function runtimeRefs(source, assets) {
-  return assets.filter((asset) => {
-    const path = asset.replaceAll(".", "\\.");
-    return new RegExp("[\\\"'\\x60]/" + path + "(?=[\\\"'\\x60?])").test(source)
-      || new RegExp("/engine/[^/]+/" + path + "(?=[\\\"'\\x60?])").test(source);
-  });
+function engineRefs(source) {
+  return [...source.matchAll(/(["'\x60])(\/engine\/(?:\$\{[^}]*\}|[^"'\x60?#\s])+)(?=[?#]|\1)/g)].map(([, , reference]) => reference);
 }
 
-function resolveRef(reference, from) {
+function runtimeRefs(source, assets) {
+  return assets.filter((asset) => new RegExp("[\\\"'\\x60]/" + asset.replaceAll(".", "\\.") + "(?=[\\\"'\\x60?])").test(source));
+}
+
+function resolveRef(reference, from, engineVersion) {
+  const engine = reference.match(/^\/engine\/([^/]+)\/(.+)$/);
+  if (engine && (engine[1].includes("${") || engine[1] === engineVersion)) return posix.normalize(engine[2].replace(/\$\{[^}]*\}/g, ""));
+  if (engine) return posix.normalize(`engine/${engine[1]}/${engine[2]}`);
   const ref = reference.replace(/\$\{[^}]*\}/g, "");
-  if (ref.startsWith("/engine/")) return posix.normalize(ref.replace(/^\/engine\/[^/]*\//, "").replace(/^\/+/, ""));
   if (ref.startsWith("/")) return posix.normalize(ref.slice(1));
-  if (ref.startsWith("./")) return posix.normalize(posix.join(dirname(from), ref));
+  if (ref.startsWith("./") || ref.startsWith("../")) return posix.normalize(posix.join(dirname(from), ref));
   return null;
+}
+
+function viteMapDepsRefs(source) {
+  const start = source.indexOf("__vite__mapDeps");
+  if (start < 0) return [];
+  const declaration = source.slice(start).match(/\b\w+\.f\s*=\s*\[/);
+  if (!declaration) return [];
+  const arrayStart = start + declaration.index + declaration[0].length;
+  const arrayEnd = source.indexOf("]", arrayStart);
+  if (arrayEnd < 0) return [];
+  return [...source.slice(arrayStart, arrayEnd).matchAll(/["'](assets\/[^"']+)["']/g)].map(([, path]) => path);
 }
 
 export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, shellAssets = staticShellAssets } = {}) {
@@ -49,7 +63,8 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
   const pending = [];
   const queue = async (path) => {
     const normalized = posix.normalize(path);
-    if (!normalized || normalized.startsWith("../") || reached.has(normalized)) return;
+    assert(normalized !== ".." && !normalized.startsWith("../"), `Asset reference escapes dist root: ${path}`);
+    if (!normalized || reached.has(normalized)) return;
     const bytes = await exists(dist, normalized);
     assert(bytes, `Missing shipped asset: /${normalized}`);
     reached.add(normalized);
@@ -63,7 +78,7 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
   for (const path of shellAssets) await queue(path);
   const manifest = JSON.parse(await readFile(join(dist, "manifest.webmanifest"), "utf8"));
   for (const icon of manifest.icons ?? []) {
-    const path = resolveRef(icon.src, "manifest.webmanifest");
+    const path = resolveRef(icon.src, "manifest.webmanifest", engineVersion);
     if (path) await queue(path);
   }
 
@@ -71,16 +86,23 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
   while (pending.length) {
     const [from, source] = pending.pop();
     for (const specifier of moduleRefs(source)) {
-      const path = resolveRef(specifier.split(/[?#]/)[0], from);
+      const path = resolveRef(specifier.split(/[?#]/)[0], from, engineVersion);
       if (path) {
         if (inventoryRuntime.includes(path)) runtimeReached.add(path);
         await queue(path);
       }
     }
+    for (const reference of engineRefs(source)) {
+      const path = resolveRef(reference, from, engineVersion);
+      if (!path) continue;
+      if (inventoryRuntime.includes(path)) runtimeReached.add(path);
+      await queue(path);
+    }
     for (const asset of runtimeRefs(source, inventoryRuntime)) {
       runtimeReached.add(asset);
       await queue(asset);
     }
+    for (const asset of viteMapDepsRefs(source)) await queue(asset);
     if (from.endsWith(".css")) for (const match of source.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
       const path = match[1].split(/[?#]/)[0];
       if (!/^(?:data:|https?:|#)/.test(path)) await queue(path.startsWith("/") ? path.slice(1) : posix.normalize(posix.join(dirname(from), path)));
@@ -102,8 +124,9 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
   const wasm = await readFile(join(dist, "rust_wasm/spire_wasm_bg.wasm"));
   assert.equal(createHash("sha256").update(wasm).digest("hex"), version.rust_wasm_sha256, "Generated WASM hash differs from engine-version.json");
   const gluePath = pathToFileURL(join(dist, "rust_wasm/spire_wasm.js")).href;
-  const glue = await import(gluePath);
+  const glue = await import(`${gluePath}?verify=${++verifySequence}`);
   assert.equal(typeof glue.default, "function", "spire_wasm default init export must be a function");
+  await glue.default({ module_or_path: wasm });
   const exports = Object.keys(glue).filter((name) => !["default", "initSync"].includes(name));
   assert(exports.every((name) => typeof glue[name] === "function"), "Every generated spire_wasm export must be a function");
   const imports = new Set();
