@@ -4636,7 +4636,7 @@ mod tests {
     }
 
     #[test]
-    fn queued_reaction_projection_matches_direct_source_for_full_catalog() {
+    fn queued_reaction_projection_matches_independent_catalog_and_nested_expectations() {
         use crate::ast::{CardSupply, PowerChange, Rule, Summon, Target};
         use crate::types::{PendingReaction, RuntimeRule};
 
@@ -4657,7 +4657,7 @@ mod tests {
 
         let catalog = load_test_catalog();
         let mut combat = start_ironclad_combat(Arc::clone(&catalog), 817);
-        let cache = StaticObservationCache::new();
+        let cache = StaticObservationCache::from_board_game_catalog(&catalog).unwrap();
         let player = combat.player.clone();
         let enemy = combat.enemy_order[0].clone();
         combat
@@ -4671,6 +4671,9 @@ mod tests {
                 x_energy: 0,
                 fixed_zero: false,
             });
+        let mut second_history = combat.state.card_history[0].clone();
+        second_history.id = 43;
+        combat.state.card_history.push(second_history);
         let roles = HashMap::from([
             (player.clone(), "player".to_owned()),
             (enemy.clone(), "enemy".to_owned()),
@@ -4685,7 +4688,6 @@ mod tests {
                 condition: crate::ast::Condition::always(),
             };
             id += 1;
-            combat.state.reactions.pending = vec![reaction.clone()];
             let hslots = history_slots(&combat.state.card_history);
             let projected = project_pending_reaction(&reaction, &hslots).unwrap();
             assert_no_raw_fields(&projected);
@@ -4693,33 +4695,45 @@ mod tests {
                 mechanics_with_history(projected.clone(), Some(&hslots)),
                 projected
             );
-            let direct =
-                direct_action_source(&combat, &CombatActionRef::Reaction(0), &cache).unwrap();
-            assert_eq!(canonical_json(&projected), canonical_json(&direct));
-            assert_eq!(
-                crate::features::walk_value(&projected, "reaction", 2, &roles),
-                crate::features::walk_value(&direct, "reaction", 2, &roles)
-            );
+            let tokens = crate::features::walk_value(&projected, "reaction", 2, &roles);
+            assert!(!tokens.is_empty());
+            projected
         };
 
         for card in catalog.cards.values() {
-            check(RuntimeRule::Ast(Rule::CardSupply(CardSupply {
+            let projected = check(RuntimeRule::Ast(Rule::CardSupply(CardSupply {
                 owner: Target::Id(player.clone()),
                 template: Box::new(card.clone()),
                 destination: "hand".to_owned(),
                 count: crate::ast::Quantity::literal("count", 1),
             })));
+            let expected = cache.card_mechanics(card).unwrap();
+            assert_eq!(projected["body"]["template"], *expected);
+            let expected_tokens = crate::features::walk_value(&expected, "template", 2, &roles);
+            assert!(!expected_tokens.is_empty());
+            assert_eq!(
+                crate::features::walk_value(&projected["body"]["template"], "template", 2, &roles),
+                expected_tokens
+            );
         }
         for power in catalog.powers.values() {
-            check(RuntimeRule::Ast(Rule::PowerChange(PowerChange {
+            let projected = check(RuntimeRule::Ast(Rule::PowerChange(PowerChange {
                 op: "apply_power".to_owned(),
                 owner: Target::Id(player.clone()),
                 power: Box::new(power.clone()),
                 amount: crate::ast::Quantity::literal("count", 1),
             })));
+            let expected = cache.power_mechanics(power).unwrap();
+            assert_eq!(projected["body"]["power"], *expected);
+            let expected_tokens = crate::features::walk_value(&expected, "power", 2, &roles);
+            assert!(!expected_tokens.is_empty());
+            assert_eq!(
+                crate::features::walk_value(&projected["body"]["power"], "power", 2, &roles),
+                expected_tokens
+            );
         }
         for monster in catalog.monsters.values() {
-            check(RuntimeRule::Ast(Rule::Summon(Summon {
+            let projected = check(RuntimeRule::Ast(Rule::Summon(Summon {
                 owner: Target::Id(enemy.clone()),
                 roster: vec![monster.clone()],
                 count: crate::ast::Quantity::literal("count", 1),
@@ -4731,6 +4745,15 @@ mod tests {
                 inherit_boss: false,
                 on_arrival: None,
             })));
+            let expected = cache.enemy_pattern_mechanics(&monster.pattern).unwrap();
+            let roster_entry = &projected["body"]["roster"]["items"][0];
+            assert_eq!(roster_entry["pattern"], *expected);
+            let expected_tokens = crate::features::walk_value(&expected, "pattern", 2, &roles);
+            assert!(!expected_tokens.is_empty());
+            assert_eq!(
+                crate::features::walk_value(&roster_entry["pattern"], "pattern", 2, &roles),
+                expected_tokens
+            );
         }
 
         let copy = |history| {
@@ -4747,7 +4770,56 @@ mod tests {
                 history,
             })
         };
-        check(RuntimeRule::CardReplay(crate::ast::CardReplay {
+        let history_trigger = |history| crate::ast::Trigger {
+            struct_tag: Default::default(),
+            event: "card_played".to_owned(),
+            body: Box::new(Rule::Runtime(Box::new(copy(history)))),
+            actor: Some(Target::Id(player.clone())),
+            actor_role: Some("player".to_owned()),
+            card: None,
+            card_filter: None,
+            max_per_turn: None,
+            max_per_combat: None,
+            condition: crate::ast::Condition::always(),
+            resolution_condition: crate::ast::Condition::always(),
+        };
+        let mut bag_power = catalog.powers.values().next().unwrap().clone();
+        bag_power.triggers = [Some(998), Some(999), Some(42), Some(43)]
+            .into_iter()
+            .map(history_trigger)
+            .collect();
+        let bag = check(RuntimeRule::Ast(Rule::PowerChange(PowerChange {
+            op: "apply_power".to_owned(),
+            owner: Target::Id(player.clone()),
+            power: Box::new(bag_power),
+            amount: crate::ast::Quantity::literal("count", 1),
+        })));
+        let trigger_bag = &bag["body"]["power"]["triggers"];
+        let multiplicities = trigger_bag["multiplicities"].as_array().unwrap();
+        assert_eq!(multiplicities.len(), 3);
+        assert!(multiplicities.iter().any(
+            |entry| entry["count"] == 2 && entry["key"]["body"]["history_slot"] == Value::Null
+        ));
+        let slots: Vec<_> = multiplicities
+            .iter()
+            .filter_map(|entry| entry["key"]["body"]["history_slot"].as_u64())
+            .collect();
+        assert_eq!(slots, vec![0, 1]);
+        let tokens = crate::features::walk_value(trigger_bag, "triggers", 2, &roles);
+        let token_slots: Vec<_> = tokens
+            .iter()
+            .filter(|token| token.field == "field/history_slot")
+            .map(|token| token.numbers[0])
+            .collect();
+        assert_eq!(token_slots, vec![0.0, 0.125]);
+        let actors: Vec<_> = tokens
+            .iter()
+            .filter(|token| token.tag.starts_with("actor_ref/"))
+            .map(|token| token.tag.as_str())
+            .collect();
+        assert_eq!(actors, vec!["actor_ref/player"; 6]);
+
+        let replay = check(RuntimeRule::CardReplay(crate::ast::CardReplay {
             owner: Target::Id(player.clone()),
             card: crate::ast::CardRef::Copy("source-copy".to_owned()),
             target: None,
@@ -4756,7 +4828,12 @@ mod tests {
             retained_last_turn: 0,
             manual_play: 0,
         }));
-        check(RuntimeRule::Ast(Rule::Deferred(crate::ast::Deferred {
+        let replay_items = replay["body"]["body"]["effects"]["items"]
+            .as_array()
+            .unwrap();
+        assert_eq!(replay_items[0]["history_slot"], json!(0));
+        assert_eq!(replay_items[1]["history_slot"], Value::Null);
+        let deferred = check(RuntimeRule::Ast(Rule::Deferred(crate::ast::Deferred {
             trigger: Box::new(crate::ast::Trigger {
                 struct_tag: Default::default(),
                 event: "card_played".to_owned(),
@@ -4771,8 +4848,18 @@ mod tests {
                 resolution_condition: crate::ast::Condition::always(),
             }),
         })));
+        let deferred_trigger = &deferred["body"]["trigger"];
+        assert_eq!(
+            deferred_trigger["max_per_turn"],
+            json!({"op":"literal", "unit":"count", "value":2})
+        );
+        assert_eq!(
+            deferred_trigger["max_per_combat"],
+            json!({"op":"literal", "unit":"count", "value":4})
+        );
+        assert_eq!(deferred_trigger["body"]["history_slot"], Value::Null);
         for (maximum, timing) in [(1, "immediate"), (2, "after_selection")] {
-            check(RuntimeRule::Ast(Rule::ChooseCards(
+            let projected = check(RuntimeRule::Ast(Rule::ChooseCards(
                 crate::ast::ChooseCards {
                     owner: Target::Id(player.clone()),
                     zone: "hand".to_owned(),
@@ -4786,21 +4873,37 @@ mod tests {
                     after_selection: None,
                 },
             )));
+            assert_eq!(
+                projected["body"]["timing"],
+                if maximum == 1 { "sequential" } else { timing }
+            );
         }
-        check(RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
+        let shiv = check(RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
             op: "use_shiv".to_owned(),
             owner: Target::Id(player.clone()),
             target: Some(Target::Id(enemy.clone())),
             count: Some(crate::ast::Quantity::literal("count", 1)),
             bonus_damage: None,
         })));
-        check(RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
+        assert_eq!(shiv["body"]["op"], "use_shiv");
+        assert_eq!(
+            shiv["body"]["tokens_spent"],
+            json!({"op":"literal", "unit":"count", "value":1})
+        );
+        assert_eq!(shiv["body"]["history"]["source"], "nonphysical");
+        assert_eq!(shiv["body"]["history"]["template"]["kind"], "attack");
+        let excess_shiv = check(RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
             op: "use_excess_shiv".to_owned(),
             owner: Target::Id(player.clone()),
             target: Some(Target::Id(enemy.clone())),
             count: Some(crate::ast::Quantity::literal("count", 2)),
             bonus_damage: None,
         })));
+        assert_eq!(excess_shiv["body"]["op"], "use_excess_shiv");
+        assert_eq!(
+            excess_shiv["body"]["tokens_spent"],
+            json!({"op":"literal", "unit":"count", "value":0})
+        );
         let scaled = crate::ast::Quantity {
             struct_tag: Default::default(),
             unit: "damage".to_owned(),
@@ -4815,7 +4918,7 @@ mod tests {
                 2,
             ),
         };
-        check(RuntimeRule::Ast(Rule::SelectedHits(
+        let subtract = check(RuntimeRule::Ast(Rule::SelectedHits(
             crate::ast::SelectedHits {
                 op: "selected_hit".to_owned(),
                 source: Target::Id(player.clone()),
@@ -4833,8 +4936,18 @@ mod tests {
                 vulnerability: BTreeMap::new(),
             },
         )));
+        assert_eq!(
+            subtract["body"]["amounts"][0],
+            json!({
+                "op":"subtract", "unit":"damage", "floor":{"op":"literal", "unit":"damage", "value":0},
+                "left":{"op":"as", "unit":"damage",
+                    "input":{"op":"scale", "unit":"block", "factor":{"op":"literal", "unit":"count", "value":2},
+                        "input":{"op":"literal", "unit":"block", "value":4}}},
+                "right":{"op":"literal", "unit":"damage", "value":3}
+            })
+        );
         let monster = catalog.monsters.values().next().unwrap().clone();
-        check(RuntimeRule::Ast(Rule::Summon(Summon {
+        let ordered = check(RuntimeRule::Ast(Rule::Summon(Summon {
             owner: Target::Id(enemy.clone()),
             roster: vec![monster.clone()],
             count: crate::ast::Quantity::literal("count", 2),
@@ -4846,7 +4959,9 @@ mod tests {
             inherit_boss: false,
             on_arrival: None,
         })));
-        check(RuntimeRule::Ast(Rule::Summon(Summon {
+        assert_eq!(ordered["body"]["selection"], "ordered");
+        assert_eq!(ordered["body"]["hidden_roster"], false);
+        let pooled = check(RuntimeRule::Ast(Rule::Summon(Summon {
             owner: Target::Id(enemy.clone()),
             roster: vec![monster],
             count: crate::ast::Quantity::literal("count", 2),
@@ -4858,6 +4973,8 @@ mod tests {
             inherit_boss: false,
             on_arrival: None,
         })));
+        assert_eq!(pooled["body"]["selection"], "draw_without_replacement");
+        assert_eq!(pooled["body"]["hidden_roster"], true);
 
         drop(check);
         combat.state.card_history.clear();
@@ -4880,15 +4997,8 @@ mod tests {
             body: empty_history_copy,
             condition: crate::ast::Condition::always(),
         };
-        combat.state.reactions.pending = vec![empty_history_reaction.clone()];
         let projected = project_pending_reaction(&empty_history_reaction, &HashMap::new()).unwrap();
         assert_eq!(projected["body"]["history_slot"], Value::Null);
-        assert_eq!(
-            canonical_json(&projected),
-            canonical_json(
-                &direct_action_source(&combat, &CombatActionRef::Reaction(0), &cache).unwrap()
-            )
-        );
     }
 
     fn load_test_catalog() -> Arc<BoardGameCatalog> {

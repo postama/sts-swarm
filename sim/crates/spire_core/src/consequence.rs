@@ -1449,7 +1449,15 @@ mod tests {
         }
         let r_id = after_end.state.reactions.pending[0].id;
 
-        let mut hidden_variant = after_end.clone();
+        let mut hidden_base = combat.clone();
+        hidden_base
+            .state
+            .zones
+            .get_mut(&hidden_base.player)
+            .unwrap()
+            .known_top
+            .clear();
+        let mut hidden_variant = hidden_base.clone();
         hidden_variant
             .state
             .zones
@@ -1458,16 +1466,58 @@ mod tests {
             .draw
             .reverse();
         hidden_variant.state.rng = crate::rng::Rng::new(9999);
-        let hidden_obs =
-            crate::model_observation::observe_combat_with_cache(&hidden_variant, &cache).unwrap();
-        let hidden_pending = &hidden_obs["state"]["reactions"]["pending"]["items"][0]["items"];
+        hidden_base.validate().unwrap();
+        hidden_variant.validate().unwrap();
+        let hidden_preview = Consequence::preview(&hidden_base, &CombatAction::EndTurn).unwrap();
+        let hidden_variant_preview =
+            Consequence::preview(&hidden_variant, &CombatAction::EndTurn).unwrap();
+        assert_eq!(hidden_preview.queued_reaction_count, 2);
+        assert_eq!(hidden_variant_preview.queued_reaction_count, 2);
         assert_eq!(
-            crate::model_observation::canonical_json(&observed_pending),
-            crate::model_observation::canonical_json(&hidden_pending)
+            crate::model_observation::canonical_json(
+                &serde_json::to_value(&hidden_preview.queued_reactions).unwrap()
+            ),
+            crate::model_observation::canonical_json(
+                &serde_json::to_value(&hidden_variant_preview.queued_reactions).unwrap()
+            )
         );
         assert_eq!(
-            crate::features::walk_value(&observed_pending, "reaction", 2, &Default::default()),
-            crate::features::walk_value(&hidden_pending, "reaction", 2, &Default::default())
+            crate::features::walk_value(
+                &serde_json::to_value(&hidden_preview.queued_reactions).unwrap(),
+                "queued_reactions",
+                2,
+                &Default::default()
+            ),
+            crate::features::walk_value(
+                &serde_json::to_value(&hidden_variant_preview.queued_reactions).unwrap(),
+                "queued_reactions",
+                2,
+                &Default::default()
+            )
+        );
+        let (hidden_stepped, _) = hidden_base.clone().step(&CombatAction::EndTurn).unwrap();
+        let (hidden_variant_stepped, _) =
+            hidden_variant.clone().step(&CombatAction::EndTurn).unwrap();
+        let hidden_obs =
+            crate::model_observation::observe_combat_with_cache(&hidden_stepped, &cache).unwrap();
+        let hidden_variant_obs =
+            crate::model_observation::observe_combat_with_cache(&hidden_variant_stepped, &cache)
+                .unwrap();
+        let hidden_pending = &hidden_obs["state"]["reactions"]["pending"]["items"][0]["items"];
+        let hidden_variant_pending =
+            &hidden_variant_obs["state"]["reactions"]["pending"]["items"][0]["items"];
+        assert_eq!(
+            crate::model_observation::canonical_json(&hidden_pending),
+            crate::model_observation::canonical_json(&hidden_variant_pending)
+        );
+        assert_eq!(
+            crate::features::walk_value(&hidden_pending, "reaction", 2, &Default::default()),
+            crate::features::walk_value(
+                &hidden_variant_pending,
+                "reaction",
+                2,
+                &Default::default()
+            )
         );
         let first_reaction =
             Consequence::preview(&after_end, &CombatAction::Reaction(r_id)).unwrap();
