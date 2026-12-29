@@ -1851,7 +1851,9 @@ function recordMatchesBody(record, type, body) {
       if (!offeredBlobs.has(result.digest)) throw new Error("This experience is outside the retained replay window.");
       if (!replay) {
         progress({ stage: "opening" });
-        const moduleUrl = "/replay.mjs";
+        const moduleUrl = engineVersion
+          ? `/engine/${encodeURIComponent(engineVersion)}/replay.mjs`
+          : "/replay.mjs";
         let ReplayWorker;
         try {
           ({ ReplayWorker } = await import(/* @vite-ignore */ moduleUrl));

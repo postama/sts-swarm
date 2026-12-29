@@ -323,7 +323,7 @@ try {
       await click(late, "#run-inspector .back");
     }
     assert.equal(await evaluate(late, "window.retrievalTiming.requests.length"), timing.requests.length);
-    assert.equal(await evaluate(admin, 'performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname === "/replay.mjs")'), false);
+    assert.equal(await evaluate(admin, 'performance.getEntriesByType("resource").some(({ name }) => new URL(name).pathname.startsWith("/engine/") && new URL(name).pathname.endsWith("/replay.mjs"))'), false);
     console.log(JSON.stringify({ cycles: 12, adminAfterGc: { initial, final: await resources() } }));
     const contributorTab = peers[1];
     assert(await evaluate(contributorTab, '!!window.testControlWorker'));

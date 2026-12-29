@@ -70,6 +70,7 @@ function assertPairedReportClose(actual, expected, tolerance = 1e-12) {
 }
 
 async function checkPairedEvaluation(devtools, tab, evaluations) {
+  const replayModuleUrl = `/engine/${encodeURIComponent(evaluations[0].manifest.engine_version)}/replay.mjs`;
   const read = (expression) => devtools.evaluate(tab.sessionId, expression);
   const click = (selector) => read(`document.querySelector(${JSON.stringify(selector)}).click()`);
   const change = (selector, value) => read(`(() => {
@@ -198,7 +199,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   await read("window.restoreAnalysisWorker()");
   const blockedSeed = expected.at(-1)[0];
   await read(`(async () => {
-    const { ReplayWorker } = await import("/replay.mjs");
+    const { ReplayWorker } = await import(${JSON.stringify(replayModuleUrl)});
     const inspect = ReplayWorker.prototype.inspect;
     window.restoreAnalysisWorker = () => { ReplayWorker.prototype.inspect = inspect; };
     ReplayWorker.prototype.inspect = function(manifest, result, seed, readBlob, options) {
@@ -297,7 +298,7 @@ async function checkPairedEvaluation(devtools, tab, evaluations) {
   await waitFor(() => read(`!document.querySelector('${replay}')`), "closing the comparison cancels both replays");
 
   await read(`(async () => {
-    const { ReplayWorker } = await import("/replay.mjs");
+    const { ReplayWorker } = await import(${JSON.stringify(replayModuleUrl)});
     const inspect = ReplayWorker.prototype.inspect;
     window.restoreComparisonWorker = () => { ReplayWorker.prototype.inspect = inspect; };
     ReplayWorker.prototype.inspect = function(manifest, result, seed, readBlob, options) {
