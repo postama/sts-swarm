@@ -101,7 +101,7 @@ async function verify(devtools, origin, engineVersion, fixture) {
       assert.deepEqual(adapterMeta.keys, [
         "init", "status", "replica", "queryExperimentsList", "queryExperimentShow",
         "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs",
-        "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze",
+        "queryRoundProgress", "startRoundWatch", "cancelRoundWatch", "queryRoundReplay", "queryRoundsAnalyze",
         "queryExperimentPreview", "loadAnalytics", "close",
       ]);
       assert.equal(adapterMeta.frozen, true);

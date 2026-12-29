@@ -121,7 +121,16 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
   const closeController = new AbortController();
 
   function ensureSession() {
-    if (!session) session = createSession(() => {}, { mode: "controller" });
+    if (!session) session = createSession(() => {}, {
+        mode: "controller",
+      onWatchEvent: (payload) => {
+        if (!initialized || closed) return;
+        try {
+          const status = buildStatusFromSnapshot(session.snapshot(), now());
+          globalThis.__spireWatchEvent?.(JSON.stringify({ ...payload, status }));
+        } catch {}
+      },
+    });
     return session;
   }
 
@@ -213,6 +222,9 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     }),
     replayAvailability: (digest) => session.replayAvailability?.(digest),
     inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
+    roundProgress: (seriesId, round) => session.roundProgress(seriesId, round),
+    startRoundWatch: (options) => session.startRoundWatch(options),
+    cancelRoundWatch: (id, reason) => session.cancelRoundWatch(id, reason),
     signal: closeController.signal,
     now,
   });
@@ -337,8 +349,8 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
           code,
           message,
           details: field ? { issues: [{ field, code, message }] } : undefined,
-        },
-      });
+      },
+    });
     }
   }
 
@@ -502,6 +514,8 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     queryRoundsCompare,
     queryRoundsCompareInputs,
     queryRoundProgress,
+    startRoundWatch: sharedReads.startRoundWatch,
+    cancelRoundWatch: sharedReads.cancelRoundWatch,
     queryRoundReplay,
     queryRoundsAnalyze,
     queryExperimentPreview,

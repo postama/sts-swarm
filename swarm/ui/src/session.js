@@ -59,7 +59,7 @@ function finalRun(runs, seriesId, role) {
     state.manifest.eval_panel === "final" && state.manifest.eval_role === role);
 }
 
-export function createSession(onChange, { mode = "app" } = {}) {
+export function createSession(onChange, { mode = "app", onWatchEvent } = {}) {
   const observer = mode === "observer";
   const controller = mode === "controller";
   const headless = observer || controller;
@@ -373,7 +373,9 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
   function handleOtpSessionEvent(payload) {
     if (closed || controlFailure || !payload || typeof payload !== "object") return;
-    if (typeof payload.event === "string" && payload.event.startsWith("engine_update_")) {
+    if (payload.event === "round_watch_event") {
+      try { onWatchEvent?.(payload); } catch {}
+    } else if (typeof payload.event === "string" && payload.event.startsWith("engine_update_")) {
       handleEngineUpdateEvent(payload, controlVm);
     } else if (payload.event === "replica_changes") {
       if (!clearingCache) projectReplicaChanges(payload);
@@ -2023,6 +2025,11 @@ function recordMatchesBody(record, type, body) {
       return reconnectAfterUpdate;
     },
     lifecycle, invite, select, inspect, importKey, clearLocalCache,
+    roundProgress: (seriesId, round) => controlVm.controlCall(["round_progress", seriesId, round]),
+    startRoundWatch: (options) => controlVm.controlCall(["round_watch_start", options]),
+    cancelRoundWatch: (id, reason) => controlVm.controlCall(
+      reason === undefined ? ["round_watch_cancel", id] : ["round_watch_cancel", id, reason],
+    ),
     dismissError: () => { error = ""; notify(); },
     async retrievalStatus() {
       if (!credentials || locked || controlFailure || !controlVm || !otpStatus || clearingCache) return;

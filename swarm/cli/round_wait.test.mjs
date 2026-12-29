@@ -1,82 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildRoundProgressReport } from "../ui/src/observer_reports.js";
 import { SpireError } from "./config.mjs";
 import { waitForRound } from "./round_wait.mjs";
 
 function makeProgressResponse(replica, { state = "synced_live", connState = "synced", coverageState = "synced" } = {}) {
-  const built = buildRoundProgressReport(replica, { seriesId: "s1", round: 1 });
+  const train = replica.experiments?.find((entry) => entry.manifest?.phase === "train");
+  const evalEntry = replica.experiments?.find((entry) => entry.manifest?.phase === "eval");
+  const trainExpected = train?.manifest?.chunk_count ?? null;
+  const trainObserved = train?.results?.length ?? 0;
+  const evaluationScheduled = (train?.manifest?.eval_runs ?? 0) > 0;
+  const progress = {
+    complete: Boolean(train && trainExpected > 0 && trainObserved >= trainExpected && train.training &&
+      (!evaluationScheduled || (evalEntry && evalEntry.results.length >= (evalEntry.manifest.chunk_count ?? 0)))),
+    canceled: train?.lifecycle?.status === "canceled",
+    paused: train?.lifecycle?.status === "paused",
+    progressKey: JSON.stringify([trainObserved, evalEntry?.results?.length ?? 0]),
+    train: { chunksObserved: trainObserved, chunksExpected: trainExpected },
+    evaluation: { chunksObserved: evalEntry?.results?.length ?? 0, chunksExpected: evalEntry?.manifest?.chunk_count ?? null },
+  };
   return {
-    ok: true,
-    state,
-    scope: { room: "main" },
-    connection: { state: connState },
-    sync: {},
-    coverage: { state: coverageState },
-    ...built.report,
+    ok: true, state, scope: { room: "main" }, connection: { state: connState }, sync: {},
+    coverage: { state: coverageState }, progress,
   };
 }
-
-test("buildRoundProgressReport handles pending, reissue, no-eval, paused, and complete rounds", () => {
-  // Missing / future round
-  const missing = buildRoundProgressReport({ experiments: [] }, { seriesId: "s1", round: 2 });
-  assert.equal(missing.ok, true);
-  assert.equal(missing.report.progress.complete, false);
-  assert.equal(missing.report.progress.train.status, "missing");
-  assert.match(missing.report.progress.reason, /has not been observed/);
-
-  // Complete-looking train + eval, but train has pending reissue_chunks -> NOT complete!
-  const reissuing = buildRoundProgressReport({
-    experiments: [
-      {
-        manifest: { id: "s1:1", series_id: "s1", round: 1, rounds: 1, phase: "train", chunk_count: 1, eval_runs: 1, created_at: 100 },
-        lifecycle: { status: "active", revision: 1, reissue_chunks: [0] },
-        results: [{ chunk_index: 0 }],
-        training: { completed_at: 200, model_revision: "a".repeat(64) },
-      },
-      {
-        manifest: { id: "s1:1:eval", series_id: "s1", round: 1, rounds: 1, phase: "eval", chunk_count: 1, eval_runs: 1, created_at: 210 },
-        lifecycle: { status: "active", revision: 0 },
-        results: [{ chunk_index: 0 }],
-      },
-    ],
-  }, { seriesId: "s1", round: 1 });
-  assert.equal(reissuing.report.progress.complete, false);
-  assert.equal(reissuing.report.progress.train.status, "reissuing");
-  assert.deepEqual(reissuing.report.progress.train.reissueChunks, [0]);
-
-  // No-eval round completes as soon as training chunks + training report exist.
-  const noEval = buildRoundProgressReport({
-    experiments: [
-      {
-        manifest: { id: "s1:1", series_id: "s1", round: 1, rounds: 1, phase: "train", chunk_count: 1, eval_runs: 0, created_at: 100 },
-        lifecycle: { status: "active", revision: 0 },
-        results: [{ chunk_index: 0 }],
-        training: { completed_at: 200, model_revision: "a".repeat(64) },
-      },
-    ],
-  }, { seriesId: "s1", round: 1 });
-  assert.equal(noEval.report.progress.complete, true);
-  assert.equal(noEval.report.progress.evaluation.scheduled, false);
-  assert.equal(noEval.report.progress.evaluation.status, "not_scheduled");
-  assert.match(noEval.report.progress.reason, /evaluation disabled/);
-
-  // Series hold pauses even when manifest lifecycle is still active.
-  const held = buildRoundProgressReport({
-    pausedSeries: ["s1"],
-    experiments: [
-      {
-        manifest: { id: "s1:1", series_id: "s1", round: 1, rounds: 2, phase: "train", chunk_count: 1, eval_runs: 1, created_at: 100 },
-        lifecycle: { status: "active", revision: 0 },
-        results: [{ chunk_index: 0 }],
-        training: null,
-      },
-    ],
-  }, { seriesId: "s1", round: 1 });
-  assert.equal(held.report.progress.complete, false);
-  assert.equal(held.report.progress.paused, true);
-  assert.equal(held.report.progress.seriesPaused, true);
-});
 
 test("waitForRound distinguishes cached_offline completion, paused, stalled, disconnected, and timeout", async () => {
   let clock = 1000;

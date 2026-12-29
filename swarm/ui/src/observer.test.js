@@ -68,6 +68,9 @@ function makeFakeSession(overrides = {}) {
         if (overrides.loadAnalytics) return overrides.loadAnalytics(digest, opts);
         return { digest, rounds: 1 };
       },
+      roundProgress: async (seriesId, round) => { calls.push(["roundProgress", seriesId, round]); return { ok: true, progress: { seriesId, round } }; },
+      startRoundWatch: async (options) => { calls.push(["startRoundWatch", options]); return { ok: true, watch: options }; },
+      cancelRoundWatch: async (id, reason) => { calls.push(["cancelRoundWatch", id, reason]); return { ok: true }; },
       close: () => {
         calls.push(["close"]);
       },
@@ -84,15 +87,41 @@ test("observer adapter exposes only the frozen read-only allowlist", () => {
   const fake = makeFakeSession();
   const adapter = createObserverAdapter({
     createSession: (_onChange, opts) => {
-      assert.deepEqual(opts, { mode: "observer" });
+      assert.equal(opts.mode, "observer");
+      assert.equal(typeof opts.onWatchEvent, "function");
       return fake.session;
     },
   });
   assert.equal(Object.isFrozen(adapter), true);
-  assert.deepEqual(Object.keys(adapter), ["init", "status", "replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics", "close"]);
+  assert.deepEqual(Object.keys(adapter), ["init", "status", "replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "startRoundWatch", "cancelRoundWatch", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics", "close"]);
   for (const forbidden of ["session", "start", "stop", "publish", "launch", "lifecycle", "invite", "importKey", "backup", "clearLocalCache", "inspect", "eval"]) {
     assert.equal(Object.hasOwn(adapter, forbidden), false);
     assert.equal(adapter[forbidden], undefined);
+  }
+});
+
+test("observer pushes enriched OTP watch events only while initialized and open", async () => {
+  const previous = globalThis.__spireWatchEvent;
+  const pushed = [];
+  globalThis.__spireWatchEvent = (value) => pushed.push(JSON.parse(value));
+  const fake = makeFakeSession();
+  let onWatchEvent;
+  const adapter = createObserverAdapter({ createSession: (_change, options) => {
+    onWatchEvent = options.onWatchEvent;
+    return fake.session;
+  } });
+  try {
+    await adapter.init({ room: "main", admin: validPin, engineVersion: validEngine });
+    onWatchEvent({ event: "round_watch_event", watch: { id: "w" } });
+    assert.equal(pushed.length, 1);
+    assert.equal(pushed[0].event, "round_watch_event");
+    assert.equal(pushed[0].status.mode, "observer");
+    adapter.close();
+    onWatchEvent({ event: "round_watch_event", watch: { id: "w" } });
+    assert.equal(pushed.length, 1);
+  } finally {
+    if (previous === undefined) delete globalThis.__spireWatchEvent;
+    else globalThis.__spireWatchEvent = previous;
   }
 });
 
@@ -153,7 +182,8 @@ test("observer adapter exposes plain serializable status, replica, analytics, an
   const fake = makeFakeSession();
   const adapter = createObserverAdapter({
     createSession: (_onChange, opts) => {
-      assert.deepEqual(opts, { mode: "observer" });
+      assert.equal(opts.mode, "observer");
+      assert.equal(typeof opts.onWatchEvent, "function");
       return fake.session;
     },
     now: () => 1_700_000_000_000,
@@ -205,6 +235,18 @@ test("observer adapter exposes plain serializable status, replica, analytics, an
   await assert.rejects(() => adapter.loadAnalytics("not-hex"), /64 lowercase hex digits/);
   const analytics = await adapter.loadAnalytics("c".repeat(64));
   assert.deepEqual(analytics, { digest: "c".repeat(64), rounds: 1 });
+  assert.deepEqual(await adapter.queryRoundProgress({ seriesId: "s1", round: 2 }), {
+    status: adapter.status(), ok: true, report: { progress: { seriesId: "s1", round: 2 } },
+  });
+  assert.deepEqual(await adapter.queryRoundProgress({ seriesId: "", round: 0 }), {
+    status: adapter.status(), ok: false, error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string (at most 128 characters)." },
+  });
+  assert.deepEqual(await adapter.startRoundWatch({ id: "watch-1" }), {
+    status: adapter.status(), ok: true, watch: { id: "watch-1" },
+  });
+  assert.deepEqual(await adapter.cancelRoundWatch({ id: "watch-1", reason: "done" }), {
+    status: adapter.status(), ok: true,
+  });
 
   await assert.rejects(
     () => adapter.init({ room: "obs-room", admin: validPin, engineVersion: validEngine }),
@@ -466,7 +508,7 @@ test("observer shared reads redact invite tokens and preserve preview field issu
     throw error;
   };
   const adapter = createObserverAdapter({ createSession: () => fake.session });
-  const reads = ["replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics"];
+  const reads = ["replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "startRoundWatch", "cancelRoundWatch", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics"];
   for (const method of reads) await assert.rejects(async () => adapter[method](...(method === "loadAnalytics" ? ["c".repeat(64)] : [])), /not initialized/);
   await adapter.init({ room: "main", admin: validPin, engineVersion: validEngine, invite: validInvite });
   await assert.rejects(() => adapter.loadAnalytics("c".repeat(64)), (error) => error.message === "failed with token [redacted]");
