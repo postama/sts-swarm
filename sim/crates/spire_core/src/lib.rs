@@ -15,6 +15,7 @@ pub(crate) mod choices;
 pub(crate) mod combat;
 pub(crate) mod consequence;
 pub(crate) mod coupled_rng;
+pub mod decision_forks;
 pub(crate) mod enemies;
 pub(crate) mod eval;
 pub(crate) mod events;
@@ -55,6 +56,11 @@ pub use campaign_self_play::{
 pub use catalog::BoardGameCatalog;
 pub use catalog::Potion;
 pub use coupled_rng::{prepare_coupled_fork_run, CoupledRunContext, CoupledRunGuard};
+pub use decision_forks::{
+    discover_forks, evaluate_fork, pair_indices, BranchOutcome, DecisionForkCategory,
+    DecisionForkGroup, DecisionForkOption, ForkEvaluation, ForkPairResult, PairedDelta,
+    PairingMode,
+};
 pub use model_observation::StaticObservationCache;
 pub use model_observation::{CombatActionRef, CombatObsKey};
 pub use nn::{CampaignModel, ModelConfig, Stw2Model};
