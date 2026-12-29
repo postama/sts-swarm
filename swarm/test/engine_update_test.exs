@@ -11,10 +11,20 @@ defmodule SpireSwarm.EngineUpdateTest do
     emit = Keyword.get(opts, :emit_fun, fn event -> send(test_pid, {:event, event}) end)
 
     {:ok, update} =
-      EngineUpdate.start_link(name: nil, session: session, control: self(), emit_fun: emit)
+      EngineUpdate.start_link(
+        [name: nil, session: session, control: self(), emit_fun: emit] ++
+          Keyword.take(opts, [:flush_retry_ms, :max_flush_retries])
+      )
 
     EngineUpdate.initialize(update, @current, Keyword.get(opts, :auto_reload, true))
     {update, session}
+  end
+
+  test "initialize leaves session auto_tick under session ownership" do
+    {update, session} = start_update(auto_reload: false)
+    assert Session.state_snapshot(session)["auto_tick"] == true
+    GenServer.stop(update)
+    GenServer.stop(session)
   end
 
   defp fetch_event do
@@ -116,6 +126,56 @@ defmodule SpireSwarm.EngineUpdateTest do
     assert_receive {:event, %{"event" => "engine_update_flush"}}, 500
     EngineUpdate.flush_result(update, true, false)
     assert_receive {:event, %{"event" => "engine_update_persist"}}, 500
+    GenServer.stop(update)
+    GenServer.stop(session)
+  end
+
+  test "flush failure on an idle host retries and a successful retry proceeds" do
+    {update, session} = start_update(flush_retry_ms: 5, max_flush_retries: 2)
+    EngineUpdate.notice(update, @deployed)
+    token = fetch_event()
+    EngineUpdate.fetch_result(update, token, @deployed)
+    assert_receive {:event, %{"event" => "engine_update_drain"}}, 500
+    EngineUpdate.drain_ready(update)
+    EngineUpdate.idle(update, true, false)
+    assert_receive {:event, %{"event" => "engine_update_flush"}}, 500
+    EngineUpdate.flush_failed(update, true, false)
+    assert_receive {:event, %{"event" => "engine_update_flush"}}, 500
+    EngineUpdate.flush_result(update, true, false)
+    assert_receive {:event, %{"event" => "engine_update_persist"}}, 500
+    GenServer.stop(update)
+    GenServer.stop(session)
+  end
+
+  test "flush failure exhausts bounded retries and explicitly blocks reload" do
+    {update, session} = start_update(flush_retry_ms: 5, max_flush_retries: 1)
+    EngineUpdate.notice(update, @deployed)
+    token = fetch_event()
+    EngineUpdate.fetch_result(update, token, @deployed)
+    assert_receive {:event, %{"event" => "engine_update_drain"}}, 500
+    EngineUpdate.drain_ready(update)
+    EngineUpdate.idle(update, true, false)
+    assert_receive {:event, %{"event" => "engine_update_flush"}}, 500
+    EngineUpdate.flush_failed(update, true, false)
+    assert_receive {:event, %{"event" => "engine_update_flush"}}, 500
+    EngineUpdate.flush_failed(update, true, false)
+
+    assert_receive {:event, %{"event" => "engine_update_state", "status" => "reload_blocked"}},
+                   500
+
+    GenServer.stop(update)
+    GenServer.stop(session)
+  end
+
+  test "version with trailing newline is rejected as malformed" do
+    {update, session} = start_update(auto_reload: false)
+    EngineUpdate.notice(update, @deployed)
+    token = fetch_event()
+    EngineUpdate.fetch_result(update, token, @deployed <> "\n")
+    EngineUpdate.notice(update, @deployed)
+    assert_receive {:event, %{"event" => "engine_update_fetch", "token" => next}}, 500
+    EngineUpdate.fetch_result(update, next, @current)
+    refute_receive {:event, %{"event" => "engine_update_drain"}}, 30
     GenServer.stop(update)
     GenServer.stop(session)
   end

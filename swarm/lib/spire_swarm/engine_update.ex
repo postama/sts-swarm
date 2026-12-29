@@ -30,6 +30,9 @@ defmodule SpireSwarm.EngineUpdate do
   def flush_result(server \\ @default_name, idle?, closed?, attempt \\ nil),
     do: GenServer.cast(server, {:flush_result, idle?, closed?, attempt})
 
+  def flush_failed(server \\ @default_name, idle?, closed?),
+    do: GenServer.cast(server, {:flush_failed, idle?, closed?})
+
   def storage_result(server \\ @default_name, ok?),
     do: GenServer.cast(server, {:storage_result, ok?})
 
@@ -53,6 +56,10 @@ defmodule SpireSwarm.EngineUpdate do
          finalizing: false,
          idle: false,
          closed: false,
+         flush_retry_ms: Keyword.get(opts, :flush_retry_ms, 1_000),
+         max_flush_retries: Keyword.get(opts, :max_flush_retries, 2),
+         flush_retries: 0,
+         flush_timer: nil,
          emit: Keyword.get(opts, :emit_fun, &Transport.send_event/1),
          session: Keyword.get(opts, :session, :spire_swarm_session),
          control: Keyword.get(opts, :control, :spire_swarm_control)
@@ -63,8 +70,8 @@ defmodule SpireSwarm.EngineUpdate do
 
   @impl true
   def handle_cast({:initialize, version, auto}, s) when is_binary(version) do
+    cancel_timer(s.flush_timer)
     Session.set_flags(s.session, %{updating: false})
-    _ = Session.set_auto_tick(s.session, auto)
 
     {:noreply,
      %{
@@ -81,7 +88,9 @@ defmodule SpireSwarm.EngineUpdate do
          drain_started: false,
          finalizing: false,
          idle: false,
-         closed: false
+         closed: false,
+         flush_retries: 0,
+         flush_timer: nil
      }}
   end
 
@@ -128,27 +137,52 @@ defmodule SpireSwarm.EngineUpdate do
         {:flush_result, idle?, closed?, attempt},
         %{phase: :draining, finalizing: :flush} = s
       ) do
-    s = %{s | idle: idle?, closed: closed?}
+    s = %{s | idle: idle?, closed: closed?, flush_retries: 0}
 
     cond do
       not idle? or closed? ->
-        {:noreply, %{s | finalizing: false}}
+        cancel_timer(s.flush_timer)
+        {:noreply, %{s | finalizing: false, flush_timer: nil}}
 
       not s.auto_reload ->
-        s = %{s | phase: :update_available, finalizing: false}
+        cancel_timer(s.flush_timer)
+        s = %{s | phase: :update_available, finalizing: false, flush_timer: nil, flush_retries: 0}
         emit_state(s)
         {:noreply, s}
 
       repeated_attempt?(attempt, s.current, s.target) ->
-        s = %{s | phase: :reload_blocked, finalizing: false}
+        cancel_timer(s.flush_timer)
+        s = %{s | phase: :reload_blocked, finalizing: false, flush_timer: nil, flush_retries: 0}
         emit_state(s)
         {:noreply, s}
 
       true ->
+        cancel_timer(s.flush_timer)
         emit(s, %{"event" => "engine_update_persist", "target_version" => s.target})
-        {:noreply, %{s | finalizing: :persist}}
+        {:noreply, %{s | finalizing: :persist, flush_timer: nil, flush_retries: 0}}
     end
   end
+
+  def handle_cast({:flush_failed, idle?, closed?}, %{phase: :draining, finalizing: :flush} = s) do
+    s = %{s | idle: idle?, closed: closed?, finalizing: false}
+
+    cond do
+      closed? ->
+        {:noreply, s}
+
+      s.flush_retries < s.max_flush_retries ->
+        timer = Process.send_after(self(), :retry_flush, s.flush_retry_ms)
+        {:noreply, %{s | flush_retries: s.flush_retries + 1, flush_timer: timer}}
+
+      true ->
+        phase = if s.auto_reload, do: :reload_blocked, else: :update_available
+        s = %{s | phase: phase, flush_timer: nil}
+        emit_state(s)
+        {:noreply, s}
+    end
+  end
+
+  def handle_cast({:flush_failed, _idle?, _closed?}, s), do: {:noreply, s}
 
   def handle_cast({:flush_result, _idle?, _closed?, _attempt}, s), do: {:noreply, s}
 
@@ -164,6 +198,11 @@ defmodule SpireSwarm.EngineUpdate do
   def handle_cast({:storage_result, _ok?}, s), do: {:noreply, s}
 
   def handle_cast(_, s), do: {:noreply, s}
+
+  @impl true
+  def handle_info(:retry_flush, s) do
+    {:noreply, maybe_flush(%{s | flush_timer: nil})}
+  end
 
   defp trigger(%{current: nil} = s, _), do: s
   defp trigger(%{phase: phase} = s, _) when phase != :idle, do: s
@@ -199,8 +238,9 @@ defmodule SpireSwarm.EngineUpdate do
          %{phase: :draining, drain_started: true, finalizing: false, idle: true, closed: false} =
            s
        ) do
+    cancel_timer(s.flush_timer)
     emit(s, %{"event" => "engine_update_flush"})
-    %{s | finalizing: :flush}
+    %{s | finalizing: :flush, flush_timer: nil}
   end
 
   defp maybe_flush(s), do: s
@@ -218,5 +258,14 @@ defmodule SpireSwarm.EngineUpdate do
 
   defp repeated_attempt?(_, _, _), do: false
   defp emit(s, event), do: s.emit.(event)
-  defp valid?(v), do: is_binary(v) and Regex.match?(~r/^[a-f0-9]{64}$/, v)
+  defp valid?(v), do: is_binary(v) and Regex.match?(~r/\A[a-f0-9]{64}\z/, v)
+
+  defp cancel_timer(nil), do: :ok
+  defp cancel_timer(timer), do: Process.cancel_timer(timer)
+
+  @impl true
+  def terminate(_reason, s) do
+    cancel_timer(s.flush_timer)
+    :ok
+  end
 end

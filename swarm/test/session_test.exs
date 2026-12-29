@@ -746,4 +746,12 @@ defmodule SpireSwarm.SessionTest do
     assert [%{"manifest_id" => "s_b_hold:1"}] =
              Enum.filter(actions_resumed, &(&1["event"] == "session_advance"))
   end
+
+  test "set_auto_tick refuses to arm ticks while an engine update is active" do
+    {:ok, session} = Session.start_link(name: nil, auto_tick: false)
+    Session.set_flags(session, %{updating: true})
+    assert %{"ok" => true, "auto_tick" => false} = Session.set_auto_tick(session, true)
+    assert %{"auto_tick" => false} = Session.state_snapshot(session)
+    GenServer.stop(session)
+  end
 end

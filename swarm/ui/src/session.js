@@ -211,7 +211,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
           if (!runtimeIsActive(vm)) return;
           error = reason.message;
           notify();
-          vm.cast("spire_swarm_control", ["engine_update_flush_result", false, false, readReloadAttempt(updateStorage)]);
+          vm.cast("spire_swarm_control", ["engine_update_flush_failed", hostIsIdle(), false]);
         }
       })();
     } else if (payload.event === "engine_update_persist") {
@@ -2069,7 +2069,8 @@ function recordMatchesBody(record, type, body) {
       if (!controller) throw new Error("Only controller sessions support enableProgression.");
       if (closed || controlFailure || !controlVm) throw new Error("Controller session is not ready.");
       progressionEnabled = Boolean(enabled) && !updatePending();
-      await controlVm.call(sessionTarget, ["set_auto_tick", progressionEnabled], { timeoutMs: 5000 });
+      const res = await controlVm.call(sessionTarget, ["set_auto_tick", progressionEnabled], { timeoutMs: 5000 });
+      if (typeof res?.auto_tick === "boolean") progressionEnabled = res.auto_tick;
       notify();
       return progressionEnabled;
     },

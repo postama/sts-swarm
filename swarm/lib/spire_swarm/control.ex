@@ -477,6 +477,11 @@ defmodule SpireSwarm.Control do
     {:noreply, state}
   end
 
+  def handle_cast(["engine_update_flush_failed", idle?, closed?], state) do
+    EngineUpdate.flush_failed(state.engine_update, idle?, closed?)
+    {:noreply, state}
+  end
+
   def handle_cast(["engine_update_storage_result", ok?], state) do
     EngineUpdate.storage_result(state.engine_update, ok?)
     {:noreply, state}

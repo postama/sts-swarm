@@ -210,7 +210,7 @@ defmodule SpireSwarm.Session do
 
   def handle_call({:set_auto_tick, enabled?}, _from, state) when is_boolean(enabled?) do
     next =
-      if enabled? do
+      if enabled? and not state.updating do
         state = %{state | auto_tick: true}
         if state.tick_timer == nil, do: maybe_arm_tick(state), else: state
       else
@@ -218,7 +218,7 @@ defmodule SpireSwarm.Session do
         %{state | auto_tick: false, tick_timer: nil}
       end
 
-    {:reply, %{"ok" => true}, next}
+    {:reply, %{"ok" => true, "auto_tick" => next.auto_tick}, next}
   end
 
   def handle_call(:reset, _from, state) do
