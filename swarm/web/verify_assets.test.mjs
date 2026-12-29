@@ -45,6 +45,17 @@ test("verifies production dist, Vite config, and generated WASM exports", async 
     await assert.rejects(verifyDist(copy), /Missing cooked asset revalidation headers/);
   });
 
+  await t.test("rejects cooked asset revalidation moved to a narrower rule", async () => {
+    const copy = join(root, "narrow-cooked-revalidation");
+    await cp(dist, copy, { recursive: true });
+    const path = join(copy, "_headers");
+    const headers = await readFile(path, "utf8");
+    const directives = "  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate";
+    assert(headers.includes(directives), "expected cooked asset revalidation directives");
+    await writeFile(path, headers.replace(directives, "") + "\n/engine/:version/out/otp/manifest.json\n" + directives + "\n");
+    await assert.rejects(verifyDist(copy), /Missing cooked asset revalidation headers/);
+  });
+
   await t.test("rejects missing or different pinned cooked Popcorn assets", async () => {
     const version = JSON.parse(await readFile(join(dist, "engine-version.json"), "utf8")).engine_version;
     const missing = join(root, "missing-pinned-cooked");

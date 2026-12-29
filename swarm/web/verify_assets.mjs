@@ -54,6 +54,18 @@ function viteMapDepsRefs(source) {
   return [...source.slice(arrayStart, arrayEnd).matchAll(/["'](assets\/[^"']+)["']/g)].map(([, path]) => path);
 }
 
+function headerRule(headers, path) {
+  const lines = headers.split(/\r?\n/);
+  const start = lines.indexOf(path);
+  if (start < 0) return "";
+  const directives = [];
+  for (const line of lines.slice(start + 1)) {
+    if (!line.trim() || !/^\s/.test(line)) break;
+    directives.push(line);
+  }
+  return directives.join("\n");
+}
+
 export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, shellAssets = staticShellAssets } = {}) {
   const cooked = await cookedAssets();
   const inventoryRuntime = runtimeAssets.filter((path) => path !== "engine-version.json");
@@ -154,9 +166,9 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
   const headers = await readFile(join(dist, "_headers"), "utf8");
   assert.match(headers, /Cross-Origin-Opener-Policy:\s*same-origin/);
   assert.match(headers, /Cross-Origin-Embedder-Policy:\s*require-corp/);
-  assert.match(headers, /\/engine\/\*[\s\S]*Cache-Control:\s*public, max-age=31536000, immutable/);
-  assert.match(headers, /\/engine\/:version\/out\/\*[\s\S]*! Cache-Control\s+Cache-Control:\s*public, max-age=0, must-revalidate/, "Missing cooked asset revalidation headers");
-  assert.match(headers, /\/engine\/:version\/out\/otp\/lib\/\*[\s\S]*! Cache-Control\s+Cache-Control:\s*public, max-age=31536000, immutable/, "Missing content-hashed bundle cache headers");
+  assert.match(headerRule(headers, "/engine/*"), /^\s+Cache-Control:\s*public, max-age=31536000, immutable$/m);
+  assert.match(headerRule(headers, "/engine/:version/out/*"), /^\s+! Cache-Control\s*\n\s+Cache-Control:\s*public, max-age=0, must-revalidate$/m, "Missing cooked asset revalidation headers");
+  assert.match(headerRule(headers, "/engine/:version/out/otp/lib/*"), /^\s+! Cache-Control\s*\n\s+Cache-Control:\s*public, max-age=31536000, immutable$/m, "Missing content-hashed bundle cache headers");
   const sw = await readFile(join(dist, "control-sw.js"), "utf8");
   const shell = JSON.parse(sw.match(/const shell = (\[[^;]+\]);/)[1]);
   const pinned = JSON.parse(sw.match(/const pinned = (\[[^;]+\]);/)[1]);
