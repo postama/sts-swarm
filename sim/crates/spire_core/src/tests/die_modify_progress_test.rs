@@ -9,14 +9,14 @@ use crate::catalog::{BoardGameCatalog, Catalog, EnemyMove, EnemyPattern, Relic};
 use crate::combat::{CombatOptions, DecisionWindow};
 use crate::events::{simple_trigger, EventType, Reactions};
 use crate::model_observation::{
-    engine_combat_action_with_cache, CombatActionRef, StaticObservationCache,
+    engine_combat_action_with_cache, CombatActionRef, RunActionRef, StaticObservationCache,
 };
 use crate::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
 use crate::policy::{PolicyMode, PolicySelection};
 use crate::position::{self, ActionPreview, FrameOptions};
 use crate::rng::Rng;
 use crate::rollout::CharacterSelection;
-use crate::run::{BoardGameOptions, Run, RunAction};
+use crate::run::{BoardGameOptions, Run};
 use crate::run_decks::Character;
 use crate::runner::{
     replay_actions, run_campaign_loop, CampaignDriver, RunnerConfig, StrategicFrame,
@@ -552,9 +552,9 @@ impl CampaignDriver for AdversarialDieCampaignDriver {
         collect: bool,
     ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
         let idx = frame
-            .engine_actions
+            .actions
             .iter()
-            .position(|a| matches!(a, RunAction::EnterRoom(_)))
+            .position(|a| matches!(a, RunActionRef::EnterRoom(_)))
             .unwrap_or(0);
         Ok((
             PolicySelection {

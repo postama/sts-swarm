@@ -251,14 +251,6 @@ impl PurchaseDeckKind {
             Self::Relic => "relic",
         }
     }
-
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "potion" => Ok(Self::Potion),
-            "relic" => Ok(Self::Relic),
-            other => Err(format!("unknown purchase deck kind: {other}")),
-        }
-    }
 }
 
 /// Revealed Courier purchase candidate (`%Relic{}` or `%Potion{}`).

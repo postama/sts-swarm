@@ -3,7 +3,7 @@ use std::sync::Arc;
 use crate::ast::{Condition, Rule, StructTag, Trigger};
 use crate::campaign_self_play::default_potion_pool;
 use crate::catalog::{BoardGameCatalog, Power, Relic};
-use crate::model_observation::{CombatActionRef, StaticObservationCache};
+use crate::model_observation::{CombatActionRef, RunActionRef, StaticObservationCache};
 use crate::policy::{PolicyMode, PolicySelection};
 use crate::position::{ActionPreview, FrameOptions};
 use crate::rng::Rng;
@@ -158,9 +158,9 @@ impl CampaignDriver for FocusedTacticalDriver {
         collect: bool,
     ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
         let idx = frame
-            .engine_actions
+            .actions
             .iter()
-            .position(|a| matches!(a, RunAction::EnterRoom(_)))
+            .position(|a| matches!(a, RunActionRef::EnterRoom(_)))
             .unwrap_or(0);
         Ok((
             PolicySelection {

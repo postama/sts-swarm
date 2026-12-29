@@ -32,9 +32,9 @@ use crate::mechanics::{
 use crate::merchant::ShopAction;
 use crate::powers::ActivePowerOps;
 use crate::run::{Run, RunAction};
-use crate::run_event::{EventAction, EventPayment};
-use crate::run_items::{OwnedRelic, RunItemAction, RunItemPending};
-use crate::run_rewards::{RevealedReward, RewardAction, RewardClaim, RewardKind};
+use crate::run_event::EventPayment;
+use crate::run_items::{OwnedRelic, RunItemAction};
+use crate::run_rewards::{RewardAction, RewardClaim, RewardKind};
 use crate::state::State;
 use crate::subsystems::{OrbsOps, PoisonOps};
 use crate::types::{
@@ -1343,12 +1343,6 @@ impl StaticObservationCache {
     }
 }
 
-fn default_cache() -> &'static StaticObservationCache {
-    static EMPTY: OnceLock<StaticObservationCache> = OnceLock::new();
-    StaticObservationCache::global()
-        .unwrap_or_else(|| EMPTY.get_or_init(StaticObservationCache::new))
-}
-
 // ---------------------------------------------------------------------------
 // Public Action References (Elixir Term Ordering + Canonical JSON)
 // ---------------------------------------------------------------------------
@@ -1632,19 +1626,6 @@ impl EventPaymentRef {
             Self::Card(copy) => tuple_val(&[json!("card"), json!(copy)]),
         }
     }
-
-    pub fn from_value(val: &Value) -> Result<Self, String> {
-        let elems = extract_tuple(val)?;
-        if elems.len() != 2 {
-            return Err("event payment ref must be a 2-tuple".to_owned());
-        }
-        match elems[0].as_str() {
-            Some("relic") => Ok(Self::Relic(parse_usize(&elems[1])?)),
-            Some("potion") => Ok(Self::Potion(parse_usize(&elems[1])?)),
-            Some("card") => Ok(Self::Card(parse_str(&elems[1])?)),
-            _ => Err("unknown event payment ref kind".to_owned()),
-        }
-    }
 }
 
 /// Public run-item action reference.
@@ -1664,29 +1645,6 @@ impl RunItemActionRef {
             Self::ChooseRunCards(copies) => tuple_val(&[json!("choose_run_cards"), json!(copies)]),
             Self::Item(action) => run_item_action_to_elixir_value(action),
         }
-    }
-
-    pub fn from_value(val: &Value) -> Result<Self, String> {
-        if let Ok(elems) = extract_tuple(val) {
-            if elems.len() == 3 && elems[0].as_str() == Some("die_control") {
-                return Ok(Self::DieControl {
-                    slot: parse_usize(&elems[1])?,
-                    value: if elems[2].is_null() {
-                        None
-                    } else {
-                        Some(
-                            elems[2]
-                                .as_i64()
-                                .ok_or_else(|| "invalid die_control value".to_owned())?,
-                        )
-                    },
-                });
-            }
-            if elems.len() == 2 && elems[0].as_str() == Some("choose_run_cards") {
-                return Ok(Self::ChooseRunCards(parse_str_vec(&elems[1])?));
-            }
-        }
-        Ok(Self::Item(run_item_action_from_elixir_value(val)?))
     }
 }
 
@@ -1788,97 +1746,475 @@ impl RunActionRef {
             Self::FinishCombat => json!("finish_combat"),
         }
     }
+}
 
-    pub fn from_value(val: &Value) -> Result<Self, String> {
-        if let Some(atom) = val.as_str() {
-            return match atom {
-                "recall" => Ok(Self::Recall),
-                "claim_sapphire" => Ok(Self::ClaimSapphire),
-                "finish_room" => Ok(Self::FinishRoom),
-                "end_run" => Ok(Self::EndRun),
-                "advance_region" => Ok(Self::AdvanceRegion),
-                "rest" => Ok(Self::Rest),
-                "begin_combat" => Ok(Self::BeginCombat),
-                "open_combat_item" => Ok(Self::OpenCombatItem),
-                "resume_combat_item" => Ok(Self::ResumeCombatItem),
-                "finish_combat" => Ok(Self::FinishCombat),
-                other => Err(format!("unknown run action ref atom: {other}")),
-            };
+fn shop_action_term(s: &ShopAction) -> ElixirTerm {
+    match s {
+        ShopAction::CloseShop => ElixirTerm::atom("close_shop"),
+        ShopAction::ReturnShopStock => ElixirTerm::atom("return_shop_stock"),
+        ShopAction::ReturnShopItem(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("return_shop_item"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        ShopAction::BuyShopItem(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("buy_shop_item"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        ShopAction::DiscardShopPotion(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("discard_shop_potion"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        ShopAction::ShopRemove(c) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("shop_remove"), ElixirTerm::Str(c.clone()))
         }
-        let elems = extract_tuple(val)?;
-        let tag = elems
-            .first()
-            .and_then(Value::as_str)
-            .ok_or_else(|| "run action ref tuple missing tag".to_owned())?;
-        match (tag, elems.len()) {
-            ("activate_relic", 2) => Ok(Self::ActivateRelic(parse_usize(&elems[1])?)),
-            ("neow", 2) => Ok(Self::Neow(parse_usize(&elems[1])?)),
-            ("event", 2) => Ok(Self::Event {
-                slot: parse_usize(&elems[1])?,
-                payment: None,
-            }),
-            ("event", 3) => Ok(Self::Event {
-                slot: parse_usize(&elems[1])?,
-                payment: Some(EventPaymentRef::from_value(&elems[2])?),
-            }),
-            ("shop", 2) => Ok(Self::Shop(shop_action_from_elixir_value(&elems[1])?)),
-            ("item", 2) => Ok(Self::Item(RunItemActionRef::from_value(&elems[1])?)),
-            ("reveal_reward", 2) => Ok(Self::Reward(RewardActionRef::RevealReward(
-                RewardKind::from_str(&parse_str(&elems[1])?)?,
-            ))),
-            ("skip_reward", 2) => Ok(Self::Reward(RewardActionRef::SkipReward(
-                RewardKind::from_str(&parse_str(&elems[1])?)?,
-            ))),
-            ("claim_reward", 2) if elems[1].as_str() == Some("gold") => {
-                Ok(Self::Reward(RewardActionRef::ClaimGoldReward))
-            }
-            ("claim_reward", 3) => {
-                let kind = RewardKind::from_str(&parse_str(&elems[1])?)?;
-                if elems[2].as_str() == Some("take") {
-                    Ok(Self::Reward(RewardActionRef::ClaimRewardTake(kind)))
-                } else {
-                    Ok(Self::Reward(RewardActionRef::ClaimRewardItem(
-                        kind,
-                        RunItemActionRef::from_value(&elems[2])?,
-                    )))
+    }
+}
+
+fn combat_action_term(ca: &CombatAction) -> ElixirTerm {
+    match ca {
+        CombatAction::EndTurn => ElixirTerm::atom("end_turn"),
+        CombatAction::LockDie => ElixirTerm::atom("lock_die"),
+        CombatAction::UseMiracle => ElixirTerm::atom("use_miracle"),
+        CombatAction::FaceRow(r) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("face_row"), ElixirTerm::Int(*r as i64))
+        }
+        CombatAction::DieControl { id, choice } => ElixirTerm::tuple3(
+            ElixirTerm::atom("die_control"),
+            ElixirTerm::Str(id.clone()),
+            match choice {
+                Some(v) => ElixirTerm::Int(*v),
+                None => ElixirTerm::atom("nil"),
+            },
+        ),
+        CombatAction::Reaction(id) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("reaction"), ElixirTerm::Int(*id as i64))
+        }
+        CombatAction::DiscardPotion(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("discard_potion"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        CombatAction::SkipPotionOffer(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("skip_potion_offer"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        CombatAction::ClaimPotionOffer(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("claim_potion_offer"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        CombatAction::UsePotion(i) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("use_potion"), ElixirTerm::Int(*i as i64))
+        }
+        CombatAction::Discard(c) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("discard"), ElixirTerm::Str(c.clone()))
+        }
+        CombatAction::ChooseCards(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_cards"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        CombatAction::ChooseScryDiscards(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_scry_discards"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        CombatAction::ChooseShivOverflow(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_shiv_overflow"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        CombatAction::UseShiv(t) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("use_shiv"), ElixirTerm::Str(t.clone()))
+        }
+        CombatAction::UseRelic(k) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("use_relic"), ElixirTerm::Str(k.clone()))
+        }
+        CombatAction::ActivatePower(k) => ElixirTerm::tuple2(
+            ElixirTerm::atom("activate_power"),
+            ElixirTerm::Str(k.clone()),
+        ),
+        CombatAction::ChooseOption(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_option"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        CombatAction::ChoosePlayer(p) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_player"),
+            ElixirTerm::Str(p.clone()),
+        ),
+        CombatAction::ChooseEnemy(t) => {
+            let tt = match t {
+                ChooseEnemyTarget::Single(id) => ElixirTerm::Str(id.clone()),
+                ChooseEnemyTarget::Optional(ids) => {
+                    ElixirTerm::List(ids.iter().cloned().map(ElixirTerm::Str).collect())
                 }
+            };
+            ElixirTerm::tuple2(ElixirTerm::atom("choose_enemy"), tt)
+        }
+        CombatAction::Play(a) => ElixirTerm::tuple2(
+            ElixirTerm::atom("play"),
+            ElixirTerm::Tuple(vec![
+                ElixirTerm::Str(a.copy.clone()),
+                match &a.target {
+                    Some(t) => ElixirTerm::Str(t.clone()),
+                    None => ElixirTerm::atom("nil"),
+                },
+                match a.x_energy {
+                    Some(x) => ElixirTerm::Int(x),
+                    None => ElixirTerm::atom("nil"),
+                },
+            ]),
+        ),
+    }
+}
+
+fn run_item_action_term(action: &RunItemAction) -> ElixirTerm {
+    match action {
+        RunItemAction::ClaimGold => ElixirTerm::atom("claim_gold"),
+        RunItemAction::SkipEncounterGold => ElixirTerm::atom("skip_encounter_gold"),
+        RunItemAction::SkipRunReward => ElixirTerm::atom("skip_run_reward"),
+        RunItemAction::BuyItem => ElixirTerm::atom("buy_item"),
+        RunItemAction::SkipItemPurchase => ElixirTerm::atom("skip_item_purchase"),
+        RunItemAction::LockEventDie => ElixirTerm::atom("lock_event_die"),
+        RunItemAction::JumpRoom(r) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("jump_room"), ElixirTerm::Str(r.clone()))
+        }
+        RunItemAction::ClaimRunReward(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("claim_run_reward"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        RunItemAction::ChooseRunCards(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_run_cards"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        RunItemAction::SelectItemDeck(d) => ElixirTerm::tuple2(
+            ElixirTerm::atom("select_item_deck"),
+            ElixirTerm::atom(d.as_str()),
+        ),
+        RunItemAction::RevealEncounterReward(k) => ElixirTerm::tuple2(
+            ElixirTerm::atom("reveal_encounter_reward"),
+            ElixirTerm::atom(k.as_str()),
+        ),
+        RunItemAction::SkipEncounterReward(k) => ElixirTerm::tuple2(
+            ElixirTerm::atom("skip_encounter_reward"),
+            ElixirTerm::atom(k.as_str()),
+        ),
+        RunItemAction::Shared(ca) => combat_action_term(ca),
+    }
+}
+
+pub(crate) fn run_action_elixir_term(action: &RunAction) -> ElixirTerm {
+    match action {
+        RunAction::Recall => ElixirTerm::atom("recall"),
+        RunAction::ClaimSapphire => ElixirTerm::atom("claim_sapphire"),
+        RunAction::FinishRoom => ElixirTerm::atom("finish_room"),
+        RunAction::EndRun => ElixirTerm::atom("end_run"),
+        RunAction::AdvanceRegion => ElixirTerm::atom("advance_region"),
+        RunAction::Rest => ElixirTerm::atom("rest"),
+        RunAction::BeginCombat => ElixirTerm::atom("begin_combat"),
+        RunAction::OpenCombatItem => ElixirTerm::atom("open_combat_item"),
+        RunAction::ResumeCombatItem => ElixirTerm::atom("resume_combat_item"),
+        RunAction::FinishCombat => ElixirTerm::atom("finish_combat"),
+        RunAction::ActivateRelic(key) => ElixirTerm::tuple2(
+            ElixirTerm::atom("activate_relic"),
+            ElixirTerm::Str(key.clone()),
+        ),
+        RunAction::Neow(key) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("neow"), ElixirTerm::Str(key.clone()))
+        }
+        RunAction::Event(ev) => match &ev.payment {
+            None => ElixirTerm::tuple2(ElixirTerm::atom("event"), ElixirTerm::Str(ev.key.clone())),
+            Some(p) => {
+                let pt = match p {
+                    EventPayment::Relic(rk) => {
+                        ElixirTerm::tuple2(ElixirTerm::atom("relic"), ElixirTerm::Str(rk.clone()))
+                    }
+                    EventPayment::Potion(i) => {
+                        ElixirTerm::tuple2(ElixirTerm::atom("potion"), ElixirTerm::Int(*i as i64))
+                    }
+                    EventPayment::Card(c) => {
+                        ElixirTerm::tuple2(ElixirTerm::atom("card"), ElixirTerm::Str(c.clone()))
+                    }
+                };
+                ElixirTerm::tuple3(
+                    ElixirTerm::atom("event"),
+                    ElixirTerm::Str(ev.key.clone()),
+                    pt,
+                )
             }
-            ("discard_for_reward", 2) => Ok(Self::Reward(RewardActionRef::DiscardForReward(
-                parse_usize(&elems[1])?,
-            ))),
-            ("claim_bonus_potion", 2) => Ok(Self::Reward(RewardActionRef::ClaimBonusPotion(
-                parse_usize(&elems[1])?,
-            ))),
-            ("skip_bonus_potion", 2) => Ok(Self::Reward(RewardActionRef::SkipBonusPotion(
-                parse_usize(&elems[1])?,
-            ))),
-            ("enter_room", 2) => Ok(Self::EnterRoom(parse_str(&elems[1])?)),
-            ("ignore_path", 3) => Ok(Self::IgnorePath(
-                parse_usize(&elems[1])?,
-                parse_str(&elems[2])?,
-            )),
-            ("smith", 2) => Ok(Self::Smith(parse_str(&elems[1])?)),
-            ("combat", 2) => Ok(Self::Combat(CombatActionRef::from_value(&elems[1])?)),
-            ("combat_item", 2) => {
-                if let Ok(ca) = CombatActionRef::from_value(&elems[1]) {
-                    Ok(Self::CombatItemCombat(ca))
-                } else {
-                    Ok(Self::CombatItemRun(RunItemActionRef::from_value(
-                        &elems[1],
-                    )?))
+        },
+        RunAction::Shop(s) => ElixirTerm::tuple2(ElixirTerm::atom("shop"), shop_action_term(s)),
+        RunAction::Item(ia) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("item"), run_item_action_term(ia))
+        }
+        RunAction::Reward(rw) => match rw {
+            RewardAction::RevealReward(k) => ElixirTerm::tuple2(
+                ElixirTerm::atom("reveal_reward"),
+                ElixirTerm::atom(k.as_str()),
+            ),
+            RewardAction::SkipReward(k) => ElixirTerm::tuple2(
+                ElixirTerm::atom("skip_reward"),
+                ElixirTerm::atom(k.as_str()),
+            ),
+            RewardAction::ClaimGoldReward => {
+                ElixirTerm::tuple2(ElixirTerm::atom("claim_reward"), ElixirTerm::atom("gold"))
+            }
+            RewardAction::ClaimReward(k, RewardClaim::Take) => ElixirTerm::tuple3(
+                ElixirTerm::atom("claim_reward"),
+                ElixirTerm::atom(k.as_str()),
+                ElixirTerm::atom("take"),
+            ),
+            RewardAction::ClaimReward(k, RewardClaim::Item(ia)) => ElixirTerm::tuple3(
+                ElixirTerm::atom("claim_reward"),
+                ElixirTerm::atom(k.as_str()),
+                run_item_action_term(ia),
+            ),
+            RewardAction::DiscardForReward(i) => ElixirTerm::tuple2(
+                ElixirTerm::atom("discard_for_reward"),
+                ElixirTerm::Int(*i as i64),
+            ),
+            RewardAction::ClaimBonusPotion(i) => ElixirTerm::tuple2(
+                ElixirTerm::atom("claim_bonus_potion"),
+                ElixirTerm::Int(*i as i64),
+            ),
+            RewardAction::SkipBonusPotion(i) => ElixirTerm::tuple2(
+                ElixirTerm::atom("skip_bonus_potion"),
+                ElixirTerm::Int(*i as i64),
+            ),
+        },
+        RunAction::EnterRoom(room) => ElixirTerm::tuple2(
+            ElixirTerm::atom("enter_room"),
+            ElixirTerm::Str(room.clone()),
+        ),
+        RunAction::IgnorePath(key, room) => ElixirTerm::tuple3(
+            ElixirTerm::atom("ignore_path"),
+            ElixirTerm::Str(key.clone()),
+            ElixirTerm::Str(room.clone()),
+        ),
+        RunAction::Smith(c) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("smith"), ElixirTerm::Str(c.clone()))
+        }
+        RunAction::Combat(ca) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("combat"), combat_action_term(ca))
+        }
+        RunAction::CombatItem(ia) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("combat_item"), run_item_action_term(ia))
+        }
+    }
+}
+
+fn run_ref_combat_term(ca: &CombatActionRef) -> ElixirTerm {
+    match ca {
+        CombatActionRef::EndTurn => ElixirTerm::atom("end_turn"),
+        CombatActionRef::LockDie => ElixirTerm::atom("lock_die"),
+        CombatActionRef::UseMiracle => ElixirTerm::atom("use_miracle"),
+        CombatActionRef::ActivatePower(s) => ElixirTerm::tuple2(
+            ElixirTerm::atom("activate_power"),
+            ElixirTerm::Int(*s as i64),
+        ),
+        CombatActionRef::ChooseCards(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_cards"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        CombatActionRef::ChooseEnemy(t) => {
+            let tt = match t {
+                ChooseEnemyTarget::Single(id) => ElixirTerm::Str(id.clone()),
+                ChooseEnemyTarget::Optional(ids) => {
+                    ElixirTerm::List(ids.iter().cloned().map(ElixirTerm::Str).collect())
                 }
+            };
+            ElixirTerm::tuple2(ElixirTerm::atom("choose_enemy"), tt)
+        }
+        CombatActionRef::ChooseOption(i) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_option"),
+            ElixirTerm::Int(*i as i64),
+        ),
+        CombatActionRef::ChoosePlayer(p) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_player"),
+            ElixirTerm::Str(p.clone()),
+        ),
+        CombatActionRef::ChooseScryDiscards(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_scry_discards"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        CombatActionRef::ChooseShivOverflow(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_shiv_overflow"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        CombatActionRef::ClaimPotionOffer(s) => ElixirTerm::tuple2(
+            ElixirTerm::atom("claim_potion_offer"),
+            ElixirTerm::Int(*s as i64),
+        ),
+        CombatActionRef::Discard(c) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("discard"), ElixirTerm::Str(c.clone()))
+        }
+        CombatActionRef::DiscardPotion(s) => ElixirTerm::tuple2(
+            ElixirTerm::atom("discard_potion"),
+            ElixirTerm::Int(*s as i64),
+        ),
+        CombatActionRef::FaceRow(r) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("face_row"), ElixirTerm::Int(*r as i64))
+        }
+        CombatActionRef::Play(a) => ElixirTerm::tuple2(
+            ElixirTerm::atom("play"),
+            ElixirTerm::Tuple(vec![
+                ElixirTerm::Str(a.copy.clone()),
+                match &a.target {
+                    Some(t) => ElixirTerm::Str(t.clone()),
+                    None => ElixirTerm::atom("nil"),
+                },
+                match a.x_energy {
+                    Some(x) => ElixirTerm::Int(x),
+                    None => ElixirTerm::atom("nil"),
+                },
+            ]),
+        ),
+        CombatActionRef::Reaction(s) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("reaction"), ElixirTerm::Int(*s as i64))
+        }
+        CombatActionRef::SkipPotionOffer(s) => ElixirTerm::tuple2(
+            ElixirTerm::atom("skip_potion_offer"),
+            ElixirTerm::Int(*s as i64),
+        ),
+        CombatActionRef::UsePotion(s) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("use_potion"), ElixirTerm::Int(*s as i64))
+        }
+        CombatActionRef::UseRelic(s) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("use_relic"), ElixirTerm::Int(*s as i64))
+        }
+        CombatActionRef::UseShiv(t) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("use_shiv"), ElixirTerm::Str(t.clone()))
+        }
+        CombatActionRef::DieControl { slot, value } => ElixirTerm::tuple3(
+            ElixirTerm::atom("die_control"),
+            ElixirTerm::Int(*slot as i64),
+            match value {
+                Some(v) => ElixirTerm::Int(*v),
+                None => ElixirTerm::atom("nil"),
+            },
+        ),
+    }
+}
+
+fn run_ref_item_term(ia: &RunItemActionRef) -> ElixirTerm {
+    match ia {
+        RunItemActionRef::DieControl { slot, value } => ElixirTerm::tuple3(
+            ElixirTerm::atom("die_control"),
+            ElixirTerm::Int(*slot as i64),
+            match value {
+                Some(v) => ElixirTerm::Int(*v),
+                None => ElixirTerm::atom("nil"),
+            },
+        ),
+        RunItemActionRef::ChooseRunCards(cs) => ElixirTerm::tuple2(
+            ElixirTerm::atom("choose_run_cards"),
+            ElixirTerm::List(cs.iter().cloned().map(ElixirTerm::Str).collect()),
+        ),
+        RunItemActionRef::Item(action) => run_item_action_term(action),
+    }
+}
+
+pub(crate) fn run_action_ref_term(r: &RunActionRef) -> ElixirTerm {
+    match r {
+        RunActionRef::Recall => ElixirTerm::atom("recall"),
+        RunActionRef::ClaimSapphire => ElixirTerm::atom("claim_sapphire"),
+        RunActionRef::FinishRoom => ElixirTerm::atom("finish_room"),
+        RunActionRef::EndRun => ElixirTerm::atom("end_run"),
+        RunActionRef::AdvanceRegion => ElixirTerm::atom("advance_region"),
+        RunActionRef::Rest => ElixirTerm::atom("rest"),
+        RunActionRef::BeginCombat => ElixirTerm::atom("begin_combat"),
+        RunActionRef::OpenCombatItem => ElixirTerm::atom("open_combat_item"),
+        RunActionRef::ResumeCombatItem => ElixirTerm::atom("resume_combat_item"),
+        RunActionRef::FinishCombat => ElixirTerm::atom("finish_combat"),
+        RunActionRef::ActivateRelic(s) => ElixirTerm::tuple2(
+            ElixirTerm::atom("activate_relic"),
+            ElixirTerm::Int(*s as i64),
+        ),
+        RunActionRef::Neow(s) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("neow"), ElixirTerm::Int(*s as i64))
+        }
+        RunActionRef::Event {
+            slot,
+            payment: None,
+        } => ElixirTerm::tuple2(ElixirTerm::atom("event"), ElixirTerm::Int(*slot as i64)),
+        RunActionRef::Event {
+            slot,
+            payment: Some(p),
+        } => {
+            let pt = match p {
+                EventPaymentRef::Relic(i) => {
+                    ElixirTerm::tuple2(ElixirTerm::atom("relic"), ElixirTerm::Int(*i as i64))
+                }
+                EventPaymentRef::Potion(i) => {
+                    ElixirTerm::tuple2(ElixirTerm::atom("potion"), ElixirTerm::Int(*i as i64))
+                }
+                EventPaymentRef::Card(c) => {
+                    ElixirTerm::tuple2(ElixirTerm::atom("card"), ElixirTerm::Str(c.clone()))
+                }
+            };
+            ElixirTerm::tuple3(ElixirTerm::atom("event"), ElixirTerm::Int(*slot as i64), pt)
+        }
+        RunActionRef::Shop(s) => ElixirTerm::tuple2(ElixirTerm::atom("shop"), shop_action_term(s)),
+        RunActionRef::Item(ia) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("item"), run_ref_item_term(ia))
+        }
+        RunActionRef::Reward(rw) => match rw {
+            RewardActionRef::RevealReward(k) => ElixirTerm::tuple2(
+                ElixirTerm::atom("reveal_reward"),
+                ElixirTerm::atom(k.as_str()),
+            ),
+            RewardActionRef::SkipReward(k) => ElixirTerm::tuple2(
+                ElixirTerm::atom("skip_reward"),
+                ElixirTerm::atom(k.as_str()),
+            ),
+            RewardActionRef::ClaimGoldReward => {
+                ElixirTerm::tuple2(ElixirTerm::atom("claim_reward"), ElixirTerm::atom("gold"))
             }
-            _ => Err(format!(
-                "unknown run action ref tuple: {tag}/{}",
-                elems.len()
-            )),
+            RewardActionRef::ClaimRewardTake(k) => ElixirTerm::tuple3(
+                ElixirTerm::atom("claim_reward"),
+                ElixirTerm::atom(k.as_str()),
+                ElixirTerm::atom("take"),
+            ),
+            RewardActionRef::ClaimRewardItem(k, ia) => ElixirTerm::tuple3(
+                ElixirTerm::atom("claim_reward"),
+                ElixirTerm::atom(k.as_str()),
+                run_ref_item_term(ia),
+            ),
+            RewardActionRef::DiscardForReward(i) => ElixirTerm::tuple2(
+                ElixirTerm::atom("discard_for_reward"),
+                ElixirTerm::Int(*i as i64),
+            ),
+            RewardActionRef::ClaimBonusPotion(i) => ElixirTerm::tuple2(
+                ElixirTerm::atom("claim_bonus_potion"),
+                ElixirTerm::Int(*i as i64),
+            ),
+            RewardActionRef::SkipBonusPotion(i) => ElixirTerm::tuple2(
+                ElixirTerm::atom("skip_bonus_potion"),
+                ElixirTerm::Int(*i as i64),
+            ),
+        },
+        RunActionRef::EnterRoom(room) => ElixirTerm::tuple2(
+            ElixirTerm::atom("enter_room"),
+            ElixirTerm::Str(room.clone()),
+        ),
+        RunActionRef::IgnorePath(s, room) => ElixirTerm::tuple3(
+            ElixirTerm::atom("ignore_path"),
+            ElixirTerm::Int(*s as i64),
+            ElixirTerm::Str(room.clone()),
+        ),
+        RunActionRef::Smith(c) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("smith"), ElixirTerm::Str(c.clone()))
+        }
+        RunActionRef::Combat(ca) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("combat"), run_ref_combat_term(ca))
+        }
+        RunActionRef::CombatItemCombat(ca) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("combat_item"), run_ref_combat_term(ca))
+        }
+        RunActionRef::CombatItemRun(ia) => {
+            ElixirTerm::tuple2(ElixirTerm::atom("combat_item"), run_ref_item_term(ia))
         }
     }
 }
 
 impl Ord for RunActionRef {
     fn cmp(&self, other: &Self) -> Ordering {
-        cmp_elixir_value(&self.to_value(), &other.to_value())
+        run_action_ref_term(self).cmp(&run_action_ref_term(other))
     }
 }
 
@@ -1896,28 +2232,6 @@ fn shop_action_to_elixir_value(action: &ShopAction) -> Value {
         ShopAction::BuyShopItem(i) => tuple_val(&[json!("buy_shop_item"), json!(i)]),
         ShopAction::DiscardShopPotion(i) => tuple_val(&[json!("discard_shop_potion"), json!(i)]),
         ShopAction::ShopRemove(c) => tuple_val(&[json!("shop_remove"), json!(c)]),
-    }
-}
-
-fn shop_action_from_elixir_value(val: &Value) -> Result<ShopAction, String> {
-    if let Some(atom) = val.as_str() {
-        return match atom {
-            "close_shop" => Ok(ShopAction::CloseShop),
-            "return_shop_stock" => Ok(ShopAction::ReturnShopStock),
-            other => Err(format!("unknown shop action atom: {other}")),
-        };
-    }
-    let elems = extract_tuple(val)?;
-    let tag = elems
-        .first()
-        .and_then(Value::as_str)
-        .ok_or_else(|| "shop action tuple missing tag".to_owned())?;
-    match (tag, elems.len()) {
-        ("return_shop_item", 2) => Ok(ShopAction::ReturnShopItem(parse_usize(&elems[1])?)),
-        ("buy_shop_item", 2) => Ok(ShopAction::BuyShopItem(parse_usize(&elems[1])?)),
-        ("discard_shop_potion", 2) => Ok(ShopAction::DiscardShopPotion(parse_usize(&elems[1])?)),
-        ("shop_remove", 2) => Ok(ShopAction::ShopRemove(parse_str(&elems[1])?)),
-        _ => Err(format!("unknown shop action tuple: {tag}/{}", elems.len())),
     }
 }
 
@@ -1984,78 +2298,6 @@ fn combat_action_raw_to_elixir_value(action: &CombatAction) -> Value {
     }
 }
 
-fn run_item_action_from_elixir_value(val: &Value) -> Result<RunItemAction, String> {
-    if let Some(atom) = val.as_str() {
-        return match atom {
-            "claim_gold" => Ok(RunItemAction::ClaimGold),
-            "skip_encounter_gold" => Ok(RunItemAction::SkipEncounterGold),
-            "skip_run_reward" => Ok(RunItemAction::SkipRunReward),
-            "buy_item" => Ok(RunItemAction::BuyItem),
-            "skip_item_purchase" => Ok(RunItemAction::SkipItemPurchase),
-            "lock_event_die" => Ok(RunItemAction::LockEventDie),
-            "lock_die" => Ok(RunItemAction::Shared(CombatAction::LockDie)),
-            "use_miracle" => Ok(RunItemAction::Shared(CombatAction::UseMiracle)),
-            "end_turn" => Ok(RunItemAction::Shared(CombatAction::EndTurn)),
-            other => Err(format!("unknown run item action atom: {other}")),
-        };
-    }
-    let elems = extract_tuple(val)?;
-    let tag = elems
-        .first()
-        .and_then(Value::as_str)
-        .ok_or_else(|| "run item action tuple missing tag".to_owned())?;
-    match (tag, elems.len()) {
-        ("jump_room", 2) => Ok(RunItemAction::JumpRoom(parse_str(&elems[1])?)),
-        ("claim_run_reward", 2) => Ok(RunItemAction::ClaimRunReward(parse_usize(&elems[1])?)),
-        ("choose_run_cards", 2) => Ok(RunItemAction::ChooseRunCards(parse_str_vec(&elems[1])?)),
-        ("select_item_deck", 2) => Ok(RunItemAction::SelectItemDeck(
-            crate::run_items::PurchaseDeckKind::from_str(&parse_str(&elems[1])?)?,
-        )),
-        ("reveal_encounter_reward", 2) => Ok(RunItemAction::RevealEncounterReward(
-            crate::run_items::EncounterRewardKind::from_str(&parse_str(&elems[1])?)?,
-        )),
-        ("skip_encounter_reward", 2) => Ok(RunItemAction::SkipEncounterReward(
-            crate::run_items::EncounterRewardKind::from_str(&parse_str(&elems[1])?)?,
-        )),
-        ("use_potion", 2) => Ok(RunItemAction::Shared(CombatAction::UsePotion(parse_usize(
-            &elems[1],
-        )?))),
-        ("discard_potion", 2) => Ok(RunItemAction::Shared(CombatAction::DiscardPotion(
-            parse_usize(&elems[1])?,
-        ))),
-        ("claim_potion_offer", 2) => Ok(RunItemAction::Shared(CombatAction::ClaimPotionOffer(
-            parse_usize(&elems[1])?,
-        ))),
-        ("skip_potion_offer", 2) => Ok(RunItemAction::Shared(CombatAction::SkipPotionOffer(
-            parse_usize(&elems[1])?,
-        ))),
-        ("choose_cards", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseCards(
-            parse_str_vec(&elems[1])?,
-        ))),
-        ("choose_scry_discards", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseScryDiscards(
-            parse_str_vec(&elems[1])?,
-        ))),
-        ("choose_option", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseOption(
-            parse_usize(&elems[1])?,
-        ))),
-        ("choose_enemy", 2) => {
-            let t: ChooseEnemyTarget = serde_json::from_value(elems[1].clone())
-                .map_err(|e| format!("invalid choose_enemy: {e}"))?;
-            Ok(RunItemAction::Shared(CombatAction::ChooseEnemy(t)))
-        }
-        ("choose_player", 2) => Ok(RunItemAction::Shared(CombatAction::ChoosePlayer(
-            parse_str(&elems[1])?,
-        ))),
-        ("choose_shiv_overflow", 2) => Ok(RunItemAction::Shared(CombatAction::ChooseShivOverflow(
-            parse_str_vec(&elems[1])?,
-        ))),
-        _ => Err(format!(
-            "unknown run item action tuple: {tag}/{}",
-            elems.len()
-        )),
-    }
-}
-
 fn tuple_val(items: &[Value]) -> Value {
     Value::Array(items.to_vec())
 }
@@ -2104,6 +2346,13 @@ pub(crate) fn observe_combat_with_legal(
     cache: &StaticObservationCache,
 ) -> Result<Value, String> {
     project_combat_with_legal(combat, legal, cache)
+}
+
+#[cfg(test)]
+fn default_cache() -> &'static StaticObservationCache {
+    static EMPTY: OnceLock<StaticObservationCache> = OnceLock::new();
+    StaticObservationCache::global()
+        .unwrap_or_else(|| EMPTY.get_or_init(StaticObservationCache::new))
 }
 
 /// Projects a `Run` to public model observation JSON (`Spire.ModelObservation.observe(%Run{})`).
@@ -2189,7 +2438,7 @@ pub(crate) fn direct_action_source(
 }
 
 // ---------------------------------------------------------------------------
-// Action Projection & Reverse Translation
+// Action Projection
 // ---------------------------------------------------------------------------
 
 fn uses_combat_slot(action: &CombatAction) -> bool {
@@ -2322,13 +2571,6 @@ pub fn combat_action_pairs_with_cache(
 
 /// Translates a public `CombatActionRef` from the current frame back to an engine `CombatAction`
 /// (`Spire.ModelObservation.engine_action(%Combat{}, ref)`).
-pub fn engine_combat_action(
-    combat: &Combat,
-    action_ref: &CombatActionRef,
-) -> Result<CombatAction, String> {
-    engine_combat_action_with_cache(combat, action_ref, default_cache())
-}
-
 /// Cache-accelerated variant of `engine_combat_action`.
 pub fn engine_combat_action_with_cache(
     combat: &Combat,
@@ -2439,31 +2681,11 @@ fn combat_item_action_is_combat(state: &State, action: &RunItemAction) -> bool {
     }
 }
 
-fn combat_item_ref_is_combat(state: &State, action: &CombatActionRef) -> bool {
-    match action {
-        CombatActionRef::Reaction(_)
-        | CombatActionRef::ChooseCards(_)
-        | CombatActionRef::ChooseScryDiscards(_)
-        | CombatActionRef::ChooseOption(_)
-        | CombatActionRef::ChooseEnemy(_)
-        | CombatActionRef::ChoosePlayer(_)
-        | CombatActionRef::ChooseShivOverflow(_) => true,
-        CombatActionRef::DieControl { .. } => {
-            state.pending_choice.is_some() || !state.reactions.pending.is_empty()
-        }
-        _ => false,
-    }
-}
-
 fn run_item_to_combat_action(action: &RunItemAction) -> Result<CombatAction, String> {
     match action {
         RunItemAction::Shared(ca) => Ok(ca.clone()),
         other => Err(format!("run item action {other:?} is not a combat action")),
     }
-}
-
-fn combat_to_run_item_action(action: CombatAction) -> Result<RunItemAction, String> {
-    Ok(RunItemAction::Shared(action))
 }
 
 struct RunSlots {
@@ -2644,190 +2866,35 @@ fn project_run_action_ref(
     })
 }
 
-/// Returns sorted `(public_ref, engine_action)` pairs for all legal run actions.
-pub fn run_action_pairs(run: &Run) -> Result<Vec<(RunActionRef, RunAction)>, String> {
-    let cache = match &run.catalog {
-        Some(bg) => StaticObservationCache::get_or_init_global(bg)?,
-        None => default_cache(),
-    };
-    let slots = build_run_slots(run, cache)?;
-    let actions = run.legal_actions()?;
-    let mut pairs = Vec::with_capacity(actions.len());
-    for act in actions {
-        let r = project_run_action_ref(run, &act, &slots)?;
-        pairs.push((r, act));
-    }
-    pairs.sort_by(|(ra, _), (rb, _)| ra.cmp(rb));
-    Ok(pairs)
+#[derive(Debug, Clone)]
+pub(crate) struct StrategicActionPair {
+    pub public_ref: RunActionRef,
+    pub engine_action: RunAction,
 }
 
-/// Translates a public `RunActionRef` back to an engine `RunAction`
-/// (`Spire.ModelObservation.engine_action(%Run{}, ref)`).
-pub fn engine_run_action(run: &Run, action_ref: &RunActionRef) -> Result<RunAction, String> {
-    Ok(match action_ref {
-        RunActionRef::ActivateRelic(slot) => {
-            let key = run
-                .items
-                .order
-                .get(*slot)
-                .ok_or_else(|| format!("relic slot {slot} out of bounds"))?;
-            RunAction::ActivateRelic(key.clone())
-        }
-        RunActionRef::Recall => RunAction::Recall,
-        RunActionRef::ClaimSapphire => RunAction::ClaimSapphire,
-        RunActionRef::Neow(slot) => {
-            let key = event_option_key(run, false, *slot)?;
-            RunAction::Neow(key)
-        }
-        RunActionRef::Event { slot, payment } => {
-            let key = event_option_key(run, true, *slot)?;
-            let pay = match payment {
-                None => None,
-                Some(EventPaymentRef::Relic(rslot)) => {
-                    let rk = run
-                        .items
-                        .order
-                        .get(*rslot)
-                        .ok_or_else(|| format!("relic slot {rslot} out of bounds"))?;
-                    Some(EventPayment::Relic(rk.clone()))
-                }
-                Some(EventPaymentRef::Potion(idx)) => Some(EventPayment::Potion(*idx)),
-                Some(EventPaymentRef::Card(copy)) => Some(EventPayment::Card(copy.clone())),
-            };
-            RunAction::Event(EventAction { key, payment: pay })
-        }
-        RunActionRef::Shop(s) => RunAction::Shop(s.clone()),
-        RunActionRef::Item(item_ref) => RunAction::Item(engine_run_item_action(run, item_ref)?),
-        RunActionRef::Reward(r) => RunAction::Reward(match r {
-            RewardActionRef::RevealReward(k) => RewardAction::RevealReward(*k),
-            RewardActionRef::SkipReward(k) => RewardAction::SkipReward(*k),
-            RewardActionRef::ClaimGoldReward => RewardAction::ClaimGoldReward,
-            RewardActionRef::ClaimRewardTake(k) => RewardAction::ClaimReward(*k, RewardClaim::Take),
-            RewardActionRef::ClaimRewardItem(
-                RewardKind::Upgrade,
-                RunItemActionRef::ChooseRunCards(copies),
-            ) => {
-                let candidates = upgrade_reward_candidates(run)?;
-                RewardAction::ClaimReward(
-                    RewardKind::Upgrade,
-                    RewardClaim::Item(RunItemAction::ChooseRunCards(selection_order(
-                        &candidates,
-                        copies,
-                    ))),
-                )
-            }
-            RewardActionRef::ClaimRewardItem(k, item_ref) => RewardAction::ClaimReward(
-                *k,
-                RewardClaim::Item(engine_run_item_action(run, item_ref)?),
-            ),
-            RewardActionRef::DiscardForReward(i) => RewardAction::DiscardForReward(*i),
-            RewardActionRef::ClaimBonusPotion(i) => RewardAction::ClaimBonusPotion(*i),
-            RewardActionRef::SkipBonusPotion(i) => RewardAction::SkipBonusPotion(*i),
-        }),
-        RunActionRef::EnterRoom(r) => RunAction::EnterRoom(r.clone()),
-        RunActionRef::IgnorePath(slot, room) => {
-            let key = run
-                .items
-                .order
-                .get(*slot)
-                .ok_or_else(|| format!("relic slot {slot} out of bounds"))?;
-            RunAction::IgnorePath(key.clone(), room.clone())
-        }
-        RunActionRef::FinishRoom => RunAction::FinishRoom,
-        RunActionRef::EndRun => RunAction::EndRun,
-        RunActionRef::AdvanceRegion => RunAction::AdvanceRegion,
-        RunActionRef::Rest => RunAction::Rest,
-        RunActionRef::Smith(c) => RunAction::Smith(c.clone()),
-        RunActionRef::BeginCombat => RunAction::BeginCombat,
-        RunActionRef::Combat(ca) => {
-            let combat = run
-                .combat
-                .as_ref()
-                .ok_or_else(|| "combat action requires active combat".to_owned())?;
-            RunAction::Combat(engine_combat_action(combat, ca)?)
-        }
-        RunActionRef::OpenCombatItem => RunAction::OpenCombatItem,
-        RunActionRef::CombatItemCombat(ca) => {
-            let combat = run
-                .combat
-                .as_ref()
-                .ok_or_else(|| "combat_item requires active combat".to_owned())?;
-            if combat_item_ref_is_combat(&combat.state, ca) {
-                let engine_ca = engine_combat_action(combat, ca)?;
-                RunAction::CombatItem(combat_to_run_item_action(engine_ca)?)
-            } else {
-                let item_ref = RunItemActionRef::from_value(&ca.to_value())?;
-                RunAction::CombatItem(engine_run_item_action(run, &item_ref)?)
-            }
-        }
-        RunActionRef::CombatItemRun(ia) => RunAction::CombatItem(engine_run_item_action(run, ia)?),
-        RunActionRef::ResumeCombatItem => RunAction::ResumeCombatItem,
-        RunActionRef::FinishCombat => RunAction::FinishCombat,
-    })
-}
-
-fn engine_run_item_action(
+/// Projects and deduplicates selected engine actions into sorted public pairs.
+pub(crate) fn run_action_pairs_with_cache(
     run: &Run,
-    action_ref: &RunItemActionRef,
-) -> Result<RunItemAction, String> {
-    Ok(match action_ref {
-        RunItemActionRef::ChooseRunCards(copies) => {
-            let candidates = match &run.items.pending {
-                Some(RunItemPending::Cards { candidates, .. }) => candidates.as_slice(),
-                _ => return Err("choose_run_cards requires pending cards offer".to_owned()),
-            };
-            RunItemAction::ChooseRunCards(selection_order(candidates, copies))
-        }
-        RunItemActionRef::DieControl { slot, value } => {
-            let entries = die_control_entries(&run.items.state);
-            let (id, _) = entries
-                .get(*slot)
-                .ok_or_else(|| format!("item die_control slot {slot} out of bounds"))?;
-            RunItemAction::Shared(CombatAction::DieControl {
-                id: id.clone(),
-                choice: *value,
-            })
-        }
-        RunItemActionRef::Item(ia) => ia.clone(),
-    })
-}
-
-fn upgrade_reward_candidates(run: &Run) -> Result<Vec<String>, String> {
-    match run.rewards.revealed.get(&RewardKind::Upgrade) {
-        Some(RevealedReward::Offer(RunItemPending::Cards { .. })) => {
-            let mut candidates = Vec::new();
-            for copy in &run.items.deck {
-                if run
-                    .items
-                    .catalog
-                    .card_in_state(&run.items.state, copy)?
-                    .upgrade
-                    .is_some()
-                {
-                    candidates.push(copy.clone());
-                }
-            }
-            Ok(candidates)
-        }
-        _ => Ok(Vec::new()),
+    actions: Vec<RunAction>,
+    cache: &StaticObservationCache,
+) -> Result<Vec<StrategicActionPair>, String> {
+    let slots = build_run_slots(run, cache)?;
+    let mut pairs = Vec::with_capacity(actions.len());
+    for action in actions {
+        let reference = project_run_action_ref(run, &action, &slots)?;
+        pairs.push(StrategicActionPair {
+            public_ref: reference,
+            engine_action: action,
+        });
     }
-}
-
-fn event_option_key(run: &Run, is_event: bool, slot: usize) -> Result<String, String> {
-    let ev = if is_event {
-        run.event.as_ref()
-    } else {
-        run.opening.as_ref()
-    }
-    .ok_or_else(|| "missing active event".to_owned())?;
-    let obs = ev.observe(&run.items, run.character)?;
-    obs.get("options")
-        .and_then(Value::as_array)
-        .and_then(|opts| opts.get(slot))
-        .and_then(|o| o.get("key"))
-        .and_then(Value::as_str)
-        .map(str::to_owned)
-        .ok_or_else(|| format!("event option slot {slot} out of bounds"))
+    pairs.sort_by_cached_key(|pair| {
+        (
+            run_action_ref_term(&pair.public_ref),
+            run_action_elixir_term(&pair.engine_action),
+        )
+    });
+    pairs.dedup_by(|a, b| a.public_ref == b.public_ref);
+    Ok(pairs)
 }
 
 // ---------------------------------------------------------------------------
