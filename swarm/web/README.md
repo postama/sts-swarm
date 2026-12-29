@@ -90,23 +90,25 @@ node web/tactical_webgpu_bench.mjs --output /tmp/tactical-webgpu.json \
   /path/to/width-16-workload.json /path/to/width-64-workload.json
 ```
 
-The three backends use the same starting Tactical weights, Adam state,
-minibatch order, and loss passes. The report times updates, diagnostics, and
-total fit. It also records WebGPU packing, CPU-side submission, and checkpoint
-readback. `--check` runs the first-minibatch loss, gradient, and Adam
-comparison without fitting the complete workload.
+The benchmark decodes saved chunks through the live trainer's
+`assembleCampaignExamples` and runs every backend through
+`fitTacticalSchedule`, so replay-window and target validation, minibatch order,
+and update scheduling match live training. The default matched-work report
+shows complete three-epoch fits (initial and per-epoch diagnostics) separately
+from update-only fits for `serial`, `fourWorkers`, and `webgpu`, with each pair
+starting from identical model and Adam state. Both timings include setup,
+updates, diagnostics where enabled, checkpoint readback, and total time; the
+report checks step and checkpoint parity within each pair and initial-loss
+agreement across backends. `--check` was removed; GPU gradient and Adam parity
+checks live in `web/train_worker_webgpu_test.mjs`.
 
-For a fixed-data comparison at matched wall time, pass one saved workload with
-`--budget-ms` and `--checkpoint-dir`. Both arms spend that budget on Tactical
-updates. The fit leaves loss diagnostics outside the budget and saves the
-original Strategic checkpoint alongside each Tactical result. Use
-`--updates COUNT` in place of `--budget-ms` to match the number and order of
-minibatches. `--backend fourWorkers` or `--backend webgpu` runs only the
-selected arm when the other checkpoint is already available. Score the two
-checkpoints and the original model on the same held-out seeds with
-`web/tactical_heldout_bench.mjs WORKLOAD CPU_CHECKPOINT GPU_CHECKPOINT`. The
-evaluator requires a local simulator WASM build and rejects seeds that overlap
-the workload.
+Use `--checkpoint-dir DIR` with the default matched-work run to save all three
+checkpoints for `web/tactical_heldout_bench.mjs`. For a fixed-data budget, pass
+one workload with `--budget-ms` or `--updates COUNT`; both run update-only fits
+and save checkpoints. `--backend fourWorkers` or `--backend webgpu` selects one
+limited-fit arm, while omitting it runs both. Score saved checkpoints on paired
+held-out seeds with `web/tactical_heldout_bench.mjs`; the evaluator requires a
+local simulator WASM build and rejects seeds that overlap the workload.
 
 Use `web/tactical_self_play_bench.mjs --output DIR WORKLOAD CHECKPOINT` to
 include fresh rollouts in the budget. Each completed cohort uses the same
