@@ -1,7 +1,7 @@
 //! Run Inspector play-by-play trace playback with embedded localized names,
 //! matching `SpireSwarm.Trace` (`swarm/lib/spire_swarm/trace.ex`).
 
-use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, OnceLock};
 
 use serde_json::{json, Value};
@@ -10,30 +10,21 @@ use crate::ast::{Program, Quantity, QuantityExpr, Rule};
 use crate::catalog::{BoardGameCatalog, Catalog};
 use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyPoolOps};
 use crate::merchant::{ShopAction, ShopItem};
-use crate::model_observation::{
-    combat_obs_key, engine_combat_action_with_cache, CombatObsKey, StaticObservationCache,
-    TriggerMemo,
-};
-use crate::position;
+use crate::model_observation::StaticObservationCache;
 use crate::resolver::TraceEvent;
 use crate::rollout::{campaign_case, CharacterSelection};
 use crate::run::{ActiveEncounterKind, Run, RunAction, RunPhase};
 use crate::run_encounter_deck::RunEncounterDeck;
 use crate::run_event::{EventAction, EventPayment};
-use crate::run_items::{
-    EncounterRewardKind, RunItemAction, RunItemDeckKind, RunItemPending, RunItems, RunOfferItem,
-};
+use crate::run_items::{RunItemAction, RunItemPending, RunItems, RunOfferItem};
 use crate::run_map::ActRegion;
 use crate::run_rewards::{RevealedReward, RewardAction, RewardClaim, RewardKind};
 use crate::runner::{
-    bridge_action, strategic_action_pairs, RolloutDiagnostics, RunStatus, StrategicActions,
-    StrategicDecisionCounts, TacticalDecisionCounts,
+    replay_actions_observed, RolloutDiagnostics, RunStatus, DEFAULT_COMBAT_LIMIT,
+    DEFAULT_DECISION_LIMIT,
 };
 use crate::state::State;
 use crate::types::{Actor, ChooseEnemyTarget, Combat, CombatAction, CombatPhase, RuntimeRule};
-
-const DECISION_LIMIT: usize = 2_000;
-const COMBAT_LIMIT: usize = 150;
 
 // ---------------------------------------------------------------------------
 // Embedded Localization JSON (works identically in native Rust and wasm32)
@@ -245,7 +236,7 @@ pub fn campaign_playback_with_diagnostics(
     recorded_summary: Option<&Value>,
     recorded_diagnostics: Option<&Value>,
 ) -> Result<Value, String> {
-    let cache = StaticObservationCache::get_or_init_global(&catalog)?;
+    StaticObservationCache::get_or_init_global(&catalog)?;
     let case = campaign_case(catalog, seed, character, ascension)?;
     let expected_diagnostics: Option<RolloutDiagnostics> = match recorded_diagnostics {
         Some(val) => Some(
@@ -265,7 +256,7 @@ pub fn campaign_playback_with_diagnostics(
             usize::try_from(raw_d)
                 .map_err(|_| "Recorded decisions count exceeds platform limit.".to_owned())?
         }
-        (Some(_), _) => DECISION_LIMIT,
+        (Some(_), _) => DEFAULT_DECISION_LIMIT,
         (None, Some(summary)) => {
             let truncated = summary.get("truncated").and_then(Value::as_u64);
             match truncated {
@@ -280,21 +271,22 @@ pub fn campaign_playback_with_diagnostics(
                         "Recorded decisions count exceeds platform limit.".to_owned()
                     })?
                 }
-                Some(0) | None => DECISION_LIMIT,
+                Some(0) | None => DEFAULT_DECISION_LIMIT,
                 Some(_) => {
                     return Err("Invalid truncated flag in recorded summary.".to_owned());
                 }
             }
         }
-        (None, None) => DECISION_LIMIT,
+        (None, None) => DEFAULT_DECISION_LIMIT,
     };
-    let result = replay_actions(
+    let mut capture = CampaignTrace::start(&case.run)?;
+    let result = replay_actions_observed(
         case.run,
-        strategic_indices,
-        combat_index_lists,
+        strategic_indices.to_vec(),
+        combat_index_lists.to_vec(),
         decision_limit,
-        COMBAT_LIMIT,
-        cache,
+        DEFAULT_COMBAT_LIMIT,
+        |before, action, after| capture.record(before, action, after),
     )?;
 
     let stats = campaign_summary(&result)?;
@@ -309,7 +301,12 @@ pub fn campaign_playback_with_diagnostics(
         }
     }
 
-    finish_campaign(seed, result, &stats, "recorded_actions")
+    finish_campaign(
+        seed,
+        ReplayResult { result, capture },
+        &stats,
+        "recorded_actions",
+    )
 }
 
 /// Same as `campaign_playback_with_diagnostics`, returning `{"error": reason}` on failure.
@@ -665,8 +662,13 @@ impl CampaignTrace {
 }
 
 // ---------------------------------------------------------------------------
-// Replay Driver (`SpireML.Strategic.Runner.replay_actions/5`)
+// Replay and summary projection
 // ---------------------------------------------------------------------------
+
+struct ReplayResult {
+    result: crate::runner::CampaignRunResult<(), ()>,
+    capture: CampaignTrace,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ReplayStatus {
@@ -675,406 +677,9 @@ enum ReplayStatus {
     Truncated,
 }
 
-#[derive(Debug, Clone)]
-struct CombatReplayOutcome {
-    won: bool,
-    hp: i64,
-    deck_size: usize,
-}
-
-struct ReplayResult {
-    status: ReplayStatus,
-    won: bool,
-    final_run: Run,
-    capture: CampaignTrace,
-    steps: usize,
-    floors: usize,
-    combats: Vec<CombatReplayOutcome>,
-    card_claims: usize,
-    card_skips: usize,
-    diagnostics: RolloutDiagnostics,
-}
-
-struct ReplayQueue {
-    strategic: VecDeque<usize>,
-    combats: VecDeque<VecDeque<usize>>,
-    active: VecDeque<usize>,
-}
-
-impl ReplayQueue {
-    fn new(strategic: &[usize], combats: &[Vec<usize>]) -> Self {
-        Self {
-            strategic: strategic.iter().copied().collect(),
-            combats: combats
-                .iter()
-                .map(|list| list.iter().copied().collect())
-                .collect(),
-            active: VecDeque::new(),
-        }
-    }
-
-    fn is_empty(&self) -> bool {
-        self.strategic.is_empty() && self.combats.is_empty() && self.active.is_empty()
-    }
-}
-
-fn replay_actions(
-    mut run: Run,
-    strategic_indices: &[usize],
-    combat_index_lists: &[Vec<usize>],
-    limit: usize,
-    combat_limit: usize,
-    cache: &StaticObservationCache,
-) -> Result<ReplayResult, String> {
-    let mut capture = CampaignTrace::start(&run)?;
-    let mut replay = ReplayQueue::new(strategic_indices, combat_index_lists);
-
-    let mut steps: usize = 0;
-    let mut left: usize = limit;
-    let mut combat_steps: usize = 0;
-    let mut starting_deck_size: usize = 0;
-    let mut combats: Vec<CombatReplayOutcome> = Vec::new();
-    let mut cleared: BTreeSet<(ActRegion, i64)> = BTreeSet::new();
-    let mut bosses: BTreeSet<ActRegion> = BTreeSet::new();
-    let mut card_claims: usize = 0;
-    let mut card_skips: usize = 0;
-    let mut seen_combat_states: HashSet<CombatObsKey> = HashSet::new();
-    let mut trigger_memo: TriggerMemo = TriggerMemo::new();
-    let mut active_combat_choices: u64 = 0;
-    let mut active_combat_forced: u64 = 0;
-    let mut completed_combat_choices: u64 = 0;
-    let mut completed_combat_forced: u64 = 0;
-    let mut handoff_decisions: u64 = 0;
-    let mut repeated_states: u64 = 0;
-    let mut strategic_policy: u64 = 0;
-    let mut strategic_forced: u64 = 0;
-    let mut combat_finishes: u64 = 0;
-
-    let run_status = loop {
-        match run.phase {
-            RunPhase::Won => break RunStatus::Won,
-            RunPhase::Lost => break RunStatus::Lost,
-            _ => {}
-        }
-        if left == 0 {
-            break RunStatus::DecisionLimit;
-        }
-
-        let action = if run.phase == RunPhase::Combat {
-            let actions = run.legal_actions()?;
-            if actions.contains(&RunAction::FinishCombat) {
-                if !replay.active.is_empty() {
-                    return Err("Unused recorded actions at the end of combat.".to_owned());
-                }
-                let combat = run
-                    .combat
-                    .as_ref()
-                    .ok_or_else(|| "finish_combat missing active combat".to_owned())?;
-                let outcome = position::outcome(combat)?;
-                combats.push(CombatReplayOutcome {
-                    won: outcome.won,
-                    hp: outcome.hp,
-                    deck_size: starting_deck_size,
-                });
-                completed_combat_choices += active_combat_choices;
-                completed_combat_forced += active_combat_forced;
-                active_combat_choices = 0;
-                active_combat_forced = 0;
-                seen_combat_states.clear();
-                trigger_memo.clear();
-                combat_finishes += 1;
-                RunAction::FinishCombat
-            } else if actions.is_empty() {
-                break RunStatus::NoCombatActions;
-            } else if combat_steps >= combat_limit {
-                break RunStatus::CombatLimit;
-            } else if actions.iter().all(|a| matches!(a, RunAction::Combat(_))) {
-                let combat = run
-                    .combat
-                    .as_ref()
-                    .ok_or_else(|| "tactical step missing active combat".to_owned())?;
-                let (obs_key, _) = combat_obs_key(combat, cache, &mut trigger_memo)?;
-                if !seen_combat_states.insert(obs_key) {
-                    repeated_states += 1;
-                }
-                let refs = position::action_references_with_cache(combat, cache)?;
-                let reference = take_recorded_action(&refs, &mut replay.active)?;
-                if refs.len() == 1 {
-                    active_combat_forced += 1;
-                } else {
-                    active_combat_choices += 1;
-                }
-                let engine_action = engine_combat_action_with_cache(combat, &reference, cache)?;
-                combat_steps += 1;
-                RunAction::Combat(engine_action)
-            } else {
-                let action = bridge_action(&actions);
-                handoff_decisions += 1;
-                combat_steps += 1;
-                action
-            }
-        } else {
-            match strategic_action_pairs(&run, cache)? {
-                StrategicActions::Empty => break RunStatus::NoRunActions,
-                StrategicActions::Forced(action) => {
-                    strategic_forced += 1;
-                    action
-                }
-                StrategicActions::Choices(pairs) => {
-                    strategic_policy += 1;
-                    take_recorded_action(&pairs, &mut replay.strategic)?.engine_action
-                }
-            }
-        };
-
-        let next = step_with_die_control(&run, &action, &mut capture)?;
-        steps += 1;
-
-        if next.region == run.region && next.bosses_defeated > run.bosses_defeated {
-            bosses.insert(run.region);
-        }
-        if matches!(next.phase, RunPhase::Travel | RunPhase::BossDefeated) {
-            cleared.insert((next.region, next.floor));
-        } else if next.phase != RunPhase::Lost
-            && next.region == run.region
-            && next.floor > run.floor
-            && run.floor > 0
-        {
-            cleared.insert((run.region, run.floor));
-        }
-
-        match card_decision_kind(&action, run.items.pending.as_ref()) {
-            Some(CardDecision::Claim) => card_claims += 1,
-            Some(CardDecision::Skip) => card_skips += 1,
-            None => {}
-        }
-
-        if next.phase == RunPhase::Combat && run.phase != RunPhase::Combat {
-            if !replay.active.is_empty() {
-                return Err("Missing recorded action list for combat.".to_owned());
-            }
-            let next_combat = replay
-                .combats
-                .pop_front()
-                .ok_or_else(|| "Missing recorded action list for combat.".to_owned())?;
-            replay.active = next_combat;
-            starting_deck_size = next.items.deck.len();
-            combat_steps = 0;
-            seen_combat_states.clear();
-            trigger_memo.clear();
-            active_combat_choices = 0;
-            active_combat_forced = 0;
-        }
-
-        run = next;
-        left -= 1;
-    };
-
-    if !replay.is_empty() {
-        return Err("Unused recorded actions at the end of the campaign.".to_owned());
-    }
-
-    let won = run_status == RunStatus::Won
-        && [ActRegion::Exordium, ActRegion::City, ActRegion::Beyond]
-            .iter()
-            .all(|act| bosses.contains(act));
-
-    let status = if won {
-        ReplayStatus::Won
-    } else if run_status == RunStatus::Lost {
-        ReplayStatus::Lost
-    } else {
-        ReplayStatus::Truncated
-    };
-
-    let diagnostics = RolloutDiagnostics {
-        status: run_status,
-        run_phase: run.phase,
-        combat_phase: run.combat.as_ref().map(|c| c.phase),
-        tactical: TacticalDecisionCounts {
-            search: completed_combat_choices + active_combat_choices,
-            forced: completed_combat_forced + active_combat_forced,
-            belief_fallback: 0,
-            handoff: handoff_decisions,
-            trained_search: 0,
-            trained_forced: 0,
-            trained_belief_fallback: 0,
-            unfinished_search: active_combat_choices,
-            unfinished_forced: active_combat_forced,
-            unfinished_belief_fallback: 0,
-            repeated_states,
-        },
-        strategic: StrategicDecisionCounts {
-            policy: strategic_policy,
-            trained: 0,
-            forced: strategic_forced,
-            combat_finishes,
-        },
-    };
-
-    Ok(ReplayResult {
-        status,
-        won,
-        final_run: run,
-        capture,
-        steps,
-        floors: cleared.len(),
-        combats,
-        card_claims,
-        card_skips,
-        diagnostics,
-    })
-}
-
-fn take_recorded_action<T: Clone>(actions: &[T], queue: &mut VecDeque<usize>) -> Result<T, String> {
-    let selected = queue
-        .pop_front()
-        .ok_or_else(|| "Missing or invalid recorded action index.".to_owned())?;
-    actions
-        .get(selected)
-        .cloned()
-        .ok_or_else(|| "Recorded action index is outside the legal actions.".to_owned())
-}
-
-fn step_with_die_control(
-    run: &Run,
-    action: &RunAction,
-    capture: &mut CampaignTrace,
-) -> Result<Run, String> {
-    if let RunAction::Item(RunItemAction::Shared(CombatAction::DieControl { id: source, .. })) =
-        action
-    {
-        let next = transition(run, action, capture)?;
-        let is_reroll = run
-            .items
-            .state
-            .die_controls
-            .get(source)
-            .is_some_and(|c| c.mode == "reroll");
-        if is_reroll {
-            Ok(next)
-        } else {
-            transition(
-                &next,
-                &RunAction::Item(RunItemAction::LockEventDie),
-                capture,
-            )
-        }
-    } else if let RunAction::Combat(combat_action) = action {
-        let next = transition(run, action, capture)?;
-        if run
-            .combat
-            .as_ref()
-            .is_some_and(|combat| position::commits_die_lock(combat, combat_action))
-        {
-            transition(&next, &RunAction::Combat(CombatAction::LockDie), capture)
-        } else {
-            Ok(next)
-        }
-    } else {
-        transition(run, action, capture)
-    }
-}
-
-fn transition(run: &Run, action: &RunAction, capture: &mut CampaignTrace) -> Result<Run, String> {
-    let next = run.clone().step(action)?;
-    capture.record(run, action, &next)?;
-    Ok(next)
-}
-
-#[derive(Debug, Clone, Copy)]
-enum CardDecision {
-    Claim,
-    Skip,
-}
-
-fn card_decision_kind(
-    action: &RunAction,
-    pending: Option<&RunItemPending>,
-) -> Option<CardDecision> {
-    match action {
-        RunAction::Reward(RewardAction::ClaimReward(
-            RewardKind::Normal | RewardKind::UpgradedNormal | RewardKind::Rare,
-            RewardClaim::Item(RunItemAction::ClaimRunReward(_)),
-        )) => Some(CardDecision::Claim),
-        RunAction::Reward(RewardAction::SkipReward(
-            RewardKind::Normal | RewardKind::UpgradedNormal | RewardKind::Rare,
-        )) => Some(CardDecision::Skip),
-        RunAction::Item(RunItemAction::ClaimRunReward(_))
-        | RunAction::CombatItem(RunItemAction::ClaimRunReward(_))
-            if matches!(
-                pending,
-                Some(RunItemPending::Pack {
-                    kind: RunItemDeckKind::Normal
-                        | RunItemDeckKind::Rare
-                        | RunItemDeckKind::Colorless,
-                    ..
-                })
-            ) =>
-        {
-            Some(CardDecision::Claim)
-        }
-        RunAction::Item(RunItemAction::SkipRunReward)
-        | RunAction::CombatItem(RunItemAction::SkipRunReward)
-            if matches!(
-                pending,
-                Some(RunItemPending::Pack {
-                    kind: RunItemDeckKind::Normal
-                        | RunItemDeckKind::Rare
-                        | RunItemDeckKind::Colorless,
-                    ..
-                })
-            ) =>
-        {
-            Some(CardDecision::Skip)
-        }
-        RunAction::Item(RunItemAction::SkipEncounterReward(EncounterRewardKind::Normal))
-        | RunAction::CombatItem(RunItemAction::SkipEncounterReward(EncounterRewardKind::Normal)) => {
-            Some(CardDecision::Skip)
-        }
-        _ => None,
-    }
-}
-
-fn campaign_summary(result: &ReplayResult) -> Result<Value, String> {
-    let run = &result.final_run;
-    let act = act_number(run.region);
-    let hp = run_player(run)?.hp;
-
-    let mut combats_count: usize = 0;
-    let mut combat_wins: usize = 0;
-    let mut combat_hp: i64 = 0;
-    let mut combat_deck_size: usize = 0;
-    for c in &result.combats {
-        combats_count += 1;
-        if c.won {
-            combat_wins += 1;
-        }
-        combat_hp += c.hp;
-        combat_deck_size += c.deck_size;
-    }
-
-    let wins = i64::from(result.won);
-    let losses = i64::from(result.status == ReplayStatus::Lost);
-    let truncated = i64::from(result.status == ReplayStatus::Truncated);
-
-    Ok(json!({
-        "count": 1,
-        "wins": wins,
-        "losses": losses,
-        "truncated": truncated,
-        "hp": hp,
-        "decisions": result.steps,
-        "total_floors": result.floors,
-        "act_ii": i64::from(act >= 2),
-        "act_iii": i64::from(act >= 3),
-        "card_claims": result.card_claims,
-        "card_skips": result.card_skips,
-        "combats": combats_count,
-        "combat_wins": combat_wins,
-        "combat_hp": combat_hp,
-        "combat_deck_size": combat_deck_size,
-    }))
+fn campaign_summary(result: &crate::runner::CampaignRunResult<(), ()>) -> Result<Value, String> {
+    serde_json::to_value(crate::campaign_self_play::summary_from_result(result)?)
+        .map_err(|error| error.to_string())
 }
 
 fn matches_summary(actual: &Value, expected: &Value) -> bool {
@@ -1094,13 +699,15 @@ fn finish_campaign(
     } else {
         ReplayStatus::Truncated
     };
-    let act = act_number(result.final_run.region);
-    let decisions = stats["decisions"].as_u64().unwrap_or(result.steps as u64) as usize;
-    let diagnostics_val = result.diagnostics.to_json_value();
+    let act = act_number(result.result.final_run.region);
+    let decisions = stats["decisions"]
+        .as_u64()
+        .unwrap_or(result.result.steps as u64) as usize;
+    let diagnostics_val = result.result.diagnostics.to_json_value();
 
     let mut out = result
         .capture
-        .finish(&result.final_run, seed, status, decisions, act)?;
+        .finish(&result.result.final_run, seed, status, decisions, act)?;
     if let Some(summary) = out.get_mut("summary").and_then(Value::as_object_mut) {
         summary.insert("floors_cleared".to_owned(), stats["total_floors"].clone());
     }
@@ -2109,6 +1716,44 @@ mod tests {
         .expect("diagnostic playback should succeed");
         assert_eq!(diagnostic_trace, trace);
 
+        let missing = campaign_playback(
+            Arc::clone(&cat),
+            101,
+            CharacterSelection::Ironclad,
+            0,
+            &[],
+            &combat_lists,
+            Some(&summary_val),
+        )
+        .unwrap_err();
+        assert!(missing.contains("Missing recorded Strategic action"));
+
+        let invalid = campaign_playback(
+            Arc::clone(&cat),
+            101,
+            CharacterSelection::Ironclad,
+            0,
+            &[usize::MAX],
+            &combat_lists,
+            Some(&summary_val),
+        )
+        .unwrap_err();
+        assert!(invalid.contains("outside the legal actions"));
+
+        let mut unused_indices = strategic_indices.clone();
+        unused_indices.push(0);
+        let unused = campaign_playback(
+            Arc::clone(&cat),
+            101,
+            CharacterSelection::Ironclad,
+            0,
+            &unused_indices,
+            &combat_lists,
+            Some(&summary_val),
+        )
+        .unwrap_err();
+        assert!(unused.contains("Unused recorded actions"));
+
         for (character, seed) in [
             (CharacterSelection::Ironclad, 211),
             (CharacterSelection::Silent, 212),
@@ -2270,7 +1915,7 @@ mod tests {
             .join("board_game_catalog.json");
         let raw = std::fs::read_to_string(&path).expect("read board_game_catalog.json");
         let cat = Arc::new(BoardGameCatalog::from_json(&raw).expect("parse catalog"));
-        let cache = StaticObservationCache::get_or_init_global(&cat).unwrap();
+        StaticObservationCache::get_or_init_global(&cat).unwrap();
 
         let mut run = Run::board_game_seeded(
             Arc::clone(&cat),
@@ -2315,7 +1960,7 @@ mod tests {
             };
             let cfg = RunnerConfig {
                 limit: 40,
-                combat_limit: COMBAT_LIMIT,
+                combat_limit: DEFAULT_COMBAT_LIMIT,
                 evaluation: true,
                 collect: true,
                 search: SearchConfig {
@@ -2344,13 +1989,14 @@ mod tests {
                 combat_lists.push(pending.clone());
             }
 
-            let replayed = replay_actions(
+            let mut capture = CampaignTrace::start(&initial_run).unwrap();
+            let replayed = replay_actions_observed(
                 initial_run,
-                &strategic_indices,
-                &combat_lists,
+                strategic_indices,
+                combat_lists,
                 cfg.limit,
                 cfg.combat_limit,
-                cache,
+                |before, action, after| capture.record(before, action, after),
             )
             .expect("trace replay should match the runner");
             assert_eq!(replayed.steps, result.steps);
@@ -2367,9 +2013,15 @@ mod tests {
             assert!(result.diagnostics.matches_replay(&replayed.diagnostics));
             if late_act {
                 assert_eq!(replayed.final_run.items, result.final_run.items);
-                let trace = replayed
-                    .capture
-                    .finish(&replayed.final_run, 101, replayed.status, replayed.steps, 3)
+                let replay_status = if replayed.won {
+                    ReplayStatus::Won
+                } else if replayed.status == RunStatus::Lost {
+                    ReplayStatus::Lost
+                } else {
+                    ReplayStatus::Truncated
+                };
+                let trace = capture
+                    .finish(&replayed.final_run, 101, replay_status, replayed.steps, 3)
                     .unwrap();
                 assert_eq!(trace["floors"][0]["decisions"][0]["kind"], "smith");
             }

@@ -408,7 +408,7 @@ pub fn run_campaign_loop<D: CampaignDriver>(
     driver: &mut D,
     config: &RunnerConfig,
 ) -> Result<CampaignRunResult<D::StrategicRecord, D::TacticalRecord>, String> {
-    run_campaign_inner(run, policy_rng, Some(driver), None, config)
+    run_campaign_inner(run, policy_rng, Some(driver), None, config, None)
 }
 
 /// Replays recorded public Strategic and Tactical action indices through the exact same
@@ -421,6 +421,27 @@ pub fn replay_actions(
     limit: usize,
     combat_limit: usize,
 ) -> Result<CampaignRunResult<(), ()>, String> {
+    replay_actions_observed(
+        run,
+        strategic_selected,
+        combat_selected_lists,
+        limit,
+        combat_limit,
+        |_, _, _| Ok(()),
+    )
+}
+
+pub(crate) fn replay_actions_observed<F>(
+    run: Run,
+    strategic_selected: Vec<usize>,
+    combat_selected_lists: Vec<Vec<usize>>,
+    limit: usize,
+    combat_limit: usize,
+    mut observe: F,
+) -> Result<CampaignRunResult<(), ()>, String>
+where
+    F: FnMut(&Run, &RunAction, &Run) -> Result<(), String>,
+{
     let config = RunnerConfig {
         limit,
         combat_limit,
@@ -437,51 +458,14 @@ pub fn replay_actions(
         active: Vec::new(),
         active_idx: 0,
     };
-    let mut noop = NoopDriver;
-    run_campaign_inner(run, Rng::new(0), Some(&mut noop), Some(replay), &config)
-}
-
-#[cfg(test)]
-struct NoopDriver;
-
-#[cfg(test)]
-impl CampaignDriver for NoopDriver {
-    type StrategicRecord = ();
-    type TacticalRecord = ();
-
-    fn on_strategic_frame(&mut self, _run: &Run, _frame: &StrategicFrame) -> Result<(), String> {
-        Ok(())
-    }
-
-    fn choose_strategic(
-        &mut self,
-        _frame: &StrategicFrame,
-        _mode: PolicyMode,
-        _rng: &mut Rng,
-        _collect: bool,
-    ) -> Result<(PolicySelection, Option<()>), String> {
-        Err("replay_actions must not invoke strategic policy".to_owned())
-    }
-
-    fn predict_tactical_direct(
-        &mut self,
-        _combat: &Combat,
-        _actions: &[CombatActionRef],
-        _previews: &[ActionPreview],
-        _cache: &StaticObservationCache,
-    ) -> Result<SearchGuideOutput, String> {
-        Err("replay_actions must not invoke tactical predictor".to_owned())
-    }
-
-    fn record_tactical_direct(
-        &mut self,
-        _combat: &Combat,
-        _actions: &[CombatActionRef],
-        _previews: &[ActionPreview],
-        _cache: &StaticObservationCache,
-    ) -> Result<(), String> {
-        Ok(())
-    }
+    run_campaign_inner::<(), ()>(
+        run,
+        Rng::new(0),
+        None,
+        Some(replay),
+        &config,
+        Some(&mut observe),
+    )
 }
 
 struct ReplayState {
@@ -565,13 +549,14 @@ struct PendingTactical<T> {
     selected: usize,
 }
 
-fn run_campaign_inner<D: CampaignDriver>(
+fn run_campaign_inner<S, T>(
     mut run: Run,
     mut policy_rng: Rng,
-    mut driver: Option<&mut D>,
+    mut driver: Option<&mut dyn CampaignDriver<StrategicRecord = S, TacticalRecord = T>>,
     mut replay: Option<ReplayState>,
     config: &RunnerConfig,
-) -> Result<CampaignRunResult<D::StrategicRecord, D::TacticalRecord>, String> {
+    mut observe: Option<&mut dyn FnMut(&Run, &RunAction, &Run) -> Result<(), String>>,
+) -> Result<CampaignRunResult<S, T>, String> {
     if let Some(bg) = &run.catalog {
         let _ = StaticObservationCache::init_global(bg)?;
     }
@@ -603,9 +588,9 @@ fn run_campaign_inner<D: CampaignDriver>(
     let mut left = config.limit;
     let mut combat_steps = 0usize;
     let mut starting_deck_size = 0usize;
-    let mut strategic_decisions: Vec<PendingStrategic<D::StrategicRecord>> = Vec::new();
-    let mut combat_decisions: Vec<PendingTactical<D::TacticalRecord>> = Vec::new();
-    let mut combats: Vec<CompletedCombat<D::TacticalRecord>> = Vec::new();
+    let mut strategic_decisions: Vec<PendingStrategic<S>> = Vec::new();
+    let mut combat_decisions: Vec<PendingTactical<T>> = Vec::new();
+    let mut combats: Vec<CompletedCombat<T>> = Vec::new();
     let mut cleared: BTreeSet<(ActRegion, i64)> = BTreeSet::new();
     let mut bosses: BTreeSet<ActRegion> = BTreeSet::new();
     let mut decision_mix = DecisionMix::default();
@@ -865,7 +850,7 @@ fn run_campaign_inner<D: CampaignDriver>(
             }
         };
 
-        let next = step_run(&run, &action)?;
+        let next = step_run(&run, &action, &mut observe)?;
         steps += 1;
         credit_progress(&mut cleared, &mut bosses, &run, &next);
         count_decision(&mut decision_mix, &run, &action, &next);
@@ -986,14 +971,26 @@ fn run_campaign_inner<D: CampaignDriver>(
     })
 }
 
-fn step_run(run: &Run, action: &RunAction) -> Result<Run, String> {
+fn step_run(
+    run: &Run,
+    action: &RunAction,
+    observe: &mut Option<&mut dyn FnMut(&Run, &RunAction, &Run) -> Result<(), String>>,
+) -> Result<Run, String> {
     let next = run.clone().step(action)?;
+    if let Some(observer) = observe.as_deref_mut() {
+        observer(run, action, &next)?;
+    }
     // A known event or combat die face is a commitment in self-play. Rerolling reveals new
     // information, so the policy still gets to choose what to do afterward.
     if let RunAction::Item(RunItemAction::Shared(CombatAction::DieControl { id, .. })) = action {
         if let Some(control) = run.items.state.die_controls.get(id) {
             if control.mode != "reroll" {
-                return next.step(&RunAction::Item(RunItemAction::LockEventDie));
+                let lock = RunAction::Item(RunItemAction::LockEventDie);
+                let locked = next.clone().step(&lock)?;
+                if let Some(observer) = observe.as_deref_mut() {
+                    observer(&next, &lock, &locked)?;
+                }
+                return Ok(locked);
             }
         }
     }
@@ -1003,7 +1000,12 @@ fn step_run(run: &Run, action: &RunAction) -> Result<Run, String> {
             .as_ref()
             .is_some_and(|combat| position::commits_die_lock(combat, combat_action))
         {
-            return next.step(&RunAction::Combat(CombatAction::LockDie));
+            let lock = RunAction::Combat(CombatAction::LockDie);
+            let locked = next.clone().step(&lock)?;
+            if let Some(observer) = observe.as_deref_mut() {
+                observer(&next, &lock, &locked)?;
+            }
+            return Ok(locked);
         }
     }
     Ok(next)
