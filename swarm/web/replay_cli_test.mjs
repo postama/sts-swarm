@@ -571,6 +571,7 @@ try {
       `selectedPairDetails=${JSON.stringify(analyzeAll.json.selectedPairDetails)}`,
     );
     assert.equal(analyzeAll.json.replayCoverage.analyzedPairs, 4);
+    assert.equal(fetchedPaths.includes(`/engine/${encodeURIComponent(engineVersion)}/replay.mjs`), true, "lazy replay client is loaded from the pinned engine version");
     assert.equal(fetchedPaths.some((p) => p.includes("replay_worker")), true, "replay worker booted lazily on demand");
     assert.equal(fetchedPaths.some((p) => p.includes("train_worker") || p.includes("tactical_experience_worker")), false, "still no rollout/train workers");
     assert.deepEqual(analyzeAll.json.overall, cmpBefore.json.overall);

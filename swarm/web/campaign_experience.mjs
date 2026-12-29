@@ -33,6 +33,12 @@ export function validActionIndex(selected, frame) {
   return nonnegativeIndex(selected) && Array.isArray(frame?.[2]) && selected < frame[2].length;
 }
 
+export function campaignPlaybackPayload(episode) {
+  const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
+  const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
+  return [strategic, combats, episode.summary, episode.diagnostics];
+}
+
 export async function readCampaignExperience(bytes, manifest, result) {
   const [version, id, revision, index, episode] = JSON.parse(decoder.decode(bytes));
   if (version !== 5 || id !== manifest.id || revision !== manifest.model_revision ||

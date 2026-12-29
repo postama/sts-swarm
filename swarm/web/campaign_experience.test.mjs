@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import { sha256 } from "./blobs.mjs";
 import {
-  addCampaignAnalytics, encodeCampaignExperience, encodeCampaignRollup, readCampaignExperience,
+  addCampaignAnalytics, campaignPlaybackPayload, encodeCampaignExperience, encodeCampaignRollup, readCampaignExperience,
 } from "./campaign_experience.mjs";
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import initWasm, { playback_campaign, run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
@@ -129,17 +129,15 @@ test("browser reporting path exposes verified diagnostics for one capped run and
     { chunk_index: 0, summary: cappedOut.summary },
   );
   assert.deepEqual(cappedEp.diagnostics, cappedOut.diagnostics);
+  assert.deepEqual(campaignPlaybackPayload(cappedEp), [
+    cappedEp.strategic, cappedEp.tactical.map((c) => c.selected ?? c.frames.map((row) => row[2])), cappedEp.summary, cappedEp.diagnostics,
+  ]);
   const cappedPlayback = JSON.parse(
     playback_campaign(
       101n,
       "ironclad",
       0,
-      JSON.stringify([
-        cappedEp.strategic,
-        cappedEp.tactical.map((c) => c.selected ?? c.frames.map((row) => row[2])),
-        cappedEp.summary,
-        cappedEp.diagnostics,
-      ]),
+      JSON.stringify(campaignPlaybackPayload(cappedEp)),
     ),
   );
   assert.equal(cappedPlayback.error, undefined);
@@ -165,6 +163,10 @@ test("browser reporting path exposes verified diagnostics for one capped run and
     { chunk_index: 0, summary: completeOut.summary },
   );
   assert.deepEqual(completeEp.diagnostics, completeOut.diagnostics);
+  assert.deepEqual(campaignPlaybackPayload(completeEp), [
+    completeEp.strategic.map((row) => row[1]), completeEp.tactical.map((c) => c.selected ?? c.frames.map((row) => row[2])),
+    completeEp.summary, completeEp.diagnostics,
+  ]);
   // Each physical copy occupies one row, including duplicate mechanics groups.
   const [firstBoard] = completeEp.tactical[0].frames[0][0];
   const knownDraw = firstBoard.filter(([fields]) => fields[8] === 1);
@@ -176,12 +178,7 @@ test("browser reporting path exposes verified diagnostics for one capped run and
       101n,
       "ironclad",
       0,
-      JSON.stringify([
-        completeEp.strategic.map((row) => row[1]),
-        completeEp.tactical.map((c) => c.frames.map((row) => row[2])),
-        completeEp.summary,
-        completeEp.diagnostics,
-      ]),
+      JSON.stringify(campaignPlaybackPayload(completeEp)),
     ),
   );
   assert.equal(completePlayback.error, undefined);

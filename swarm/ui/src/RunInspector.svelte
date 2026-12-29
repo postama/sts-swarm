@@ -36,8 +36,6 @@
   let auditError = $state("");
   let pending = $state("");
   let progress = $state.raw();
-  let streamed = $state.raw();
-  let auditedFloors = $state(0);
   let request;
 
   onMount(() => {
@@ -109,18 +107,11 @@
     progress = undefined;
     error = undefined;
     auditError = "";
-    streamed = undefined;
-    auditedFloors = 0;
 
     try {
       const completed = await session.inspect(manifest.id, chunk, seed, {
         mode, signal,
         onProgress: (status) => { if (!signal.aborted) progress = status; },
-        onFloor: (entry) => {
-          if (signal.aborted) return;
-          streamed = entry;
-          auditedFloors++;
-        },
       });
       if (signal.aborted) return;
       playback.complete(completed.floors);
@@ -155,13 +146,7 @@
     <aside id="replay-drawer" hidden={!drawer} class="summary-drawer" aria-label="Run details">
       <div class="drawer-header"><h3>Run details</h3><button aria-label="Close run details" onclick={() => { drawer = false; summaryButton?.focus(); }}><ReplayIcon name="close" size={18} /></button></div>
       {#if pending === "verify"}
-        <p class="audit-progress" role="status" data-audited-floors={auditedFloors}>
-          Auditing seed {seed}{streamed ? ` · ${floorLocation(streamed)} · ${roomTitle(streamed)}` : "…"}
-          {#if auditedFloors} · {auditedFloors} floors reconstructed{/if}
-          {#if streamed?.combat} · {streamed.combat.turns.length} {streamed.combat.turns.length === 1 ? "turn" : "turns"}{/if}
-        </p>
-      {/if}
-      {#if pending === "verify"}
+        <p class="audit-progress" role="status">Auditing seed {seed}…</p>
         <RetrievalProgress status={progress} cancel={() => { request.abort(); pending = ""; progress = undefined; }} />
       {/if}
       <RunSummary {trace} {identity} ascension={manifest.ascension ?? 0} verifying={pending === "verify"}

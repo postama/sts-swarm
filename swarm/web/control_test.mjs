@@ -491,7 +491,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
   assert.equal(await evaluate(recovered, 'document.querySelector("#comparison-title").parentElement.open && document.querySelector("#chart-ascension").value === "1"'), true);
 
   await evaluate(recovered, `(async () => {
-    const { ReplayWorker } = await import("/replay.mjs");
+    const { ReplayWorker } = await import(${JSON.stringify(`/engine/${encodeURIComponent(engineVersion)}/replay.mjs`)});
     const inspect = ReplayWorker.prototype.inspect;
     ReplayWorker.prototype.inspect = function (...args) {
       ReplayWorker.prototype.inspect = inspect;
@@ -506,7 +506,7 @@ async function exercise(devtools, browser, origin, engineVersion, downloadPath) 
 
 
   await evaluate(recovered, `(async () => {
-    const { ReplayWorker } = await import("/replay.mjs");
+    const { ReplayWorker } = await import(${JSON.stringify(`/engine/${encodeURIComponent(engineVersion)}/replay.mjs`)});
     const close = ReplayWorker.prototype.close;
     window.replayClosures = 0;
     ReplayWorker.prototype.close = function () {

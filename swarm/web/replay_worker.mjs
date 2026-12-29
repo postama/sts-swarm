@@ -1,6 +1,5 @@
-import { sha256 } from "./blobs.mjs";
-import { readCampaignExperience } from "./campaign_experience.mjs";
-import { runCampaign } from "./campaign_rollout.mjs";
+import { campaignPlaybackPayload, readCampaignExperience } from "./campaign_experience.mjs";
+import { runCanonicalCampaign } from "./campaign_rollout.mjs";
 import { playbackRustCampaign } from "./rust_engine.mjs";
 
 self.onmessage = async ({ data }) => {
@@ -12,9 +11,7 @@ self.onmessage = async ({ data }) => {
     const evaluation = phase === "eval";
 
     if (mode === "verify") {
-      const expected = await sha256(new TextEncoder().encode(episode.raw));
-      const { trace } = await runCampaign(seed, manifest.simulations, {
-        digest: expected,
+      const raw = await runCanonicalCampaign(seed, manifest.simulations, {
         ascension,
         evaluation,
         character,
@@ -24,22 +21,23 @@ self.onmessage = async ({ data }) => {
         engineVersion,
         expectedWasmSha256,
         modelBytes: data.modelBytes,
-        onFloor: (floor) => self.postMessage({ id, floor }),
       });
-      self.postMessage({ id, trace });
-      return;
+      if (raw !== episode.raw) {
+        self.postMessage({ id, trace: { error: "Replay did not match the recorded campaign experience." } });
+        return;
+      }
     }
 
-    const strategic = episode.summary.truncated ? episode.strategic : episode.strategic.map((row) => row[1]);
-    const combats = episode.tactical.map((combat) => combat.selected ?? combat.frames.map((row) => row[2]));
     const start = performance.now();
     const trace = await playbackRustCampaign({
       seed,
       character,
       ascension,
-      payload: [strategic, combats, episode.summary, episode.diagnostics],
+      payload: campaignPlaybackPayload(episode),
     }, { version: engineVersion, expectedWasmSha256 });
-    self.postMessage({ id, trace, elapsedMs: performance.now() - start, hookName: "playback" });
+    const verification = mode === "verify" ? "experience_record" : "recorded_actions";
+    self.postMessage({ id, trace: trace.error ? trace : { ...trace, verification },
+      elapsedMs: performance.now() - start, hookName: "playback" });
   } catch (error) {
     self.postMessage({ id, error: error.stack ?? String(error) });
   }
