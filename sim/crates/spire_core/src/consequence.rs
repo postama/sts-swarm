@@ -1391,10 +1391,10 @@ mod tests {
     fn end_turn_reaches_enemy_turn_and_tracks_ethereal_exhausts() {
         let bg = bg_catalog();
         let dazed = bg.cards["BGDazed"].clone();
-        let mut combat = simple_combat(vec![dazed], 10, 4);
-        // Remove s1/d1 from hand so only ethereal BGDazed is in hand, and put a known card on draw
+        let mut combat = simple_combat(vec![dazed.clone(), dazed], 10, 4);
+        // Keep only the ethereal BGDazed copies in hand and put known cards on draw.
         let mut z = combat.state.zones("player").unwrap().clone();
-        z.hand = vec!["x0".to_owned()];
+        z.hand = vec!["x0".to_owned(), "x1".to_owned()];
         z.draw = vec!["s1".to_owned(), "d1".to_owned()];
         z.known_top = vec!["d1".to_owned(), "s1".to_owned()];
         z.discard = vec![];
@@ -1403,15 +1403,81 @@ mod tests {
         let step1 = Consequence::preview(&combat, &CombatAction::EndTurn).unwrap();
         // Ethereal BGDazed queues a TurnEnd reaction!
         assert_eq!(step1.status, "requires_reaction");
-        assert_eq!(step1.queued_reaction_count, 1);
+        assert_eq!(step1.queued_reaction_count, 2);
         assert_eq!(
             step1.queued_reactions.items[0].multiplicities[0].key["body"]["op"],
             "move_card"
         );
 
         let (after_end, _) = combat.clone().step(&CombatAction::EndTurn).unwrap();
+        let cache = crate::model_observation::StaticObservationCache::new();
+        let observed =
+            crate::model_observation::observe_combat_with_cache(&after_end, &cache).unwrap();
+        let observed_pending = &observed["state"]["reactions"]["pending"]["items"][0]["items"];
+        let preview_reactions: Vec<_> = step1
+            .queued_reactions
+            .items
+            .iter()
+            .flat_map(|batch| batch.multiplicities.iter())
+            .flat_map(|entry| std::iter::repeat_n(&entry.key, entry.count))
+            .collect();
+        assert_eq!(
+            preview_reactions.len(),
+            observed_pending.as_array().unwrap().len()
+        );
+        for (slot, preview_reaction) in preview_reactions.iter().enumerate() {
+            let mut without_slot = observed_pending[slot].clone();
+            without_slot.as_object_mut().unwrap().remove("slot");
+            assert_eq!(
+                crate::model_observation::canonical_json(preview_reaction),
+                crate::model_observation::canonical_json(&without_slot)
+            );
+            let direct = crate::model_observation::direct_action_source(
+                &after_end,
+                &crate::model_observation::CombatActionRef::Reaction(slot),
+                &cache,
+            )
+            .unwrap();
+            assert_eq!(
+                crate::model_observation::canonical_json(preview_reaction),
+                crate::model_observation::canonical_json(&direct)
+            );
+            assert_eq!(
+                crate::features::walk_value(preview_reaction, "reaction", 2, &Default::default()),
+                crate::features::walk_value(&direct, "reaction", 2, &Default::default())
+            );
+        }
         let r_id = after_end.state.reactions.pending[0].id;
-        let cons_r = Consequence::preview(&after_end, &CombatAction::Reaction(r_id)).unwrap();
+
+        let mut hidden_variant = after_end.clone();
+        hidden_variant
+            .state
+            .zones
+            .get_mut(&hidden_variant.player)
+            .unwrap()
+            .draw
+            .reverse();
+        hidden_variant.state.rng = crate::rng::Rng::new(9999);
+        let hidden_obs =
+            crate::model_observation::observe_combat_with_cache(&hidden_variant, &cache).unwrap();
+        let hidden_pending = &hidden_obs["state"]["reactions"]["pending"]["items"][0]["items"];
+        assert_eq!(
+            crate::model_observation::canonical_json(&observed_pending),
+            crate::model_observation::canonical_json(&hidden_pending)
+        );
+        assert_eq!(
+            crate::features::walk_value(&observed_pending, "reaction", 2, &Default::default()),
+            crate::features::walk_value(&hidden_pending, "reaction", 2, &Default::default())
+        );
+        let first_reaction =
+            Consequence::preview(&after_end, &CombatAction::Reaction(r_id)).unwrap();
+        assert_eq!(first_reaction.status, "requires_reaction");
+        let (after_first, _) = after_end
+            .clone()
+            .step(&CombatAction::Reaction(r_id))
+            .unwrap();
+        let next_id = after_first.state.reactions.pending[0].id;
+        let cons_r = Consequence::preview(&after_first, &CombatAction::Reaction(next_id)).unwrap();
         assert_eq!(cons_r.status, "requires_chance");
         assert_eq!(cons_r.boundary["op"], "roll_die");
         assert_eq!(cons_r.phase.after, "roll");
@@ -1574,6 +1640,16 @@ mod tests {
 
         let projected =
             crate::model_observation::project_pending_reaction(&reaction, &history_slots).unwrap();
+        let projected_again =
+            crate::model_observation::project_pending_reaction(&reaction, &history_slots).unwrap();
+        assert_eq!(
+            crate::model_observation::canonical_json(&projected),
+            crate::model_observation::canonical_json(&projected_again)
+        );
+        assert_eq!(
+            crate::features::prewalk_value(&projected, "reaction", &["state"], 2).specs,
+            crate::features::prewalk_value(&projected_again, "reaction", &["state"], 2).specs
+        );
         assert_eq!(
             projected["condition"],
             json!({ "op": "played_card_retained" })

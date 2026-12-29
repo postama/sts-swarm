@@ -4197,9 +4197,12 @@ fn mechanics_with_history(value: Value, slots: Option<&HashMap<i64, usize>>) -> 
             if slots.is_some()
                 && m.get("op").and_then(Value::as_str) == Some("play_history_card_copy")
             {
-                let hid = m.remove("history_id").and_then(|value| value.as_i64());
-                let slot = hid.and_then(|id| slots.and_then(|slots| slots.get(&id).copied()));
-                m.insert("history_slot".to_owned(), json!(slot));
+                if let Some(raw_hid) = m.remove("history_id") {
+                    let slot = raw_hid
+                        .as_i64()
+                        .and_then(|hid| slots.and_then(|slots| slots.get(&hid).copied()));
+                    m.insert("history_slot".to_owned(), json!(slot));
+                }
             }
 
             // 1. Unordered set: %{ordering: :unordered, items: [...]}
@@ -4605,6 +4608,288 @@ mod tests {
     use super::*;
     use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
     use crate::run_decks::Character;
+
+    #[test]
+    fn history_rebasing_preserves_an_existing_slot_without_history_id() {
+        let rebased = json!({
+            "op": "play_history_card_copy",
+            "history_slot": 3,
+        });
+        let slots = HashMap::from([(42, 0)]);
+        assert_eq!(
+            mechanics_with_history(rebased.clone(), Some(&slots)),
+            rebased
+        );
+
+        let with_id = json!({ "op": "play_history_card_copy", "history_id": 42 });
+        assert_eq!(
+            mechanics_with_history(with_id, Some(&slots)),
+            json!({ "op": "play_history_card_copy", "history_slot": 0 })
+        );
+        assert_eq!(
+            mechanics_with_history(
+                json!({ "op": "play_history_card_copy", "history_id": null }),
+                Some(&slots)
+            ),
+            json!({ "op": "play_history_card_copy", "history_slot": null })
+        );
+    }
+
+    #[test]
+    fn queued_reaction_projection_matches_direct_source_for_full_catalog() {
+        use crate::ast::{CardSupply, PowerChange, Rule, Summon, Target};
+        use crate::types::{PendingReaction, RuntimeRule};
+
+        fn assert_no_raw_fields(value: &Value) {
+            match value {
+                Value::Object(map) => {
+                    for key in ["history_id", "on_draw", "on_scry_discard", "$struct"] {
+                        assert!(!map.contains_key(key), "raw field leaked: {key}");
+                    }
+                    for child in map.values() {
+                        assert_no_raw_fields(child);
+                    }
+                }
+                Value::Array(items) => items.iter().for_each(assert_no_raw_fields),
+                _ => {}
+            }
+        }
+
+        let catalog = load_test_catalog();
+        let mut combat = start_ironclad_combat(Arc::clone(&catalog), 817);
+        let cache = StaticObservationCache::new();
+        let player = combat.player.clone();
+        let enemy = combat.enemy_order[0].clone();
+        combat
+            .state
+            .card_history
+            .push(crate::types::CardHistoryEntry {
+                id: 42,
+                owner: player.clone(),
+                source: Some("source-copy".to_owned()),
+                card: catalog.cards.values().next().unwrap().clone(),
+                x_energy: 0,
+                fixed_zero: false,
+            });
+        let roles = HashMap::from([
+            (player.clone(), "player".to_owned()),
+            (enemy.clone(), "enemy".to_owned()),
+        ]);
+        let mut id = 1;
+        let mut check = |body: RuntimeRule| {
+            let reaction = PendingReaction {
+                id,
+                batch: 0,
+                trigger: "catalog-parity".to_owned(),
+                body,
+                condition: crate::ast::Condition::always(),
+            };
+            id += 1;
+            combat.state.reactions.pending = vec![reaction.clone()];
+            let hslots = history_slots(&combat.state.card_history);
+            let projected = project_pending_reaction(&reaction, &hslots).unwrap();
+            assert_no_raw_fields(&projected);
+            assert_eq!(
+                mechanics_with_history(projected.clone(), Some(&hslots)),
+                projected
+            );
+            let direct =
+                direct_action_source(&combat, &CombatActionRef::Reaction(0), &cache).unwrap();
+            assert_eq!(canonical_json(&projected), canonical_json(&direct));
+            assert_eq!(
+                crate::features::walk_value(&projected, "reaction", 2, &roles),
+                crate::features::walk_value(&direct, "reaction", 2, &roles)
+            );
+        };
+
+        for card in catalog.cards.values() {
+            check(RuntimeRule::Ast(Rule::CardSupply(CardSupply {
+                owner: Target::Id(player.clone()),
+                template: Box::new(card.clone()),
+                destination: "hand".to_owned(),
+                count: crate::ast::Quantity::literal("count", 1),
+            })));
+        }
+        for power in catalog.powers.values() {
+            check(RuntimeRule::Ast(Rule::PowerChange(PowerChange {
+                op: "apply_power".to_owned(),
+                owner: Target::Id(player.clone()),
+                power: Box::new(power.clone()),
+                amount: crate::ast::Quantity::literal("count", 1),
+            })));
+        }
+        for monster in catalog.monsters.values() {
+            check(RuntimeRule::Ast(Rule::Summon(Summon {
+                owner: Target::Id(enemy.clone()),
+                roster: vec![monster.clone()],
+                count: crate::ast::Quantity::literal("count", 1),
+                limit: None,
+                group: None,
+                pool: None,
+                placement: "right".to_owned(),
+                hidden_roster: false,
+                inherit_boss: false,
+                on_arrival: None,
+            })));
+        }
+
+        let copy = |history| {
+            RuntimeRule::CardCopy(crate::ast::CardCopy {
+                op: "play_history_card_copy".to_owned(),
+                owner: Target::Id(player.clone()),
+                source: Some(crate::ast::CardRef::Copy("source-copy".to_owned())),
+                target: None,
+                copy: None,
+                kind: None,
+                x_energy: Some(crate::ast::Quantity::literal("energy", 0)),
+                retained_last_turn: Some(crate::ast::Quantity::literal("count", 0)),
+                eligibility: None,
+                history,
+            })
+        };
+        check(RuntimeRule::CardReplay(crate::ast::CardReplay {
+            owner: Target::Id(player.clone()),
+            card: crate::ast::CardRef::Copy("source-copy".to_owned()),
+            target: None,
+            body: Box::new(RuntimeRule::sequence(vec![copy(Some(42)), copy(Some(999))])),
+            x_energy: 0,
+            retained_last_turn: 0,
+            manual_play: 0,
+        }));
+        check(RuntimeRule::Ast(Rule::Deferred(crate::ast::Deferred {
+            trigger: Box::new(crate::ast::Trigger {
+                struct_tag: Default::default(),
+                event: "card_played".to_owned(),
+                body: Box::new(Rule::Runtime(Box::new(copy(None)))),
+                actor: Some(Target::Id(player.clone())),
+                actor_role: Some("player".to_owned()),
+                card: None,
+                card_filter: None,
+                max_per_turn: Some(2),
+                max_per_combat: Some(4),
+                condition: crate::ast::Condition::always(),
+                resolution_condition: crate::ast::Condition::always(),
+            }),
+        })));
+        for (maximum, timing) in [(1, "immediate"), (2, "after_selection")] {
+            check(RuntimeRule::Ast(Rule::ChooseCards(
+                crate::ast::ChooseCards {
+                    owner: Target::Id(player.clone()),
+                    zone: "hand".to_owned(),
+                    filter: crate::ast::CardFilter::Kind("attack".to_owned()),
+                    minimum: crate::ast::Quantity::literal("count", 0),
+                    maximum: crate::ast::Quantity::literal("count", maximum),
+                    order_by: "hand".to_owned(),
+                    timing: timing.to_owned(),
+                    condition: crate::ast::Condition::always(),
+                    body: Box::new(Rule::empty_sequence()),
+                    after_selection: None,
+                },
+            )));
+        }
+        check(RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
+            op: "use_shiv".to_owned(),
+            owner: Target::Id(player.clone()),
+            target: Some(Target::Id(enemy.clone())),
+            count: Some(crate::ast::Quantity::literal("count", 1)),
+            bonus_damage: None,
+        })));
+        check(RuntimeRule::Ast(Rule::Shivs(crate::ast::Shivs {
+            op: "use_excess_shiv".to_owned(),
+            owner: Target::Id(player.clone()),
+            target: Some(Target::Id(enemy.clone())),
+            count: Some(crate::ast::Quantity::literal("count", 2)),
+            bonus_damage: None,
+        })));
+        let scaled = crate::ast::Quantity {
+            struct_tag: Default::default(),
+            unit: "damage".to_owned(),
+            expression: crate::ast::QuantityExpr::Scale(
+                Box::new(crate::ast::Quantity {
+                    struct_tag: Default::default(),
+                    unit: "damage".to_owned(),
+                    expression: crate::ast::QuantityExpr::As(Box::new(
+                        crate::ast::Quantity::literal("block", 4),
+                    )),
+                }),
+                2,
+            ),
+        };
+        check(RuntimeRule::Ast(Rule::SelectedHits(
+            crate::ast::SelectedHits {
+                op: "selected_hit".to_owned(),
+                source: Target::Id(player.clone()),
+                target: Some(Target::Id(enemy.clone())),
+                amounts: vec![crate::ast::Quantity {
+                    struct_tag: Default::default(),
+                    unit: "damage".to_owned(),
+                    expression: crate::ast::QuantityExpr::Subtract(
+                        Box::new(scaled),
+                        Box::new(crate::ast::Quantity::literal("damage", 3)),
+                    ),
+                }],
+                damage_totals: BTreeMap::new(),
+                modifiers: None,
+                vulnerability: BTreeMap::new(),
+            },
+        )));
+        let monster = catalog.monsters.values().next().unwrap().clone();
+        check(RuntimeRule::Ast(Rule::Summon(Summon {
+            owner: Target::Id(enemy.clone()),
+            roster: vec![monster.clone()],
+            count: crate::ast::Quantity::literal("count", 2),
+            limit: Some(3),
+            group: Some("ordered-group".to_owned()),
+            pool: None,
+            placement: "left".to_owned(),
+            hidden_roster: false,
+            inherit_boss: false,
+            on_arrival: None,
+        })));
+        check(RuntimeRule::Ast(Rule::Summon(Summon {
+            owner: Target::Id(enemy.clone()),
+            roster: vec![monster],
+            count: crate::ast::Quantity::literal("count", 2),
+            limit: None,
+            group: Some("pooled-group".to_owned()),
+            pool: Some("slimes".to_owned()),
+            placement: "right".to_owned(),
+            hidden_roster: true,
+            inherit_boss: false,
+            on_arrival: None,
+        })));
+
+        drop(check);
+        combat.state.card_history.clear();
+        let empty_history_copy = RuntimeRule::CardCopy(crate::ast::CardCopy {
+            op: "play_history_card_copy".to_owned(),
+            owner: Target::Id(player),
+            source: None,
+            target: None,
+            copy: None,
+            kind: None,
+            x_energy: None,
+            retained_last_turn: None,
+            eligibility: None,
+            history: None,
+        });
+        let empty_history_reaction = crate::types::PendingReaction {
+            id,
+            batch: 0,
+            trigger: "empty-history".to_owned(),
+            body: empty_history_copy,
+            condition: crate::ast::Condition::always(),
+        };
+        combat.state.reactions.pending = vec![empty_history_reaction.clone()];
+        let projected = project_pending_reaction(&empty_history_reaction, &HashMap::new()).unwrap();
+        assert_eq!(projected["body"]["history_slot"], Value::Null);
+        assert_eq!(
+            canonical_json(&projected),
+            canonical_json(
+                &direct_action_source(&combat, &CombatActionRef::Reaction(0), &cache).unwrap()
+            )
+        );
+    }
 
     fn load_test_catalog() -> Arc<BoardGameCatalog> {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
