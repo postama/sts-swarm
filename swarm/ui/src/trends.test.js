@@ -109,6 +109,25 @@ test("card rates use total offers, chronological halves, and per-pick outcome to
   assert.equal(view({ series: "alpha", sortBy: "pickRateDelta", direction: "asc" }).cards[0].key, card);
 });
 
+test("invalid v1 rollups cannot add compact card tuples to card outcome rates", () => {
+  const entries = [round("schema", 1), round("schema", 2), round("schema", 3)];
+  const valid = totals({ cards: { [card]: [5, 3, 1, 10, 0] }, relics: {} });
+  const compact = totals({ cards: { [card]: [100, 80, 60] }, relics: {} });
+  const missingRelics = { ...totals({ cards: { [card]: [100, 80, 60, 40, 20] } }) };
+  delete missingRelics.relics;
+  const result = aggregateTrends(entries, new Map([
+    ["schema:1", rollup({ ironclad: valid })],
+    ["schema:2", rollup({ ironclad: compact })],
+    ["schema:3", rollup({ ironclad: missingRelics })],
+  ]), { ascension: 0, character: "ironclad" });
+  assert.equal(result.roundsLoaded, 1);
+  assert.deepEqual(result.cards.find(({ key }) => key === card), {
+    key: card, name: "Body Slam", offered: 5, picked: 3, upgraded: 1, pickRate: 3 / 5,
+    avgFloors: 10 / 3, winRate: 0, pickRateDelta: null,
+  });
+  assert.equal(JSON.stringify(result).includes("NaN"), false);
+});
+
 test("pending rollups and result sync are represented without inventing observations", () => {
   const partial = aggregateTrends([first, second], new Map([["alpha:1", rollups.get("alpha:1")]]), { ascension: 0 });
   assert.equal(partial.roundsLoaded, 1);
@@ -141,4 +160,56 @@ test("relics and run-enders can sort numerically and reverse by name", () => {
   });
   assert.deepEqual(relics.map(({ key }) => key), [secondRelic, relic]);
   assert.deepEqual(runEnders.map(({ key }) => key), [killer, secondKiller]);
+});
+
+test("loss coverage requires finite scoped losses and unambiguous character chunks", () => {
+  const entry = round("scope", 1, { character: "ironclad", chunk_count: 1, outcomes: ["losses"] });
+  const digest = entry.training.analytics_revision;
+  const rollupsFor = (by_character) => new Map([[digest, rollup(by_character)]]);
+  const counts = totals({ cards: {}, relics: {}, killed_by: {} });
+  const options = { ascension: 0, character: "ironclad" };
+  assert.equal(aggregateTrends([entry], rollupsFor({ ironclad: counts }), options).losses, 1);
+
+  entry.results[0].summary.losses = Number.NaN;
+  assert.equal(aggregateTrends([entry], rollupsFor({ ironclad: counts }), options).losses, null);
+  entry.results[0].summary.losses = 0;
+  entry.manifest.chunk_size = 2;
+  assert.equal(aggregateTrends([entry], rollupsFor({ ironclad: counts }), options).losses, null);
+
+  entry.manifest.chunk_size = 1;
+  entry.manifest.character = "all";
+  const absentBucket = aggregateTrends([entry], rollupsFor({ silent: counts }), options);
+  assert.equal(absentBucket.roundsLoaded, 0);
+  assert.equal(absentBucket.losses, null);
+});
+
+test("shared rollup accumulation keeps zero losses distinct from incomplete coverage", () => {
+  const entries = [round("zero", 1), round("zero", 2)];
+  entries[0].results[0].summary.losses = 0;
+  entries[1].results[0].summary.losses = 0;
+  const zeroRollup = rollup({ ironclad: totals({ killed_by: { [killer]: 1 } }) });
+  const complete = aggregateTrends(entries, new Map(entries.map((entry) => [
+    entry.training.analytics_revision, zeroRollup,
+  ])), { ascension: 0 });
+  assert.equal(complete.losses, 0);
+  assert.equal(complete.runEnders[0].lossShare, null);
+
+  entries[1].results[0].summary.losses = Number.NaN;
+  const incomplete = aggregateTrends(entries, new Map(entries.map((entry) => [
+    entry.training.analytics_revision, zeroRollup,
+  ])), { ascension: 0 });
+  assert.equal(incomplete.losses, null);
+  assert.equal(incomplete.runEnders[0].lossShare, null);
+});
+
+test("card windows keep missing rollups in place and zero offers in loaded slots", () => {
+  const entries = [1, 2, 3, 4].map((n) => round("slots", n));
+  const zeroOffers = rollup({ ironclad: totals({ cards: {} }) });
+  const offered = rollup({ ironclad: totals({ cards: { [card]: [2, 1, 0, 4, 0] } }) });
+  const result = aggregateTrends(entries, new Map([
+    [entries[1].training.analytics_revision, zeroOffers],
+    [entries[2].training.analytics_revision, offered],
+    [entries[3].training.analytics_revision, offered],
+  ]), { ascension: 0, character: "ironclad" });
+  assert.equal(result.cards.find(({ key }) => key === card).pickRateDelta, null);
 });

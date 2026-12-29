@@ -1,7 +1,7 @@
 import { campaignCharacters } from "../../web/protocol.mjs";
-import { campaignCharacter, formatCatalogKey } from "./entity_meta.js";
-import { cardResearch, trainingBehavior, trainingMetrics } from "./training_behavior.js";
-import { compareWindows } from "./trends.js";
+import { formatCatalogKey } from "./entity_meta.js";
+import { cardResearch, trainingMetrics } from "./training_behavior.js";
+import { accumulateRollups, cardPickRateDelta, compareWindows, deriveRoundMetrics, manifestCharacters, rollupMix, scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
 
 export const MAX_BEHAVIOR_ROUND_SPAN = 50;
 const DEFAULT_BEHAVIOR_TABLE_LIMIT = 25;
@@ -53,16 +53,6 @@ function ratio(numerator, denominator) {
   return denominator > 0 ? numerator / denominator : null;
 }
 
-function addArrays(a, b) {
-  return a.map((val, i) => val + b[i]);
-}
-
-function addCountMap(map, key, counts) {
-  const existing = map.get(key) ?? Array(counts.length).fill(0);
-  for (let i = 0; i < counts.length; i++) existing[i] += counts[i];
-  map.set(key, existing);
-}
-
 function validateCampaignRollup(rollup) {
   if (!isPlainObject(rollup)) {
     return { valid: false, reason: "Rollup payload must be a JSON object." };
@@ -112,20 +102,6 @@ function validateCampaignRollup(rollup) {
     }
   }
   return { valid: true };
-}
-
-function manifestCharacters(manifest) {
-  if (!manifest) return [];
-  if (manifest.character && manifest.character !== "all") {
-    return campaignCharacters.includes(manifest.character) ? [manifest.character] : [];
-  }
-  const limit = Math.min(manifest.chunk_count ?? 0, campaignCharacters.length);
-  const chars = new Set();
-  for (let i = 0; i < limit; i++) {
-    const c = campaignCharacter(manifest.character, (manifest.start_seed ?? 0) + i);
-    if (campaignCharacters.includes(c)) chars.add(c);
-  }
-  return campaignCharacters.filter((c) => chars.has(c));
 }
 
 function validateBehaviorParams(options = {}) {
@@ -305,52 +281,6 @@ export function planBehaviorScope(replica, rawOptions = {}) {
   };
 }
 
-function computeResultCoverage(entry, character) {
-  if (!entry?.manifest) {
-    return {
-      status: "missing",
-      chunksObserved: 0,
-      chunksExpected: null,
-      chunkSize: null,
-      completeForCharacter: false,
-      counts: null,
-    };
-  }
-  const { manifest, results = [] } = entry;
-  const chunksObserved = Array.isArray(results) ? results.length : 0;
-  const chunksExpected = Number.isInteger(manifest.chunk_count) ? manifest.chunk_count : 0;
-  const chunkSize = Number.isInteger(manifest.chunk_size) ? manifest.chunk_size : 1;
-  if (chunksObserved === 0) {
-    return { status: "missing", chunksObserved, chunksExpected, chunkSize, completeForCharacter: false, counts: null };
-  }
-  if (chunksObserved !== chunksExpected) {
-    return { status: "partial", chunksObserved, chunksExpected, chunkSize, completeForCharacter: false, counts: null };
-  }
-  if (character !== "all" && chunkSize !== 1) {
-    return { status: "unscoped_chunk_size", chunksObserved, chunksExpected, chunkSize, completeForCharacter: false, counts: null };
-  }
-  const scoped = results.filter(({ chunk_index }) =>
-    character === "all" || campaignCharacter(manifest.character, manifest.start_seed + chunk_index) === character);
-  const fields = [
-    "count", "losses", "act_ii", "act_iii", "combat_wins", "combats",
-    "combat_hp", "combat_deck_size", "card_claims", "card_skips",
-  ];
-  const counts = {};
-  for (const field of fields) {
-    if (scoped.every(({ summary }) => Number.isFinite(summary?.[field]))) {
-      counts[field] = scoped.reduce((sum, { summary }) => sum + summary[field], 0);
-    }
-  }
-  return {
-    status: "complete",
-    chunksObserved,
-    chunksExpected,
-    chunkSize,
-    completeForCharacter: true,
-    counts,
-  };
-}
-
 function formatMetricCell(pair) {
   if (!pair || !Number.isFinite(pair[0]) || !Number.isFinite(pair[1])) {
     return { status: "missing", numerator: null, denominator: null, value: null };
@@ -391,7 +321,6 @@ export function buildExperimentBehaviorReport(
   } = planScope;
   const { character, fromRound, toRound, minOffers, tableLimit, timeoutMs } = params;
 
-  // Build validated rollup map for shared trainingBehavior() calculations.
   const validRollups = new Map();
   let digestsLoaded = 0;
   let digestsUnavailable = 0;
@@ -434,18 +363,6 @@ export function buildExperimentBehaviorReport(
     }
   }
 
-  // Run shared trainingBehavior() on entries with valid training reports so metric formulas stay identical to UI.
-  const qualifiedTrainedEntries = requestedRounds
-    .filter((slot) => slot.entry && slot.qualifiesCharacter && slot.entry.training?.analytics_revision)
-    .map((slot) => slot.entry);
-  const sharedBehaviorById = new Map(
-    trainingBehavior(qualifiedTrainedEntries, validRollups, {
-      ascension,
-      series: seriesId,
-      character,
-    }).map((row) => [row.id, row]),
-  );
-
   const missingManifestRounds = [];
   const characterExcludedRounds = [];
   const missingTrainingReportRounds = [];
@@ -456,35 +373,14 @@ export function buildExperimentBehaviorReport(
   const loadedRollupRounds = [];
   const qualifyingRounds = [];
 
-  // Aggregators for tables & mix (across loaded rollups in requested range).
-  const cardTotals = new Map();
-  const cardContributingRounds = new Map();
-  const relicTotals = new Map();
-  const relicContributingRounds = new Map();
-  const deathTotals = new Map();
-  const deathContributingRounds = new Map();
-  let totalRuns = 0;
-  let totalWins = 0;
-  let totalFloors = 0;
-  let totalRests = 0;
-  let totalSmiths = 0;
-  let totalEliteEntries = 0;
-  let totalEliteWins = 0;
-  let totalBuys = 0;
-  let totalRemovals = 0;
-  let totalLosses = 0;
-  let completeLossDenominator = true;
-  let lossDenominatorRounds = 0;
-
-  // Fixed requested-round slots for window comparisons (preserves gaps in original window!).
+  const rollupSlots = [];
   const windowRoundSlots = [];
-  const offerWindowSlots = [];
   const perRoundRows = [];
 
   for (const slot of requestedRounds) {
     const { round, entry, populations, qualifiesCharacter, analyticsRevision } = slot;
     const roundLabel = `R${round}`;
-    const resultCov = computeResultCoverage(entry, character);
+    const resultCov = scopedResultSummary(entry, character);
 
     let status;
     let rollupStatus = "not_applicable";
@@ -528,89 +424,18 @@ export function buildExperimentBehaviorReport(
       }
     }
 
-    // Derive raw [numerator, denominator] metric pairs for this round.
-    // If entry has a training report with analytics_revision, reuse shared trainingBehavior();
-    // otherwise (e.g., missing training report or missing digest), still compute result-summary metrics!
-    let rawMetrics = {};
-    let sharedRow = entry ? sharedBehaviorById.get(entry.manifest.id) : null;
-    if (sharedRow) {
-      rawMetrics = { ...sharedRow.metrics };
-    } else if (entry && qualifiesCharacter && resultCov.completeForCharacter && resultCov.counts) {
-      const s = resultCov.counts;
-      const choices = (s.card_claims ?? 0) + (s.card_skips ?? 0);
-      const candidates = {
-        actII: [s.act_ii, s.count],
-        actIII: [s.act_iii, s.count],
-        combatWins: [s.combat_wins, s.combats],
-        combatHp: [s.combat_hp, s.combats],
-        deckSize: [s.combat_deck_size, s.combats],
-        claims: [s.card_claims, choices],
-        skips: [s.card_skips, choices],
-      };
-      for (const [k, pair] of Object.entries(candidates)) {
-        if (pair.every(Number.isFinite)) rawMetrics[k] = pair;
-      }
-    }
+    const roundRollup = rollupStatus === "loaded" && analyticsRevision
+      ? scopedRollupCounts(validRollups.get(analyticsRevision), character) : null;
+    const rawMetrics = deriveRoundMetrics(roundRollup, resultCov);
 
-    // Aggregate loaded rollup into mix + card/relic/runEnder tables.
-    const offerSlot = { label: roundLabel, round, offers: null };
-    if (rollupStatus === "loaded" && analyticsRevision) {
-      const rollup = validRollups.get(analyticsRevision);
-      if (resultCov.completeForCharacter && Number.isFinite(resultCov.counts?.losses)) {
-        totalLosses += resultCov.counts.losses;
-        lossDenominatorRounds += 1;
-      } else {
-        completeLossDenominator = false;
-      }
-
-      const roundOffers = new Map();
-      const roundCardsSeen = new Set();
-      const roundRelicsSeen = new Set();
-      const roundDeathsSeen = new Set();
-      for (const [charKey, totals] of Object.entries(rollup.by_character)) {
-        if (character !== "all" && charKey !== character) continue;
-        totalRuns += totals.runs;
-        totalWins += totals.wins;
-        totalFloors += totals.floors;
-        totalRests += totals.campfire[0];
-        totalSmiths += totals.campfire[1];
-        totalEliteEntries += totals.elites[0];
-        totalEliteWins += totals.elites[1];
-        totalBuys += totals.shops[0];
-        totalRemovals += totals.shops[1];
-        for (const [cardKey, tuple] of Object.entries(totals.cards)) {
-          addCountMap(cardTotals, cardKey, tuple);
-          roundCardsSeen.add(cardKey);
-          if (tuple[0] > 0) addCountMap(roundOffers, cardKey, tuple.slice(0, 2));
-        }
-        for (const [relicKey, tuple] of Object.entries(totals.relics)) {
-          addCountMap(relicTotals, relicKey, tuple);
-          roundRelicsSeen.add(relicKey);
-        }
-        for (const [encKey, count] of Object.entries(totals.killed_by)) {
-          deathTotals.set(encKey, (deathTotals.get(encKey) ?? 0) + count);
-          if (count > 0) roundDeathsSeen.add(encKey);
-        }
-      }
-      for (const cardKey of roundCardsSeen) {
-        cardContributingRounds.set(cardKey, (cardContributingRounds.get(cardKey) ?? 0) + 1);
-      }
-      for (const relicKey of roundRelicsSeen) {
-        relicContributingRounds.set(relicKey, (relicContributingRounds.get(relicKey) ?? 0) + 1);
-      }
-      for (const encKey of roundDeathsSeen) {
-        deathContributingRounds.set(encKey, (deathContributingRounds.get(encKey) ?? 0) + 1);
-      }
-      offerSlot.offers = roundOffers;
-    }
+    rollupSlots.push({ counts: roundRollup, loaded: rollupStatus === "loaded", resultCoverage: resultCov });
 
     windowRoundSlots.push({
       label: roundLabel,
       round,
       metrics: rawMetrics,
-      cards: sharedRow?.cards ?? null,
+      cards: roundRollup?.cards ?? null,
     });
-    offerWindowSlots.push(offerSlot);
 
     const formattedMetrics = {};
     for (const metricKey of Object.keys(trainingMetrics)) {
@@ -696,17 +521,11 @@ export function buildExperimentBehaviorReport(
     }
   }
 
-  // Card pickRateDelta using fixed requested-round window membership!
-  function cardPickRateDelta(cardKey) {
-    const windows = compareWindows(offerWindowSlots, ({ offers }) => {
-      if (!offers) return null;
-      const [offered, picked] = offers.get(cardKey) ?? [0, 0];
-      return [picked, offered];
-    });
-    return windows.length === 2 && windows.every(({ value }) => value != null)
-      ? windows[1].value - windows[0].value
-      : null;
-  }
+  const rollupTotals = accumulateRollups(rollupSlots);
+  const { cards: cardTotals, relics: relicTotals, deaths: deathTotals, contributingRounds } = rollupTotals;
+  const cardContributingRounds = contributingRounds.cards;
+  const relicContributingRounds = contributingRounds.relics;
+  const deathContributingRounds = contributingRounds.deaths;
 
   const allCards = [...cardTotals]
     .filter(([, [offered]]) => offered >= minOffers)
@@ -722,7 +541,7 @@ export function buildExperimentBehaviorReport(
       pickRate: ratio(picked, offered),
       avgFloors: ratio(pickedFloors, picked),
       winRate: ratio(pickedWins, picked),
-      pickRateDelta: cardPickRateDelta(key),
+      pickRateDelta: cardPickRateDelta(windowRoundSlots, key),
     }))
     .sort(compareCardRows);
 
@@ -750,38 +569,19 @@ export function buildExperimentBehaviorReport(
     }))
     .sort((a, b) => b.acquired - a.acquired || a.key.localeCompare(b.key));
 
-  const validLossDenominator = completeLossDenominator && loadedRollupRounds.length > 0;
+  const validLossDenominator = rollupTotals.losses !== null;
   const allRunEnders = [...deathTotals]
     .map(([key, deaths]) => ({
       key,
       name: formatCatalogKey(key),
       deaths,
       contributingRounds: deathContributingRounds.get(key) ?? 0,
-      lossDenominator: validLossDenominator ? totalLosses : null,
-      lossShare: validLossDenominator ? ratio(deaths, totalLosses) : null,
+      lossDenominator: validLossDenominator ? rollupTotals.losses : null,
+      lossShare: validLossDenominator ? ratio(deaths, rollupTotals.losses) : null,
     }))
     .sort((a, b) => b.deaths - a.deaths || a.key.localeCompare(b.key));
 
-  const campfires = totalRests + totalSmiths;
-  const mix = {
-    runs: totalRuns,
-    wins: totalWins,
-    floors: totalFloors,
-    rests: totalRests,
-    smiths: totalSmiths,
-    campfires,
-    eliteEntries: totalEliteEntries,
-    eliteWins: totalEliteWins,
-    buys: totalBuys,
-    removals: totalRemovals,
-    winRate: ratio(totalWins, totalRuns),
-    meanFloors: ratio(totalFloors, totalRuns),
-    restRate: ratio(totalRests, campfires),
-    smithRate: ratio(totalSmiths, campfires),
-    eliteWinRate: ratio(totalEliteWins, totalEliteEntries),
-    buysPerRun: ratio(totalBuys, totalRuns),
-    removalsPerRun: ratio(totalRemovals, totalRuns),
-  };
+  const mix = rollupMix(rollupTotals);
 
   const selectedObservedRounds = perRoundRows
     .filter((r) => r.manifestId !== null)
@@ -850,8 +650,8 @@ export function buildExperimentBehaviorReport(
         invalidRollupRounds,
         lossDenominator: {
           complete: validLossDenominator,
-          losses: validLossDenominator ? totalLosses : null,
-          contributingRounds: lossDenominatorRounds,
+          losses: validLossDenominator ? rollupTotals.losses : null,
+          contributingRounds: rollupTotals.lossDenominatorRounds,
           loadedRollupRounds: loadedRollupRounds.length,
         },
         rollupFetch: {
@@ -896,7 +696,7 @@ export function buildExperimentBehaviorReport(
           totalRows: allRunEnders.length,
           returned: Math.min(allRunEnders.length, tableLimit),
           truncated: allRunEnders.length > tableLimit,
-          losses: validLossDenominator ? totalLosses : null,
+          losses: validLossDenominator ? rollupTotals.losses : null,
           lossDenominatorComplete: validLossDenominator,
           caveat: LOSS_ATTRIBUTION_CAVEAT,
           rows: allRunEnders.slice(0, tableLimit),
