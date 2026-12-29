@@ -394,4 +394,25 @@ test("a loaded rollup without the requested character bucket contributes no zero
   assert.equal(report.rounds[0].metrics.floors.status, "missing");
   assert.equal(report.rounds[1].metrics.floors.status, "ok");
   assert.equal(report.tables.cards.rows.find(({ key }) => key === "BGBodySlam").contributingRounds, 1);
+  assert.equal(report.behaviorCoverage.lossDenominator.losses, null);
+});
+
+test("behavior rollup loss denominator preserves complete zero and rejects incomplete coverage", () => {
+  const entries = [1, 2].map((n) => makeTrainEntry(n, {
+    rounds: 2, character: "ironclad", chunkCount: 1, analyticsRevision: n === 1 ? d1 : d2,
+    summaries: [{ count: 1, wins: 0, losses: 0, truncated: 0, act_ii: 0, act_iii: 0,
+      combats: 0, combat_wins: 0, combat_hp: 0, combat_deck_size: 0, card_claims: 0, card_skips: 0 }],
+  }));
+  const outcomes = new Map([[d1, { status: "loaded", rollup: makeRollup({
+    ironclad: makeCharBucket({ killed_by: { "BoardGame:Gremlin Nob": 1 } }),
+  }) }], [d2, { status: "loaded", rollup: makeRollup({
+    ironclad: makeCharBucket({ killed_by: {} }),
+  }) }]]);
+  const scope = planBehaviorScope({ experiments: entries }, { seriesId: "s-beh", fromRound: 1, toRound: 2, character: "ironclad" }).scope;
+  const report = () => buildExperimentBehaviorReport(scope, { rollupOutcomes: outcomes }).report;
+  assert.equal(report().behaviorCoverage.lossDenominator.losses, 0);
+  assert.equal(report().tables.runEnders.rows[0].lossShare, null);
+  entries[1].results[0].summary.losses = undefined;
+  assert.equal(report().behaviorCoverage.lossDenominator.losses, null);
+  assert.equal(report().tables.runEnders.rows[0].lossShare, null);
 });

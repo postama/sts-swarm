@@ -163,3 +163,34 @@ test("loss coverage requires finite scoped losses and unambiguous character chun
   assert.equal(absentBucket.roundsLoaded, 0);
   assert.equal(absentBucket.losses, null);
 });
+
+test("shared rollup accumulation keeps zero losses distinct from incomplete coverage", () => {
+  const entries = [round("zero", 1), round("zero", 2)];
+  entries[0].results[0].summary.losses = 0;
+  entries[1].results[0].summary.losses = 0;
+  const zeroRollup = rollup({ ironclad: totals({ killed_by: { [killer]: 1 } }) });
+  const complete = aggregateTrends(entries, new Map(entries.map((entry) => [
+    entry.training.analytics_revision, zeroRollup,
+  ])), { ascension: 0 });
+  assert.equal(complete.losses, 0);
+  assert.equal(complete.runEnders[0].lossShare, null);
+
+  entries[1].results[0].summary.losses = Number.NaN;
+  const incomplete = aggregateTrends(entries, new Map(entries.map((entry) => [
+    entry.training.analytics_revision, zeroRollup,
+  ])), { ascension: 0 });
+  assert.equal(incomplete.losses, null);
+  assert.equal(incomplete.runEnders[0].lossShare, null);
+});
+
+test("card windows keep missing rollups in place and zero offers in loaded slots", () => {
+  const entries = [1, 2, 3, 4].map((n) => round("slots", n));
+  const zeroOffers = rollup({ ironclad: totals({ cards: {} }) });
+  const offered = rollup({ ironclad: totals({ cards: { [card]: [2, 1, 0, 4, 0] } }) });
+  const result = aggregateTrends(entries, new Map([
+    [entries[1].training.analytics_revision, zeroOffers],
+    [entries[2].training.analytics_revision, offered],
+    [entries[3].training.analytics_revision, offered],
+  ]), { ascension: 0, character: "ironclad" });
+  assert.equal(result.cards.find(({ key }) => key === card).pickRateDelta, null);
+});

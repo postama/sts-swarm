@@ -1,5 +1,5 @@
-import { compareWindows, matchingRounds } from "./trends.js";
-import { deriveRoundMetrics, scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
+import { cardCounts, compareWindows, deriveRoundMetrics, matchingRounds, scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
+export { cardCounts } from "./round_aggregation.js";
 
 export const trainingMetrics = {
   floors: ["Mean floors cleared", "floors cleared / runs", false],
@@ -61,12 +61,6 @@ export function cardResearch(cards, rounds, minOffers) {
       .sort((a, b) => sign * (b[key] - a[key]) || b.offered - a.offered || a.key.localeCompare(b.key))[0];
     return lead ? [{ label, card: lead }] : [];
   });
-}
-
-export function cardCounts(round, key) {
-  if (!round.cards) return null;
-  const [offers, picks] = round.cards.get(key) ?? [0, 0];
-  return [picks, offers];
 }
 
 function cardWindows(rounds, key) {
