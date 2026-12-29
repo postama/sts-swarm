@@ -11,25 +11,7 @@ import {
 import { validateRequestId } from "./controller_store.mjs";
 import { assertLaunchConfigObject } from "./launch_config.mjs";
 import { buildErrorResponse } from "./status.mjs";
-import {
-  MAX_BEHAVIOR_ROUND_SPAN,
-  MAX_BEHAVIOR_TABLE_LIMIT,
-  MAX_BEHAVIOR_TIMEOUT_MS,
-  VALID_BEHAVIOR_CHARACTERS,
-} from "../ui/src/behavior_report.js";
-import { MAX_COMPARE_INPUTS_LIMIT } from "../ui/src/observer_reports.js";
-import {
-  MAX_ANALYZE_EXAMPLE_LIMIT,
-  MAX_ANALYZE_FINDING_LIMIT,
-  MAX_ANALYZE_LIMIT,
-  MAX_ANALYZE_OPPORTUNITY_LIMIT,
-  MAX_ANALYZE_SEEDS,
-  MAX_ANALYZE_TIMEOUT_MS,
-  MAX_REPLAY_TIMEOUT_MS,
-  MAX_REPLAY_WINDOW_SIZE,
-  VALID_REPLAY_CHARACTERS,
-  VALID_REPLAY_PHASES,
-} from "../ui/src/replay_report.js";
+import { MAX_EXTEND_ROUNDS, MAX_SERIES_ID_LENGTH, validateOperationParams } from "../ui/src/operation_rules.js";
 
 import {
   MAX_EVENT_LIST_LIMIT,
@@ -74,8 +56,6 @@ const ALLOWED_IPC_ACTIONS = new Set([
   "events.decide",
 ]);
 
-const MAX_SERIES_ID_LENGTH = 128;
-
 function assertAllowedKeys(obj, allowed, context) {
   const unknown = Object.keys(obj).filter((key) => !allowed.includes(key));
   if (unknown.length) {
@@ -85,9 +65,15 @@ function assertAllowedKeys(obj, allowed, context) {
 
 function validateSeriesId(value) {
   if (typeof value !== "string" || !value.trim() || value.length > MAX_SERIES_ID_LENGTH) {
-    throw new SpireError("BAD_REQUEST", "seriesId must be a non-empty string (at most 128 characters).");
+    throw new SpireError("BAD_REQUEST", `seriesId must be a non-empty string (at most ${MAX_SERIES_ID_LENGTH} characters).`);
   }
   return value.trim();
+}
+
+function validateSharedOperation(action, params) {
+  const result = validateOperationParams(action, params, { errorCode: "BAD_REQUEST" });
+  if (!result.ok) throw new SpireError(result.error.code, result.error.message, result.error.details);
+  return result.params;
 }
 
 function validateIntRange(value, name, min, max) {
@@ -108,88 +94,27 @@ export function validateIpcParams(action, rawParams) {
 
   if (action === "experiments.list") {
     if (rawParams === undefined) return {};
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "experiments.list params must be a JSON object.");
-    }
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "experiments.list params must be a JSON object.");
     assertAllowedKeys(rawParams, ["limit"], "experiments.list params");
-    const params = {};
-    if (rawParams.limit !== undefined) {
-      params.limit = validateIntRange(rawParams.limit, "limit", 1, 100);
-    }
-    return params;
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "experiments.show") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "experiments.show requires a params object.");
-    }
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "experiments.show requires a params object.");
     assertAllowedKeys(rawParams, ["seriesId", "limit", "beforeRound"], "experiments.show params");
-    const params = { seriesId: validateSeriesId(rawParams.seriesId) };
-    if (rawParams.limit !== undefined) {
-      params.limit = validateIntRange(rawParams.limit, "limit", 1, 50);
-    }
-    if (rawParams.beforeRound !== undefined && rawParams.beforeRound !== null) {
-      params.beforeRound = validateIntRange(rawParams.beforeRound, "beforeRound", 1, Number.MAX_SAFE_INTEGER);
-    }
-    return params;
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "experiments.behavior") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "experiments.behavior requires a params object.");
-    }
-    assertAllowedKeys(
-      rawParams,
-      ["seriesId", "fromRound", "toRound", "character", "minOffers", "tableLimit", "timeoutMs"],
-      "experiments.behavior params",
-    );
-    const params = { seriesId: validateSeriesId(rawParams.seriesId) };
-    if (rawParams.fromRound !== undefined && rawParams.fromRound !== null) {
-      params.fromRound = validateIntRange(rawParams.fromRound, "fromRound", 1, Number.MAX_SAFE_INTEGER);
-    }
-    if (rawParams.toRound !== undefined && rawParams.toRound !== null) {
-      params.toRound = validateIntRange(rawParams.toRound, "toRound", 1, Number.MAX_SAFE_INTEGER);
-    }
-    if (params.fromRound !== undefined && params.toRound !== undefined) {
-      if (params.fromRound > params.toRound) {
-        throw new SpireError("BAD_REQUEST", `fromRound (${params.fromRound}) cannot exceed toRound (${params.toRound}).`);
-      }
-      if (params.toRound - params.fromRound + 1 > MAX_BEHAVIOR_ROUND_SPAN) {
-        throw new SpireError(
-          "RANGE_TOO_LARGE",
-          `Requested round range (${params.fromRound}..${params.toRound}) exceeds maximum span of ${MAX_BEHAVIOR_ROUND_SPAN} rounds.`,
-        );
-      }
-    }
-    if (rawParams.character !== undefined && rawParams.character !== null) {
-      if (typeof rawParams.character !== "string" || !VALID_BEHAVIOR_CHARACTERS.includes(rawParams.character.trim())) {
-        throw new SpireError("BAD_REQUEST", `character must be one of: ${VALID_BEHAVIOR_CHARACTERS.join(", ")}.`);
-      }
-      params.character = rawParams.character.trim();
-    }
-    if (rawParams.minOffers !== undefined && rawParams.minOffers !== null) {
-      params.minOffers = validateIntRange(rawParams.minOffers, "minOffers", 0, Number.MAX_SAFE_INTEGER);
-    }
-    if (rawParams.tableLimit !== undefined && rawParams.tableLimit !== null) {
-      params.tableLimit = validateIntRange(rawParams.tableLimit, "tableLimit", 1, MAX_BEHAVIOR_TABLE_LIMIT);
-    }
-    if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
-      params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_BEHAVIOR_TIMEOUT_MS);
-    }
-    return params;
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "experiments.behavior requires a params object.");
+    assertAllowedKeys(rawParams, ["seriesId", "fromRound", "toRound", "character", "minOffers", "tableLimit", "timeoutMs"], "experiments.behavior params");
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "experiments.preview") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "experiments.preview requires a params object.");
-    }
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "experiments.preview requires a params object.");
     assertAllowedKeys(rawParams, ["config", "scheduleLimit"], "experiments.preview params");
-    const config = assertLaunchConfigObject(rawParams.config);
-    const params = { config };
-    if (rawParams.scheduleLimit !== undefined && rawParams.scheduleLimit !== null) {
-      params.scheduleLimit = validateIntRange(rawParams.scheduleLimit, "scheduleLimit", 1, 50);
-    }
-    return params;
+    return { config: assertLaunchConfigObject(rawParams.config), ...validateSharedOperation(action, rawParams) };
   }
 
   if (action === "experiments.launch") {
@@ -208,7 +133,7 @@ export function validateIpcParams(action, rawParams) {
     }
     assertAllowedKeys(rawParams, ["seriesId", "rounds", "requestId"], "experiments.extend params");
     const seriesId = validateSeriesId(rawParams.seriesId);
-    const rounds = validateIntRange(rawParams.rounds, "rounds", 1, 1000);
+    const rounds = validateIntRange(rawParams.rounds, "rounds", 1, MAX_EXTEND_ROUNDS);
     const requestId = validateRequestId(rawParams.requestId);
     return { seriesId, rounds, requestId };
   }
@@ -224,169 +149,33 @@ export function validateIpcParams(action, rawParams) {
   }
 
   if (action === "rounds.compare") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "rounds.compare requires a params object.");
-    }
-    assertAllowedKeys(
-      rawParams,
-      ["seriesId", "baselineRound", "comparisonRound", "seed"],
-      "rounds.compare params",
-    );
-    const params = {
-      seriesId: validateSeriesId(rawParams.seriesId),
-      baselineRound: validateIntRange(rawParams.baselineRound, "baselineRound", 1, Number.MAX_SAFE_INTEGER),
-      comparisonRound: validateIntRange(rawParams.comparisonRound, "comparisonRound", 1, Number.MAX_SAFE_INTEGER),
-    };
-    if (rawParams.seed !== undefined && rawParams.seed !== null) {
-      if (!Number.isSafeInteger(rawParams.seed) || rawParams.seed < 0) {
-        throw new SpireError("BAD_REQUEST", "seed must be a non-negative integer.");
-      }
-      params.seed = rawParams.seed;
-    }
-    return params;
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "rounds.compare requires a params object.");
+    assertAllowedKeys(rawParams, ["seriesId", "baselineRound", "comparisonRound", "seed"], "rounds.compare params");
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "rounds.compare_inputs") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "rounds.compare_inputs requires a params object.");
-    }
-    assertAllowedKeys(
-      rawParams,
-      ["seriesId", "baselineRound", "comparisonRound", "offset", "limit"],
-      "rounds.compare_inputs params",
-    );
-    const params = {
-      seriesId: validateSeriesId(rawParams.seriesId),
-      baselineRound: validateIntRange(rawParams.baselineRound, "baselineRound", 1, Number.MAX_SAFE_INTEGER),
-      comparisonRound: validateIntRange(rawParams.comparisonRound, "comparisonRound", 1, Number.MAX_SAFE_INTEGER),
-    };
-    if (rawParams.offset !== undefined && rawParams.offset !== null) {
-      params.offset = validateIntRange(rawParams.offset, "offset", 0, Number.MAX_SAFE_INTEGER);
-    }
-    if (rawParams.limit !== undefined && rawParams.limit !== null) {
-      params.limit = validateIntRange(rawParams.limit, "limit", 1, MAX_COMPARE_INPUTS_LIMIT);
-    }
-    return params;
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "rounds.compare_inputs requires a params object.");
+    assertAllowedKeys(rawParams, ["seriesId", "baselineRound", "comparisonRound", "offset", "limit"], "rounds.compare_inputs params");
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "rounds.progress") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "rounds.progress requires a params object.");
-    }
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "rounds.progress requires a params object.");
     assertAllowedKeys(rawParams, ["seriesId", "round"], "rounds.progress params");
-    return {
-      seriesId: validateSeriesId(rawParams.seriesId),
-      round: validateIntRange(rawParams.round, "round", 1, Number.MAX_SAFE_INTEGER),
-    };
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "rounds.replay") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "rounds.replay requires a params object.");
-    }
-    assertAllowedKeys(
-      rawParams,
-      ["seriesId", "round", "seed", "phase", "cursor", "windowSize", "timeoutMs"],
-      "rounds.replay params",
-    );
-    const params = {
-      seriesId: validateSeriesId(rawParams.seriesId),
-      round: validateIntRange(rawParams.round, "round", 1, Number.MAX_SAFE_INTEGER),
-      seed: validateIntRange(rawParams.seed, "seed", 0, Number.MAX_SAFE_INTEGER),
-    };
-    if (rawParams.phase !== undefined && rawParams.phase !== null) {
-      if (typeof rawParams.phase !== "string" || !VALID_REPLAY_PHASES.includes(rawParams.phase.trim())) {
-        throw new SpireError("BAD_REQUEST", `phase must be one of: ${VALID_REPLAY_PHASES.join(", ")}.`);
-      }
-      params.phase = rawParams.phase.trim();
-    }
-    if (rawParams.cursor !== undefined && rawParams.cursor !== null) {
-      params.cursor = validateIntRange(rawParams.cursor, "cursor", 0, Number.MAX_SAFE_INTEGER);
-    }
-    if (rawParams.windowSize !== undefined && rawParams.windowSize !== null) {
-      params.windowSize = validateIntRange(rawParams.windowSize, "windowSize", 1, MAX_REPLAY_WINDOW_SIZE);
-    }
-    if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
-      params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_REPLAY_TIMEOUT_MS);
-    }
-    return params;
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "rounds.replay requires a params object.");
+    assertAllowedKeys(rawParams, ["seriesId", "round", "seed", "phase", "cursor", "windowSize", "timeoutMs"], "rounds.replay params");
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "rounds.analyze") {
-    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) {
-      throw new SpireError("BAD_REQUEST", "rounds.analyze requires a params object.");
-    }
-    assertAllowedKeys(
-      rawParams,
-      [
-        "seriesId",
-        "baselineRound",
-        "comparisonRound",
-        "limit",
-        "character",
-        "seeds",
-        "exampleLimit",
-        "exampleOffset",
-        "findingId",
-        "findingLimit",
-        "findingOffset",
-        "opportunityLimit",
-        "opportunityOffset",
-        "timeoutMs",
-      ],
-      "rounds.analyze params",
-    );
-    const params = {
-      seriesId: validateSeriesId(rawParams.seriesId),
-      baselineRound: validateIntRange(rawParams.baselineRound, "baselineRound", 1, Number.MAX_SAFE_INTEGER),
-      comparisonRound: validateIntRange(rawParams.comparisonRound, "comparisonRound", 1, Number.MAX_SAFE_INTEGER),
-    };
-    if (rawParams.limit !== undefined && rawParams.limit !== null) {
-      params.limit = validateIntRange(rawParams.limit, "limit", 1, MAX_ANALYZE_LIMIT);
-    }
-    if (rawParams.character !== undefined && rawParams.character !== null) {
-      if (typeof rawParams.character !== "string" || !VALID_REPLAY_CHARACTERS.includes(rawParams.character.trim())) {
-        throw new SpireError("BAD_REQUEST", `character must be one of: ${VALID_REPLAY_CHARACTERS.join(", ")}.`);
-      }
-      params.character = rawParams.character.trim();
-    }
-    if (rawParams.seeds !== undefined && rawParams.seeds !== null) {
-      if (!Array.isArray(rawParams.seeds) || rawParams.seeds.length === 0 || rawParams.seeds.length > MAX_ANALYZE_SEEDS) {
-        throw new SpireError("BAD_REQUEST", `seeds must be a non-empty array of at most ${MAX_ANALYZE_SEEDS} integers.`);
-      }
-      params.seeds = rawParams.seeds.map((s) => validateIntRange(s, "seeds[]", 0, Number.MAX_SAFE_INTEGER));
-    }
-    if (rawParams.exampleLimit !== undefined && rawParams.exampleLimit !== null) {
-      params.exampleLimit = validateIntRange(rawParams.exampleLimit, "exampleLimit", 1, MAX_ANALYZE_EXAMPLE_LIMIT);
-    }
-    if (rawParams.findingId !== undefined && rawParams.findingId !== null) {
-      if (typeof rawParams.findingId !== "string" || !rawParams.findingId.trim()) {
-        throw new SpireError("BAD_REQUEST", "findingId must be a non-empty string.");
-      }
-      params.findingId = rawParams.findingId;
-    }
-    if (rawParams.exampleOffset !== undefined && rawParams.exampleOffset !== null) {
-      params.exampleOffset = validateIntRange(rawParams.exampleOffset, "exampleOffset", 0, Number.MAX_SAFE_INTEGER);
-      if (params.exampleOffset > 0 && !params.findingId) {
-        throw new SpireError("BAD_REQUEST", "exampleOffset requires findingId when nonzero.");
-      }
-    }
-    if (rawParams.findingLimit !== undefined && rawParams.findingLimit !== null) {
-      params.findingLimit = validateIntRange(rawParams.findingLimit, "findingLimit", 1, MAX_ANALYZE_FINDING_LIMIT);
-    }
-    if (rawParams.findingOffset !== undefined && rawParams.findingOffset !== null) {
-      params.findingOffset = validateIntRange(rawParams.findingOffset, "findingOffset", 0, Number.MAX_SAFE_INTEGER);
-    }
-    if (rawParams.opportunityLimit !== undefined && rawParams.opportunityLimit !== null) {
-      params.opportunityLimit = validateIntRange(rawParams.opportunityLimit, "opportunityLimit", 1, MAX_ANALYZE_OPPORTUNITY_LIMIT);
-    }
-    if (rawParams.opportunityOffset !== undefined && rawParams.opportunityOffset !== null) {
-      params.opportunityOffset = validateIntRange(rawParams.opportunityOffset, "opportunityOffset", 0, Number.MAX_SAFE_INTEGER);
-    }
-    if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
-      params.timeoutMs = validateIntRange(rawParams.timeoutMs, "timeoutMs", 1, MAX_ANALYZE_TIMEOUT_MS);
-    }
-    return params;
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "rounds.analyze requires a params object.");
+    assertAllowedKeys(rawParams, ["seriesId", "baselineRound", "comparisonRound", "limit", "character", "seeds", "exampleLimit", "exampleOffset", "findingId", "findingLimit", "findingOffset", "opportunityLimit", "opportunityOffset", "timeoutMs"], "rounds.analyze params");
+    return validateSharedOperation(action, rawParams);
   }
 
   if (action === "watches.create") {

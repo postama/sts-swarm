@@ -15,28 +15,32 @@ import {
   readInvestigation,
   resolveArchiveDir,
 } from "./research_store.mjs";
-import { DEFAULT_STALL_WINDOW_MS, waitForRound } from "./round_wait.mjs";
+import { waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse } from "./status.mjs";
 import {
   DEFAULT_BEHAVIOR_TIMEOUT_MS,
   MAX_BEHAVIOR_TABLE_LIMIT,
+  MAX_LIST_LIMIT,
+  MAX_SHOW_ROUND_LIMIT,
+  MAX_SERIES_ID_LENGTH,
+  MAX_EXTEND_ROUNDS,
   MAX_BEHAVIOR_TIMEOUT_MS,
   VALID_BEHAVIOR_CHARACTERS,
-} from "../ui/src/behavior_report.js";
-import {
-  DEFAULT_ANALYZE_TIMEOUT_MS,
   DEFAULT_REPLAY_TIMEOUT_MS,
   MAX_ANALYZE_EXAMPLE_LIMIT,
   MAX_ANALYZE_FINDING_LIMIT,
   MAX_ANALYZE_LIMIT,
   MAX_ANALYZE_OPPORTUNITY_LIMIT,
   MAX_ANALYZE_SEEDS,
+  DEFAULT_ANALYZE_TIMEOUT_MS,
   MAX_ANALYZE_TIMEOUT_MS,
   MAX_REPLAY_TIMEOUT_MS,
   MAX_REPLAY_WINDOW_SIZE,
-  VALID_REPLAY_CHARACTERS,
   VALID_REPLAY_PHASES,
-} from "../ui/src/replay_report.js";
+  MAX_SCHEDULE_LIMIT,
+  MAX_ROUND_WAIT_MS,
+  validateOperationParams,
+} from "../ui/src/operation_rules.js";
 import {
   MAX_EVENT_LIST_LIMIT,
   MAX_WATCH_LIST_LIMIT,
@@ -64,6 +68,17 @@ const CONTROLLER_TOOL_NAMES = new Set([
   "experiments_pause",
   "experiments_resume",
 ]);
+
+const QUERY_TOOL_ACTIONS = Object.freeze({
+  experiments_list: "experiments.list",
+  experiments_show: "experiments.show",
+  experiments_behavior: "experiments.behavior",
+  experiments_preview: "experiments.preview",
+  rounds_compare: "rounds.compare",
+  rounds_replay: "rounds.replay",
+  rounds_analyze: "rounds.analyze",
+  rounds_progress: "rounds.progress",
+});
 
 const LAUNCH_CONFIG_SCHEMA = {
   type: "object",
@@ -99,7 +114,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        limit: { type: "integer", minimum: 1, maximum: 100 },
+        limit: { type: "integer", minimum: 1, maximum: MAX_LIST_LIMIT },
       },
       additionalProperties: false,
     },
@@ -110,8 +125,8 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
-        limit: { type: "integer", minimum: 1, maximum: 50 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        limit: { type: "integer", minimum: 1, maximum: MAX_SHOW_ROUND_LIMIT },
         beforeRound: { type: "integer", minimum: 1 },
       },
       required: ["seriesId"],
@@ -124,7 +139,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         fromRound: { type: "integer", minimum: 1 },
         toRound: { type: "integer", minimum: 1 },
         character: { type: "string", enum: VALID_BEHAVIOR_CHARACTERS },
@@ -143,7 +158,7 @@ const READ_ONLY_TOOLS = [
       type: "object",
       properties: {
         config: LAUNCH_CONFIG_SCHEMA,
-        scheduleLimit: { type: "integer", minimum: 1, maximum: 50 },
+        scheduleLimit: { type: "integer", minimum: 1, maximum: MAX_SCHEDULE_LIMIT },
       },
       required: ["config"],
       additionalProperties: false,
@@ -155,7 +170,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         baselineRound: { type: "integer", minimum: 1 },
         comparisonRound: { type: "integer", minimum: 1 },
         seed: { type: "integer", minimum: 0 },
@@ -170,7 +185,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         round: { type: "integer", minimum: 1 },
         seed: { type: "integer", minimum: 0 },
         phase: { type: "string", enum: VALID_REPLAY_PHASES },
@@ -188,11 +203,11 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         baselineRound: { type: "integer", minimum: 1 },
         comparisonRound: { type: "integer", minimum: 1 },
         limit: { type: "integer", minimum: 1, maximum: MAX_ANALYZE_LIMIT },
-        character: { type: "string", enum: VALID_REPLAY_CHARACTERS },
+        character: { type: "string", enum: VALID_BEHAVIOR_CHARACTERS },
         seeds: {
           type: "array",
           items: { type: "integer", minimum: 0 },
@@ -218,7 +233,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         round: { type: "integer", minimum: 1 },
       },
       required: ["seriesId", "round"],
@@ -231,10 +246,10 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         round: { type: "integer", minimum: 1 },
-        timeoutMs: { type: "integer", minimum: 1, maximum: 86_400_000 },
-        stallMs: { type: "integer", minimum: 0, maximum: 86_400_000 },
+        timeoutMs: { type: "integer", minimum: 1, maximum: MAX_ROUND_WAIT_MS },
+        stallMs: { type: "integer", minimum: 0, maximum: MAX_ROUND_WAIT_MS },
       },
       required: ["seriesId", "round", "timeoutMs"],
       additionalProperties: false,
@@ -246,8 +261,8 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: 128 },
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         round: { type: "integer", minimum: 1 },
         pollIntervalMs: { type: "integer", minimum: MIN_WATCH_POLL_INTERVAL_MS, maximum: MAX_WATCH_POLL_INTERVAL_MS },
         timeoutMs: { type: "integer", minimum: MIN_WATCH_TIMEOUT_MS, maximum: MAX_WATCH_TIMEOUT_MS },
@@ -268,7 +283,7 @@ const READ_ONLY_TOOLS = [
       type: "object",
       properties: {
         status: { type: "string", enum: VALID_WATCH_STATUSES },
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         limit: { type: "integer", minimum: 1, maximum: MAX_WATCH_LIST_LIMIT },
       },
       additionalProperties: false,
@@ -280,7 +295,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: 128 },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
       },
       required: ["watchId"],
       additionalProperties: false,
@@ -292,7 +307,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: 128 },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         reason: { type: "string", maxLength: 512 },
       },
       required: ["watchId"],
@@ -305,7 +320,7 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        watchId: { type: "string", minLength: 1, maxLength: 128 },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         status: { type: "string", enum: VALID_EVENT_STATUSES },
         kind: { type: "string", enum: VALID_EVENT_KINDS },
         actionableOnly: { type: "boolean" },
@@ -321,13 +336,13 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        eventId: { type: "string", minLength: 1, maxLength: 128 },
-        watchId: { type: "string", minLength: 1, maxLength: 128 },
+        eventId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        watchId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         action: { type: "string", enum: VALID_DECISION_ACTIONS },
         summary: { type: "string", maxLength: 2048 },
         recommendation: { type: "object", additionalProperties: true },
         launchConfig: LAUNCH_CONFIG_SCHEMA,
-        consumerId: { type: "string", minLength: 1, maxLength: 128 },
+        consumerId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
       },
       required: ["eventId", "action"],
       additionalProperties: false,
@@ -351,8 +366,8 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        id: { type: "string", minLength: 1, maxLength: 128 },
-        evidenceId: { type: "string", minLength: 1, maxLength: 128 },
+        id: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        evidenceId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
       },
       required: ["id"],
       additionalProperties: false,
@@ -364,8 +379,8 @@ const READ_ONLY_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        id: { type: "string", minLength: 1, maxLength: 128 },
-        evidenceId: { type: "string", minLength: 1, maxLength: 128 },
+        id: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        evidenceId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
       },
       required: ["id"],
       additionalProperties: false,
@@ -380,7 +395,7 @@ const CONTROLLER_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        requestId: { type: "string", minLength: 1, maxLength: 128 },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         config: LAUNCH_CONFIG_SCHEMA,
       },
       required: ["requestId", "config"],
@@ -393,9 +408,9 @@ const CONTROLLER_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
-        rounds: { type: "integer", minimum: 1, maximum: 1000 },
-        requestId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        rounds: { type: "integer", minimum: 1, maximum: MAX_EXTEND_ROUNDS },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
       },
       required: ["seriesId", "rounds", "requestId"],
       additionalProperties: false,
@@ -407,8 +422,8 @@ const CONTROLLER_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
-        requestId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
       },
       required: ["seriesId", "requestId"],
       additionalProperties: false,
@@ -420,8 +435,8 @@ const CONTROLLER_TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        seriesId: { type: "string", minLength: 1, maxLength: 128 },
-        requestId: { type: "string", minLength: 1, maxLength: 128 },
+        seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
+        requestId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
       },
       required: ["seriesId", "requestId"],
       additionalProperties: false,
@@ -478,47 +493,17 @@ function createMcpToolHandler({
         return toolResult(await ipcRequest("status"));
       }
 
-      if (name === "experiments_list") {
-        const params = validateIpcParams("experiments.list", args);
-        return toolResult(await ipcRequest("experiments.list", { params }));
-      }
-
-      if (name === "experiments_show") {
-        const params = validateIpcParams("experiments.show", args);
-        return toolResult(await ipcRequest("experiments.show", { params }));
-      }
-
-      if (name === "experiments_behavior") {
-        const params = validateIpcParams("experiments.behavior", args);
-        const timeoutMs = (params.timeoutMs ?? DEFAULT_BEHAVIOR_TIMEOUT_MS) + 15_000;
-        return toolResult(await ipcRequest("experiments.behavior", { params, timeoutMs }));
-      }
-
-      if (name === "experiments_preview") {
-        const params = validateIpcParams("experiments.preview", args);
-        return toolResult(await ipcRequest("experiments.preview", { params }));
-      }
-
-      if (name === "rounds_compare") {
-        const params = validateIpcParams("rounds.compare", args);
-        return toolResult(await ipcRequest("rounds.compare", { params }));
-      }
-
-      if (name === "rounds_replay") {
-        const params = validateIpcParams("rounds.replay", args);
-        const timeoutMs = (params.timeoutMs ?? DEFAULT_REPLAY_TIMEOUT_MS) + 15_000;
-        return toolResult(await ipcRequest("rounds.replay", { params, timeoutMs }));
-      }
-
-      if (name === "rounds_analyze") {
-        const params = validateIpcParams("rounds.analyze", args);
-        const timeoutMs = (params.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 20_000;
-        return toolResult(await ipcRequest("rounds.analyze", { params, timeoutMs }));
-      }
-
-      if (name === "rounds_progress") {
-        const params = validateIpcParams("rounds.progress", args);
-        return toolResult(await ipcRequest("rounds.progress", { params }));
+      const operationAction = QUERY_TOOL_ACTIONS[name];
+      if (operationAction) {
+        const params = validateIpcParams(operationAction, args);
+        const timeoutMs = operationAction === "experiments.behavior"
+          ? (params.timeoutMs ?? DEFAULT_BEHAVIOR_TIMEOUT_MS) + 15_000
+          : operationAction === "rounds.replay"
+            ? (params.timeoutMs ?? DEFAULT_REPLAY_TIMEOUT_MS) + 15_000
+            : operationAction === "rounds.analyze"
+              ? (params.timeoutMs ?? DEFAULT_ANALYZE_TIMEOUT_MS) + 20_000
+              : undefined;
+        return toolResult(await ipcRequest(operationAction, { params, timeoutMs }));
       }
 
       if (name === "rounds_wait") {
@@ -526,27 +511,16 @@ function createMcpToolHandler({
         if (unknown.length > 0) {
           throw new SpireError("BAD_REQUEST", `rounds_wait contains unsupported fields: ${unknown.sort().join(", ")}.`);
         }
-        const progressParams = validateIpcParams("rounds.progress", {
-          seriesId: args.seriesId,
-          round: args.round,
-        });
-        if (!Number.isInteger(args.timeoutMs) || args.timeoutMs < 1 || args.timeoutMs > 86_400_000) {
-          throw new SpireError("BAD_REQUEST", "timeoutMs must be an integer between 1 and 86400000.");
-        }
-        let stallMs = DEFAULT_STALL_WINDOW_MS;
-        if (args.stallMs !== undefined && args.stallMs !== null) {
-          if (!Number.isInteger(args.stallMs) || args.stallMs < 0 || args.stallMs > 86_400_000) {
-            throw new SpireError("BAD_REQUEST", "stallMs must be an integer between 0 and 86400000.");
-          }
-          stallMs = args.stallMs;
-        }
+        const wait = validateOperationParams("rounds.wait", args, { errorCode: "BAD_REQUEST", defaults: true });
+        if (!wait.ok) throw new SpireError(wait.error.code, wait.error.message, wait.error.details);
+        const { seriesId, round, timeoutMs, stallMs } = wait.params;
         const payload = await waitForRound({
-          seriesId: progressParams.seriesId,
-          round: progressParams.round,
-          timeoutMs: args.timeoutMs,
+          seriesId,
+          round,
+          timeoutMs,
           stallMs,
           poll: ({ timeoutMs }) => ipcRequest("rounds.progress", {
-            params: progressParams,
+            params: { seriesId, round },
             timeoutMs: timeoutMs ?? DEFAULT_IPC_TIMEOUT_MS,
           }),
         });

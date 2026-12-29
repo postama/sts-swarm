@@ -1,16 +1,12 @@
 import { campaignCharacters } from "../../web/protocol.mjs";
+import { MAX_BEHAVIOR_ROUND_SPAN, MAX_BEHAVIOR_TABLE_LIMIT, MAX_BEHAVIOR_TIMEOUT_MS, validateOperationParams } from "./operation_rules.js";
 import { formatCatalogKey } from "./entity_meta.js";
 import { cardResearch, trainingMetrics } from "./training_behavior.js";
 import { accumulateRollups, cardPickRateDelta, compareWindows, deriveRoundMetrics, manifestCharacters, rollupMix, scopedResultSummary, scopedRollupCounts } from "./round_aggregation.js";
 
-export const MAX_BEHAVIOR_ROUND_SPAN = 50;
-const DEFAULT_BEHAVIOR_TABLE_LIMIT = 25;
-export const MAX_BEHAVIOR_TABLE_LIMIT = 100;
+
 const DEFAULT_BEHAVIOR_MIN_OFFERS = 1;
 const MAX_BEHAVIOR_FETCH_CONCURRENCY = 4;
-export const DEFAULT_BEHAVIOR_TIMEOUT_MS = 15_000;
-export const MAX_BEHAVIOR_TIMEOUT_MS = 60_000;
-export const VALID_BEHAVIOR_CHARACTERS = Object.freeze(["all", ...campaignCharacters]);
 
 const LOSS_ATTRIBUTION_CAVEAT =
   "Loss share divides attributed run-ending encounters or events by total losses across loaded rollups with complete result coverage (capped runs are excluded). Rollups do not retain encounter attempt counts, so loss share cannot establish the probability of losing an encounter.";
@@ -105,88 +101,7 @@ function validateCampaignRollup(rollup) {
 }
 
 function validateBehaviorParams(options = {}) {
-  const seriesId = typeof options.seriesId === "string" ? options.seriesId.trim() : "";
-  if (!seriesId || seriesId.length > 128) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string (at most 128 characters)." } };
-  }
-  const character = options.character === undefined || options.character === null ? "all" : String(options.character).trim();
-  if (!VALID_BEHAVIOR_CHARACTERS.includes(character)) {
-    return {
-      ok: false,
-      error: {
-        code: "BAD_ARGS",
-        message: `character must be one of: ${VALID_BEHAVIOR_CHARACTERS.join(", ")}.`,
-      },
-    };
-  }
-  let fromRound = null;
-  if (options.fromRound !== undefined && options.fromRound !== null) {
-    if (!Number.isInteger(options.fromRound) || options.fromRound < 1) {
-      return { ok: false, error: { code: "BAD_ARGS", message: "fromRound must be a positive integer." } };
-    }
-    fromRound = options.fromRound;
-  }
-  let toRound = null;
-  if (options.toRound !== undefined && options.toRound !== null) {
-    if (!Number.isInteger(options.toRound) || options.toRound < 1) {
-      return { ok: false, error: { code: "BAD_ARGS", message: "toRound must be a positive integer." } };
-    }
-    toRound = options.toRound;
-  }
-  if (fromRound !== null && toRound !== null) {
-    if (fromRound > toRound) {
-      return { ok: false, error: { code: "BAD_ARGS", message: `fromRound (${fromRound}) cannot exceed toRound (${toRound}).` } };
-    }
-    const span = toRound - fromRound + 1;
-    if (span > MAX_BEHAVIOR_ROUND_SPAN) {
-      return {
-        ok: false,
-        error: {
-          code: "RANGE_TOO_LARGE",
-          message: `Requested round range (${fromRound}..${toRound}, ${span} rounds) exceeds maximum span of ${MAX_BEHAVIOR_ROUND_SPAN} rounds. Narrow --from-round/--to-round or paginate in chunks of at most ${MAX_BEHAVIOR_ROUND_SPAN} rounds.`,
-          details: {
-            requestedSpan: span,
-            maxRoundSpan: MAX_BEHAVIOR_ROUND_SPAN,
-            suggestedToRound: fromRound + MAX_BEHAVIOR_ROUND_SPAN - 1,
-          },
-        },
-      };
-    }
-  }
-  const minOffers = options.minOffers === undefined || options.minOffers === null
-    ? DEFAULT_BEHAVIOR_MIN_OFFERS
-    : options.minOffers;
-  if (!Number.isInteger(minOffers) || minOffers < 0) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "minOffers must be a non-negative integer." } };
-  }
-  const tableLimit = options.tableLimit === undefined || options.tableLimit === null
-    ? DEFAULT_BEHAVIOR_TABLE_LIMIT
-    : options.tableLimit;
-  if (!Number.isInteger(tableLimit) || tableLimit < 1 || tableLimit > MAX_BEHAVIOR_TABLE_LIMIT) {
-    return {
-      ok: false,
-      error: {
-        code: "BAD_ARGS",
-        message: `tableLimit must be an integer between 1 and ${MAX_BEHAVIOR_TABLE_LIMIT}.`,
-      },
-    };
-  }
-  const timeoutMs = options.timeoutMs === undefined || options.timeoutMs === null
-    ? DEFAULT_BEHAVIOR_TIMEOUT_MS
-    : options.timeoutMs;
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_BEHAVIOR_TIMEOUT_MS) {
-    return {
-      ok: false,
-      error: {
-        code: "BAD_ARGS",
-        message: `timeoutMs must be an integer between 1 and ${MAX_BEHAVIOR_TIMEOUT_MS}.`,
-      },
-    };
-  }
-  return {
-    ok: true,
-    params: { seriesId, character, fromRound, toRound, minOffers, tableLimit, timeoutMs },
-  };
+  return validateOperationParams("experiments.behavior", options, { defaults: true });
 }
 
 export function planBehaviorScope(replica, rawOptions = {}) {

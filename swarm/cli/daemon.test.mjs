@@ -31,6 +31,8 @@ test("public IPC boundary enforces the allowlist and reporting/replay/analyze bo
       ok: true, action: "rounds.replay", version: 1,
       params: { seriesId: "s1", round: 1, seed: 100, phase: "eval" },
     });
+    const analyze = await stub.request("rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2 });
+    assert.deepEqual(analyze.params, { seriesId: "s1", baselineRound: 1, comparisonRound: 2 });
     for (const action of ["replica", "loadAnalytics", "keys.export", "experiments.cancel"]) {
       const result = await stub.request(action);
       assert.equal(result.ok, false);
@@ -44,11 +46,23 @@ test("public IPC boundary enforces the allowlist and reporting/replay/analyze bo
       ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, limit: 51 }],
       ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleLimit: 26 }],
       ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, exampleOffset: 1 }],
+      ["rounds.compare", { seriesId: "s1", baselineRound: 2, comparisonRound: 2 }],
+      ["rounds.compare_inputs", { seriesId: "s1", baselineRound: 2, comparisonRound: 2 }],
+      ["experiments.behavior", { seriesId: "s1", fromRound: 1, toRound: 51 }],
+      ["rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, findingId: "f", exampleOffset: 1, unknown: true }],
     ]) {
       const result = await stub.request(action, params);
       assert.equal(result.ok, false, `${action} ${JSON.stringify(params)}`);
-      assert.equal(result.error.code, "BAD_REQUEST");
+      assert.ok(["BAD_REQUEST", "RANGE_TOO_LARGE", "INVALID_COMPARISON"].includes(result.error.code));
     }
+    const equalPair = await stub.request("rounds.compare", { seriesId: "s1", baselineRound: 2, comparisonRound: 2 });
+    assert.equal(equalPair.error.code, "INVALID_COMPARISON");
+    const equalInputs = await stub.request("rounds.compare_inputs", { seriesId: "s1", baselineRound: 2, comparisonRound: 2 });
+    assert.equal(equalInputs.error.code, "INVALID_COMPARISON");
+    const largeBehavior = await stub.request("experiments.behavior", { seriesId: "s1", fromRound: 1, toRound: 51 });
+    assert.equal(largeBehavior.error.code, "RANGE_TOO_LARGE");
+    const unknownField = await stub.request("rounds.analyze", { seriesId: "s1", baselineRound: 1, comparisonRound: 2, unexpected: true });
+    assert.equal(unknownField.error.code, "BAD_REQUEST");
   } finally {
     await stub.close();
     await rm(dir, { recursive: true, force: true });

@@ -3,12 +3,8 @@ import { test } from "node:test";
 import {
   executeRoundReplay,
   executeRoundsAnalyze,
-  MAX_ANALYZE_EXAMPLE_LIMIT,
-  MAX_ANALYZE_FINDING_LIMIT,
-  MAX_ANALYZE_LIMIT,
-  MAX_ANALYZE_OPPORTUNITY_LIMIT,
-  MAX_REPLAY_WINDOW_SIZE,
 } from "./replay_report.js";
+import { MAX_ANALYZE_EXAMPLE_LIMIT, MAX_ANALYZE_FINDING_LIMIT, MAX_ANALYZE_LIMIT, MAX_ANALYZE_OPPORTUNITY_LIMIT, MAX_REPLAY_WINDOW_SIZE } from "./operation_rules.js";
 import { buildRoundsCompareReport } from "./observer_reports.js";
 import { MAX_IPC_RESPONSE_BYTES } from "../../cli/config.mjs";
 import { buildReportResponse } from "../../cli/status.mjs";
@@ -399,7 +395,7 @@ test("executeRoundsAnalyze classifies missing/outside/invalid/timed-out without 
   // Coverage buckets: 100 analyzed, 101 outside_retention, 102 unavailable, 103 invalid
   const mixed = await executeRoundsAnalyze({
     replica,
-    options: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [100, 101, 102, 103] },
+    options: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, seeds: [100, 101, 102, 103, 100] },
     replayAvailability: (digest) => digest !== outsideDigest,
     inspect: async (_manifestId, _chunkIndex, seed) => {
       if (seed === 100) return trace;

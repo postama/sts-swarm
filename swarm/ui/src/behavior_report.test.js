@@ -3,9 +3,9 @@ import test from "node:test";
 import {
   buildExperimentBehaviorReport,
   fetchBehaviorRollups,
-  MAX_BEHAVIOR_ROUND_SPAN,
   planBehaviorScope,
 } from "./behavior_report.js";
+import { MAX_BEHAVIOR_ROUND_SPAN } from "./operation_rules.js";
 import { aggregateTrends } from "./trends.js";
 
 const d1 = "1".repeat(64);
@@ -23,6 +23,7 @@ test("public behavior planning enforces bounded ranges and characters", () => {
   });
   assert.equal(range.ok, false);
   assert.equal(range.error.code, "RANGE_TOO_LARGE");
+  assert.deepEqual(range.error.details, { requestedSpan: 51, maxRoundSpan: 50, suggestedToRound: 50 });
   assert.equal(range.error.details.suggestedToRound, MAX_BEHAVIOR_ROUND_SPAN);
 
   const character = planBehaviorScope({ experiments: [entry] }, { seriesId: "s-beh", character: "hermit" });

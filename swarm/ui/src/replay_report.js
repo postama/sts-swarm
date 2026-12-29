@@ -1,4 +1,4 @@
-import { campaignCharacters } from "../../web/protocol.mjs";
+import { validateOperationParams } from "./operation_rules.js";
 import { behaviorPatterns, pairObservations } from "./behavior_patterns.js";
 import { entityName } from "./entity_meta.js";
 import { pairEvaluations } from "./evaluation_pairs.js";
@@ -15,26 +15,8 @@ import {
   targetName,
 } from "./replay_trace.js";
 
-export const VALID_REPLAY_PHASES = Object.freeze(["eval", "train"]);
-export const VALID_REPLAY_CHARACTERS = Object.freeze(["all", ...campaignCharacters]);
-
-const DEFAULT_REPLAY_WINDOW_SIZE = 25;
-export const MAX_REPLAY_WINDOW_SIZE = 100;
-export const DEFAULT_REPLAY_TIMEOUT_MS = 15_000;
-export const MAX_REPLAY_TIMEOUT_MS = 60_000;
 const MAX_REPLAY_WINDOW_BYTES = 180_000;
 
-const DEFAULT_ANALYZE_LIMIT = 10;
-export const MAX_ANALYZE_LIMIT = 50;
-const DEFAULT_ANALYZE_EXAMPLE_LIMIT = 5;
-export const MAX_ANALYZE_EXAMPLE_LIMIT = 25;
-const DEFAULT_ANALYZE_FINDING_LIMIT = 20;
-export const MAX_ANALYZE_FINDING_LIMIT = 50;
-const DEFAULT_ANALYZE_OPPORTUNITY_LIMIT = 25;
-export const MAX_ANALYZE_OPPORTUNITY_LIMIT = 100;
-export const DEFAULT_ANALYZE_TIMEOUT_MS = 30_000;
-export const MAX_ANALYZE_TIMEOUT_MS = 120_000;
-export const MAX_ANALYZE_SEEDS = 50;
 const MAX_REPLAY_REPORT_BYTES = 200_000;
 const ANALYZE_BLOB_START_TIMEOUT_MS = 3_000;
 
@@ -118,46 +100,7 @@ function classifyReplayFailure(error, { inWindow = true, timedOut = false, exter
 }
 
 function validateRoundReplayParams(options = {}) {
-  const seriesId = typeof options.seriesId === "string" ? options.seriesId.trim() : "";
-  if (!seriesId || seriesId.length > 128) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string (at most 128 characters)." } };
-  }
-  if (!isPositiveInt(options.round)) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "round must be a positive integer." } };
-  }
-  if (!isNonNegativeSafeInt(options.seed)) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "seed must be a non-negative integer." } };
-  }
-  const phase = options.phase === undefined || options.phase === null ? "eval" : String(options.phase).trim();
-  if (!VALID_REPLAY_PHASES.includes(phase)) {
-    return { ok: false, error: { code: "BAD_ARGS", message: `phase must be one of: ${VALID_REPLAY_PHASES.join(", ")}.` } };
-  }
-  const cursor = options.cursor === undefined || options.cursor === null ? 0 : options.cursor;
-  if (!Number.isInteger(cursor) || cursor < 0) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "cursor must be a non-negative integer." } };
-  }
-  const windowSize = options.windowSize === undefined || options.windowSize === null
-    ? DEFAULT_REPLAY_WINDOW_SIZE
-    : options.windowSize;
-  if (!Number.isInteger(windowSize) || windowSize < 1 || windowSize > MAX_REPLAY_WINDOW_SIZE) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `windowSize must be an integer between 1 and ${MAX_REPLAY_WINDOW_SIZE}.` },
-    };
-  }
-  const timeoutMs = options.timeoutMs === undefined || options.timeoutMs === null
-    ? DEFAULT_REPLAY_TIMEOUT_MS
-    : options.timeoutMs;
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_REPLAY_TIMEOUT_MS) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `timeoutMs must be an integer between 1 and ${MAX_REPLAY_TIMEOUT_MS}.` },
-    };
-  }
-  return {
-    ok: true,
-    params: { seriesId, round: options.round, seed: options.seed, phase, cursor, windowSize, timeoutMs },
-  };
+  return validateOperationParams("rounds.replay", options, { defaults: true });
 }
 
 function buildSeedSummary(manifest, result, seed) {
@@ -568,148 +511,7 @@ export async function executeRoundReplay({
 }
 
 function validateRoundsAnalyzeParams(options = {}) {
-  const seriesId = typeof options.seriesId === "string" ? options.seriesId.trim() : "";
-  if (!seriesId || seriesId.length > 128) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string (at most 128 characters)." } };
-  }
-  if (!isPositiveInt(options.baselineRound) || !isPositiveInt(options.comparisonRound)) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "baselineRound and comparisonRound must be positive integers." } };
-  }
-  if (options.baselineRound === options.comparisonRound) {
-    return {
-      ok: false,
-      error: {
-        code: "INVALID_COMPARISON",
-        message: `Baseline round (${options.baselineRound}) and comparison round (${options.comparisonRound}) must be different.`,
-      },
-    };
-  }
-  const character = options.character === undefined || options.character === null
-    ? "all"
-    : String(options.character).trim();
-  if (!VALID_REPLAY_CHARACTERS.includes(character)) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `character must be one of: ${VALID_REPLAY_CHARACTERS.join(", ")}.` },
-    };
-  }
-  const hasExplicitLimit = options.limit !== undefined && options.limit !== null;
-  const limit = hasExplicitLimit ? options.limit : DEFAULT_ANALYZE_LIMIT;
-  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_ANALYZE_LIMIT) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `limit must be an integer between 1 and ${MAX_ANALYZE_LIMIT}.` },
-    };
-  }
-  let seeds = null;
-  if (options.seeds !== undefined && options.seeds !== null) {
-    if (!Array.isArray(options.seeds) || options.seeds.length === 0) {
-      return { ok: false, error: { code: "BAD_ARGS", message: "seeds must be a non-empty array of non-negative integers." } };
-    }
-    if (options.seeds.length > MAX_ANALYZE_SEEDS) {
-      return {
-        ok: false,
-        error: { code: "BAD_ARGS", message: `At most ${MAX_ANALYZE_SEEDS} exact seeds may be requested at once.` },
-      };
-    }
-    const deduped = [];
-    const seen = new Set();
-    for (const s of options.seeds) {
-      if (!isNonNegativeSafeInt(s)) {
-        return { ok: false, error: { code: "BAD_ARGS", message: "Every seed in seeds must be a non-negative integer." } };
-      }
-      if (!seen.has(s)) {
-        seen.add(s);
-        deduped.push(s);
-      }
-    }
-    seeds = deduped;
-  }
-  const exampleLimit = options.exampleLimit === undefined || options.exampleLimit === null
-    ? DEFAULT_ANALYZE_EXAMPLE_LIMIT
-    : options.exampleLimit;
-  if (!Number.isInteger(exampleLimit) || exampleLimit < 1 || exampleLimit > MAX_ANALYZE_EXAMPLE_LIMIT) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `exampleLimit must be an integer between 1 and ${MAX_ANALYZE_EXAMPLE_LIMIT}.` },
-    };
-  }
-  const findingId = options.findingId ?? null;
-  if (findingId !== null && (typeof findingId !== "string" || !findingId.trim())) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "findingId must be a non-empty string." } };
-  }
-  const exampleOffset = options.exampleOffset ?? 0;
-  if (!Number.isSafeInteger(exampleOffset) || exampleOffset < 0 || (exampleOffset > 0 && !findingId)) {
-    return { ok: false, error: { code: "BAD_ARGS", message: "exampleOffset must be a non-negative integer and requires findingId when nonzero." } };
-  }
-  const findingLimit = options.findingLimit === undefined || options.findingLimit === null
-    ? DEFAULT_ANALYZE_FINDING_LIMIT
-    : options.findingLimit;
-  if (!Number.isInteger(findingLimit) || findingLimit < 1 || findingLimit > MAX_ANALYZE_FINDING_LIMIT) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `findingLimit must be an integer between 1 and ${MAX_ANALYZE_FINDING_LIMIT}.` },
-    };
-  }
-  const findingOffset = options.findingOffset === undefined || options.findingOffset === null
-    ? 0
-    : options.findingOffset;
-  if (!Number.isInteger(findingOffset) || findingOffset < 0) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "findingOffset must be a non-negative integer." },
-    };
-  }
-  const opportunityLimit = options.opportunityLimit === undefined || options.opportunityLimit === null
-    ? DEFAULT_ANALYZE_OPPORTUNITY_LIMIT
-    : options.opportunityLimit;
-  if (!Number.isInteger(opportunityLimit) || opportunityLimit < 1 || opportunityLimit > MAX_ANALYZE_OPPORTUNITY_LIMIT) {
-    return {
-      ok: false,
-      error: {
-        code: "BAD_ARGS",
-        message: `opportunityLimit must be an integer between 1 and ${MAX_ANALYZE_OPPORTUNITY_LIMIT}.`,
-      },
-    };
-  }
-  const opportunityOffset = options.opportunityOffset === undefined || options.opportunityOffset === null
-    ? 0
-    : options.opportunityOffset;
-  if (!Number.isInteger(opportunityOffset) || opportunityOffset < 0) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "opportunityOffset must be a non-negative integer." },
-    };
-  }
-  const timeoutMs = options.timeoutMs === undefined || options.timeoutMs === null
-    ? DEFAULT_ANALYZE_TIMEOUT_MS
-    : options.timeoutMs;
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_ANALYZE_TIMEOUT_MS) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `timeoutMs must be an integer between 1 and ${MAX_ANALYZE_TIMEOUT_MS}.` },
-    };
-  }
-  return {
-    ok: true,
-    params: {
-      seriesId,
-      baselineRound: options.baselineRound,
-      comparisonRound: options.comparisonRound,
-      character,
-      limit,
-      hasExplicitLimit,
-      seeds,
-      exampleLimit,
-      exampleOffset,
-      findingId,
-      findingLimit,
-      findingOffset,
-      opportunityLimit,
-      opportunityOffset,
-      timeoutMs,
-    },
-  };
+  return validateOperationParams("rounds.analyze", options, { defaults: true });
 }
 
 function withExamples(finding, examples, truncatedByByteBudget) {

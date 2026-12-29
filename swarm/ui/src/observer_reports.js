@@ -1,4 +1,5 @@
 import { sha256 } from "../../web/blobs.mjs";
+import { DEFAULT_COMPARE_INPUTS_LIMIT, DEFAULT_LIST_LIMIT, DEFAULT_SHOW_ROUND_LIMIT, MAX_COMPARE_INPUTS_LIMIT, validateOperationParams } from "./operation_rules.js";
 import {
   completedEvaluation,
   compatibleEvaluations,
@@ -14,23 +15,9 @@ import {
   trainingLosses,
 } from "./metrics.js";
 
-const DEFAULT_LIST_LIMIT = 20;
-const MAX_LIST_LIMIT = 100;
-const DEFAULT_SHOW_ROUND_LIMIT = 20;
-const MAX_SHOW_ROUND_LIMIT = 50;
-const DEFAULT_COMPARE_INPUTS_LIMIT = 100;
-export const MAX_COMPARE_INPUTS_LIMIT = 100;
 const MAX_MISSING_ROUNDS_LIST = 100;
 
 const percent = (part, total) => (total ? (100 * part) / total : null);
-
-function isPositiveInt(value) {
-  return Number.isInteger(value) && value >= 1;
-}
-
-function isNonNegativeSafeInt(value) {
-  return Number.isSafeInteger(value) && value >= 0;
-}
 
 function toTimestamp(value) {
   return Number.isFinite(value) && value > 0 ? value : null;
@@ -255,15 +242,9 @@ export function buildExperimentsListReport(
   replica,
   { limit = DEFAULT_LIST_LIMIT, peers = [] } = {},
 ) {
-  if (!isPositiveInt(limit) || limit > MAX_LIST_LIMIT) {
-    return {
-      ok: false,
-      error: {
-        code: "BAD_ARGS",
-        message: `limit must be an integer between 1 and ${MAX_LIST_LIMIT}.`,
-      },
-    };
-  }
+  const validated = validateOperationParams("experiments.list", { limit }, { defaults: true });
+  if (!validated.ok) return validated;
+  limit = validated.params.limit;
 
   const experiments = replica?.experiments ?? [];
   const finalPanels = replica?.finalPanels ?? {};
@@ -368,27 +349,9 @@ export function buildExperimentShowReport(
     runtime = {},
   } = {},
 ) {
-  if (typeof seriesId !== "string" || !seriesId.trim()) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string." },
-    };
-  }
-  if (!isPositiveInt(limit) || limit > MAX_SHOW_ROUND_LIMIT) {
-    return {
-      ok: false,
-      error: {
-        code: "BAD_ARGS",
-        message: `limit must be an integer between 1 and ${MAX_SHOW_ROUND_LIMIT}.`,
-      },
-    };
-  }
-  if (beforeRound !== null && beforeRound !== undefined && !isPositiveInt(beforeRound)) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "beforeRound must be a positive integer." },
-    };
-  }
+  const validated = validateOperationParams("experiments.show", { seriesId, limit, beforeRound }, { defaults: true });
+  if (!validated.ok) return validated;
+  ({ seriesId, limit, beforeRound } = validated.params);
 
   const experiments = replica?.experiments ?? [];
   const finalPanels = replica?.finalPanels ?? {};
@@ -589,33 +552,9 @@ export function buildRoundsCompareReport(
   replica,
   { seriesId, baselineRound, comparisonRound, seed = undefined } = {},
 ) {
-  if (typeof seriesId !== "string" || !seriesId.trim()) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string." },
-    };
-  }
-  if (!isPositiveInt(baselineRound) || !isPositiveInt(comparisonRound)) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "baselineRound and comparisonRound must be positive integers." },
-    };
-  }
-  if (seed !== undefined && seed !== null && !isNonNegativeSafeInt(seed)) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "seed must be a non-negative integer." },
-    };
-  }
-  if (baselineRound === comparisonRound) {
-    return {
-      ok: false,
-      error: {
-        code: "INVALID_COMPARISON",
-        message: `Baseline round (${baselineRound}) and comparison round (${comparisonRound}) must be different.`,
-      },
-    };
-  }
+  const validated = validateOperationParams("rounds.compare", { seriesId, baselineRound, comparisonRound, seed });
+  if (!validated.ok) return validated;
+  ({ seriesId, baselineRound, comparisonRound, seed } = validated.params);
 
   const experiments = replica?.experiments ?? [];
   const groups = groupSeries(experiments);
@@ -787,18 +726,9 @@ export async function buildRoundsCompareInputsReport(
     limit = DEFAULT_COMPARE_INPUTS_LIMIT,
   } = {},
 ) {
-  if (!Number.isInteger(offset) || offset < 0) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "offset must be a non-negative integer." },
-    };
-  }
-  if (!isPositiveInt(limit) || limit > MAX_COMPARE_INPUTS_LIMIT) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: `limit must be an integer between 1 and ${MAX_COMPARE_INPUTS_LIMIT}.` },
-    };
-  }
+  const validated = validateOperationParams("rounds.compare_inputs", { seriesId, baselineRound, comparisonRound, offset, limit }, { defaults: true });
+  if (!validated.ok) return validated;
+  ({ seriesId, baselineRound, comparisonRound, offset, limit } = validated.params);
 
   // Reuse buildRoundsCompareReport for exact validation, completeness, and compatibility checks.
   const compareCheck = buildRoundsCompareReport(replica, { seriesId, baselineRound, comparisonRound });
@@ -862,18 +792,9 @@ export function buildRoundProgressReport(
   replica,
   { seriesId, round } = {},
 ) {
-  if (typeof seriesId !== "string" || !seriesId.trim()) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "seriesId must be a non-empty string." },
-    };
-  }
-  if (!isPositiveInt(round)) {
-    return {
-      ok: false,
-      error: { code: "BAD_ARGS", message: "round must be a positive integer." },
-    };
-  }
+  const validated = validateOperationParams("rounds.progress", { seriesId, round });
+  if (!validated.ok) return validated;
+  ({ seriesId, round } = validated.params);
 
   const experiments = replica?.experiments ?? [];
   const pausedSeriesList = Array.isArray(replica?.pausedSeries) ? replica.pausedSeries : [];

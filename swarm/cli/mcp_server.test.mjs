@@ -199,6 +199,25 @@ test("stdio MCP server defaults to read-only tools and serves offline archive re
       assert.equal(blockedLaunch.result.isError, true);
       assert.equal(blockedLaunch.result.structuredContent.error.code, "CONTROLLER_DISABLED");
 
+      const invalidCompare = await client.request("tools/call", {
+        name: "rounds_compare",
+        arguments: { seriesId: "s1", baselineRound: 2, comparisonRound: 2 },
+      });
+      assert.equal(invalidCompare.result.isError, true);
+      assert.equal(invalidCompare.result.structuredContent.error.code, "INVALID_COMPARISON");
+      const invalidAnalyze = await client.request("tools/call", {
+        name: "rounds_analyze",
+        arguments: { seriesId: "s1", baselineRound: 1, comparisonRound: 2, extra: true },
+      });
+      assert.equal(invalidAnalyze.result.isError, true);
+      assert.equal(invalidAnalyze.result.structuredContent.error.code, "BAD_REQUEST");
+      const oversizedBehavior = await client.request("tools/call", {
+        name: "experiments_behavior",
+        arguments: { seriesId: "s1", fromRound: 1, toRound: 51 },
+      });
+      assert.equal(oversizedBehavior.result.isError, true);
+      assert.equal(oversizedBehavior.result.structuredContent.error.code, "RANGE_TOO_LARGE");
+
       // Calling an excluded/unknown tool returns JSON-RPC -32601
       const unknown = await client.request("tools/call", {
         name: "provision_controller",
@@ -241,10 +260,9 @@ test("stdio MCP server defaults to read-only tools and serves offline archive re
 test("controller MCP exposes gated tools and forwards replay bounds and daemon budget errors", async () => {
   const dir = await mkdtemp(join("/tmp", "spmcp-"));
   const stateDir = join(dir, "state");
-  const stub = await serveIpcStub(join(stateDir, "run", "d.sock"), async (request) => ({
-    ok: false,
-    error: { code: "BUDGET_EXCEEDED", message: `Budget rejected ${request.action}.` },
-  }));
+  const stub = await serveIpcStub(join(stateDir, "run", "d.sock"), async (request) => request.action === "rounds.analyze"
+    ? { ok: true, action: request.action, params: request.params }
+    : { ok: false, error: { code: "BUDGET_EXCEEDED", message: `Budget rejected ${request.action}.` } });
   const client = new StdioMcpClient(["--state-dir", stateDir, "--enable-controller"]);
   try {
     await client.request("initialize", {
@@ -262,6 +280,15 @@ test("controller MCP exposes gated tools and forwards replay bounds and daemon b
     });
     assert.equal(badReplay.result.isError, true);
     assert.equal(badReplay.result.structuredContent.error.code, "BAD_REQUEST");
+
+    const analyzeWithoutCharacter = await client.request("tools/call", {
+      name: "rounds_analyze",
+      arguments: { seriesId: "s1", baselineRound: 1, comparisonRound: 2 },
+    });
+    assert.equal(analyzeWithoutCharacter.result.isError, false);
+    assert.deepEqual(analyzeWithoutCharacter.result.structuredContent.params, {
+      seriesId: "s1", baselineRound: 1, comparisonRound: 2,
+    });
 
     const rejectedLaunch = await client.request("tools/call", {
       name: "experiments_launch",
