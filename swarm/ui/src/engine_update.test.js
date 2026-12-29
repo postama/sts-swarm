@@ -4,6 +4,7 @@ import { consumeRejoinWorkers, clearStaleAttempt, fetchEngineMetadata, persistRe
 
 const current = "a".repeat(64);
 const target = "b".repeat(64);
+
 function storage(initial = {}) {
   const values = new Map(Object.entries(initial));
   return {

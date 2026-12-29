@@ -2070,7 +2070,9 @@ function recordMatchesBody(record, type, body) {
       if (closed || controlFailure || !controlVm) throw new Error("Controller session is not ready.");
       progressionEnabled = Boolean(enabled) && !updatePending();
       const res = await controlVm.call(sessionTarget, ["set_auto_tick", progressionEnabled], { timeoutMs: 5000 });
-      if (typeof res?.auto_tick === "boolean") progressionEnabled = res.auto_tick;
+      if (typeof res?.auto_tick === "boolean") {
+        progressionEnabled = progressionEnabled && !updatePending() && res.auto_tick;
+      }
       notify();
       return progressionEnabled;
     },

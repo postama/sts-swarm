@@ -229,8 +229,8 @@ defmodule SpireSwarm.EngineUpdate do
     Session.set_flags(s.session, %{updating: true})
     _ = Session.set_auto_tick(s.session, false)
     GenServer.cast(s.control, {:engine_update_target, version})
-    emit(s, %{"event" => "engine_update_drain"})
     emit_state(s)
+    emit(s, %{"event" => "engine_update_drain"})
     s
   end
 

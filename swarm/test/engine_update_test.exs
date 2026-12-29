@@ -42,8 +42,8 @@ defmodule SpireSwarm.EngineUpdateTest do
     EngineUpdate.fetch_result(update, token, @current)
     assert_receive {:event, %{"event" => "engine_update_fetch", "token" => next}}, 500
     EngineUpdate.fetch_result(update, next, @deployed)
-    assert_receive {:event, %{"event" => "engine_update_drain"}}, 500
     assert_receive {:event, %{"event" => "engine_update_state", "status" => "draining"}}, 500
+    assert_receive {:event, %{"event" => "engine_update_drain"}}, 500
     assert_receive {:"$gen_cast", {:engine_update_target, @deployed}}, 500
     assert %{"auto_tick" => false} = Session.state_snapshot(session)
     GenServer.stop(update)
