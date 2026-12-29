@@ -21,6 +21,23 @@ and error-prone. During implementation and review, actively challenge
 unnecessary code and duplication, and recommend or apply refactors that leave
 the codebase smaller and clearer.
 
+Keep one canonical test layer per invariant. `spire_core` owns simulator rules,
+mechanics, features/tensors, and search invariants; use `spire_wasm` only for
+native/WASM boundary parity. ExUnit tests in `swarm/test/*_test.exs` own swarm
+protocol, validation, `engine_version`, and OTP state machines/coordination.
+Fast Node unit tests own pure JavaScript and host-side invariants:
+`swarm/ui/src/*.test.js` for UI transforms/projections, and
+`swarm/web/*.test.mjs`, `swarm/signaling/*.test.mjs`, and
+`swarm/cli/*.test.mjs` for their respective runtime logic. In `swarm/web/`,
+`*.test.mjs` are Node unit tests; `*_test.mjs` are Chrome E2E tests, reserved
+for browser-only boundaries (WebRTC, IndexedDB, Service Workers, Web Workers,
+WASM/WebGPU, DOM/PWA wiring, and headless observer/controller integration).
+Keep Chrome coverage to one happy path and one failure path per browser
+boundary; do not add exhaustive invalid-input matrices or repeat invariants
+owned by lower layers. Extend existing table-driven or parameterized cases,
+and update, merge, or delete superseded or duplicate tests instead of
+appending parallel tests for each change.
+
 Skip standalone technical decision records. Keep [README.md](README.md) focused
 on durable goals and constraints, and keep operator/module details in the
 relevant subdirectory README. Retire historical benchmark reports and retain
