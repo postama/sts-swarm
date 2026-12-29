@@ -9,7 +9,7 @@ import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience, readCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { withChrome } from "./chrome.mjs";
-import { frameInputs } from "./bench/frame_inputs.mjs";
+import { createSharedDictionary, materializeFrame, packFrame } from "./experience_inputs.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
 import { StrategicTrainer } from "./strategic_trainer.mjs";
@@ -244,6 +244,7 @@ async function generateWorkload() {
 }
 
 async function measureInputBreakdown(chunks, schema) {
+  const shared = createSharedDictionary(schema);
   const totals = {
     frames: 0,
     entity_fields: 0,
@@ -265,9 +266,10 @@ async function measureInputBreakdown(chunks, schema) {
   };
   for (const { bytes, manifest, result } of chunks) {
     const episode = await readCampaignExperience(bytes, manifest, result);
+    const resolveToken = shared.forEpisode(episode.dictionary);
     for (const combat of episode.tactical.slice(0, episode.summary.combats)) {
       for (const [frame] of combat.frames) {
-        const inputs = frameInputs(frame, schema, episode.dictionary);
+        const inputs = materializeFrame(packFrame(frame, resolveToken), shared.entries);
         totals.frames++;
         // joinValues shares the same ArrayBuffer as joinIndices, so only count joinIndices once.
         for (const key of Object.keys(totals)) {

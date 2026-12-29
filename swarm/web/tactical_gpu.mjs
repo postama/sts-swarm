@@ -195,6 +195,12 @@ export class TacticalGpuTrainer {
     await this.batches(examples, tacticalBatches(examples.length, seed, batchSize), true, timing);
   }
 
+  updateBatch(examples, batch) {
+    this.submit(tacticalGpuFrames(examples, batch), { training: true });
+    this.queuedBatches = (this.queuedBatches ?? 0) + 1;
+    if (this.queuedBatches % gpuQueueDepth === 0) return this.sync();
+  }
+
   async meanLoss(examples, batchSize = 16, timing) {
     this.resetLoss();
     await this.batches(examples, sequentialBatches(examples.length, batchSize), false, timing);

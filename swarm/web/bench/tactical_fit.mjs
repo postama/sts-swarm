@@ -1,259 +1,73 @@
 import { encodeBrowserModel } from "../browser_model.mjs";
-import { readCampaignExperience } from "../campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, encodeCampaignModel } from "../campaign_model.mjs";
-import { createSharedDictionary, materializeFrame, packFrame } from "../experience_inputs.mjs";
-import { TacticalShardPool, tacticalShardGradient } from "../tactical_shards.mjs";
-import { TacticalTrainer, tacticalBatches } from "../tactical_trainer.mjs";
-import { TacticalGpuTrainer, gpuQueueDepth, openTacticalGpu, tacticalGpuFrames } from "../tactical_gpu.mjs";
+import { TacticalShardPool } from "../tactical_shards.mjs";
+import { TacticalTrainer } from "../tactical_trainer.mjs";
+import { TacticalGpuTrainer, openTacticalGpu } from "../tactical_gpu.mjs";
+import { assembleCampaignExamples, fitTacticalSchedule } from "../train_worker.mjs";
 
 const batchSize = 16;
 const epochs = 3;
 
+function toBase64(bytes) {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
 async function loadWorkload(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Could not load workload at ${url}`);
-  const { manifest, modelBase64, chunks } = await response.json();
+  const { manifest, modelBase64, chunks: encodedChunks } = await response.json();
   const schema = campaignSchemaFor(manifest);
   const model = Uint8Array.fromBase64(modelBase64);
-  const { tactical } = decodeCampaignModel(model, schema);
-  const strategicEnd = 8 + new DataView(model.buffer).getUint32(4, true);
-  const dictionary = createSharedDictionary(schema);
-  const refs = [];
-  for (const { bytesBase64, manifest: source, result } of chunks) {
-    const episode = await readCampaignExperience(Uint8Array.fromBase64(bytesBase64), source, result);
-    const resolve = dictionary.forEpisode(episode.dictionary);
-    for (const { frames, value } of episode.tactical.slice(0, episode.summary.combats)) {
-      for (const [frame, policy] of frames) {
-        refs.push({ packed: packFrame(frame, resolve), label: Float32Array.from([...policy, ...value]) });
-      }
-    }
-  }
-  const dictionaryEntries = dictionary.seal();
-  return {
-    manifest, schema, tactical, strategicBytes: model.slice(8, strategicEnd),
-    examples: {
-      refs, dictionaryEntries, length: refs.length,
-      get(index) {
-        const { packed, label } = refs[index];
-        return { inputs: materializeFrame(packed, dictionaryEntries), labels: [label] };
-      },
-    },
-  };
+  const tactical = decodeCampaignModel(model, schema).tactical;
+  const strategicEnd = 8 + new DataView(model.buffer, model.byteOffset, model.byteLength).getUint32(4, true);
+  const chunks = encodedChunks.map(({ bytesBase64, manifest: source, result }) => ({
+    bytes: Uint8Array.fromBase64(bytesBase64), manifest: source, result,
+  }));
+  const examples = (await assembleCampaignExamples(chunks, manifest, schema)).tactical;
+  return { manifest, schema, tactical, strategicBytes: model.slice(8, strategicEnd), examples };
 }
 
-function cpuTrainer({ schema, tactical, manifest }) {
-  const { weights, optimizer: { step, first, second } } = tactical;
-  return new TacticalTrainer(schema, weights.slice(), { step, first: first.slice(), second: second.slice() },
-    manifest.learning_rate);
+function makeTrainer(backend, gpu, workload) {
+  const { schema, tactical, manifest } = workload;
+  if (backend === "webgpu") return new TacticalGpuTrainer(gpu, schema, tactical, manifest.learning_rate);
+  return new TacticalTrainer(schema, tactical.weights.slice(), {
+    step: tactical.optimizer.step,
+    first: tactical.optimizer.first.slice(),
+    second: tactical.optimizer.second.slice(),
+  }, manifest.learning_rate);
 }
 
-function gpuTrainer(gpu, { schema, tactical, manifest }) {
-  return new TacticalGpuTrainer(gpu, schema, tactical, manifest.learning_rate);
-}
-
-function difference(a, b) {
-  let maxAbs = 0, maxReference = 0, d2 = 0, r2 = 0;
-  let index = 0;
-  for (let i = 0; i < a.length; i++) {
-    const delta = Math.abs(a[i] - b[i]);
-    if (delta > maxAbs) {
-      maxAbs = delta;
-      index = i;
-    }
-    maxReference = Math.max(maxReference, Math.abs(b[i]));
-    d2 += delta * delta;
-    r2 += b[i] * b[i];
-  }
-  return { maxAbs, maxReference, relativeL2: Math.sqrt(d2 / Math.max(r2, 1e-30)), index };
-}
-
-function parameterAt(schema, index) {
-  for (const { name, shape } of schema.weights) {
-    index -= shape.reduce((a, b) => a * b, 1);
-    if (index < 0) return name;
-  }
-}
-
-async function verifySaturation(gpu, workload) {
-  const cpu = cpuTrainer(workload);
-  cpu.layers.action_features.bias.set([48, -48]);
-  cpu.layers.policy_logits.kernel.set([0.125, -0.125]);
-  const [frame] = tacticalGpuFrames(workload.examples, [0]);
-  const expected = cpu.forward(frame.inputs, [frame.label]).loss;
-  const trainer = gpuTrainer(gpu, { ...workload, tactical: cpu });
+async function runFit(gpu, workload, backend, diagnostics, limits = {}) {
+  const { examples, manifest, schema, strategicBytes } = workload;
+  const started = performance.now();
+  const trainer = makeTrainer(backend, gpu, workload);
+  const pool = backend === "fourWorkers" ? new TacticalShardPool(4, trainer, examples.dictionaryEntries) : null;
+  const setupMs = performance.now() - started;
   try {
-    trainer.resetLoss();
-    trainer.submit([frame], { training: false });
-    await trainer.sync();
-    const [actual] = await trainer.read("values", trainer.persistentWords - 1, 1);
-    const error = Math.abs(actual - expected);
-    if (error > 3e-5) throw new Error(`WebGPU saturated activation loss differs by ${error}`);
-    return error;
-  } finally {
-    trainer.destroy();
-  }
-}
-
-async function verify(gpu, workload) {
-  const { examples, manifest, schema } = workload;
-  const indices = tacticalBatches(examples.length, manifest.start_seed + 1, batchSize).next().value;
-  const frames = tacticalGpuFrames(examples, indices);
-  const cpu = cpuTrainer(workload);
-  const trainer = gpuTrainer(gpu, workload);
-  try {
-    const expectedLoss = frames.reduce((sum, { inputs, label }) => sum + cpu.forward(inputs, [label]).loss, 0);
-    const { gradient } = tacticalShardGradient(cpu, Array.from(indices, (i) => examples.refs[i]), examples.dictionaryEntries);
-    trainer.resetLoss();
-    trainer.submit(frames, { training: true, step: false, loss: true });
-    await trainer.sync();
-    const loss = (await trainer.read("values", trainer.persistentWords - 1, 1))[0];
-    const actual = await trainer.read("grads", 0, gradient.length);
-    const lossError = Math.abs(loss - expectedLoss) / frames.length;
-    const gradientError = difference(actual, gradient);
-    const meanGradientMaxAbs = gradientError.maxAbs / frames.length;
-    cpu.step(1 / frames.length);
-    trainer.submit(frames, { training: true });
-    await trainer.sync();
-    const updated = await trainer.checkpoint();
-    const weights = difference(updated.weights, cpu.weights);
-    const first = difference(updated.optimizer.first, cpu.optimizer.first);
-    const second = difference(updated.optimizer.second, cpu.optimizer.second);
-    const checks = {
-      lossError, meanGradientMaxAbs, gradient: gradientError, weights, first, second,
-      worstGradient: parameterAt(schema, gradientError.index),
-      worstWeight: parameterAt(schema, weights.index),
-      optimizerStep: updated.optimizer.step,
-    };
-    if (lossError > 3e-5 || meanGradientMaxAbs > 3e-5 || gradientError.relativeL2 > 2e-4 ||
-        first.maxAbs > 3e-6 || second.maxAbs > 3e-7 || weights.relativeL2 > 5e-4 ||
-        updated.optimizer.step !== cpu.optimizer.step) {
-      throw new Error(`WebGPU first-step parity failed: ${JSON.stringify(checks)}`);
-    }
-    return checks;
-  } finally {
-    trainer.destroy();
-  }
-}
-
-async function digest(schema, { weights, optimizer }) {
-  const bytes = encodeBrowserModel(weights, optimizer, schema);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return new Uint8Array(digest).toHex();
-}
-
-async function runCpu(workload, workers) {
-  const { schema, examples, manifest } = workload;
-  const start = performance.now();
-  const trainer = cpuTrainer(workload);
-  const pool = workers === 4 ? new TacticalShardPool(4, trainer, examples.dictionaryEntries) : null;
-  const setupMs = performance.now() - start;
-  let updateMs = 0;
-  let diagnosticMs = 0;
-  const losses = [];
-  const diagnose = () => {
-    const before = performance.now();
-    losses.push(trainer.meanLoss(examples));
-    diagnosticMs += performance.now() - before;
-  };
-  try {
-    diagnose();
-    for (let epoch = 1; epoch <= epochs; epoch++) {
-      const before = performance.now();
-      const seed = manifest.start_seed + epoch;
-      if (pool) {
-        await pool.train(trainer, examples, seed, batchSize);
-      } else {
-        for (const batch of tacticalBatches(examples.length, seed, batchSize)) {
-          for (const index of batch) {
-            const { inputs, labels } = examples.get(index);
-            trainer.forward(inputs, labels, true);
-          }
-          trainer.step(1 / batch.length);
-        }
-      }
-      updateMs += performance.now() - before;
-      diagnose();
-    }
-    const totalMs = performance.now() - start;
-    return { totalMs, setupMs, updateMs, diagnosticMs, losses, optimizerStep: trainer.optimizer.step,
-      checkpointSha256: await digest(schema, trainer) };
-  } finally {
-    pool?.close();
-  }
-}
-
-async function runGpu(gpu, workload) {
-  const { schema, manifest, examples } = workload;
-  const start = performance.now();
-  const trainer = gpuTrainer(gpu, workload);
-  const setupMs = performance.now() - start;
-  let updateMs = 0, diagnosticMs = 0;
-  let updatePackMs = 0, updateSubmitMs = 0, diagnosticPackMs = 0, diagnosticSubmitMs = 0;
-  const losses = [];
-  async function diagnose() {
-    const before = performance.now();
-    losses.push(await trainer.meanLoss(examples, batchSize, (packMs, submitMs) => {
-      diagnosticPackMs += packMs;
-      diagnosticSubmitMs += submitMs;
-    }));
-    diagnosticMs += performance.now() - before;
-  }
-  try {
-    await diagnose();
-    for (let epoch = 1; epoch <= epochs; epoch++) {
-      const before = performance.now();
-      await trainer.updateEpoch(examples, manifest.start_seed + epoch, batchSize, (packMs, submitMs) => {
-        updatePackMs += packMs;
-        updateSubmitMs += submitMs;
-      });
-      updateMs += performance.now() - before;
-      await diagnose();
-    }
-    const readStart = performance.now();
-    const checkpoint = await trainer.checkpoint();
-    const readbackMs = performance.now() - readStart;
-    const totalMs = performance.now() - start;
-    return { totalMs, setupMs, updateMs, diagnosticMs, readbackMs, updatePackMs, updateSubmitMs,
-      diagnosticPackMs, diagnosticSubmitMs, losses, optimizerStep: checkpoint.optimizer.step,
-      checkpointSha256: await digest(schema, checkpoint) };
-  } finally {
-    trainer.destroy();
-  }
-}
-
-async function runLimitedFit(gpu, workload, { budgetMs, updates, backend }) {
-  const { schema, examples, manifest, tactical, strategicBytes } = workload;
-  const start = performance.now();
-  const deadline = budgetMs ? start + budgetMs : Infinity;
-  const cpu = backend === "fourWorkers" ? cpuTrainer(workload) : null;
-  const trainer = cpu ? null : gpuTrainer(gpu, workload);
-  const pool = cpu ? new TacticalShardPool(4, cpu, examples.dictionaryEntries) : null;
-  let steps = 0;
-  let frames = 0;
-  try {
-    train: for (let epoch = 1; ; epoch++) {
-      for (const batch of tacticalBatches(examples.length, manifest.start_seed + epoch, batchSize)) {
-        if (steps === updates || performance.now() >= deadline) break train;
-        if (cpu) {
-          await pool.update(cpu, examples, batch);
-        } else {
-          trainer.submit(tacticalGpuFrames(examples, batch), { training: true });
-          if ((steps + 1) % gpuQueueDepth === 0) await trainer.sync();
-        }
-        steps++;
-        frames += batch.length;
-      }
-    }
-    if (trainer) await trainer.sync();
-    const state = cpu ?? await trainer.checkpoint();
+    const schedule = await fitTacticalSchedule(trainer, examples, manifest.start_seed, {
+      epochs: limits.updates === undefined && limits.budgetMs === undefined ? epochs : undefined,
+      updates: limits.updates, budgetMs: limits.budgetMs, budgetStartedAt: started, batchSize, diagnostics,
+      updateBatch: pool ? (model, data, batch) => pool.update(model, data, batch) : undefined,
+    });
+    const checkpointStart = performance.now();
     const checkpoint = new Uint8Array(encodeCampaignModel(strategicBytes,
-      encodeBrowserModel(state.weights, state.optimizer, schema)));
-    const elapsedMs = performance.now() - start;
-    if (state.optimizer.step !== tactical.optimizer.step + steps) throw new Error("Wrong optimizer step count");
-    return { elapsedMs, steps, frames, checkpoint: checkpoint.toBase64() };
+      encodeBrowserModel(schedule.checkpoint.weights, schedule.checkpoint.optimizer, schema)));
+    const readbackMs = schedule.readbackMs + performance.now() - checkpointStart;
+    const checkpointSha256 = new Uint8Array(await crypto.subtle.digest("SHA-256", checkpoint)).toHex();
+    return {
+      setupMs, updateMs: schedule.updateMs, diagnosticMs: schedule.diagnosticMs, readbackMs,
+      totalMs: performance.now() - started, losses: schedule.losses,
+      steps: schedule.updates, updates: schedule.updates, frames: schedule.frames,
+      optimizerStep: schedule.checkpoint.optimizer.step, checkpointSha256,
+      checkpoint: toBase64(checkpoint),
+    };
   } finally {
     pool?.close();
-    trainer?.destroy();
+    trainer.destroy?.();
   }
 }
 
@@ -262,31 +76,34 @@ const gpu = await openTacticalGpu();
 if (!gpu) throw new Error("The WebGPU benchmark requires a hardware adapter");
 const gpuSetupMs = performance.now() - start;
 
-self.runTacticalFit = async (url, { checkOnly = false, budgetMs, updates, fitEpochs, backend } = {}) => {
+self.runTacticalFit = async (url, { budgetMs, updates, fitEpochs, backend } = {}) => {
   const prepareStart = performance.now();
   const workload = await loadWorkload(url);
   const prepareMs = performance.now() - prepareStart;
   if (!workload.examples.length) throw new Error("Workload has no completed Tactical frames");
-  if (fitEpochs) {
-    updates = fitEpochs * Math.ceil(workload.examples.length / batchSize);
-  }
-  if (budgetMs || updates) {
-    const fit = await runLimitedFit(gpu, workload, { budgetMs, updates, backend });
+  if (fitEpochs !== undefined) updates = fitEpochs * Math.ceil(workload.examples.length / batchSize);
+  if (budgetMs !== undefined || updates !== undefined) {
+    if (!backend) throw new Error("Limited fits require a backend");
+    const result = await runFit(gpu, workload, backend, false, { budgetMs, updates });
     return { width: workload.schema.width, examples: workload.examples.length, batchSize,
-      gpuSetupMs, gpuAdapter: gpu.info, prepareMs, budgetMs, backend, ...fit };
+      gpuSetupMs, gpuAdapter: gpu.info, prepareMs, budgetMs, backend, ...result };
   }
-  const result = { width: workload.schema.width, examples: workload.examples.length, batchSize, epochs,
-    gpuSetupMs, gpuAdapter: gpu.info, prepareMs, parity: await verify(gpu, workload),
-    saturatedActivationLossError: await verifySaturation(gpu, workload) };
-  if (checkOnly) return result;
-  result.serial = await runCpu(workload, 1);
-  result.fourWorkers = await runCpu(workload, 4);
-  result.webgpu = await runGpu(gpu, workload);
-  if (result.serial.optimizerStep !== result.fourWorkers.optimizerStep ||
-      result.serial.optimizerStep !== result.webgpu.optimizerStep ||
-      Math.abs(result.serial.losses[0] - result.webgpu.losses[0]) > 3e-5) {
-    throw new Error(`Full-fit parity failed: ${JSON.stringify(result)}`);
+
+  const backends = {};
+  for (const name of ["serial", "fourWorkers", "webgpu"]) {
+    const completeFit = await runFit(gpu, workload, name, true);
+    const updateOnly = await runFit(gpu, workload, name, false);
+    if (completeFit.steps !== updateOnly.steps || completeFit.checkpointSha256 !== updateOnly.checkpointSha256) {
+      throw new Error(`${name} complete-fit and update-only parity failed`);
+    }
+    backends[name] = { completeFit, updateOnly };
   }
-  return result;
+  const rows = Object.values(backends);
+  if (rows.some(({ completeFit }) => completeFit.optimizerStep !== rows[0].completeFit.optimizerStep ||
+      Math.abs(completeFit.losses[0] - rows[0].completeFit.losses[0]) > 3e-5)) {
+    throw new Error(`Matched-work backend parity failed: ${JSON.stringify(backends)}`);
+  }
+  return { width: workload.schema.width, examples: workload.examples.length, batchSize, epochs,
+    gpuSetupMs, gpuAdapter: gpu.info, prepareMs, backends };
 };
 window.swarmStatus = () => ({ ready: true });

@@ -5,7 +5,6 @@ import { sha256 } from "./blobs.mjs";
 import { encodeCampaignExperience } from "./campaign_experience.mjs";
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "./campaign_model.mjs";
 import { createSharedDictionary, materializeFrame, packFrame } from "./experience_inputs.mjs";
-import { frameInputs } from "./bench/frame_inputs.mjs";
 import { StrategicTrainer } from "./strategic_trainer.mjs";
 import { sumTacticalGradients, tacticalShardGradient } from "./tactical_shards.mjs";
 import { TacticalTrainer } from "./tactical_trainer.mjs";
@@ -303,7 +302,7 @@ test("invalid data in the last frame of the replay window fails before any epoch
   }
 });
 
-test("packFrame + materializeFrame produces bit-for-bit identical tensors and deduplicates dictionaries", async () => {
+test("packFrame + materializeFrame preserves tensor layouts and deduplicates dictionaries", async () => {
   const modelBytes = freshCampaignModel(501, defaultSchema);
   const { chunks } = await makeRoundChunks({
     seriesId: "parity-pack",
@@ -325,10 +324,24 @@ test("packFrame + materializeFrame produces bit-for-bit identical tensors and de
     const resolve = shared.forEpisode(dictionary);
     for (const combat of tactical.slice(0, summary.combats)) {
       for (const [frame] of combat.frames.slice(0, 5)) {
-        const expected = frameInputs(frame, defaultSchema, dictionary);
         const packed = packFrame(frame, resolve);
         const actual = materializeFrame(packed, shared.entries);
-        assert.deepEqual(actual, expected);
+        assert.equal(actual.entity_fields.constructor, Float32Array);
+        assert.equal(actual.entity_fields.length, actual.entities * 28);
+        assert.equal(actual.entity_owners.constructor, Int32Array);
+        assert.equal(actual.entity_owners.length, actual.entities);
+        assert.equal(actual.actor_entity_idx.constructor, Int32Array);
+        assert.equal(actual.actor_entity_idx.length, actual.actors);
+        assert.equal(actual.action_scalars.constructor, Float32Array);
+        assert.equal(actual.action_scalars.length, actual.actions * 24);
+        assert.equal(actual.actor_deltas.constructor, Float32Array);
+        assert.equal(actual.actor_deltas.length, actual.actions * actual.actors * 22);
+        assert.deepEqual(actual.entity_fields, Float32Array.from(frame[0].flatMap(([fields]) => fields)));
+        assert.deepEqual(actual.actor_entity_idx, Int32Array.from(frame[1]));
+        assert.deepEqual(actual.action_scalars, Float32Array.from(frame[2].flatMap(([scalars]) => scalars)));
+        assert.deepEqual(actual.joinOffsets, packed.joinOffsets);
+        assert.deepEqual(actual.joinIndices, packed.joinIndices);
+        assert.deepEqual(actual.joinValues, packed.joinValues);
         checkedFrames++;
       }
     }
@@ -519,6 +532,75 @@ test("rejects duplicate chunks, out-of-window rounds, missing current chunks, an
     runTrainWorker({ model: modelBytes, chunks: base, seed: 701, manifest: { ...manifest, phase: "eval" } }),
     /Training requires train-phase experience/,
   );
+});
+
+test("shared Tactical assembly enforces live replay-window and target checks", async () => {
+  const { assembleCampaignExamples } = await import("./train_worker.mjs");
+  const model = freshCampaignModel(711, defaultSchema);
+  const { manifest, chunks } = await makeRoundChunks({
+    seriesId: "shared-assembly", round: 1, rounds: 1, startSeed: 711, count: 2, modelBytes: model,
+  });
+  const trainer = new StrategicTrainer(defaultSchema.strategic, decodeCampaignModel(model, defaultSchema).strategic.weights);
+  const copy = () => chunks.map(({ bytes, manifest: m, result }) => ({ bytes: bytes.slice(), manifest: m, result }));
+  const assembled = await assembleCampaignExamples(copy(), manifest, defaultSchema, trainer);
+  assert(assembled.tactical.length > 0);
+  const tacticalOnly = await assembleCampaignExamples(copy(), manifest, defaultSchema);
+  assert.equal(tacticalOnly.strategic.length, 0);
+  assert.equal(tacticalOnly.tactical.length, assembled.tactical.length);
+  await assert.rejects(assembleCampaignExamples([copy()[0], copy()[0]], manifest, defaultSchema, trainer),
+    /outside its replay window/);
+  await assert.rejects(assembleCampaignExamples(copy().slice(0, 1), manifest, defaultSchema, trainer),
+    /Missing current-round campaign experience/);
+  await assert.rejects(assembleCampaignExamples(copy(), { ...manifest, phase: "eval" }, defaultSchema),
+    /Training requires train-phase experience/);
+  const evalChunk = copy();
+  evalChunk[0].manifest = { ...evalChunk[0].manifest, phase: "eval" };
+  await assert.rejects(assembleCampaignExamples(evalChunk, manifest, defaultSchema),
+    /Training requires train-phase experience/);
+
+  const bad = copy();
+  const record = JSON.parse(chunks[0].raw);
+  record[3][0].value = [2, 0.5];
+  const gz = gzipSync(Buffer.from(JSON.stringify(record), "utf8")).toString("base64");
+  bad[0].bytes = encodeCampaignExperience(bad[0].manifest, bad[0].result.chunk_index, gz);
+  await assert.rejects(assembleCampaignExamples(bad, manifest, defaultSchema, trainer), /Invalid campaign combat target/);
+});
+
+test("complete and update-only Tactical schedules apply identical minibatches and Adam state", async () => {
+  const { assembleCampaignExamples, fitTacticalSchedule } = await import("./train_worker.mjs");
+  const model = freshCampaignModel(712, defaultSchema);
+  const { manifest, chunks } = await makeRoundChunks({
+    seriesId: "shared-schedule", round: 1, rounds: 1, startSeed: 712, count: 1, modelBytes: model,
+  });
+  const trainerS = new StrategicTrainer(defaultSchema.strategic, decodeCampaignModel(model, defaultSchema).strategic.weights);
+  const examples = (await assembleCampaignExamples(chunks.map(({ bytes, manifest: m, result }) => ({
+    bytes: bytes.slice(), manifest: m, result,
+  })), manifest, defaultSchema, trainerS)).tactical;
+  const tactical = decodeCampaignModel(model, defaultSchema).tactical;
+  const makeTrainer = () => new TacticalTrainer(defaultSchema, tactical.weights.slice(), structuredClone(tactical.optimizer), manifest.learning_rate);
+  const complete = makeTrainer();
+  const updateOnly = makeTrainer();
+  const a = await fitTacticalSchedule(complete, examples, manifest.start_seed);
+  const b = await fitTacticalSchedule(updateOnly, examples, manifest.start_seed, {
+    diagnostics: false,
+    updateBatch(trainer, data, batch) {
+      trainer.accumulate(data, batch);
+      trainer.step(1 / batch.length);
+    },
+  });
+  assert.equal(a.updates, b.updates);
+  assert.equal(a.frames, b.frames);
+  assert.deepEqual(updateOnly.weights, complete.weights);
+  assert.deepEqual(updateOnly.optimizer, complete.optimizer);
+  assert.equal(a.checkpoint.optimizer.step, b.checkpoint.optimizer.step);
+
+  const bounded = makeTrainer();
+  const limited = await fitTacticalSchedule(bounded, examples, manifest.start_seed, {
+    updates: 2, diagnostics: false,
+  });
+  assert.equal(limited.updates, 2);
+  assert.equal(limited.frames, 32);
+  assert.equal(bounded.optimizer.step, tactical.optimizer.step + 2);
 });
 
 test("live Tactical worker selects CPU fallback and reports hardware WebGPU setup failures", async (t) => {

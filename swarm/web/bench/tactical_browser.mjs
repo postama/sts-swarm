@@ -7,11 +7,11 @@ export async function withTacticalBrowser(chrome, run) {
   const files = new Map();
   for (const directory of ["./", "bench/"]) {
     for (const file of await readdir(new URL(directory, web))) {
-      if (!file.endsWith(".mjs") && !file.endsWith(".wgsl")) continue;
+      if (!file.endsWith(".mjs") && !file.endsWith(".wgsl") && !file.endsWith(".json")) continue;
       const path = new URL(directory + file, web);
       files.set(path.pathname.slice(web.pathname.length - 1), {
         raw: await readFile(path),
-        type: file.endsWith(".mjs") ? "text/javascript" : "text/plain",
+        type: file.endsWith(".mjs") ? "text/javascript" : file.endsWith(".json") ? "application/json" : "text/plain",
       });
     }
   }

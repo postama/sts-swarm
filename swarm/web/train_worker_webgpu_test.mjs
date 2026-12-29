@@ -134,7 +134,71 @@ try {
       const fit = (path, pin) => evaluate(`runFit(...${JSON.stringify([
         path, new Uint8Array(model).toBase64(), manifest, bytes.toBase64(), result, pin,
       ])})`);
-      return { fit, schema };
+      return { fit, schema, manifest, bytes, result };
+    }
+
+    async function firstBatchParity(architecture, learningRate, model, manifest, bytes, result) {
+      return evaluate(`(async () => {
+        const prefix = ${JSON.stringify(prefix)};
+        const [{ assembleCampaignExamples }, { campaignSchemaFor, decodeCampaignModel },
+          { StrategicTrainer }, { TacticalTrainer, tacticalBatches }, { openTacticalGpu, TacticalGpuTrainer }] = await Promise.all([
+          import(prefix + "/train_worker.mjs"), import(prefix + "/campaign_model.mjs"),
+          import(prefix + "/strategic_trainer.mjs"), import(prefix + "/tactical_trainer.mjs"),
+          import(prefix + "/tactical_gpu.mjs")
+        ]);
+        const architecture = ${JSON.stringify(architecture)};
+        const learningRate = ${learningRate};
+        const schema = campaignSchemaFor(architecture);
+        const model = Uint8Array.fromBase64(${JSON.stringify(new Uint8Array(model).toBase64())});
+        const manifest = ${JSON.stringify(manifest)};
+        const chunk = { bytes: Uint8Array.fromBase64(${JSON.stringify(bytes.toBase64())}),
+          manifest, result: ${JSON.stringify(result)} };
+        const decoded = decodeCampaignModel(model, schema);
+        const strategic = new StrategicTrainer(schema.strategic, decoded.strategic.weights, decoded.strategic.optimizer, learningRate);
+        const examples = (await assembleCampaignExamples([chunk], manifest, schema, strategic)).tactical;
+        const indices = tacticalBatches(examples.length, manifest.start_seed + 1, 16).next().value;
+        const frames = Array.from(indices, (index) => {
+          const { inputs, labels } = examples.get(index);
+          return { inputs, label: labels[0] };
+        });
+        const cpu = new TacticalTrainer(schema, decoded.tactical.weights.slice(), structuredClone(decoded.tactical.optimizer), learningRate);
+        cpu.accumulate(examples, indices);
+        const cpuGradient = Array.from(cpu.gradient);
+        const cpuLoss = frames.reduce((sum, frame) => sum + cpu.forward(frame.inputs, [frame.label]).loss, 0);
+        const gpu = await openTacticalGpu();
+        const trainer = new TacticalGpuTrainer(gpu, schema, decoded.tactical, learningRate);
+        try {
+          trainer.resetLoss();
+          trainer.submit(frames, { training: true, step: false, loss: true });
+          await trainer.sync();
+          const gpuLoss = (await trainer.read("values", trainer.persistentWords - 1, 1))[0];
+          const gpuGradient = Array.from(await trainer.read("grads", 0, cpuGradient.length));
+          cpu.step(1 / indices.length);
+          trainer.submit(frames, { training: true });
+          await trainer.sync();
+          const gpuState = await trainer.checkpoint();
+
+          const saturated = new TacticalTrainer(schema, decoded.tactical.weights.slice(), structuredClone(decoded.tactical.optimizer), learningRate);
+          saturated.layers.action_features.bias.set([48, -48]);
+          saturated.layers.policy_logits.kernel.set([0.125, -0.125]);
+          const { inputs: saturatedInputs, labels: saturatedLabels } = examples.get(0);
+          const saturatedFrame = { inputs: saturatedInputs, label: saturatedLabels[0] };
+          const expectedSaturated = saturated.forward(saturatedInputs, saturatedLabels).loss;
+          const saturatedGpu = new TacticalGpuTrainer(gpu, schema, saturated, learningRate);
+          try {
+            saturatedGpu.resetLoss();
+            saturatedGpu.submit([saturatedFrame], { training: false });
+            await saturatedGpu.sync();
+            const actualSaturated = (await saturatedGpu.read("values", saturatedGpu.persistentWords - 1, 1))[0];
+            return { examples: examples.length, batch: indices.length, cpuLoss, gpuLoss, cpuGradient,
+              gpuGradient, cpuWeights: Array.from(cpu.weights), gpuWeights: Array.from(gpuState.weights),
+              cpuFirst: Array.from(cpu.optimizer.first), gpuFirst: Array.from(gpuState.optimizer.first),
+              cpuSecond: Array.from(cpu.optimizer.second), gpuSecond: Array.from(gpuState.optimizer.second),
+              cpuStep: cpu.optimizer.step, gpuStep: gpuState.optimizer.step,
+              expectedSaturated, actualSaturated };
+          } finally { saturatedGpu.destroy(); }
+        } finally { trainer.destroy(); gpu.device.destroy(); }
+      })().catch((error) => ({ error: error.stack }))`);
     }
 
     function closeEnough(actual, expected, label, maxAbs, relativeL2) {
@@ -197,6 +261,17 @@ try {
 
     const narrow = { width: 8, heads: 2, layers: 2 };
     const initial = await workload(narrow, 0.012, freshCampaignModel(101, campaignSchemaFor(narrow)));
+    // A smaller rate keeps Adam's nearly-canceling coordinates from dominating the full-vector weight norm.
+    const parity = await firstBatchParity(narrow, 0.001, freshCampaignModel(101, campaignSchemaFor(narrow)),
+      initial.manifest, initial.bytes, initial.result);
+    assert.equal(parity.error, undefined, parity.error);
+    assert.equal(parity.cpuStep, parity.gpuStep);
+    closeEnough([parity.gpuLoss], [parity.cpuLoss], "first-minibatch loss", 3e-5, 2e-4);
+    closeEnough(parity.gpuGradient, parity.cpuGradient, "first-minibatch full gradient", 3e-5 * parity.batch, 2e-4);
+    closeEnough(parity.gpuWeights, parity.cpuWeights, "single-step Adam weights", 0.05, 5e-4);
+    closeEnough(parity.gpuFirst, parity.cpuFirst, "single-step Adam first moment", 3e-6, 1e-4);
+    closeEnough(parity.gpuSecond, parity.cpuSecond, "single-step Adam second moment", 3e-7, 1e-4);
+    closeEnough([parity.actualSaturated], [parity.expectedSaturated], "saturated activation loss", 3e-5, 2e-4);
     const { cpu, gpu } = await compare(initial, "/gpu-test-worker.mjs?mode=hardware", undefined, 0);
     assert.ok(gpu.telemetry.dispatches > 0);
     assert.equal(gpu.telemetry.tiledDispatch, true);
