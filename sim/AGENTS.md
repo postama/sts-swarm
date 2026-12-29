@@ -5,6 +5,7 @@ Workspace of `crates/spire_core` (deterministic rules, structured mechanics, fea
 ## Layout
 
 - `crates/spire_core/src/` — Rules & combat (`combat.rs`, `card_play.rs`, `resolver.rs`, `powers.rs`, `enemies.rs`, `mechanics.rs`, `consequence.rs`), full-run progression (`run.rs`, `run_map.rs`, `run_rewards.rs`, `run_event.rs`, `merchant.rs`, `neow.rs`), observations & encoding (`model_observation.rs`, `features.rs`, `run_features.rs`, `tensor.rs`, `nn.rs`), search & self-play (`search.rs`, `belief.rs`, `campaign_self_play.rs`, `runner.rs`, `trace.rs`, `analytics.rs`).
+- `crates/spire_core/src/bin/` — Native operator entrypoints, including `strategic_forks.rs` for paired campaign fork evaluation.
 - `crates/spire_wasm/src/lib.rs` — `#[wasm_bindgen]` exports consumed by `swarm/web/`.
 - `data/board_game_catalog.json` — Playable card, relic, potion, enemy, event, and map catalog (provenance tracked in `../docs/printed-audit.md`).
 
