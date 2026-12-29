@@ -4,6 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { controlServiceWorker } from "./control_sw.mjs";
 import { cookedAssets, mix, shippedRuntimeAssets } from "./hosting.mjs";
+import { verifyDist } from "./verify_assets.mjs";
 
 const { values } = parseArgs({ options: { "skip-build": { type: "boolean" }, "out-dir": { type: "string" } } });
 const web = import.meta.dirname;
@@ -59,6 +60,7 @@ try {
   const observerBootAssets = ["/control_vm.mjs", ...(await cookedAssets()).map((asset) => `/${asset}`)];
   await writeFile(join(staging, "control-sw.js"),
     controlServiceWorker(builtShellAssets, engineVersion, observerBootAssets, shippedRuntimeAssets));
+  await verifyDist(staging);
   await rm(dist, { recursive: true, force: true });
   await rename(staging, dist);
 } finally {

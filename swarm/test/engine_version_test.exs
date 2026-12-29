@@ -85,66 +85,6 @@ defmodule SpireSwarm.EngineVersionTest do
     end
   end
 
-  test "keeps every spire_wasm export and browser import in sync" do
-    root = Path.expand("../..", __DIR__)
-    rust = File.read!(Path.join(root, "sim/crates/spire_wasm/src/lib.rs"))
-
-    wasm_exports =
-      Regex.scan(
-        ~r/#\[wasm_bindgen(?:\(([^\]]*)\))?\](?:(?!#\[wasm_bindgen).)*?\bpub\s+(?:async\s+)?fn\s+(\w+)/s,
-        rust,
-        capture: :all_but_first
-      )
-      |> Enum.map(fn [attrs, rust_name] ->
-        case Regex.run(~r/\bjs_name\s*=\s*["']?(\w+)["']?/, attrs, capture: :all_but_first) do
-          [name] -> name
-          nil -> rust_name
-        end
-      end)
-      |> MapSet.new()
-
-    assert MapSet.size(wasm_exports) > 0, "no #[wasm_bindgen] function exports found"
-
-    web_imports =
-      Path.wildcard(Path.join(root, "swarm/web/**/*.{mjs,js}"))
-      |> Enum.reject(fn path ->
-        relative = Path.relative_to(path, root)
-        String.starts_with?(relative, ["swarm/web/rust_wasm/", "swarm/web/out/"])
-      end)
-      |> Enum.flat_map(fn path ->
-        path
-        |> File.read!()
-        |> then(fn source ->
-          Regex.scan(
-            ~r/\bimport\b((?:(?!\bfrom\b)[^;])*?)\bfrom\s*["'][^"']*spire_wasm\.js["']\s*;?/s,
-            source,
-            capture: :all_but_first
-          )
-        end)
-        |> Enum.flat_map(fn [clause] ->
-          assert not Regex.match?(~r/\*\s+as\s+\w+/, clause),
-                 "unsupported namespace import: #{clause}"
-
-          assert Regex.match?(~r/\{[^{}]*\}/s, clause),
-                 "unsupported spire_wasm.js import syntax: #{clause}"
-
-          Regex.scan(~r/\{([^{}]*)\}/s, clause, capture: :all_but_first)
-          |> Enum.flat_map(fn [names] ->
-            names
-            |> String.split(",")
-            |> Enum.map(&(String.split(&1, ~r/\s+as\s+/) |> hd() |> String.trim()))
-            |> Enum.reject(&(&1 == ""))
-          end)
-        end)
-      end)
-      |> MapSet.new()
-
-    assert MapSet.size(web_imports) > 0, "no named imports from spire_wasm.js found"
-
-    assert wasm_exports == web_imports,
-           "spire_wasm export/import mismatch; unreferenced exports: #{inspect(MapSet.difference(wasm_exports, web_imports) |> MapSet.to_list() |> Enum.sort())}; unknown imports: #{inspect(MapSet.difference(web_imports, wasm_exports) |> MapSet.to_list() |> Enum.sort())}"
-  end
-
   defp fingerprint_paths(inventory, tag) do
     inventory
     |> Enum.flat_map(fn {_group, entries} -> entries end)
