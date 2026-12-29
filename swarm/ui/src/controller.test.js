@@ -53,7 +53,7 @@ function withMockBrowserGlobals(fn) {
 test("controller adapter exposes only the frozen bounded allowlist", () => {
   const adapter = createControllerAdapter({ createSession: () => { throw new Error("unused"); } });
   assert.equal(Object.isFrozen(adapter), true);
-  assert.deepEqual(Object.keys(adapter).sort(), ["applyLifecycleRevisions", "close", "enableProgression", "extendExperiment", "formatManifestId", "init", "launchExperiment", "loadAnalytics", "queryExperimentBehavior", "queryExperimentPreview", "queryExperimentShow", "queryExperimentsList", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryRoundsCompare", "queryRoundsCompareInputs", "reconcileLaunch", "reconcileLifecycleRevisions", "recoverOutbox", "replica", "setAuthorizedSeries", "setPausedSeries", "status", "validateLaunchConfig"].sort());
+  assert.deepEqual(Object.keys(adapter), ["init", "status", "replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "validateLaunchConfig", "formatManifestId", "loadAnalytics", "setAuthorizedSeries", "setPausedSeries", "enableProgression", "launchExperiment", "extendExperiment", "applyLifecycleRevisions", "reconcileLifecycleRevisions", "reconcileLaunch", "recoverOutbox", "close"]);
   for (const forbidden of [
     "invite", "importKey", "backup", "clearLocalCache",
     "reserveFinalPanel", "startFinalComparison", "lifecycle", "start", "stop",
@@ -89,6 +89,53 @@ test("controller adapter init enforces pins and rejects unknown keys", async () 
   await assert.rejects(() => adapter.init({ room: "main", admin: "bad", engineVersion: ENG_A }), /Ed25519 public key/);
   await adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A, authorizedSeries: ["s2", "s1", "s2"] });
   assert.deepEqual(connected.authorizedSeries, ["s1", "s2"]);
+});
+
+test("controller shared reads guard lifecycle and preserve preview field issue shape", async () => {
+  let snap = {
+    room: "main",
+    experiments: [{
+      manifest: { id: "series:1", series_id: "series", round: 1, rounds: 1, phase: "train", created_at: 10 },
+      lifecycle: { status: "active", revision: 0 }, results: [], training: null,
+    }],
+    learnedModels: [], finalPanels: {}, finalConflicts: {},
+  };
+  const session = {
+    connect: async () => {},
+    snapshot: () => snap,
+    close() {},
+    loadAnalytics: async () => { throw new Error("failed ?invite=controller-secret"); },
+    previewLaunch: async () => {
+      const error = new Error("bad ?invite=controller-secret");
+      error.field = "config.rounds";
+      throw error;
+    },
+    replayAvailability: () => null,
+    inspect: async () => null,
+  };
+  const adapter = createControllerAdapter({ createSession: () => session });
+  const reads = ["replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics"];
+  for (const method of reads) await assert.rejects(async () => adapter[method](...(method === "loadAnalytics" ? ["c".repeat(64)] : [])), /not initialized/);
+  await adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A });
+  assert.equal(adapter.replica().experiments[0].manifest.id, "series:1");
+  const list = adapter.queryExperimentsList();
+  assert.equal(list.status.mode, "controller");
+  assert.equal(list.ok, true);
+  const show = adapter.queryExperimentShow({ seriesId: "series" });
+  assert.equal(show.status.mode, "controller");
+  assert.equal(show.ok, true);
+  assert.equal((await adapter.queryExperimentBehavior()).status.mode, "controller");
+  for (const method of ["queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress"]) {
+    const result = await adapter[method](null);
+    assert.equal(result.status.mode, "controller");
+    assert.equal(result.ok, false);
+  }
+  await assert.rejects(() => adapter.loadAnalytics("c".repeat(64)), /\?invite=\[redacted\]/);
+  const preview = await adapter.queryExperimentPreview();
+  assert.deepEqual(preview.error.details.issues, [{ field: "config.rounds", code: "INVALID_LAUNCH_PROPOSAL", message: "bad ?invite=[redacted]" }]);
+  assert.equal(preview.error.field, undefined);
+  adapter.close();
+  for (const method of reads) await assert.rejects(async () => adapter[method](...(method === "loadAnalytics" ? ["c".repeat(64)] : [])), /closed/);
 });
 
 test("strictRoomCredentials fails on missing or mismatched key without generating any identity", async () => {

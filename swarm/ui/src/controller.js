@@ -5,43 +5,9 @@ import {
   deriveObserverReplicaState,
   sanitizeObserverMessage,
 } from "./observer.js";
-import {
-  buildExperimentShowReport,
-  buildExperimentsListReport,
-  buildRoundProgressReport,
-  buildRoundsCompareInputsReport,
-  buildRoundsCompareReport,
-} from "./observer_reports.js";
 import { createReadOnlyQueries } from "./readonly_queries.js";
 
 const controllerSchemaVersion = 1;
-const controllerMethods = Object.freeze([
-  "init",
-  "status",
-  "replica",
-  "queryExperimentsList",
-  "queryExperimentShow",
-  "queryExperimentBehavior",
-  "queryRoundsCompare",
-  "queryRoundsCompareInputs",
-  "queryRoundProgress",
-  "queryRoundReplay",
-  "queryRoundsAnalyze",
-  "queryExperimentPreview",
-  "validateLaunchConfig",
-  "formatManifestId",
-  "loadAnalytics",
-  "setAuthorizedSeries",
-  "setPausedSeries",
-  "enableProgression",
-  "launchExperiment",
-  "extendExperiment",
-  "applyLifecycleRevisions",
-  "reconcileLifecycleRevisions",
-  "reconcileLaunch",
-  "recoverOutbox",
-  "close",
-]);
 
 const allowedConfigKeys = new Set([
   "room",
@@ -233,18 +199,22 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
     return { observedAt, snap, status: buildStatusFromSnapshot(snap, observedAt) };
   }
 
-  const {
-    queryExperimentBehavior,
-    queryRoundReplay,
-    queryRoundsAnalyze,
-  } = createReadOnlyQueries({
+  const sharedReads = createReadOnlyQueries({
     requireInitializedSnapshot,
     loadAnalytics: (digest, opts) => session.loadAnalytics(digest, opts),
+    previewLaunch: (opts) => session.previewLaunch(opts),
+    schemaVersion: controllerSchemaVersion,
+    sanitizeMessage: (message) => sanitizeObserverMessage(message),
     replayAvailability: (digest) => session.replayAvailability?.(digest),
     inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
     signal: closeController.signal,
     now,
   });
+  const {
+    replica, queryExperimentsList, queryExperimentShow, queryExperimentBehavior,
+    queryRoundsCompare, queryRoundsCompareInputs, queryRoundProgress,
+    queryRoundReplay, queryRoundsAnalyze, queryExperimentPreview, loadAnalytics,
+  } = sharedReads;
 
   async function init(config) {
     if (closed) throw new Error("Controller session is closed.");
@@ -278,129 +248,6 @@ export function createControllerAdapter({ createSession, now = () => Date.now() 
 
   function status() {
     return buildStatus();
-  }
-
-  function replica() {
-    const { snap } = requireInitializedSnapshot();
-    return plainCopy({
-      schemaVersion: controllerSchemaVersion,
-      observedAt: now(),
-      room: snap.room,
-      publicKey: snap.publicKey ?? null,
-      engineVersion: snap.engineVersion ?? null,
-      connection: {
-        relayAdmitted: Boolean(snap.joined),
-        admissionRejected: Boolean(snap.locked),
-        readyPeerCount: snap.connected ?? 0,
-        applyingSync: Boolean(snap.applyingSync),
-        receivedSyncBatches: snap.sync?.receivedBatches ?? 0,
-        lastSyncBatchAt: snap.sync?.lastBatchAt ?? null,
-      },
-      experiments: (snap.experiments ?? []).map(({ manifest, lifecycle, results, training, leaseCount }) => ({
-        manifest,
-        lifecycle,
-        results,
-        training: training ?? null,
-        leaseCount,
-      })),
-      learnedModels: snap.learnedModels ?? [],
-      finalPanels: snap.finalPanels ?? {},
-      finalConflicts: snap.finalConflicts ?? {},
-    });
-  }
-
-  async function loadAnalytics(digest) {
-    requireInitializedSnapshot();
-    if (typeof digest !== "string" || !hex64.test(digest)) {
-      throw new Error("Analytics digest must be 64 lowercase hex digits.");
-    }
-    try {
-      return plainCopy(await session.loadAnalytics(digest));
-    } catch (reason) {
-      throw new Error(sanitizeObserverMessage(reason?.message ?? "Analytics unavailable."));
-    }
-  }
-
-  function queryExperimentsList(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const result = buildExperimentsListReport(snap, {
-      limit: options?.limit,
-      peers: snap.compute ?? [],
-    });
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
-  function queryExperimentShow(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const result = buildExperimentShowReport(snap, {
-      seriesId: options?.seriesId,
-      limit: options?.limit,
-      beforeRound: options?.beforeRound,
-      peers: snap.compute ?? [],
-      runtime: {
-        engineVersion: snap.engineVersion,
-        rustWasmSha256: snap.rustWasmSha256,
-        schemaSha256: snap.schemaSha256,
-        trainerSha256: snap.trainerSha256,
-      },
-    });
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
-  function queryRoundsCompare(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const result = buildRoundsCompareReport(snap, {
-      seriesId: options?.seriesId,
-      baselineRound: options?.baselineRound,
-      comparisonRound: options?.comparisonRound,
-      seed: options?.seed,
-    });
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
-  async function queryRoundsCompareInputs(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const result = await buildRoundsCompareInputsReport(snap, {
-      seriesId: options?.seriesId,
-      baselineRound: options?.baselineRound,
-      comparisonRound: options?.comparisonRound,
-      offset: options?.offset,
-      limit: options?.limit,
-    });
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
-  function queryRoundProgress(options = {}) {
-    const { snap, status: controllerStatus } = requireInitializedSnapshot();
-    const result = buildRoundProgressReport(snap, {
-      seriesId: options?.seriesId,
-      round: options?.round,
-    });
-    return plainCopy({ status: controllerStatus, ...result });
-  }
-
-  async function queryExperimentPreview(options = {}) {
-    const { status: controllerStatus } = requireInitializedSnapshot();
-    try {
-      const preview = await session.previewLaunch({
-        config: options?.config,
-        scheduleLimit: options?.scheduleLimit,
-        ...(options?.configFormat ? { configFormat: options.configFormat } : {}),
-        observation: options?.observation ?? {
-          replicaState: controllerStatus.replica?.state,
-          connectionState: controllerStatus.connection?.state,
-          applyingSync: Boolean(controllerStatus.connection?.applyingSync),
-        },
-      });
-      return plainCopy({ status: controllerStatus, ok: true, report: { preview } });
-    } catch (reason) {
-      return plainCopy({ status: controllerStatus, ok: false, error: {
-        field: reason?.field ?? null,
-        code: reason?.code ?? "INVALID_LAUNCH_PROPOSAL",
-        message: sanitizeObserverMessage(reason?.message ?? "Launch proposal is invalid."),
-        details: reason?.details,
-      } });
-    }
   }
 
   function formatManifestId({ seriesId, round }) {
