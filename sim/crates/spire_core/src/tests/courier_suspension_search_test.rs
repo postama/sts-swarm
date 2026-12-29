@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use crate::campaign_self_play::default_potion_pool;
 use crate::catalog::BoardGameCatalog;
-use crate::model_observation::{CombatActionRef, StaticObservationCache};
+use crate::model_observation::{CombatActionRef, RunActionRef, StaticObservationCache};
 use crate::policy::{PolicyMode, PolicySelection};
 use crate::position::{ActionPreview, FrameOptions};
 use crate::rng::Rng;
-use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
+use crate::run::{BoardGameOptions, Run, RunPhase};
 use crate::run_decks::Character;
 use crate::runner::{
     replay_actions, run_campaign_loop, CampaignDriver, RunStatus, RunnerConfig, StrategicFrame,
@@ -45,9 +45,9 @@ impl CampaignDriver for CourierPreferringDriver {
         collect: bool,
     ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
         let idx = frame
-            .engine_actions
+            .actions
             .iter()
-            .position(|a| matches!(a, RunAction::EnterRoom(_)))
+            .position(|a| matches!(a, RunActionRef::EnterRoom(_)))
             .unwrap_or(0);
         Ok((
             PolicySelection {

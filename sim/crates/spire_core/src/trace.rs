@@ -11,8 +11,8 @@ use crate::catalog::{BoardGameCatalog, Catalog};
 use crate::enemies::{m2b_host, EnemyIntentOps, EnemyMoveOps, EnemyPatternOps, EnemyPoolOps};
 use crate::merchant::{ShopAction, ShopItem};
 use crate::model_observation::{
-    combat_obs_key, engine_combat_action_with_cache, engine_run_action, run_action_pairs,
-    CombatObsKey, RunActionRef, StaticObservationCache, TriggerMemo,
+    combat_obs_key, engine_combat_action_with_cache, CombatObsKey, StaticObservationCache,
+    TriggerMemo,
 };
 use crate::position;
 use crate::resolver::TraceEvent;
@@ -26,8 +26,8 @@ use crate::run_items::{
 use crate::run_map::ActRegion;
 use crate::run_rewards::{RevealedReward, RewardAction, RewardClaim, RewardKind};
 use crate::runner::{
-    bridge_action, decision_actions_refs, sort_run_action_refs, strategic_run_actions,
-    RolloutDiagnostics, RunStatus, StrategicDecisionCounts, TacticalDecisionCounts,
+    bridge_action, strategic_action_pairs, RolloutDiagnostics, RunStatus, StrategicActions,
+    StrategicDecisionCounts, TacticalDecisionCounts,
 };
 use crate::state::State;
 use crate::types::{Actor, ChooseEnemyTarget, Combat, CombatAction, CombatPhase, RuntimeRule};
@@ -814,22 +814,16 @@ fn replay_actions(
                 action
             }
         } else {
-            let filtered = strategic_run_actions(&run)?;
-            if filtered.is_empty() {
-                break RunStatus::NoRunActions;
-            } else if filtered.len() == 1 {
-                strategic_forced += 1;
-                filtered[0].clone()
-            } else {
-                let refs = public_run_action_refs(&run)?;
-                let reference = if refs.len() == 1 {
+            match strategic_action_pairs(&run, cache)? {
+                StrategicActions::Empty => break RunStatus::NoRunActions,
+                StrategicActions::Forced(action) => {
                     strategic_forced += 1;
-                    refs[0].clone()
-                } else {
+                    action
+                }
+                StrategicActions::Choices(pairs) => {
                     strategic_policy += 1;
-                    take_recorded_action(&refs, &mut replay.strategic)?
-                };
-                engine_run_action(&run, &reference)?
+                    take_recorded_action(&pairs, &mut replay.strategic)?.engine_action
+                }
             }
         };
 
@@ -986,14 +980,6 @@ fn transition(run: &Run, action: &RunAction, capture: &mut CampaignTrace) -> Res
     let next = run.clone().step(action)?;
     capture.record(run, action, &next)?;
     Ok(next)
-}
-
-fn public_run_action_refs(run: &Run) -> Result<Vec<RunActionRef>, String> {
-    let pairs = run_action_pairs(run)?;
-    let mut refs: Vec<RunActionRef> = pairs.into_iter().map(|(r, _)| r).collect();
-    sort_run_action_refs(&mut refs);
-    refs.dedup();
-    Ok(decision_actions_refs(refs))
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -2099,7 +2085,7 @@ mod tests {
         let summary_val = output.summary.to_json_value();
 
         let trace = campaign_playback(
-            cat,
+            Arc::clone(&cat),
             101,
             CharacterSelection::Ironclad,
             0,
@@ -2110,11 +2096,73 @@ mod tests {
         .expect("capped playback should succeed");
         assert_eq!(trace["summary"]["decisions"], 1);
         assert_eq!(trace["summary"]["outcome"], "capped");
+        let diagnostic_trace = campaign_playback_with_diagnostics(
+            Arc::clone(&cat),
+            101,
+            CharacterSelection::Ironclad,
+            0,
+            &strategic_indices,
+            &combat_lists,
+            Some(&summary_val),
+            Some(&output.diagnostics.to_json_value()),
+        )
+        .expect("diagnostic playback should succeed");
+        assert_eq!(diagnostic_trace, trace);
+
+        for (character, seed) in [
+            (CharacterSelection::Ironclad, 211),
+            (CharacterSelection::Silent, 212),
+        ] {
+            let repeat_cfg = CampaignConfig {
+                character,
+                ascension: 0,
+                simulations: 1,
+                max_decisions: Some(2),
+                ..CampaignConfig::new(seed)
+            };
+            let first = play_campaign(Arc::clone(&cat), &model, &repeat_cfg).unwrap();
+            let second = play_campaign(Arc::clone(&cat), &model, &repeat_cfg).unwrap();
+            assert_eq!(first.raw_episode_json, second.raw_episode_json);
+            let raw: Value = serde_json::from_str(&first.raw_episode_json).unwrap();
+            let strategic: Vec<usize> = serde_json::from_value(raw[2].clone()).unwrap();
+            let combats: Vec<Vec<usize>> = raw[3]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|combat| serde_json::from_value(combat["selected"].clone()).unwrap())
+                .collect();
+            let summary = first.summary.to_json_value();
+            let diagnostics = first.diagnostics.to_json_value();
+            let playback = campaign_playback_with_diagnostics(
+                Arc::clone(&cat),
+                seed,
+                character,
+                0,
+                &strategic,
+                &combats,
+                Some(&summary),
+                Some(&diagnostics),
+            )
+            .expect("deterministic diagnostic playback");
+            let playback_repeat = campaign_playback_with_diagnostics(
+                Arc::clone(&cat),
+                seed,
+                character,
+                0,
+                &strategic,
+                &combats,
+                Some(&summary),
+                Some(&diagnostics),
+            )
+            .expect("repeated deterministic diagnostic playback");
+            assert_eq!(playback, playback_repeat);
+        }
     }
 
     #[test]
     fn trace_replays_strategic_choices_and_committed_combat_die_controls() {
         use crate::campaign_self_play::default_potion_pool;
+        use crate::model_observation::RunActionRef;
         use crate::policy::{PolicyMode, PolicySelection};
         use crate::position::ActionPreview;
         use crate::rng::Rng;
@@ -2157,9 +2205,9 @@ mod tests {
                 collect: bool,
             ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
                 let idx = frame
-                    .engine_actions
+                    .actions
                     .iter()
-                    .position(|a| matches!(a, RunAction::EnterRoom(_)))
+                    .position(|a| matches!(a, RunActionRef::EnterRoom(_)))
                     .unwrap_or(frame.actions.len() - 1);
                 Ok((
                     PolicySelection {

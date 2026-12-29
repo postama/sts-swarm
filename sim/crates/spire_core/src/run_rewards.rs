@@ -44,20 +44,6 @@ impl RewardKind {
         }
     }
 
-    pub fn from_str(s: &str) -> Result<Self, String> {
-        match s {
-            "boss" => Ok(Self::Boss),
-            "gold" => Ok(Self::Gold),
-            "normal" => Ok(Self::Normal),
-            "potion" => Ok(Self::Potion),
-            "rare" => Ok(Self::Rare),
-            "relic" => Ok(Self::Relic),
-            "upgrade" => Ok(Self::Upgrade),
-            "upgraded_normal" => Ok(Self::UpgradedNormal),
-            other => Err(format!("unknown reward kind: {other}")),
-        }
-    }
-
     pub const fn from_encounter_item(kind: EncounterRewardKind) -> Self {
         match kind {
             EncounterRewardKind::Potion => Self::Potion,
