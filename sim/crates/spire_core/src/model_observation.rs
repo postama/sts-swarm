@@ -2212,18 +2212,6 @@ pub(crate) fn run_action_ref_term(r: &RunActionRef) -> ElixirTerm {
     }
 }
 
-impl Ord for RunActionRef {
-    fn cmp(&self, other: &Self) -> Ordering {
-        run_action_ref_term(self).cmp(&run_action_ref_term(other))
-    }
-}
-
-impl PartialOrd for RunActionRef {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(self.cmp(other))
-    }
-}
-
 fn shop_action_to_elixir_value(action: &ShopAction) -> Value {
     match action {
         ShopAction::CloseShop => json!("close_shop"),
@@ -5312,17 +5300,19 @@ mod tests {
 
     #[test]
     fn run_action_ref_order_matches_elixir_term_order() {
+        let less =
+            |a: &RunActionRef, b: &RunActionRef| run_action_ref_term(a) < run_action_ref_term(b);
         let atom = RunActionRef::Rest;
         let tuple2 = RunActionRef::Smith("a".into());
         let tuple3 = RunActionRef::IgnorePath(0, "a".into());
-        assert!(atom < tuple2 && tuple2 < tuple3);
+        assert!(less(&atom, &tuple2) && less(&tuple2, &tuple3));
 
         let event = |payment| RunActionRef::Event { slot: 0, payment };
         let unpaid = event(None);
         let card = event(Some(EventPaymentRef::Card("a".into())));
         let potion = event(Some(EventPaymentRef::Potion(0)));
         let relic = event(Some(EventPaymentRef::Relic(0)));
-        assert!(unpaid < card && card < potion && potion < relic);
+        assert!(less(&unpaid, &card) && less(&card, &potion) && less(&potion, &relic));
 
         let gold = RunActionRef::Reward(RewardActionRef::ClaimGoldReward);
         let take = RunActionRef::Reward(RewardActionRef::ClaimRewardTake(RewardKind::Normal));
@@ -5337,18 +5327,18 @@ mod tests {
                 value: Some(1),
             },
         ));
-        assert!(gold < take && item_atom < take && take < item_tuple);
+        assert!(less(&gold, &take) && less(&item_atom, &take) && less(&take, &item_tuple));
 
         let combat = RunActionRef::CombatItemCombat(CombatActionRef::EndTurn);
         let run_item = RunActionRef::CombatItemRun(RunItemActionRef::DieControl {
             slot: 0,
             value: Some(1),
         });
-        assert!(combat < run_item);
-        assert!(
-            RunActionRef::CombatItemRun(RunItemActionRef::Item(RunItemAction::ClaimGold))
-                < RunActionRef::CombatItemCombat(CombatActionRef::ActivatePower(0))
-        );
+        assert!(less(&combat, &run_item));
+        assert!(less(
+            &RunActionRef::CombatItemRun(RunItemActionRef::Item(RunItemAction::ClaimGold)),
+            &RunActionRef::CombatItemCombat(CombatActionRef::ActivatePower(0))
+        ));
         let die_some = RunActionRef::Item(RunItemActionRef::DieControl {
             slot: 0,
             value: Some(1),
@@ -5357,12 +5347,15 @@ mod tests {
             slot: 0,
             value: None,
         });
-        assert!(die_some < die_none);
-        assert!(
-            RunActionRef::Shop(ShopAction::CloseShop)
-                < RunActionRef::Shop(ShopAction::ReturnShopItem(0))
-        );
-        assert!(RunActionRef::EnterRoom("a".into()) < RunActionRef::IgnorePath(0, "a".into()));
+        assert!(less(&die_some, &die_none));
+        assert!(less(
+            &RunActionRef::Shop(ShopAction::CloseShop),
+            &RunActionRef::Shop(ShopAction::ReturnShopItem(0))
+        ));
+        assert!(less(
+            &RunActionRef::EnterRoom("a".into()),
+            &RunActionRef::IgnorePath(0, "a".into())
+        ));
     }
 
     #[test]
@@ -5383,7 +5376,8 @@ mod tests {
         let pairs = run_action_pairs_with_cache(&run, legal.clone(), cache).unwrap();
         assert!(pairs
             .windows(2)
-            .all(|pair| pair[0].public_ref < pair[1].public_ref));
+            .all(|pair| run_action_ref_term(&pair[0].public_ref)
+                < run_action_ref_term(&pair[1].public_ref)));
         assert_eq!(pairs.len(), legal.len());
         for pair in &pairs {
             assert!(legal.contains(&pair.engine_action));
@@ -5392,11 +5386,14 @@ mod tests {
                 .expect("projected action steps");
         }
 
-        let mut duplicated = legal.clone();
-        duplicated.extend(legal.iter().rev().cloned());
-        let forward = run_action_pairs_with_cache(&run, duplicated.clone(), cache).unwrap();
-        duplicated.reverse();
-        let reverse = run_action_pairs_with_cache(&run, duplicated, cache).unwrap();
+        let duplicated = legal.iter().chain(&legal).cloned().collect::<Vec<_>>();
+        let mut reversed = duplicated.clone();
+        reversed.reverse();
+        assert_ne!(duplicated, reversed);
+        let forward = run_action_pairs_with_cache(&run, duplicated, cache).unwrap();
+        let reverse = run_action_pairs_with_cache(&run, reversed, cache).unwrap();
+        assert_eq!(forward.len(), legal.len());
+        assert_eq!(reverse.len(), legal.len());
         assert_eq!(
             forward
                 .iter()
@@ -5528,7 +5525,8 @@ mod tests {
             assert_eq!(pairs.len(), legal.len());
             assert!(pairs
                 .windows(2)
-                .all(|pair| pair[0].public_ref < pair[1].public_ref));
+                .all(|pair| run_action_ref_term(&pair[0].public_ref)
+                    < run_action_ref_term(&pair[1].public_ref)));
             let observation = observe_run_with_cache(&run, cache).unwrap();
             assert_eq!(
                 observation["legal_actions"]["items"],
