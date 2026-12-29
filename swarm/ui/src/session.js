@@ -1,4 +1,5 @@
 import { campaignSchemaFor, decodeCampaignModel, freshCampaignModel } from "../../web/campaign_model.mjs";
+import { stableJsonStringify } from "./stable_json.js";
 import { inviteLifetimeMs, signInvite } from "../../signaling/invite.mjs";
 import { PeerBlobs } from "../../web/peer_blobs.mjs";
 import { LocalStore } from "../../web/local_store.mjs";
@@ -1022,13 +1023,6 @@ export function createSession(onChange, { mode = "app" } = {}) {
 
 const ENVELOPE_KEYS = new Set(["type", "protocol_version", "room", "signature", "created_at", "completed_at"]);
 
-function canonicalJson(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
-  const keys = Object.keys(value).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
-}
-
 function recordMatchesBody(record, type, body) {
   if (!record || record.type !== type) return false;
   if (!body || typeof body !== "object") return false;
@@ -1038,11 +1032,11 @@ function recordMatchesBody(record, type, body) {
     if (record.revision !== body.revision) return false;
     const recReissues = Array.isArray(record.reissue_chunks) ? record.reissue_chunks : [];
     const bodyReissues = Array.isArray(body.reissue_chunks) ? body.reissue_chunks : [];
-    return canonicalJson(recReissues) === canonicalJson(bodyReissues);
+    return stableJsonStringify(recReissues) === stableJsonStringify(bodyReissues);
   }
   for (const [key, val] of Object.entries(body)) {
     if (ENVELOPE_KEYS.has(key) || val === undefined) continue;
-    if (canonicalJson(record[key]) !== canonicalJson(val)) return false;
+    if (stableJsonStringify(record[key]) !== stableJsonStringify(val)) return false;
   }
   return true;
 }

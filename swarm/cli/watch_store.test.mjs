@@ -204,12 +204,14 @@ test("WatchStore detects connected stall, deduplicates budget rejections, and en
       watchId: "watch-stall",
       action: "recommend",
       summary: "Check worker connectivity and retry.",
+      recommendation: { nested: { a: 1, b: 2 } },
       consumerId: "test-consumer-1",
       now: 9_000,
     });
     assert.equal(d1.created, true);
     assert.equal(d1.idempotentReplay, false);
     assert.equal(d1.decision.executionState, "recorded");
+    assert.equal(d1.decision.decisionHash, "92a0da4b26f34cb025f5fde0e120183f9414f3efdbb3607102e4e8c394d1a0ba");
 
     // Exact replay is idempotent
     const dReplay = await store.recordDecision({
@@ -217,6 +219,7 @@ test("WatchStore detects connected stall, deduplicates budget rejections, and en
       watchId: "watch-stall",
       action: "recommend",
       summary: "Check worker connectivity and retry.",
+      recommendation: { nested: { b: 2, a: 1 } },
       consumerId: "test-consumer-1",
       now: 9_500,
     });

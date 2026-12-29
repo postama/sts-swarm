@@ -407,6 +407,18 @@ test("ControllerStore persists intents atomically, enforces idempotency/conflict
   }
 });
 
+test("request hashes retain pinned digests and ignore object key order", () => {
+  const launch = { launchMode: "fresh", initSeed: 7, rounds: 1, runsPerRound: 1, evalRuns: 1, simulations: 1 };
+  const reorderedLaunch = { simulations: 1, evalRuns: 1, runsPerRound: 1, rounds: 1, initSeed: 7, launchMode: "fresh" };
+  const mutation = { seriesId: "s-legacy", rounds: 1 };
+  const reorderedMutation = { rounds: 1, seriesId: "s-legacy" };
+
+  assert.equal(computeLaunchRequestHash(BASE_SCOPE, launch), "7d2bea11d9b148244b182d2c416fa64d4c43551e635539d92242f08d755191c6");
+  assert.equal(computeLaunchRequestHash(BASE_SCOPE, reorderedLaunch), computeLaunchRequestHash(BASE_SCOPE, launch));
+  assert.equal(computeMutationRequestHash(BASE_SCOPE, "extend", mutation), "16ce8271e8503954c5e1c793aac5852f43d7cbf541599ff722382aad5133458e");
+  assert.equal(computeMutationRequestHash(BASE_SCOPE, "extend", reorderedMutation), computeMutationRequestHash(BASE_SCOPE, "extend", mutation));
+});
+
 test("ControllerStore wraps atomic persistence failures as JOURNAL_FAILURE", async () => {
   const dir = await mkdtemp(join(tmpdir(), "spire-controller-store-failure-"));
   const parentFile = join(dir, "parent");

@@ -426,7 +426,24 @@ test("buildRoundsCompareInputsReport paginates bounded inputs, binds observation
   assert.equal(page1.report.pagination.hasMore, true);
   assert.equal(page1.report.pagination.nextOffset, 100);
   assert.match(page1.report.observationFingerprint, /^[0-9a-f]{64}$/);
+  assert.equal(page1.report.observationFingerprint, "c7a758422f6dcc889ff008c09c12adfade3fc7def9368ae56f9f963cd69e1439");
   assert.ok(Buffer.byteLength(JSON.stringify(page1.report)) < MAX_IPC_RESPONSE_BYTES);
+
+  const reorderedReplica = { experiments: structuredClone(replica.experiments) };
+  for (const entry of reorderedReplica.experiments) {
+    entry.manifest = Object.fromEntries(Object.entries(entry.manifest).reverse());
+    for (const result of entry.results) {
+      result.summary = Object.fromEntries(Object.entries(result.summary).reverse());
+    }
+  }
+  const reorderedPage = await buildRoundsCompareInputsReport(reorderedReplica, {
+    seriesId: "s-page",
+    baselineRound: 1,
+    comparisonRound: 2,
+    offset: 0,
+    limit: 100,
+  });
+  assert.equal(reorderedPage.report.observationFingerprint, page1.report.observationFingerprint);
 
   const page2 = await buildRoundsCompareInputsReport(replica, {
     seriesId: "s-page",

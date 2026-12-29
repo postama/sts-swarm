@@ -1,4 +1,5 @@
 import { sha256 } from "../../web/blobs.mjs";
+import { stableJsonStringify } from "./stable_json.js";
 import { validateOperationParams } from "./operation_rules.js";
 import {
   completedEvaluation,
@@ -706,13 +707,6 @@ function projectCompareResultInput(result) {
   };
 }
 
-function canonicalJson(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
-  const keys = Object.keys(value).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(",")}}`;
-}
-
 export async function buildRoundsCompareInputsReport(
   replica,
   {
@@ -743,7 +737,7 @@ export async function buildRoundsCompareInputsReport(
     .sort((a, b) => a.chunk_index - b.chunk_index)
     .map(projectCompareResultInput);
 
-  const fingerprintInput = canonicalJson({
+  const fingerprintInput = stableJsonStringify({
     seriesId,
     baselineManifest: baseEval.manifest,
     comparisonManifest: compEval.manifest,

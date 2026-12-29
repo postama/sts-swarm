@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { atomicWriteJson } from "./atomic_json.mjs";
 import { SpireError } from "./config.mjs";
+import { stableJsonStringify } from "../ui/src/stable_json.js";
 
 const WATCH_STORE_VERSION = 1;
 const DEFAULT_WATCH_POLL_INTERVAL_MS = 1_000;
@@ -78,16 +79,9 @@ function deriveFollowUpRequestId(watchId, eventId) {
   return `followup-${digest}`;
 }
 
-function canonicalStringify(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map((item) => canonicalStringify(item)).join(",")}]`;
-  const keys = Object.keys(value).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(value[k])}`).join(",")}}`;
-}
-
 function computeDecisionHash({ eventId, watchId, action, summary, recommendation, launchConfig }) {
   return createHash("sha256")
-    .update(canonicalStringify({
+    .update(stableJsonStringify({
       eventId,
       watchId: watchId ?? null,
       action,

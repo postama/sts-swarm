@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { atomicWriteJson } from "./atomic_json.mjs";
 import { SpireError } from "./config.mjs";
+import { stableJsonStringify } from "../ui/src/stable_json.js";
 
 const CONTROLLER_STORE_VERSION = 1;
 const REQUEST_ID_RE = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -16,13 +17,6 @@ export function validateRequestId(raw) {
   return raw.trim();
 }
 
-function canonicalStringify(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map((item) => canonicalStringify(item)).join(",")}]`;
-  const keys = Object.keys(value).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(value[k])}`).join(",")}}`;
-}
-
 export function computeLaunchRequestHash(scope, normalizedConfig) {
   const payload = {
     scope: {
@@ -33,7 +27,7 @@ export function computeLaunchRequestHash(scope, normalizedConfig) {
     },
     config: normalizedConfig,
   };
-  return createHash("sha256").update(canonicalStringify(payload)).digest("hex");
+  return createHash("sha256").update(stableJsonStringify(payload)).digest("hex");
 }
 
 export function computeMutationRequestHash(scope, kind, normalizedArgs) {
@@ -47,7 +41,7 @@ export function computeMutationRequestHash(scope, kind, normalizedArgs) {
     },
     args: normalizedArgs,
   };
-  return createHash("sha256").update(canonicalStringify(payload)).digest("hex");
+  return createHash("sha256").update(stableJsonStringify(payload)).digest("hex");
 }
 
 function sameScope(left, right) {
