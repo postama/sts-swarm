@@ -2155,19 +2155,6 @@ pub fn observe_run_with_cache(run: &Run, cache: &StaticObservationCache) -> Resu
     project_run(run, cache)
 }
 
-/// Looks up the normalized activation source power for a `{:use_relic, slot}` or
-/// `{:activate_power, slot}` action reference inside a projected combat observation.
-pub fn activation_source<'a>(
-    observation: &'a Value,
-    action_ref: &CombatActionRef,
-) -> Option<&'a Value> {
-    let key = canonical_json(&action_ref.to_value());
-    observation
-        .get("activation_sources")
-        .and_then(Value::as_object)
-        .and_then(|m| m.get(&key))
-}
-
 pub(crate) fn source_kind_for(key: &str) -> &'static str {
     source_kind(key)
 }
@@ -4817,6 +4804,86 @@ mod tests {
         assert_eq!(
             k_cleared.triggers_sig, k_before.triggers_sig,
             "triggers_sig must return to original after trigger is removed"
+        );
+    }
+
+    #[test]
+    fn combat_action_order_matches_elixir_term_order() {
+        let atom = CombatActionRef::EndTurn;
+        let tuple2 = CombatActionRef::ChooseOption(0);
+        let tuple3 = CombatActionRef::DieControl {
+            slot: 0,
+            value: None,
+        };
+        assert!(atom < tuple2 && tuple2 < tuple3);
+
+        let play = |copy: &str, target, x_energy| {
+            CombatActionRef::Play(Action {
+                copy: copy.to_owned(),
+                target,
+                x_energy,
+            })
+        };
+        let plays = [
+            play("b", None, None),
+            play("a", Some("enemy".to_owned()), None),
+            play("a", None, None),
+            play("a", Some("enemy".to_owned()), Some(0)),
+            play("a", None, Some(1)),
+        ];
+        let mut sorted = plays.to_vec();
+        sorted.sort();
+        assert_eq!(
+            sorted,
+            vec![
+                plays[4].clone(),
+                plays[2].clone(),
+                plays[3].clone(),
+                plays[1].clone(),
+                plays[0].clone()
+            ]
+        );
+
+        let mut die = vec![
+            CombatActionRef::DieControl {
+                slot: 1,
+                value: None,
+            },
+            CombatActionRef::DieControl {
+                slot: 0,
+                value: None,
+            },
+            CombatActionRef::DieControl {
+                slot: 0,
+                value: Some(2),
+            },
+        ];
+        die.sort();
+        assert_eq!(
+            die[0],
+            CombatActionRef::DieControl {
+                slot: 0,
+                value: Some(2)
+            }
+        );
+        assert_eq!(
+            die[1],
+            CombatActionRef::DieControl {
+                slot: 0,
+                value: None
+            }
+        );
+        assert_eq!(
+            die[2],
+            CombatActionRef::DieControl {
+                slot: 1,
+                value: None
+            }
+        );
+
+        assert!(
+            CombatActionRef::ChooseEnemy(ChooseEnemyTarget::Optional(vec!["z".to_owned()]))
+                < CombatActionRef::ChooseEnemy(ChooseEnemyTarget::Single("a".to_owned()))
         );
     }
 }

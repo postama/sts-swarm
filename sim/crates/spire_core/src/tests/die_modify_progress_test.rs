@@ -13,7 +13,7 @@ use crate::model_observation::{
 };
 use crate::nn::{expected_weight_count, CampaignModel, ModelConfig, Stw2Model};
 use crate::policy::{PolicyMode, PolicySelection};
-use crate::position::{self, ActionPreview, FrameOptions, PositionFrame};
+use crate::position::{self, ActionPreview, FrameOptions};
 use crate::rng::Rng;
 use crate::rollout::CharacterSelection;
 use crate::run::{BoardGameOptions, Run, RunAction};
@@ -268,7 +268,7 @@ fn reroll_spends_immediately_and_preserves_progress_when_face_repeats() {
         .expect("should find a seed where reroll repeats the rolled face");
 
     // Preview of reroll exposes the roll_die chance boundary.
-    let frame = position::frame_with_cache(&combat, cache, FrameOptions::default()).unwrap();
+    let frame = position::previews_with_cache(&combat, cache, FrameOptions::default()).unwrap();
     let reroll_idx = frame.actions.iter().position(|a| a == &reroll_ref).unwrap();
     assert_eq!(
         frame.previews[reroll_idx].consequence.status,
@@ -378,12 +378,14 @@ fn unchanged_face_locking_reversible_primitives_and_distinct_provider_costs() {
     assert!(locked_reverted.state.die_control_uses.is_empty());
     assert_eq!(locked_reverted.state.potions["p"].items.len(), 1);
 
-    // 2. Policy frame & direct previews agree exactly in actions and previews.
-    let full_frame = position::frame_with_cache(&combat, cache, FrameOptions::default()).unwrap();
+    // 2. Direct previews align with the sorted legal actions.
     let direct_frame =
         position::previews_with_cache(&combat, cache, FrameOptions::default()).unwrap();
-    assert_eq!(full_frame.actions, direct_frame.actions);
-    assert_eq!(full_frame.previews, direct_frame.previews);
+    assert_eq!(
+        direct_frame.actions,
+        position::action_references_with_cache(&combat, cache).unwrap()
+    );
+    assert_eq!(direct_frame.previews.len(), direct_frame.actions.len());
 
     // 3. Unchanged-face locking spends neither provider.
     let locked_unchanged =
@@ -561,18 +563,6 @@ impl CampaignDriver for AdversarialDieCampaignDriver {
             },
             collect.then_some(()),
         ))
-    }
-
-    fn predict_tactical(&mut self, frame: &PositionFrame) -> Result<SearchGuideOutput, String> {
-        let n = frame.actions.len().max(1);
-        Ok(SearchGuideOutput {
-            policy: vec![1.0 / (n as f64); frame.actions.len()],
-            value: [0.5, 0.5],
-        })
-    }
-
-    fn record_tactical(&mut self, _frame: &PositionFrame) -> Result<Self::TacticalRecord, String> {
-        Ok(())
     }
 
     fn predict_tactical_direct(
