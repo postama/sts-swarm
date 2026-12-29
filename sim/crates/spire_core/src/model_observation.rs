@@ -507,15 +507,15 @@ pub(crate) fn combat_obs_key_with_actions(
             // to break cost ties, even though public action refs are unordered.
             let is_ordered = matches!(op, Some("scry" | "choose_option"))
                 || (op == Some("choose_cards") && ch.maximum > 1);
-            let spec = mechanics(rebase_history(raw_spec, &hslots));
+            let spec = mechanics_with_history(raw_spec, Some(&hslots));
             let cont: Vec<Value> = ch
                 .continuation
                 .iter()
                 .map(|r| {
-                    Ok(mechanics(rebase_history(
+                    Ok(mechanics_with_history(
                         runtime_rule_mechanics(r)?,
-                        &hslots,
-                    )))
+                        Some(&hslots),
+                    ))
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             let cands: Vec<Value> = ch.candidates.iter().map(|c| json!(c)).collect();
@@ -555,7 +555,7 @@ pub(crate) fn combat_obs_key_with_actions(
             .reaction_continuations
             .iter()
             .map(|c| {
-                let body = mechanics(rebase_history(runtime_rule_mechanics(&c.body)?, &hslots));
+                let body = mechanics_with_history(runtime_rule_mechanics(&c.body)?, Some(&hslots));
                 Ok(json!({ "body": body, "combat": c.combat }))
             })
             .collect::<Result<Vec<_>, String>>()?;
@@ -586,7 +586,7 @@ pub(crate) fn combat_obs_key_with_actions(
     } else {
         let mut m = Map::new();
         for (slot, (_id, raw_rule)) in die_entries.iter().enumerate() {
-            let norm = mechanics(rebase_history(raw_rule.clone(), &hslots));
+            let norm = mechanics_with_history(raw_rule.clone(), Some(&hslots));
             m.insert(slot.to_string(), norm);
         }
         Some(canonical_json(&Value::Object(m)))
@@ -599,7 +599,7 @@ pub(crate) fn combat_obs_key_with_actions(
         for (id, rule) in &state.enemy_intents {
             m.insert(
                 id.clone(),
-                mechanics(rebase_history(runtime_rule_mechanics(rule)?, &hslots)),
+                mechanics_with_history(runtime_rule_mechanics(rule)?, Some(&hslots)),
             );
         }
         Some(canonical_json(&Value::Object(m)))
@@ -713,7 +713,7 @@ fn serialize_visible_triggers(
         ) {
             continue;
         }
-        let rule = mechanics(rebase_history(raw_trigger_mechanics(trigger)?, hslots));
+        let rule = mechanics_with_history(raw_trigger_mechanics(trigger)?, Some(hslots));
         triggers.push(json!({
             "rule": rule,
             "one_shot": state.reactions.one_shots.contains(id),
@@ -2135,26 +2135,12 @@ pub(crate) fn direct_action_source(
     let state = &combat.state;
     match reference {
         CombatActionRef::Reaction(slot) => {
-            let order = reaction_ids(state)?;
-            let Some(&rid) = order.get(*slot) else {
-                return Ok(Value::Null);
-            };
-            let Some(reaction) = state.reactions.pending.iter().find(|r| r.id == rid) else {
-                return Ok(Value::Null);
-            };
             let hslots = history_slots(&state.card_history);
-            let body = mechanics(rebase_history(
-                runtime_rule_mechanics(&reaction.body)?,
-                &hslots,
-            ));
-            let cond = mechanics(rebase_history(
-                crate::mechanics::condition_mechanics(&reaction.condition),
-                &hslots,
-            ));
-            Ok(json!({
-                "body": body,
-                "condition": cond,
-            }))
+            Ok(sorted_projected_reactions(state, &hslots)?
+                .into_iter()
+                .nth(*slot)
+                .map(|(_, projected)| projected)
+                .unwrap_or(Value::Null))
         }
         CombatActionRef::DieControl { slot, .. } => {
             let entries = die_control_entries(state);
@@ -2162,7 +2148,7 @@ pub(crate) fn direct_action_source(
                 return Ok(Value::Null);
             };
             let hslots = history_slots(&state.card_history);
-            Ok(mechanics(rebase_history(raw_rule.clone(), &hslots)))
+            Ok(mechanics_with_history(raw_rule.clone(), Some(&hslots)))
         }
         CombatActionRef::UseRelic(slot) | CombatActionRef::ActivatePower(slot) => {
             let legal = combat.legal_actions()?;
@@ -2177,7 +2163,7 @@ pub(crate) fn direct_action_source(
                 return Ok(Value::Null);
             };
             let hslots = history_slots(&state.card_history);
-            let spec = mechanics(rebase_history(runtime_rule_mechanics(&ch.spec)?, &hslots));
+            let spec = mechanics_with_history(runtime_rule_mechanics(&ch.spec)?, Some(&hslots));
             let options = spec.get("options");
             let val = match options {
                 Some(Value::Array(arr)) => arr.get(*choice).cloned().unwrap_or(Value::Null),
@@ -2848,7 +2834,7 @@ fn event_option_key(run: &Run, is_event: bool, slot: usize) -> Result<String, St
 // Internal Slot & Ordering Helpers (Exact Elixir Parity)
 // ---------------------------------------------------------------------------
 
-fn history_slots(history: &[CardHistoryEntry]) -> HashMap<i64, usize> {
+pub(crate) fn history_slots(history: &[CardHistoryEntry]) -> HashMap<i64, usize> {
     history
         .iter()
         .enumerate()
@@ -2866,23 +2852,42 @@ fn remaining_uses(limit: Option<i64>, uses: &BTreeMap<String, i64>, id: &str) ->
     }
 }
 
+pub(crate) fn project_pending_reaction(
+    reaction: &crate::types::PendingReaction,
+    slots: &HashMap<i64, usize>,
+) -> Result<Value, String> {
+    let raw = json!({
+        "body": runtime_rule_mechanics(&reaction.body)?,
+        "condition": crate::mechanics::condition_mechanics(&reaction.condition),
+    });
+    Ok(mechanics_with_history(raw, Some(slots)))
+}
+
+fn sorted_projected_reactions<'a>(
+    state: &'a State,
+    hslots: &HashMap<i64, usize>,
+) -> Result<Vec<(&'a crate::types::PendingReaction, Value)>, String> {
+    let mut keyed = state
+        .reactions
+        .pending
+        .iter()
+        .map(|reaction| Ok((reaction, project_pending_reaction(reaction, hslots)?)))
+        .collect::<Result<Vec<_>, String>>()?;
+    keyed.sort_by(|(ra, va), (rb, vb)| {
+        ra.batch
+            .cmp(&rb.batch)
+            .then_with(|| cmp_elixir_value(va, vb))
+            .then_with(|| ra.id.cmp(&rb.id))
+    });
+    Ok(keyed)
+}
+
 fn reaction_ids(state: &State) -> Result<Vec<u64>, String> {
     let hslots = history_slots(&state.card_history);
-    let mut keyed: Vec<(u64, Value, u64)> = Vec::with_capacity(state.reactions.pending.len());
-    for reaction in &state.reactions.pending {
-        let raw_visible = json!({
-            "body": runtime_rule_mechanics(&reaction.body)?,
-            "condition": crate::mechanics::condition_mechanics(&reaction.condition),
-        });
-        let visible = mechanics(rebase_history(raw_visible, &hslots));
-        keyed.push((reaction.batch, visible, reaction.id));
-    }
-    keyed.sort_by(|(ba, va, ida), (bb, vb, idb)| {
-        ba.cmp(bb)
-            .then_with(|| cmp_elixir_value(va, vb))
-            .then_with(|| ida.cmp(idb))
-    });
-    Ok(keyed.into_iter().map(|(_, _, id)| id).collect())
+    Ok(sorted_projected_reactions(state, &hslots)?
+        .into_iter()
+        .map(|(reaction, _)| reaction.id)
+        .collect())
 }
 
 fn observed_power_raw(state: &State, owner: &str, key: &str) -> Result<Value, String> {
@@ -3206,7 +3211,7 @@ fn project_state(
     let mut die_ctrl_items = Map::new();
     for (id, raw_rule) in &die_entries {
         let slot = die_slots[id.as_str()];
-        let norm = mechanics(rebase_history(raw_rule.clone(), &hslots));
+        let norm = mechanics_with_history(raw_rule.clone(), Some(&hslots));
         die_ctrl_items.insert(slot.to_string(), norm);
     }
     let die_controls = json!({
@@ -3252,15 +3257,15 @@ fn project_state(
                 raw_spec.get("op").and_then(Value::as_str),
                 Some("scry" | "choose_option")
             );
-            let spec = mechanics(rebase_history(raw_spec, &hslots));
+            let spec = mechanics_with_history(raw_spec, Some(&hslots));
             let cont: Vec<Value> = ch
                 .continuation
                 .iter()
                 .map(|r| {
-                    Ok(mechanics(rebase_history(
+                    Ok(mechanics_with_history(
                         runtime_rule_mechanics(r)?,
-                        &hslots,
-                    )))
+                        Some(&hslots),
+                    ))
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             let cands: Vec<Value> = ch.candidates.iter().map(|c| json!(c)).collect();
@@ -3297,10 +3302,10 @@ fn project_state(
             .reaction_continuations
             .iter()
             .map(|c| {
-                Ok(mechanics(rebase_history(
+                Ok(mechanics_with_history(
                     runtime_rule_mechanics(&c.body)?,
-                    &hslots,
-                )))
+                    Some(&hslots),
+                ))
             })
             .collect::<Result<Vec<_>, String>>()?,
     );
@@ -3310,7 +3315,7 @@ fn project_state(
     for (id, rule) in &state.enemy_intents {
         enemy_intents.insert(
             id.clone(),
-            mechanics(rebase_history(runtime_rule_mechanics(rule)?, &hslots)),
+            mechanics_with_history(runtime_rule_mechanics(rule)?, Some(&hslots)),
         );
     }
 
@@ -3447,7 +3452,7 @@ fn project_reactions(state: &State, hslots: &HashMap<i64, usize>) -> Result<Valu
         if hidden_ids.contains(id.as_str()) {
             continue;
         }
-        let rule = mechanics(rebase_history(raw_trigger_mechanics(trigger)?, hslots));
+        let rule = mechanics_with_history(raw_trigger_mechanics(trigger)?, Some(hslots));
         triggers.push(json!({
             "rule": rule,
             "one_shot": state.reactions.one_shots.contains(id),
@@ -3456,11 +3461,11 @@ fn project_reactions(state: &State, hslots: &HashMap<i64, usize>) -> Result<Valu
         }));
     }
 
-    let order = reaction_ids(state)?;
-    let slots: HashMap<u64, usize> = order
+    let sorted = sorted_projected_reactions(state, hslots)?;
+    let mut projected_by_id: HashMap<u64, (usize, Value)> = sorted
         .into_iter()
         .enumerate()
-        .map(|(slot, id)| (id, slot))
+        .map(|(slot, (reaction, projected))| (reaction.id, (slot, projected)))
         .collect();
 
     let mut batches = Vec::new();
@@ -3474,19 +3479,13 @@ fn project_reactions(state: &State, hslots: &HashMap<i64, usize>) -> Result<Valu
         }
         let mut batch_items = Vec::with_capacity(idx - start);
         for reaction in &pending[start..idx] {
-            let body = mechanics(rebase_history(
-                runtime_rule_mechanics(&reaction.body)?,
-                hslots,
-            ));
-            let cond = mechanics(rebase_history(
-                crate::mechanics::condition_mechanics(&reaction.condition),
-                hslots,
-            ));
-            batch_items.push(json!({
-                "body": body,
-                "condition": cond,
-                "slot": slots[&reaction.id],
-            }));
+            let (slot, mut projected) = projected_by_id
+                .remove(&reaction.id)
+                .expect("pending reaction was projected");
+            if let Value::Object(ref mut fields) = projected {
+                fields.insert("slot".to_owned(), json!(slot));
+            }
+            batch_items.push(projected);
         }
         batches.push(unordered_values(batch_items));
     }
@@ -4187,69 +4186,31 @@ fn poison_rules() -> Value {
 // `ModelObservation.mechanics/1` & `mechanics_with_history/2`
 // ---------------------------------------------------------------------------
 
-fn rebase_history(value: Value, slots: &HashMap<i64, usize>) -> Value {
-    match value {
-        Value::Object(mut m) => {
-            if m.get("op").and_then(Value::as_str) == Some("play_history_card_copy")
-                && m.contains_key("history_id")
-            {
-                let hid = m.remove("history_id").and_then(|v| v.as_i64());
-                let slot = hid.and_then(|id| slots.get(&id).copied());
-                m.insert("history_slot".to_owned(), json!(slot));
-                return Value::Object(m);
-            }
-            if m.get("ordering").and_then(Value::as_str) == Some("unordered")
-                && m.get("multiplicities").is_some_and(Value::is_array)
-            {
-                if let Some(Value::Array(entries)) = m.remove("multiplicities") {
-                    let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
-                    for entry in entries {
-                        if let Value::Object(mut em) = entry {
-                            let key =
-                                rebase_history(em.remove("key").unwrap_or(Value::Null), slots);
-                            let count =
-                                em.get("count").and_then(Value::as_u64).unwrap_or(1) as usize;
-                            let canon = canonical_json(&key);
-                            counts
-                                .entry(canon)
-                                .and_modify(|(_, c)| *c += count)
-                                .or_insert((key, count));
-                        }
-                    }
-                    let mult: Vec<Value> = counts
-                        .into_values()
-                        .map(|(k, c)| json!({ "key": k, "count": c }))
-                        .collect();
-                    m.insert("multiplicities".to_owned(), Value::Array(mult));
-                }
-                return Value::Object(m);
-            }
-            let mut next = Map::with_capacity(m.len());
-            for (k, v) in m {
-                next.insert(k, rebase_history(v, slots));
-            }
-            Value::Object(next)
-        }
-        Value::Array(items) => Value::Array(
-            items
-                .into_iter()
-                .map(|v| rebase_history(v, slots))
-                .collect(),
-        ),
-        other => other,
-    }
-}
-
 /// Normalizes rule parameters for models matching `Spire.ModelObservation.mechanics/1`.
 pub fn mechanics(value: Value) -> Value {
+    mechanics_with_history(value, None)
+}
+
+fn mechanics_with_history(value: Value, slots: Option<&HashMap<i64, usize>>) -> Value {
     match value {
         Value::Object(mut m) => {
+            if slots.is_some()
+                && m.get("op").and_then(Value::as_str) == Some("play_history_card_copy")
+            {
+                let hid = m.remove("history_id").and_then(|value| value.as_i64());
+                let slot = hid.and_then(|id| slots.and_then(|slots| slots.get(&id).copied()));
+                m.insert("history_slot".to_owned(), json!(slot));
+            }
+
             // 1. Unordered set: %{ordering: :unordered, items: [...]}
             if m.get("ordering").and_then(Value::as_str) == Some("unordered")
                 && m.get("items").is_some_and(Value::is_array)
             {
                 let items = match m.remove("items") {
-                    Some(Value::Array(arr)) => arr.into_iter().map(mechanics).collect(),
+                    Some(Value::Array(arr)) => arr
+                        .into_iter()
+                        .map(|value| mechanics_with_history(value, slots))
+                        .collect(),
                     _ => Vec::new(),
                 };
                 return unordered_values(items);
@@ -4266,7 +4227,8 @@ pub fn mechanics(value: Value) -> Value {
                 let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
                 for entry in entries {
                     if let Value::Object(mut em) = entry {
-                        let key = mechanics(em.remove("key").unwrap_or(Value::Null));
+                        let key =
+                            mechanics_with_history(em.remove("key").unwrap_or(Value::Null), slots);
                         let count = em.get("count").and_then(Value::as_u64).unwrap_or(1) as usize;
                         let canon = canonical_json(&key);
                         counts
@@ -4292,7 +4254,7 @@ pub fn mechanics(value: Value) -> Value {
             {
                 wrap_int_literal(&mut m, "max_per_turn", "count");
                 wrap_int_literal(&mut m, "max_per_combat", "count");
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 4. DieControl: %{mode: _, delta: _, max_uses: _, condition: _}
@@ -4303,7 +4265,7 @@ pub fn mechanics(value: Value) -> Value {
             {
                 wrap_int_literal(&mut m, "delta", "die_step");
                 wrap_int_literal(&mut m, "max_uses", "count");
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 5. Card: %{intrinsic: triggers, on_scry_discard: scry, on_draw: draw, tags: tags}
@@ -4345,7 +4307,7 @@ pub fn mechanics(value: Value) -> Value {
                 }
                 m.insert("intrinsic".to_owned(), bag_values(combined));
                 m.insert("tags".to_owned(), unordered_from_val(tags));
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             let op = m.get("op").and_then(Value::as_str).map(str::to_owned);
@@ -4356,7 +4318,7 @@ pub fn mechanics(value: Value) -> Value {
             {
                 wrap_field(&mut m, "exempt_tags", unordered_from_val);
                 m.insert("persists_at_zero".to_owned(), json!(true));
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 7. gt(played_card(retained_last_turn), literal(0)) -> played_card_retained
@@ -4391,7 +4353,7 @@ pub fn mechanics(value: Value) -> Value {
                     return json!({
                         "op": "as",
                         "unit": unit,
-                        "input": mechanics(Value::Object(m)),
+                        "input": mechanics_with_history(Value::Object(m), slots),
                     });
                 }
             }
@@ -4408,7 +4370,7 @@ pub fn mechanics(value: Value) -> Value {
                     == Some(1)
             {
                 m.insert("timing".to_owned(), json!("sequential"));
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 10. subtract with integer floor
@@ -4419,13 +4381,13 @@ pub fn mechanics(value: Value) -> Value {
                     .unwrap_or("count")
                     .to_owned();
                 wrap_int_literal(&mut m, "floor", &unit);
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 11. scale with integer factor
             if op.as_deref() == Some("scale") && m.get("factor").is_some_and(Value::is_i64) {
                 wrap_int_literal(&mut m, "factor", "count");
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 12. EnemyMove: %{faces: [...], intent: _, branches: _} without face_probability
@@ -4447,13 +4409,13 @@ pub fn mechanics(value: Value) -> Value {
                     json!({ "favorable": favorable, "total": 6 }),
                 );
                 wrap_field(&mut m, "branches", ordered_from_val);
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 13. sequence
             if op.as_deref() == Some("sequence") && m.get("effects").is_some_and(Value::is_array) {
                 wrap_field(&mut m, "effects", ordered_from_val);
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 14. Relic run_hooks
@@ -4473,14 +4435,14 @@ pub fn mechanics(value: Value) -> Value {
                     _ => Vec::new(),
                 };
                 m.insert("run_hooks".to_owned(), ordered_values(hooks));
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 15. EnemyPattern: %{script: [...], die_moves: [...]}
             if m.get("script").is_some_and(Value::is_array) && m.contains_key("die_moves") {
                 wrap_field(&mut m, "script", ordered_from_val);
                 wrap_field(&mut m, "die_moves", ordered_from_val);
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 16. Power: %{blocked_gains: [...]}
@@ -4503,7 +4465,7 @@ pub fn mechanics(value: Value) -> Value {
                         wrap_field(&mut m, key, ordered_from_val);
                     }
                 }
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 17. EnemyDefinition: %{starting_hp: _, pattern: _, traits: [...]}
@@ -4512,7 +4474,7 @@ pub fn mechanics(value: Value) -> Value {
                 && m.get("traits").is_some_and(Value::is_array)
             {
                 wrap_field(&mut m, "traits", unordered_from_val);
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 18. summon_enemy
@@ -4524,7 +4486,7 @@ pub fn mechanics(value: Value) -> Value {
                 } else {
                     wrap_field(&mut m, "roster", bag_from_val);
                 }
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // 19. EnemyRecovery: %{heal: _, next_index: _, clear: [...]}
@@ -4533,13 +4495,18 @@ pub fn mechanics(value: Value) -> Value {
                 && m.get("clear").is_some_and(Value::is_array)
             {
                 wrap_field(&mut m, "clear", unordered_from_val);
-                return map_values(m, mechanics);
+                return normalize_map_values(m, slots);
             }
 
             // Default object recursion
-            map_values(m, mechanics)
+            normalize_map_values(m, slots)
         }
-        Value::Array(items) => Value::Array(items.into_iter().map(mechanics).collect()),
+        Value::Array(mut items) => {
+            for item in &mut items {
+                *item = mechanics_with_history(std::mem::take(item), slots);
+            }
+            Value::Array(items)
+        }
         other => other,
     }
 }
@@ -4559,15 +4526,11 @@ where
     }
 }
 
-fn map_values<F>(m: Map<String, Value>, mut f: F) -> Value
-where
-    F: FnMut(Value) -> Value,
-{
-    let mut out = Map::with_capacity(m.len());
-    for (k, v) in m {
-        out.insert(k, f(v));
+fn normalize_map_values(mut map: Map<String, Value>, slots: Option<&HashMap<i64, usize>>) -> Value {
+    for value in map.values_mut() {
+        *value = mechanics_with_history(std::mem::take(value), slots);
     }
-    Value::Object(out)
+    Value::Object(map)
 }
 
 fn ordered_values(items: Vec<Value>) -> Value {
@@ -4584,7 +4547,7 @@ fn ordered_from_val(v: Value) -> Value {
     }
 }
 
-fn unordered_values(items: Vec<Value>) -> Value {
+pub(crate) fn unordered_values(items: Vec<Value>) -> Value {
     let mut keyed: BTreeMap<String, Value> = BTreeMap::new();
     for item in items {
         let canon = canonical_json(&item);
@@ -4606,7 +4569,7 @@ fn unordered_from_val(v: Value) -> Value {
     }
 }
 
-fn bag_values(items: Vec<Value>) -> Value {
+pub(crate) fn bag_values(items: Vec<Value>) -> Value {
     let mut counts: BTreeMap<String, (Value, usize)> = BTreeMap::new();
     for item in items {
         let canon = canonical_json(&item);
