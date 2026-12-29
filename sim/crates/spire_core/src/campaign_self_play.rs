@@ -210,7 +210,7 @@ pub fn play_campaign(
         potion_pool: Some(potion_pool),
     };
 
-    let mut driver = SelfPlayDriver::new(model);
+    let mut driver = CampaignModelDriver::new(model);
     let result = run_campaign_loop(case.run, case.policy_rng, &mut driver, &runner_config)?;
     let summary = summary_from_result(&result)?;
 
@@ -307,13 +307,13 @@ fn encode_episode_json(
     canonical_json(&episode)
 }
 
-struct SelfPlayDriver<'a> {
+pub(crate) struct CampaignModelDriver<'a> {
     model: &'a CampaignModel,
     dictionary: TokenDictionary,
     tactical_ctx: FastInferenceContext,
 }
 
-impl<'a> SelfPlayDriver<'a> {
+impl<'a> CampaignModelDriver<'a> {
     fn new(model: &'a CampaignModel) -> Self {
         Self {
             model,
@@ -323,7 +323,7 @@ impl<'a> SelfPlayDriver<'a> {
     }
 }
 
-impl CampaignDriver for SelfPlayDriver<'_> {
+impl CampaignDriver for CampaignModelDriver<'_> {
     type StrategicRecord = Value;
     type TacticalRecord = Value;
 

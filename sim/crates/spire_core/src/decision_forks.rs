@@ -64,6 +64,14 @@ pub enum PairingMode {
     Explicit(Vec<(usize, usize)>),
 }
 
+fn card_label(run: &Run, copy: &str) -> String {
+    run.items
+        .catalog
+        .card_in_state(&run.items.state, copy)
+        .map(|card| crate::trace::localized_name(&card.key))
+        .unwrap_or_else(|_| crate::trace::localized_name(copy))
+}
+
 /// Finds mutually exclusive public action groups at the current decision.
 pub fn discover_forks(
     run: &Run,
@@ -90,13 +98,13 @@ pub fn discover_forks(
     for (action_index, pair) in pairs.into_iter().enumerate() {
         let a = &pair.engine_action;
         let action_label = match a {
-            RunAction::Smith(card) => format!("Smith {}", crate::trace::localized_name(card)),
+            RunAction::Smith(card) => format!("Smith {}", card_label(run, card)),
             RunAction::EnterRoom(room) => format!("Enter {}", crate::trace::format_label(room)),
             RunAction::IgnorePath(_, room) => {
                 format!("Ignore path to {}", crate::trace::format_label(room))
             }
             RunAction::Shop(crate::merchant::ShopAction::ShopRemove(card)) => {
-                format!("Remove {}", crate::trace::localized_name(card))
+                format!("Remove {}", card_label(run, card))
             }
             RunAction::Shop(crate::merchant::ShopAction::BuyShopItem(i)) => {
                 format!("Buy shop item {}", i + 1)
@@ -126,15 +134,28 @@ pub fn discover_forks(
                 format!("Discard potion {}", i + 1)
             }
             RunAction::ClaimSapphire => "Claim sapphire".into(),
-            RunAction::Item(RunItemAction::ClaimRunReward(i)) => {
-                format!("Claim pack card {}", i + 1)
-            }
+            RunAction::Item(RunItemAction::ClaimRunReward(i)) => run
+                .items
+                .pending
+                .as_ref()
+                .and_then(|pending| match pending {
+                    RunItemPending::Pack { cards, .. } => {
+                        cards.get(*i).and_then(|item| match item {
+                            crate::run_items::RunOfferItem::Card(card) => {
+                                Some(format!("Claim {}", crate::trace::localized_name(&card.key)))
+                            }
+                            _ => None,
+                        })
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| format!("Claim pack card {}", i + 1)),
             RunAction::Item(RunItemAction::SkipRunReward) => "Skip pack".into(),
             RunAction::Item(RunItemAction::ChooseRunCards(cards)) if cards.is_empty() => {
                 "Skip upgrade".into()
             }
             RunAction::Item(RunItemAction::ChooseRunCards(cards)) => {
-                format!("Upgrade {}", crate::trace::localized_name(&cards[0]))
+                format!("Upgrade {}", card_label(run, &cards[0]))
             }
             RunAction::Rest => "Rest".into(),
             RunAction::Recall => "Recall".into(),
