@@ -76,6 +76,28 @@ defmodule SpireSwarm.EngineVersionTest do
           )
 
     refute Enum.any?(resources, &String.starts_with?(&1, ["swarm/ui/", "swarm/signaling/"]))
+    vocabulary = "swarm/web/vocabulary.json"
+    assert MapSet.member?(resources, vocabulary)
+    vocabulary_bytes = File.read!(Path.join(root, vocabulary))
+    vocabulary_hash = :crypto.hash(:sha256, vocabulary_bytes) |> Base.encode16(case: :lower)
+    assert vocabulary_hash =~ ~r/\A[0-9a-f]{64}\z/
+
+    schema_patterns = [
+      "sim/data/board_game_catalog.json",
+      "swarm/web/{tactical_schema,strategic_schema,vocabulary}.mjs",
+      vocabulary
+    ]
+
+    trainer_patterns = [
+      "swarm/web/{tactical_gpu.mjs,tactical_gpu_program.mjs,tactical_gpu.wgsl}",
+      "swarm/web/{blobs,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
+      "swarm/web/{campaign_experience,campaign_model,strategic_schema,strategic_trainer,vocabulary,experience_inputs}.mjs",
+      vocabulary
+    ]
+
+    assert EngineVersion.schema_sha256() == fingerprint(root, schema_patterns, true)
+    assert EngineVersion.trainer_sha256() == fingerprint(root, trainer_patterns, false)
+
     assert EngineVersion.version() =~ ~r/\A[0-9a-f]{64}\z/
   end
 
@@ -137,6 +159,20 @@ defmodule SpireSwarm.EngineVersionTest do
 
     assert wasm_exports == web_imports,
            "spire_wasm export/import mismatch; unreferenced exports: #{inspect(MapSet.difference(wasm_exports, web_imports) |> MapSet.to_list() |> Enum.sort())}; unknown imports: #{inspect(MapSet.difference(web_imports, wasm_exports) |> MapSet.to_list() |> Enum.sort())}"
+  end
+
+  defp fingerprint(root, patterns, remap_rust?) do
+    patterns
+    |> Enum.flat_map(&Path.wildcard(Path.join(root, &1)))
+    |> Enum.sort()
+    |> Enum.map(fn path ->
+      key = Path.relative_to(path, root)
+      key = if remap_rust?, do: String.replace_prefix(key, "sim/", "rust/"), else: key
+      {key, File.read!(path)}
+    end)
+    |> :erlang.term_to_binary([:deterministic, {:minor_version, 2}])
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
   end
 
   defp resources(root) do

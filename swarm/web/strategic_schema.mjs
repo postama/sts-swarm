@@ -1,4 +1,4 @@
-import { strategicVocabulary } from "./strategic_vocabulary.mjs";
+import { strategicVocabulary } from "./vocabulary.mjs";
 import { modelWeights, tacticalSchema } from "./tactical_schema.mjs";
 
 const structure = {

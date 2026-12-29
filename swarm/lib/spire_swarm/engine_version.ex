@@ -16,7 +16,8 @@ defmodule SpireSwarm.EngineVersion do
     # Browser compute assets listed in web/hosting.mjs.
     @tactical_gpu_pattern,
     "swarm/web/{blobs,tactical_experience,tactical_experience_worker,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
-    "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,strategic_vocabulary,playable_categories,experience_inputs}.mjs"
+    "swarm/web/{campaign_experience,campaign_model,campaign_rollout,strategic_schema,strategic_trainer,vocabulary,experience_inputs}.mjs",
+    "swarm/web/vocabulary.json"
   ]
   @globs Enum.map(@patterns, &Path.join(@root, &1))
   @paths Enum.flat_map(@globs, &Path.wildcard/1) |> Enum.sort()
@@ -30,12 +31,14 @@ defmodule SpireSwarm.EngineVersion do
 
   @schema_patterns [
     "sim/data/board_game_catalog.json",
-    "swarm/web/{tactical_schema,strategic_schema,strategic_vocabulary,playable_categories}.mjs"
+    "swarm/web/{tactical_schema,strategic_schema,vocabulary}.mjs",
+    "swarm/web/vocabulary.json"
   ]
   @trainer_patterns [
     @tactical_gpu_pattern,
     "swarm/web/{blobs,tactical_schema,tactical_trainer,browser_model,train_worker}.mjs",
-    "swarm/web/{campaign_experience,campaign_model,strategic_schema,strategic_trainer,strategic_vocabulary,playable_categories,experience_inputs}.mjs"
+    "swarm/web/{campaign_experience,campaign_model,strategic_schema,strategic_trainer,vocabulary,experience_inputs}.mjs",
+    "swarm/web/vocabulary.json"
   ]
 
   # Keep the fingerprint keys stable across the simulator directory rename.
