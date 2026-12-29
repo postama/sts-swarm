@@ -234,7 +234,6 @@ try {
   const watchCreated = await runSpire([
     "watches", "create", series1, "1",
     "--watch-id", "watch-restart-1",
-    "--poll-interval-ms", "250",
     "--timeout-ms", "120000",
     "--stall-ms", "60000",
     "--state-dir", obsStateDir, "--json",
@@ -246,7 +245,6 @@ try {
   const stallWatch = await runSpire([
     "watches", "create", series1, "1",
     "--watch-id", "watch-stall-1",
-    "--poll-interval-ms", "250",
     "--timeout-ms", "20000",
     "--stall-ms", "600",
     "--state-dir", obsStateDir, "--json",
@@ -285,7 +283,6 @@ try {
   const unattendedWatch = await runSpire([
     "watches", "create", series1, "1",
     "--watch-id", "watch-unattended-1",
-    "--poll-interval-ms", "250",
     "--timeout-ms", "120000",
     "--stall-ms", "60000",
     "--mode", "unattended",
@@ -299,7 +296,6 @@ try {
   const expiredUnattendedWatch = await runSpire([
     "watches", "create", series1, "1",
     "--watch-id", "watch-unattended-expired",
-    "--poll-interval-ms", "250",
     "--timeout-ms", "1000",
     "--stall-ms", "60000",
     "--mode", "unattended",

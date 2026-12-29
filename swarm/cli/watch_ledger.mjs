@@ -5,14 +5,9 @@ import { SpireError } from "./config.mjs";
 import { stableJsonStringify } from "../ui/src/stable_json.js";
 
 const WATCH_STORE_VERSION = 1;
-const DEFAULT_WATCH_POLL_INTERVAL_MS = 1_000;
-export const MIN_WATCH_POLL_INTERVAL_MS = 250;
-export const MAX_WATCH_POLL_INTERVAL_MS = 60_000;
 const DEFAULT_WATCH_TIMEOUT_MS = 300_000;
 export const MIN_WATCH_TIMEOUT_MS = 1_000;
 export const MAX_WATCH_TIMEOUT_MS = 86_400_000;
-const DEFAULT_WATCH_STALL_MS = 30_000;
-const MAX_WATCH_POLL_TIMEOUT_MS = 10_000;
 export const MAX_WATCH_LIST_LIMIT = 100;
 export const MAX_EVENT_LIST_LIMIT = 100;
 const MAX_ACTIVE_WATCHES = 32;
@@ -79,7 +74,7 @@ function deriveFollowUpRequestId(watchId, eventId) {
   return `followup-${digest}`;
 }
 
-function computeDecisionHash({ eventId, watchId, action, summary, recommendation, launchConfig }) {
+function decisionHash({ eventId, watchId, action, summary, recommendation, launchConfig }) {
   return createHash("sha256")
     .update(stableJsonStringify({
       eventId,
@@ -100,15 +95,6 @@ function sameScope(left, right) {
     left.admin === right.admin &&
     left.engineVersion === right.engineVersion,
   );
-}
-
-function isConnectedWatchState(response) {
-  const connState = response?.connection?.state;
-  return connState === "synced" ||
-    connState === "connected_peers" ||
-    connState === "direct_peers_only" ||
-    connState === "relay_only" ||
-    connState === "syncing";
 }
 
 export function validateFollowUpBudget(rawBudget, controllerLimits = null) {
@@ -182,24 +168,7 @@ export function checkFollowUpLaunchBudget(launchConfig, followUpBudget) {
   return { allowed: true };
 }
 
-function summarizeProgress(progress) {
-  if (!progress || typeof progress !== "object") return null;
-  return {
-    seriesFound: Boolean(progress.seriesFound),
-    seriesPaused: Boolean(progress.seriesPaused),
-    manifestIds: progress.manifestIds ?? { train: null, eval: null },
-    train: progress.train ?? null,
-    evaluation: progress.evaluation ?? null,
-    complete: Boolean(progress.complete),
-    paused: Boolean(progress.paused),
-    canceled: Boolean(progress.canceled),
-    progressKey: progress.progressKey ?? null,
-    lastActivityAt: progress.lastActivityAt ?? null,
-    reason: progress.reason ?? null,
-  };
-}
-
-export class WatchStore {
+export class WatchLedger {
   #filePath;
   #state;
 
@@ -220,7 +189,7 @@ export class WatchStore {
       raw = await readFile(filePath, "utf8");
     } catch (error) {
       if (error.code === "ENOENT") {
-        return new WatchStore(filePath, {
+        return new WatchLedger(filePath, {
           version: WATCH_STORE_VERSION,
           scope: normalizedScope,
           watches: {},
@@ -251,29 +220,13 @@ export class WatchStore {
     const events = parsed.events && typeof parsed.events === "object" && !Array.isArray(parsed.events)
       ? parsed.events
       : {};
-    const store = new WatchStore(filePath, {
+    const store = new WatchLedger(filePath, {
       version: WATCH_STORE_VERSION,
       scope: normalizedScope,
       watches,
       events,
     });
-    store.resetConnectedStallClocks({ markInterveningDisconnect: true });
-    return store;
-  }
-
-  resetConnectedStallClocks({ markInterveningDisconnect = false } = {}) {
-    for (const watch of Object.values(this.#state.watches)) {
-      if (!watch || typeof watch !== "object" || watch.status !== "active") continue;
-      const hadPriorActivity = watch.lastPolledAt !== null ||
-        watch.lastObservation !== null ||
-        watch.connectedObservations > 0 ||
-        watch.lastConnectedProgressAt !== null;
-      watch.connectedObservations = 0;
-      watch.lastConnectedProgressAt = null;
-      if (markInterveningDisconnect && hadPriorActivity) {
-        watch.interveningDisconnect = true;
-      }
-    }
+      return store;
   }
 
   get scope() {
@@ -345,9 +298,8 @@ export class WatchStore {
     watchId = null,
     seriesId,
     round,
-    pollIntervalMs = DEFAULT_WATCH_POLL_INTERVAL_MS,
     timeoutMs = DEFAULT_WATCH_TIMEOUT_MS,
-    stallMs = DEFAULT_WATCH_STALL_MS,
+    stallMs = 30_000,
     mode = "interactive",
     unattendedOptIn = false,
     followUpBudget = null,
@@ -375,7 +327,6 @@ export class WatchStore {
       mode,
       unattendedOptIn: mode === "unattended" ? Boolean(unattendedOptIn) : false,
       followUpBudget: mode === "unattended" && followUpBudget ? structuredClone(followUpBudget) : null,
-      pollIntervalMs,
       timeoutMs,
       stallMs,
       status: "active",
@@ -383,12 +334,8 @@ export class WatchStore {
       updatedAt: now,
       deadlineAt: now + timeoutMs,
       completedAt: null,
-      lastPolledAt: null,
       lastObservation: null,
       lastProgressKey: null,
-      lastProgressAt: null,
-      lastConnectedProgressAt: null,
-      connectedObservations: 0,
       interveningDisconnect: false,
       lastDisconnectAt: null,
       lastDisconnectReason: null,
@@ -468,195 +415,63 @@ export class WatchStore {
     return { created: true, event };
   }
 
-  #expireWatch(watch, now) {
-    watch.status = "timed_out";
-    watch.completedAt = now;
+  async applyAuthoritativeWatch(snapshot, { settled = false, statusPayload = null, now = Date.now() } = {}) {
+    const watch = this.#state.watches[snapshot?.id];
+    if (!watch || watch.status !== "active") return { watch: watch ? structuredClone(watch) : null, event: null, transitioned: false };
+    const prevWatch = structuredClone(watch);
+    const prevEvents = structuredClone(this.#state.events);
     watch.updatedAt = now;
-    const eventId = `evt:${watch.watchId}:watch_timeout`;
-    const reason = (watch.interveningDisconnect && watch.lastDisconnectReason && watch.connectedObservations === 0)
-      ? `Watch '${watch.watchId}' reached deadline while disconnected (${watch.lastDisconnectReason}).`
-      : `Watch '${watch.watchId}' timed out after ${watch.timeoutMs}ms waiting for series '${watch.seriesId}' round ${watch.round}. Last state: ${watch.lastObservation?.progress?.reason ?? "pending"}`;
-    const { event } = this.#ensureEvent({
-      eventId,
-      watchId: watch.watchId,
-      kind: "watch_timeout",
-      actionable: true,
-      seriesId: watch.seriesId,
-      round: watch.round,
-      reason,
-      observation: watch.lastObservation,
-      now,
-    });
-    return event;
-  }
-
-  async expireWatchIfDue(watchId, { now = Date.now() } = {}) {
-    const watch = this.#state.watches[watchId];
-    if (!watch || watch.status !== "active" || now < watch.deadlineAt) {
-      return { watch: watch ? structuredClone(watch) : null, event: null, transitioned: false };
+    watch.interveningDisconnect = snapshot.interveningDisconnect ?? watch.interveningDisconnect;
+    if (snapshot.lastObservation) {
+      const raw = snapshot.lastObservation;
+      watch.lastObservation = raw.progress
+        ? structuredClone(raw)
+        : {
+          observedAt: statusPayload?.observedAt ?? snapshot.observedAt ?? now,
+          recordedAt: now,
+          connectionState: statusPayload?.connection?.state ?? snapshot.connectivity ?? "unknown",
+          sync: statusPayload?.sync ?? null,
+          coverage: statusPayload?.coverage ?? null,
+          progress: structuredClone(raw),
+        };
     }
-    const prevWatch = structuredClone(watch);
-    const prevEvents = structuredClone(this.#state.events);
-    const emittedEvent = this.#expireWatch(watch, now);
-    try {
-      await this.persist();
-    } catch (error) {
-      this.#state.watches[watchId] = prevWatch;
-      this.#state.events = prevEvents;
-      throw error;
-    }
-    return {
-      watch: structuredClone(watch),
-      event: emittedEvent ? structuredClone(emittedEvent) : null,
-      transitioned: true,
-    };
-  }
-
-  async recordWatchObservation(watchId, response, { now = Date.now(), disconnectError = null } = {}) {
-    const watch = this.#state.watches[watchId];
-    if (!watch || watch.status !== "active") {
-      return { watch: watch ? structuredClone(watch) : null, event: null, transitioned: false };
-    }
-    if (now >= watch.deadlineAt) {
-      return await this.expireWatchIfDue(watchId, { now });
-    }
-
-    const prevWatch = structuredClone(watch);
-    const prevEvents = structuredClone(this.#state.events);
+    watch.lastProgressKey = snapshot.lastProgressKey ?? watch.lastProgressKey;
+    const terminalStatus = snapshot.status;
     let emittedEvent = null;
-    let transitioned = false;
+    if (settled && terminalStatus && terminalStatus !== "active") {
+      watch.status = terminalStatus;
+      watch.completedAt = now;
+      const kinds = { completed: "round_completed", stalled: "round_stalled", paused: "round_paused", canceled: "round_canceled", timed_out: "watch_timeout" };
+      const kind = kinds[terminalStatus];
+      if (kind) {
+        const eventId = `evt:${watch.watchId}:${kind}`;
+        const progress = snapshot.progress ?? snapshot.lastObservation?.progress;
+        const { event } = this.#ensureEvent({ eventId, watchId: watch.watchId, kind, actionable: true,
+          seriesId: watch.seriesId, round: watch.round,
+          reason: snapshot.reason ?? progress?.reason ?? `Series '${watch.seriesId}' round ${watch.round} ${terminalStatus}.`,
+          observation: watch.lastObservation, now });
+        emittedEvent = event;
+      }
+    }
+    try { await this.persist(); } catch (error) {
+      this.#state.watches[watch.watchId] = prevWatch; this.#state.events = prevEvents; throw error;
+    }
+    return { watch: structuredClone(watch), event: emittedEvent ? structuredClone(emittedEvent) : null, transitioned: Boolean(emittedEvent) };
+  }
 
-    watch.lastPolledAt = now;
-    watch.updatedAt = now;
-
-    const connected = !disconnectError && response?.ok && isConnectedWatchState(response);
-
-    if (!connected) {
-      // A disconnect can NEVER establish a stall or completed work.
+  async markDisconnected(reason, { now = Date.now() } = {}) {
+    let changed = false;
+    for (const watch of Object.values(this.#state.watches)) {
+      if (watch.status !== "active") continue;
+      const hadPriorActivity = Boolean(watch.lastObservation || watch.lastProgressKey || watch.lastDisconnectAt);
+      if (!hadPriorActivity) continue;
       watch.interveningDisconnect = true;
-      watch.connectedObservations = 0;
-      watch.lastConnectedProgressAt = null;
       watch.lastDisconnectAt = now;
-      watch.lastDisconnectReason = disconnectError?.message
-        ?? response?.error?.message
-        ?? `Swarm connection is ${response?.connection?.state ?? "disconnected"}.`;
-    } else {
-      const progress = summarizeProgress(response.progress);
-      const observedAt = Number.isSafeInteger(response.observedAt) ? response.observedAt : now;
-      watch.connectedObservations += 1;
-      if (
-        progress?.progressKey !== null &&
-        (watch.lastProgressKey === null || progress.progressKey !== watch.lastProgressKey)
-      ) {
-        watch.lastProgressKey = progress.progressKey;
-        watch.lastProgressAt = now;
-        watch.lastConnectedProgressAt = now;
-      } else if (watch.lastConnectedProgressAt === null) {
-        // First connected observation after startup or reconnect starts the connected stall window fresh.
-        watch.lastConnectedProgressAt = now;
-        if (watch.lastProgressAt === null) watch.lastProgressAt = now;
-      }
-
-      watch.lastObservation = {
-        observedAt,
-        recordedAt: now,
-        connectionState: response.connection?.state ?? "unknown",
-        sync: response.sync ?? null,
-        coverage: response.coverage ?? null,
-        progress,
-      };
-
-      if (progress?.complete) {
-        watch.status = "completed";
-        watch.completedAt = now;
-        transitioned = true;
-        const eventId = `evt:${watchId}:round_completed`;
-        const { event } = this.#ensureEvent({
-          eventId,
-          watchId,
-          kind: "round_completed",
-          actionable: true,
-          seriesId: watch.seriesId,
-          round: watch.round,
-          reason: progress.reason ?? `Series '${watch.seriesId}' round ${watch.round} completed.`,
-          observation: watch.lastObservation,
-          now,
-        });
-        emittedEvent = event;
-      } else if (progress?.canceled) {
-        watch.status = "canceled";
-        watch.completedAt = now;
-        transitioned = true;
-        const eventId = `evt:${watchId}:round_canceled`;
-        const { event } = this.#ensureEvent({
-          eventId,
-          watchId,
-          kind: "round_canceled",
-          actionable: true,
-          seriesId: watch.seriesId,
-          round: watch.round,
-          reason: progress.reason ?? `Series '${watch.seriesId}' round ${watch.round} was canceled.`,
-          observation: watch.lastObservation,
-          now,
-        });
-        emittedEvent = event;
-      } else if (progress?.paused) {
-        watch.status = "paused";
-        watch.completedAt = now;
-        transitioned = true;
-        const eventId = `evt:${watchId}:round_paused`;
-        const { event } = this.#ensureEvent({
-          eventId,
-          watchId,
-          kind: "round_paused",
-          actionable: true,
-          seriesId: watch.seriesId,
-          round: watch.round,
-          reason: progress.reason ?? `Series '${watch.seriesId}' round ${watch.round} is paused.`,
-          observation: watch.lastObservation,
-          now,
-        });
-        emittedEvent = event;
-      } else if (
-        watch.stallMs > 0 &&
-        watch.stallMs < watch.timeoutMs &&
-        watch.connectedObservations >= 2 &&
-        watch.lastConnectedProgressAt !== null &&
-        (now - watch.lastConnectedProgressAt) >= watch.stallMs
-      ) {
-        const noProgressMs = now - watch.lastConnectedProgressAt;
-        watch.status = "stalled";
-        watch.completedAt = now;
-        transitioned = true;
-        const eventId = `evt:${watchId}:round_stalled`;
-        const { event } = this.#ensureEvent({
-          eventId,
-          watchId,
-          kind: "round_stalled",
-          actionable: true,
-          seriesId: watch.seriesId,
-          round: watch.round,
-          reason: `No round ${watch.round} progress observed for ${noProgressMs}ms while connected (stall threshold ${watch.stallMs}ms). Last state: ${progress?.reason ?? "pending"}`,
-          observation: watch.lastObservation,
-          now,
-        });
-        emittedEvent = event;
-      }
+      watch.lastDisconnectReason = reason;
+      watch.updatedAt = now;
+      changed = true;
     }
-
-    try {
-      await this.persist();
-    } catch (error) {
-      this.#state.watches[watchId] = prevWatch;
-      this.#state.events = prevEvents;
-      throw error;
-    }
-
-    return {
-      watch: structuredClone(watch),
-      event: emittedEvent ? structuredClone(emittedEvent) : null,
-      transitioned,
-    };
+    if (changed) await this.persist();
   }
 
   async recordBudgetRejection({
@@ -727,7 +542,7 @@ export class WatchStore {
       );
     }
 
-    const decisionHash = computeDecisionHash({
+    const hash = decisionHash({
       eventId,
       watchId: event.watchId,
       action,
@@ -737,7 +552,7 @@ export class WatchStore {
     });
 
     if (event.decision) {
-      if (event.decision.decisionHash !== decisionHash) {
+      if (event.decision.decisionHash !== hash) {
         throw new SpireError(
           "DECISION_EXISTS",
           `Event '${eventId}' already has a durable follow-up decision ('${event.decision.action}', state: '${event.decision.executionState}').`,
@@ -767,7 +582,7 @@ export class WatchStore {
       eventId,
       watchId: event.watchId,
       action,
-      decisionHash,
+      decisionHash: hash,
       summary: typeof summary === "string" && summary.trim() ? summary.trim().slice(0, 2048) : null,
       recommendation: recommendation ?? null,
       launchConfig: launchConfig ? structuredClone(launchConfig) : null,
@@ -825,84 +640,4 @@ export class WatchStore {
       decision: structuredClone(event.decision),
     };
   }
-}
-
-export async function pollActiveWatch({
-  watchStore,
-  watch,
-  queryRoundProgress,
-  isReady = true,
-  unavailableReason = null,
-  now = () => Date.now(),
-  maxPollTimeoutMs = MAX_WATCH_POLL_TIMEOUT_MS,
-}) {
-  const startNow = now();
-  if (startNow >= watch.deadlineAt) {
-    return await watchStore.expireWatchIfDue(watch.watchId, { now: startNow });
-  }
-  if (watch.lastPolledAt != null && (startNow - watch.lastPolledAt) < watch.pollIntervalMs) {
-    return { watch, event: null, transitioned: false, skipped: true };
-  }
-  if (!isReady) {
-    return await watchStore.recordWatchObservation(watch.watchId, null, {
-      now: startNow,
-      disconnectError: new Error(unavailableReason ?? "Daemon browser is unavailable."),
-    });
-  }
-
-  const remainingMs = watch.deadlineAt - startNow;
-  const pollTimeoutMs = Math.max(1, Math.min(maxPollTimeoutMs, remainingMs));
-  let response = null;
-  let disconnectError = null;
-  let deadlineTimer = null;
-  let timedOutAtDeadline = false;
-
-  try {
-    const queryPromise = Promise.resolve().then(() => queryRoundProgress(
-      { seriesId: watch.seriesId, round: watch.round },
-      { timeoutMs: pollTimeoutMs, remainingMs, deadlineAt: watch.deadlineAt },
-    ));
-    // Prevent unhandled rejection if the deadline timer wins before queryPromise settles.
-    queryPromise.catch(() => {});
-
-    const deadlinePromise = new Promise((resolve) => {
-      deadlineTimer = setTimeout(() => {
-        timedOutAtDeadline = true;
-        resolve({ __watchTimedOut: true });
-      }, remainingMs);
-      deadlineTimer.unref?.();
-    });
-
-    const raced = await Promise.race([queryPromise, deadlinePromise]);
-    clearTimeout(deadlineTimer);
-    deadlineTimer = null;
-
-    if (timedOutAtDeadline || raced?.__watchTimedOut) {
-      return await watchStore.expireWatchIfDue(watch.watchId, { now: Math.max(now(), watch.deadlineAt) });
-    }
-    response = raced;
-  } catch (error) {
-    if (deadlineTimer !== null) {
-      clearTimeout(deadlineTimer);
-      deadlineTimer = null;
-    }
-    disconnectError = error;
-  }
-
-  const finishNow = now();
-  const isTimeoutError = disconnectError?.code === "BROWSER_TIMEOUT" ||
-    disconnectError?.code === "REQUEST_TIMEOUT" ||
-    response?.error?.code === "BROWSER_TIMEOUT" ||
-    response?.error?.code === "REQUEST_TIMEOUT";
-  if (
-    finishNow >= watch.deadlineAt ||
-    (isTimeoutError && remainingMs <= maxPollTimeoutMs)
-  ) {
-    return await watchStore.expireWatchIfDue(watch.watchId, { now: Math.max(finishNow, watch.deadlineAt) });
-  }
-
-  return await watchStore.recordWatchObservation(watch.watchId, response, {
-    now: finishNow,
-    disconnectError,
-  });
 }

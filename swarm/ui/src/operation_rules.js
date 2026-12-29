@@ -32,7 +32,7 @@ const DEFAULT_COMPARE_INPUTS_LIMIT = 100;
 export const MAX_COMPARE_INPUTS_LIMIT = 100;
 export const MAX_SCHEDULE_LIMIT = 50;
 export const MAX_ROUND_WAIT_MS = 86_400_000;
-export const DEFAULT_STALL_WINDOW_MS = 30_000;
+const DEFAULT_STALL_WINDOW_MS = 30_000;
 
 const fail = (code, message, details) => ({ ok: false, error: { code, message, ...(details ? { details } : {}) } });
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);

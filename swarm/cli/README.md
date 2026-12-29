@@ -430,8 +430,8 @@ safe-integer workload limits (`controller.json`):
      the controller (`spire swarm stop` then `spire swarm start`) and re-run the
      exact mutation command with the same `--request-id`.
    - **Read-only round wait (`rounds wait`):** Available on both observer and
-     controller daemons by polling the compact read-only `rounds.progress` IPC
-     operation. Completion requires accepted training chunks (no pending
+     controller daemons through one `rounds.wait` IPC request backed by an OTP
+     interactive watch and pushed settlement events. Completion requires accepted training chunks (no pending
      reissues), the signed training report, and completed scheduled development
      evaluation (or training report alone when `eval_runs: 0`). If cached
      evidence already proves completion while offline, `rounds wait` returns
@@ -520,7 +520,7 @@ Create daemon-owned watches in `<state-dir>/watches-state.json` (scoped to
 client disconnects and daemon restarts without changing swarm lifecycle state:
 
 ```sh
-./swarm/bin/spire watches create SERIES ROUND [--watch-id ID] [--poll-interval-ms 1000] [--timeout-ms 300000] [--stall-ms 30000] [--state-dir /tmp/spire-obs] [--json]
+./swarm/bin/spire watches create SERIES ROUND [--watch-id ID] [--timeout-ms 300000] [--stall-ms 30000] [--state-dir /tmp/spire-obs] [--json]
 ./swarm/bin/spire watches list [--status active|completed|stalled|paused|canceled|timed_out|watch_canceled] [--series-id SERIES] [--limit 50] [--state-dir /tmp/spire-obs] [--json]
 ./swarm/bin/spire watches show WATCH_ID [--state-dir /tmp/spire-obs] [--json]
 ./swarm/bin/spire watches cancel WATCH_ID [--reason "..."] [--state-dir /tmp/spire-obs] [--json]
@@ -530,13 +530,10 @@ client disconnects and daemon restarts without changing swarm lifecycle state:
 
 - **Restart, reconnect & disconnect semantics:** Active watches reload with
   their original scope and `deadlineAt` after `spire swarm reconnect` or a
-  daemon restart. Each poll honors `deadlineAt` before starting or accepting a
-  response and bounds the query to the remaining time; once expired, the watch
-  emits `watch_timeout` with its last timely progress rather than accepting a
-  late completion. Disconnected or daemon-stopped periods never establish a
-  stall or completed work: daemon recovery and reconnect reset the connected
-  stall clock while retaining `deadlineAt` and last timely evidence, so stall
-  detection resumes from fresh connected progress observations only.
+  daemon restart. The daemon hydrates each watch into OTP with its original `deadlineAt` and last
+  timely observation. OTP owns deadlines, stall detection, disconnect handling,
+  and terminal transitions; the host persists pushed snapshots and events. A
+  disconnect marks prior activity and preserves the last timely observation.
 - **Deduplicated events & budget rejections:** Watches persist one event per
   terminal transition (`round_completed`, `round_stalled`, `round_paused`,
   `round_canceled`, `watch_timeout`), and controller `BUDGET_EXCEEDED`

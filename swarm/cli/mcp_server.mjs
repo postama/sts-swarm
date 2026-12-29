@@ -6,7 +6,7 @@ import {
   SpireError,
   statePaths,
 } from "./config.mjs";
-import { sendIpcRequest, validateIpcParams } from "./ipc.mjs";
+import { sendIpcRequest, sendRoundWaitRequest, validateIpcParams } from "./ipc.mjs";
 import { reproduceComparisonOffline } from "./research_capture.mjs";
 import {
   listInvestigations,
@@ -15,7 +15,6 @@ import {
   readInvestigation,
   resolveArchiveDir,
 } from "./research_store.mjs";
-import { waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse } from "./status.mjs";
 import {
   DEFAULT_BEHAVIOR_TIMEOUT_MS,
@@ -39,21 +38,18 @@ import {
   VALID_REPLAY_PHASES,
   MAX_SCHEDULE_LIMIT,
   MAX_ROUND_WAIT_MS,
-  validateOperationParams,
 } from "../ui/src/operation_rules.js";
 import {
   MAX_EVENT_LIST_LIMIT,
   MAX_WATCH_LIST_LIMIT,
-  MAX_WATCH_POLL_INTERVAL_MS,
   MAX_WATCH_TIMEOUT_MS,
-  MIN_WATCH_POLL_INTERVAL_MS,
   MIN_WATCH_TIMEOUT_MS,
   VALID_DECISION_ACTIONS,
   VALID_EVENT_KINDS,
   VALID_EVENT_STATUSES,
   VALID_WATCH_MODES,
   VALID_WATCH_STATUSES,
-} from "./watch_store.mjs";
+} from "./watch_ledger.mjs";
 
 const MCP_SERVER_INFO = Object.freeze({
   name: "spire-swarm",
@@ -243,7 +239,7 @@ const READ_ONLY_TOOLS = [
   },
   {
     name: "rounds_wait",
-    description: "Wait for a series round to complete (bounded by timeoutMs and stallMs) without mutating swarm state.",
+    description: "Wait for a series round using an OTP interactive watch and pushed settlement events.",
     inputSchema: {
       type: "object",
       properties: {
@@ -265,7 +261,6 @@ const READ_ONLY_TOOLS = [
         watchId: { type: "string", minLength: 1, maxLength: MAX_ID_LENGTH },
         seriesId: { type: "string", minLength: 1, maxLength: MAX_SERIES_ID_LENGTH },
         round: { type: "integer", minimum: 1 },
-        pollIntervalMs: { type: "integer", minimum: MIN_WATCH_POLL_INTERVAL_MS, maximum: MAX_WATCH_POLL_INTERVAL_MS },
         timeoutMs: { type: "integer", minimum: MIN_WATCH_TIMEOUT_MS, maximum: MAX_WATCH_TIMEOUT_MS },
         stallMs: { type: "integer", minimum: 0, maximum: MAX_WATCH_TIMEOUT_MS },
         mode: { type: "string", enum: VALID_WATCH_MODES },
@@ -508,24 +503,8 @@ function createMcpToolHandler({
       }
 
       if (name === "rounds_wait") {
-        const unknown = Object.keys(args).filter((k) => !["seriesId", "round", "timeoutMs", "stallMs"].includes(k));
-        if (unknown.length > 0) {
-          throw new SpireError("BAD_REQUEST", `rounds_wait contains unsupported fields: ${unknown.sort().join(", ")}.`);
-        }
-        const wait = validateOperationParams("rounds.wait", args, { errorCode: "BAD_REQUEST", defaults: true });
-        if (!wait.ok) throw new SpireError(wait.error.code, wait.error.message, wait.error.details);
-        const { seriesId, round, timeoutMs, stallMs } = wait.params;
-        const payload = await waitForRound({
-          seriesId,
-          round,
-          timeoutMs,
-          stallMs,
-          poll: ({ timeoutMs }) => ipcRequest("rounds.progress", {
-            params: { seriesId, round },
-            timeoutMs: timeoutMs ?? DEFAULT_IPC_TIMEOUT_MS,
-          }),
-        });
-        return toolResult(payload);
+        const params = validateIpcParams("rounds.wait", args);
+        return toolResult(await sendRoundWaitRequest(socketPath, params, { request: ipcRequest }));
       }
 
       if (name === "watches_create") {
