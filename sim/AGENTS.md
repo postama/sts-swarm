@@ -21,4 +21,5 @@ Workspace of `crates/spire_core` (deterministic rules, structured mechanics, fea
 - `cargo clippy --manifest-path sim/Cargo.toml --workspace --lib -- -A clippy::all -D warnings -D dead_code -D unused_imports`
 - `cargo clippy --manifest-path sim/Cargo.toml --workspace --all-targets -- -A clippy::all -D warnings`
 - `cargo test --manifest-path sim/Cargo.toml`
+- After building `swarm/web/rust_wasm`, run `cargo test --manifest-path sim/Cargo.toml -p spire_wasm` for native/WASM recording parity.
 - `cargo check --manifest-path sim/Cargo.toml -p spire_wasm --target wasm32-unknown-unknown`

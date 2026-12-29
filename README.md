@@ -73,6 +73,10 @@ Requires Rust (with `wasm32-unknown-unknown` target and `wasm-pack` for browser 
 cargo test --manifest-path sim/Cargo.toml -p spire_core
 ```
 
+After building `swarm/web/rust_wasm`, run
+`cargo test --manifest-path sim/Cargo.toml -p spire_wasm` to verify native/WASM
+campaign recording parity.
+
 ### Browser Compute Swarm (`swarm/`)
 
 Requires Elixir 1.19+ / OTP 29 (for Popcorn 1.0.2), Node.js 26, and Rust with

@@ -1,5 +1,6 @@
 [workspace]
 members = ["crates/spire_core", "crates/spire_wasm"]
+default-members = ["crates/spire_core"]
 resolver = "2"
 
 [workspace.package]

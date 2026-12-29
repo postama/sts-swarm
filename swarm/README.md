@@ -77,6 +77,7 @@ Run from `swarm/` (headless suites require local Chrome or Chromium; set
 
 ```sh
 node web/build_deploy.mjs
+cargo test --manifest-path ../sim/Cargo.toml -p spire_wasm
 npm ci
 npm ci --prefix ui
 npm ci --prefix signaling

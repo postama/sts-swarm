@@ -45,6 +45,7 @@ jobs:
         run: |
           cargo install wasm-pack --version 0.15.1 --locked
           wasm-pack build --target web --release --out-dir ../../../swarm/web/rust_wasm sim/crates/spire_wasm
+          cargo test --manifest-path sim/Cargo.toml -p spire_wasm
       - name: Compile OTP bridge for tests
         working-directory: swarm
         run: |
