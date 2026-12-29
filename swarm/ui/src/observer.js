@@ -159,7 +159,15 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
   const closeController = new AbortController();
 
   function ensureSession() {
-    if (!session) session = createSession(() => {}, { mode: "observer" });
+    if (!session) session = createSession(() => {}, {
+      mode: "observer",
+      onWatchEvent: (payload) => {
+        if (closed) return;
+        let status;
+        try { status = buildStatusFromSnapshot(session.snapshot(), now()); } catch {}
+        globalThis.__spireWatchEvent?.(JSON.stringify({ ...payload, ...(status ? { status } : {}) }));
+      },
+    });
     return session;
   }
 
@@ -278,6 +286,9 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     sanitizeMessage: (message) => sanitizeObserverMessage(message, secretToken),
     replayAvailability: (digest) => session.replayAvailability?.(digest),
     inspect: (manifestId, chunkIndex, seed, opts) => session.inspect(manifestId, chunkIndex, seed, opts),
+    roundProgress: (seriesId, round) => session.roundProgress(seriesId, round),
+    startRoundWatch: (options) => session.startRoundWatch(options),
+    cancelRoundWatch: (id, reason) => session.cancelRoundWatch(id, reason),
     signal: closeController.signal,
     now,
   });
@@ -307,6 +318,8 @@ export function createObserverAdapter({ createSession, now = () => Date.now() })
     queryRoundsCompare,
     queryRoundsCompareInputs,
     queryRoundProgress,
+    startRoundWatch: sharedReads.startRoundWatch,
+    cancelRoundWatch: sharedReads.cancelRoundWatch,
     queryRoundReplay,
     queryRoundsAnalyze,
     queryExperimentPreview,

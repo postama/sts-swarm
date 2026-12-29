@@ -210,6 +210,8 @@ export async function launchObserverChrome({ profileDir, chromePath, onExit } = 
     const { targetId } = await devtools.call("Target.createTarget", { url: "about:blank" });
     try {
       const { sessionId } = await devtools.call("Target.attachToTarget", { targetId, flatten: true });
+      await devtools.call("Runtime.enable", {}, sessionId);
+      await devtools.call("Runtime.addBinding", { name: "__spireWatchEvent" }, sessionId);
       await devtools.call("Page.enable", {}, sessionId);
       const nav = await devtools.call("Page.navigate", { url: `${origin}${pagePath}` }, sessionId, { timeoutMs });
       if (nav?.errorText) {

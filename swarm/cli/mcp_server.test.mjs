@@ -269,7 +269,7 @@ test("stdio MCP server defaults to read-only tools and serves offline archive re
 test("controller MCP exposes gated tools and forwards replay bounds and daemon budget errors", async () => {
   const dir = await mkdtemp(join("/tmp", "spmcp-"));
   const stateDir = join(dir, "state");
-  const stub = await serveIpcStub(join(stateDir, "run", "d.sock"), async (request) => request.action === "rounds.analyze"
+  const stub = await serveIpcStub(join(stateDir, "run", "d.sock"), async (request) => ["rounds.analyze", "rounds.wait"].includes(request.action)
     ? { ok: true, action: request.action, params: request.params }
     : { ok: false, error: { code: "BUDGET_EXCEEDED", message: `Budget rejected ${request.action}.` } });
   const client = new StdioMcpClient(["--state-dir", stateDir, "--enable-controller"]);
@@ -289,6 +289,13 @@ test("controller MCP exposes gated tools and forwards replay bounds and daemon b
     });
     assert.equal(badReplay.result.isError, true);
     assert.equal(badReplay.result.structuredContent.error.code, "BAD_REQUEST");
+
+    const waitParams = { seriesId: "s1", round: 2, timeoutMs: 1200, stallMs: 400 };
+    const waited = await client.request("tools/call", { name: "rounds_wait", arguments: waitParams });
+    assert.equal(waited.result.isError, false);
+    assert.deepEqual(waited.result.structuredContent, {
+      ok: true, action: "rounds.wait", params: waitParams,
+    });
 
     const analyzeWithoutCharacter = await client.request("tools/call", {
       name: "rounds_analyze",

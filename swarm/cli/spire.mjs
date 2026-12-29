@@ -16,7 +16,7 @@ import {
   statePaths,
 } from "./config.mjs";
 import { validateRequestId } from "./controller_store.mjs";
-import { probeDaemonSocket, sendIpcRequest, validateIpcParams } from "./ipc.mjs";
+import { probeDaemonSocket, sendIpcRequest, sendRoundWaitRequest, validateIpcParams } from "./ipc.mjs";
 import { loadLaunchConfigFile } from "./launch_config.mjs";
 import { acquireLock, cleanupStaleState, isPidAlive, isSpireDaemonPid, readLockFile } from "./lock.mjs";
 import { runMcpStdioServer } from "./mcp_server.mjs";
@@ -36,7 +36,6 @@ import {
   resolveArchiveDir,
   updateInvestigation,
 } from "./research_store.mjs";
-import { waitForRound } from "./round_wait.mjs";
 import { buildErrorResponse, buildStoppedStatus } from "./status.mjs";
 import {
   DEFAULT_BEHAVIOR_TIMEOUT_MS,
@@ -68,7 +67,7 @@ const USAGE = [
   "  spire research show <ID> [--evidence-id EID] [--archive-dir PATH] [--json]",
   "  spire research capture <ID> <compare|behavior|replay|analyze> ... [--label TEXT] [--expected-engine-version HEX] [--expected-room ROOM] [--expected-admin HEX] [--state-dir PATH] [--archive-dir PATH] [--json]",
   "  spire research reproduce <ID> [--evidence-id EID] [--archive-dir PATH] [--json]",
-  "  spire watches create <SERIES> <ROUND> [--watch-id ID] [--poll-interval-ms MS] [--timeout-ms MS] [--stall-ms MS] [--mode interactive|unattended] [--unattended-opt-in] [--budget-file PATH] [--label TEXT] [--state-dir PATH] [--json]",
+  "  spire watches create <SERIES> <ROUND> [--watch-id ID] [--timeout-ms MS] [--stall-ms MS] [--mode interactive|unattended] [--unattended-opt-in] [--budget-file PATH] [--label TEXT] [--state-dir PATH] [--json]",
   "  spire watches list [--status STATUS] [--series-id SERIES] [--limit N] [--state-dir PATH] [--json]",
   "  spire watches show <WATCH_ID> [--state-dir PATH] [--json]",
   "  spire watches cancel <WATCH_ID> [--reason TEXT] [--state-dir PATH] [--json]",
@@ -766,25 +765,12 @@ async function handleRoundsWait(options, restPositionals) {
   const [rawSeries, rawRound] = restPositionals;
   const seriesId = rawSeries.trim();
   const round = parseStrictInt(rawRound, "ROUND");
-  const { timeoutMs, stallMs } = validateCliParams("rounds.wait", {
-    seriesId,
-    round,
-    timeoutMs: parseStrictInt(options["timeout-ms"], "--timeout-ms"),
+  const params = validateCliParams("rounds.wait", {
+    seriesId, round, timeoutMs: parseStrictInt(options["timeout-ms"], "--timeout-ms"),
     ...(options["stall-ms"] !== undefined ? { stallMs: parseStrictInt(options["stall-ms"], "--stall-ms") } : {}),
   });
-  const stateDir = resolveStateDir(options["state-dir"]);
-  const paths = statePaths(stateDir);
-  return await waitForRound({
-    poll: ({ timeoutMs: pollTimeoutMs, signal }) => sendIpcRequest(paths.socketPath, "rounds.progress", {
-      params: { seriesId, round },
-      timeoutMs: pollTimeoutMs,
-      signal,
-    }),
-    seriesId,
-    round,
-    timeoutMs,
-    stallMs,
-  });
+  const paths = statePaths(resolveStateDir(options["state-dir"]));
+  return await sendRoundWaitRequest(paths.socketPath, params);
 }
 
 function buildResearchPatchFromOptions(options, baseInput = {}) {
@@ -1001,9 +987,6 @@ async function handleWatchesCreate(options, restPositionals) {
   const round = parseStrictInt(rawRound, "ROUND");
   const params = { seriesId, round };
   if (options["watch-id"] !== undefined) params.watchId = options["watch-id"].trim();
-  if (options["poll-interval-ms"] !== undefined) {
-    params.pollIntervalMs = parseStrictInt(options["poll-interval-ms"], "--poll-interval-ms");
-  }
   if (options["timeout-ms"] !== undefined) {
     params.timeoutMs = parseStrictInt(options["timeout-ms"], "--timeout-ms");
   }
@@ -1159,8 +1142,7 @@ export async function runCli(argv = process.argv.slice(2)) {
         "expected-room": { type: "string" },
         "expected-admin": { type: "string" },
         "watch-id": { type: "string" },
-        "poll-interval-ms": { type: "string" },
-        mode: { type: "string" },
+              mode: { type: "string" },
         "unattended-opt-in": { type: "boolean", default: false },
         "budget-file": { type: "string" },
         "series-id": { type: "string" },

@@ -111,6 +111,7 @@ defmodule SpireSwarm.Session do
 
     state =
       fresh_state(replica, emit_fun, auto_tick?, reissue_deadline_ms, reissue_cooldown_ms)
+      |> Map.put(:round_watch, Keyword.get(opts, :round_watch, :spire_swarm_round_watch))
 
     {:ok, state}
   end
@@ -191,7 +192,10 @@ defmodule SpireSwarm.Session do
       |> Map.put(:can_sign, can_sign)
       |> Map.put(:authorized_series, authorized_series)
       |> Map.put(:paused_series, paused_series)
+      |> Map.put(:round_watch, state.round_watch)
       |> maybe_arm_tick()
+
+    SpireSwarm.RoundWatch.paused_series(state.round_watch, paused_series)
 
     {:reply, %{"ok" => true}, next}
   end
@@ -205,6 +209,7 @@ defmodule SpireSwarm.Session do
   def handle_call({:set_paused_series, series_ids}, _from, state) do
     paused = parse_series_set(series_ids)
     next = %{state | paused_series: paused}
+    SpireSwarm.RoundWatch.paused_series(state.round_watch, paused)
     {:reply, %{"ok" => true}, cancel_invalid_gradient(next)}
   end
 
@@ -237,7 +242,10 @@ defmodule SpireSwarm.Session do
       |> Map.put(:authorized_series, state.authorized_series)
       |> Map.put(:paused_series, state.paused_series)
       |> Map.put(:updating, state.updating)
+      |> Map.put(:round_watch, state.round_watch)
       |> maybe_arm_tick()
+
+    SpireSwarm.RoundWatch.paused_series(state.round_watch, next.paused_series)
 
     {:reply, %{"ok" => true}, next}
   end

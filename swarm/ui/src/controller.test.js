@@ -53,13 +53,40 @@ function withMockBrowserGlobals(fn) {
 test("controller adapter exposes only the frozen bounded allowlist", () => {
   const adapter = createControllerAdapter({ createSession: () => { throw new Error("unused"); } });
   assert.equal(Object.isFrozen(adapter), true);
-  assert.deepEqual(Object.keys(adapter), ["init", "status", "replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "validateLaunchConfig", "formatManifestId", "loadAnalytics", "setAuthorizedSeries", "setPausedSeries", "enableProgression", "launchExperiment", "extendExperiment", "applyLifecycleRevisions", "reconcileLifecycleRevisions", "reconcileLaunch", "recoverOutbox", "close"]);
+  assert.deepEqual(Object.keys(adapter), ["init", "status", "replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "startRoundWatch", "cancelRoundWatch", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "validateLaunchConfig", "formatManifestId", "loadAnalytics", "setAuthorizedSeries", "setPausedSeries", "enableProgression", "launchExperiment", "extendExperiment", "applyLifecycleRevisions", "reconcileLifecycleRevisions", "reconcileLaunch", "recoverOutbox", "close"]);
   for (const forbidden of [
     "invite", "importKey", "backup", "clearLocalCache",
     "reserveFinalPanel", "startFinalComparison", "lifecycle", "start", "stop",
   ]) {
     assert.equal(Object.hasOwn(adapter, forbidden), false, `forbidden method ${forbidden} must not exist`);
   }
+});
+
+test("controller pushes enriched OTP watch events only while initialized and open", async () => {
+  await withMockBrowserGlobals(async () => {
+    const previous = globalThis.__spireWatchEvent;
+    const pushed = [];
+    globalThis.__spireWatchEvent = (value) => pushed.push(JSON.parse(value));
+    let onWatchEvent;
+    const session = { connect: async () => {}, snapshot: () => ({ engineVersion: ENG_A }), close() {} };
+    const adapter = createControllerAdapter({ createSession: (_change, options) => {
+      onWatchEvent = options.onWatchEvent;
+      return session;
+    } });
+    try {
+      await adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A });
+      onWatchEvent({ event: "round_watch_event", watch: { id: "w" } });
+      assert.equal(pushed.length, 1);
+      assert.equal(pushed[0].event, "round_watch_event");
+      assert.equal(pushed[0].status.mode, "controller");
+      adapter.close();
+      onWatchEvent({ event: "round_watch_event", watch: { id: "w" } });
+      assert.equal(pushed.length, 1);
+    } finally {
+      if (previous === undefined) delete globalThis.__spireWatchEvent;
+      else globalThis.__spireWatchEvent = previous;
+    }
+  });
 });
 
 test("controller status exposes the verified update and paused progression", async () => {
@@ -112,9 +139,12 @@ test("controller shared reads guard lifecycle and preserve preview field issue s
     },
     replayAvailability: () => null,
     inspect: async () => null,
+    roundProgress: async (seriesId, round) => ({ ok: true, progress: { seriesId, round } }),
+    startRoundWatch: async (options) => ({ ok: true, watch: options }),
+    cancelRoundWatch: async () => ({ ok: true }),
   };
   const adapter = createControllerAdapter({ createSession: () => session });
-  const reads = ["replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics"];
+  const reads = ["replica", "queryExperimentsList", "queryExperimentShow", "queryExperimentBehavior", "queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress", "startRoundWatch", "cancelRoundWatch", "queryRoundReplay", "queryRoundsAnalyze", "queryExperimentPreview", "loadAnalytics"];
   for (const method of reads) await assert.rejects(async () => adapter[method](...(method === "loadAnalytics" ? ["c".repeat(64)] : [])), /not initialized/);
   await adapter.init({ room: "main", admin: PUB_A, engineVersion: ENG_A });
   assert.equal(adapter.replica().experiments[0].manifest.id, "series:1");
@@ -125,6 +155,10 @@ test("controller shared reads guard lifecycle and preserve preview field issue s
   assert.equal(show.status.mode, "controller");
   assert.equal(show.ok, true);
   assert.equal((await adapter.queryExperimentBehavior()).status.mode, "controller");
+  assert.deepEqual((await adapter.queryRoundProgress({ seriesId: "series", round: 3 })).report.progress,
+    { seriesId: "series", round: 3 });
+  assert.deepEqual((await adapter.startRoundWatch({ id: "w" })).watch, { id: "w" });
+  assert.deepEqual((await adapter.cancelRoundWatch({ id: "w", reason: "done" })).status.mode, "controller");
   for (const method of ["queryRoundsCompare", "queryRoundsCompareInputs", "queryRoundProgress"]) {
     const result = await adapter[method](null);
     assert.equal(result.status.mode, "controller");

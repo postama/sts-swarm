@@ -39,10 +39,9 @@ import {
 } from "./status.mjs";
 import {
   checkFollowUpLaunchBudget,
-  pollActiveWatch,
   validateFollowUpBudget,
-  WatchStore,
-} from "./watch_store.mjs";
+  WatchLedger,
+} from "./watch_ledger.mjs";
 
 const PAUSE_REMOTE_WORKER_CAVEAT =
   "Remote compute workers may still be finishing previously leased work or may observe the pause only once connected.";
@@ -297,8 +296,9 @@ export async function runDaemon(runtimeConfigPath) {
   };
   let controllerStore = null;
   let watchStore = null;
-  let watchTimer = null;
-  let watchPollInFlight = false;
+  let watchEventQueue = Promise.resolve();
+  const pendingTerminalWatches = new Map();
+  const interactiveWaiters = new Map();
   const decisionInFlight = new Map();
   let launchQueue = Promise.resolve();
   const inFlightLaunches = new Map();
@@ -340,12 +340,14 @@ export async function runDaemon(runtimeConfigPath) {
       chromePath: config.chrome,
       onExit: () => {
         if (daemonState === "stopping" || daemonState === "stopped") return;
+        settleInteractiveWaits("Observer browser process exited unexpectedly.");
         browserState = "unavailable";
         activeTab = null;
         pageLoaded = false;
         lastError = { code: "BROWSER_UNAVAILABLE", message: "Observer browser process exited unexpectedly." };
       },
     });
+    chrome.devtools.onEvent(handleWatchBinding);
     if (shutdownController.signal.aborted) {
       await chrome.shutdown();
       chrome = null;
@@ -1723,46 +1725,121 @@ export async function runDaemon(runtimeConfigPath) {
     );
   }
 
-  async function pollActiveWatchesOnce() {
-    if (!watchStore || watchPollInFlight || shutdownController.signal.aborted || daemonState === "stopping" || daemonState === "stopped") {
+  async function hydrateDurableWatches() {
+    if (!watchStore || !activeTab) return;
+    await flushWatchWrites();
+    for (const watch of watchStore.listActiveWatches()) {
+      const result = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.startRoundWatch(${JSON.stringify({
+        id: watch.watchId, kind: "durable", seriesId: watch.seriesId, round: watch.round,
+        timeoutMs: watch.timeoutMs, stallMs: watch.stallMs ?? 30_000, deadlineAt: watch.deadlineAt,
+        lastObservation: watch.lastObservation?.progress ?? null,
+        lastObservationAt: watch.lastObservation?.observedAt ?? null,
+        lastObservationConnectivity: watch.lastObservation?.connectionState ?? null, lastProgressKey: watch.lastProgressKey,
+        interveningDisconnect: watch.interveningDisconnect,
+      })})`, { timeoutMs: 10_000 });
+      if (result?.watch) enqueueWatchSnapshot(result);
+    }
+    await flushWatchWrites();
+  }
+
+  function enqueueWatchSnapshot(payload) {
+    if (payload.status) lastObserverStatus = payload.status;
+    const statusPayload = currentStatusPayload(lastObserverStatus, { observedAt: payload.status?.observedAt });
+    watchEventQueue = watchEventQueue.catch(() => {}).then(async () => {
+      try {
+        await watchStore?.applyAuthoritativeWatch(payload.watch, { settled: Boolean(payload.settled), statusPayload });
+        if (payload.settled) pendingTerminalWatches.delete(payload.watch?.id);
+      } catch (error) {
+        if (payload.settled && payload.watch?.id) pendingTerminalWatches.set(payload.watch.id, { payload, statusPayload });
+        throw error;
+      }
+    }).catch(() => {});
+    return watchEventQueue;
+  }
+
+  async function flushWatchWrites() {
+    await watchEventQueue;
+    await watchStore?.flush();
+    for (const [id, pending] of pendingTerminalWatches) {
+      await watchStore.applyAuthoritativeWatch(pending.payload.watch, {
+        settled: true, statusPayload: pending.statusPayload,
+      });
+      pendingTerminalWatches.delete(id);
+    }
+    await watchStore?.flush();
+  }
+
+  function settleInteractiveWaits(reason) {
+    for (const waiter of interactiveWaiters.values()) {
+      if (waiter.settled) continue;
+      void chrome?.devtools.evaluate(activeTab?.sessionId, `${adapterGlobal}.cancelRoundWatch(${JSON.stringify({ id: waiter.id, reason })})`, { timeoutMs: 2_000 }).catch(() => {});
+      waiter.complete(waiter.disconnected(reason));
+    }
+    interactiveWaiters.clear();
+    if (watchStore) watchEventQueue = watchEventQueue.then(() => watchStore.markDisconnected(reason)).catch(() => {});
+    return watchEventQueue;
+  }
+
+  function handleWatchBinding(event) {
+    if ((event.method === "Target.detachedFromTarget" || event.method === "Inspector.targetCrashed") && (event.sessionId === activeTab?.sessionId || event.params?.sessionId === activeTab?.sessionId || event.params?.targetId === activeTab?.targetId)) {
+      void settleInteractiveWaits("Browser control target detached.");
       return;
     }
-    watchPollInFlight = true;
-    try {
-      const activeWatches = watchStore.listActiveWatches();
-      for (const watch of activeWatches) {
-        if (shutdownController.signal.aborted || daemonState === "stopping" || daemonState === "stopped") break;
-        const isReady = daemonState === "running" && Boolean(chrome?.isAlive()) && Boolean(activeTab);
-        await pollActiveWatch({
-          watchStore,
-          watch,
-          isReady,
-          unavailableReason: `Daemon is ${daemonState}; browser unavailable.`,
-          queryRoundProgress: (params, { timeoutMs }) => runObserverQuery("queryRoundProgress", params, { timeoutMs }),
-        }).catch(() => {});
-      }
-    } finally {
-      watchPollInFlight = false;
+    if (event.method !== "Runtime.bindingCalled" || event.params?.name !== "__spireWatchEvent" || event.sessionId !== activeTab?.sessionId) return;
+    let payload;
+    try { payload = JSON.parse(event.params.payload); } catch { return; }
+    const watch = payload?.watch;
+    if (payload?.event === "round_watch_unavailable") { void settleInteractiveWaits(payload.reason ?? "Round watch service became unavailable."); return; }
+    if (!watch?.id) return;
+    if (watch.kind === "interactive") {
+      const waiter = interactiveWaiters.get(watch.id);
+      if (waiter && payload.settled) waiter.complete(waiter.response(payload));
+    } else if (watch.kind === "durable") {
+      enqueueWatchSnapshot(payload);
     }
   }
 
-  function startWatchLoop() {
-    if (watchTimer || shutdownController.signal.aborted) return;
-    watchTimer = setInterval(() => {
-      void pollActiveWatchesOnce();
-    }, 250);
-    watchTimer.unref?.();
-    void pollActiveWatchesOnce();
+  function waitDisconnected(reason, params, startedAt) {
+    const observedAt = Date.now();
+    const message = reason || "Browser disconnected while waiting for round.";
+    return { ok: false, schemaVersion: DAEMON_SCHEMA_VERSION, observedAt, state: "browser_unavailable", scope, connection: { state: "disconnected" }, sync: null, coverage: null, wait: { seriesId: params.seriesId, round: params.round, status: "disconnected", cachedOffline: false, offlineLabel: null, interveningDisconnect: true, startedAt, observedAt, elapsedMs: observedAt - startedAt, timeoutMs: params.timeoutMs, remainingTimeoutMs: Math.max(0, params.timeoutMs - (observedAt - startedAt)), stallCriterion: { windowMs: params.stallMs ?? 30_000, measuredFrom: "last_observed_progress_change", connectedOnly: true, noProgressMs: 0, lastProgressAt: null }, reason: message, progress: null }, error: { code: "DISCONNECTED", message } };
   }
 
-  function stopWatchLoop() {
-    if (watchTimer) {
-      clearInterval(watchTimer);
-      watchTimer = null;
-    }
+  async function handleRoundWait(params, signal) {
+    const id = `interactive-${randomUUID()}`;
+    const startedAt = Date.now();
+    return await new Promise(async (resolve) => {
+      let onAbort;
+      const waiter = { id, settled: false, disconnected: (message) => waitDisconnected(message, params, startedAt), complete: (result) => {
+        if (waiter.settled) return;
+        waiter.settled = true;
+        signal?.removeEventListener("abort", onAbort);
+        interactiveWaiters.delete(id);
+        resolve(result);
+      }, response: (payload) => {
+        if (payload.status) lastObserverStatus = payload.status;
+        const statusPayload = currentStatusPayload(lastObserverStatus, { observedAt: payload.status?.observedAt });
+        const w = payload.watch; const observedAt = Date.now(); const status = w.status;
+        const ok = status === "completed"; const errorCode = w.errorCode ?? (status === "paused" ? "ROUND_PAUSED" : status === "canceled" ? "ROUND_CANCELED" : status === "stalled" ? "ROUND_STALLED" : status === "disconnected" ? "DISCONNECTED" : "WAIT_TIMEOUT");
+        const reason = w.reason ?? w.lastObservation?.progress?.reason ?? status;
+        return { ok, schemaVersion: DAEMON_SCHEMA_VERSION, observedAt, state: statusPayload.state, scope: statusPayload.scope, connection: statusPayload.connection, sync: statusPayload.sync, coverage: statusPayload.coverage, wait: { seriesId: params.seriesId, round: params.round, status, cachedOffline: Boolean(w.cachedOffline) || statusPayload.state === "cached_offline", offlineLabel: w.offlineLabel ?? (statusPayload.state === "cached_offline" ? "cached_offline" : null), interveningDisconnect: Boolean(w.interveningDisconnect), startedAt, observedAt, elapsedMs: observedAt - startedAt, timeoutMs: params.timeoutMs, remainingTimeoutMs: w.remainingTimeoutMs ?? Math.max(0, params.timeoutMs - (observedAt - startedAt)), stallCriterion: { windowMs: params.stallMs ?? 30_000, measuredFrom: "last_observed_progress_change", connectedOnly: true, noProgressMs: w.noProgressMs ?? 0, lastProgressAt: w.lastProgressAt ?? null }, reason, progress: w.lastObservation ?? w.progress ?? null }, ...(!ok ? { error: { code: errorCode, message: reason } } : {}) };
+      } };
+      interactiveWaiters.set(id, waiter);
+      onAbort = () => {
+        waiter.complete(waiter.disconnected("IPC client disconnected"));
+        void chrome?.devtools.evaluate(activeTab?.sessionId, `${adapterGlobal}.cancelRoundWatch(${JSON.stringify({ id, reason: "IPC client disconnected" })})`, { timeoutMs: 2_000 }).catch(() => {});
+      };
+      signal?.addEventListener("abort", onAbort, { once: true });
+      try {
+        if (!chrome?.isAlive() || !activeTab) throw new SpireError("BROWSER_UNAVAILABLE", "Browser is unavailable.");
+        const result = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.startRoundWatch(${JSON.stringify({ id, kind: "interactive", seriesId: params.seriesId, round: params.round, timeoutMs: params.timeoutMs, stallMs: params.stallMs })})`, { timeoutMs: 10_000 });
+        if (result?.settled && result.watch) waiter.complete(waiter.response({ ...result, status: result.status }));
+      } catch (error) { waiter.complete(waiter.disconnected(error.message)); }
+    });
   }
 
   async function handleWatchesCreate(params) {
+    await flushWatchWrites();
     if (!watchStore) {
       return buildReportErrorResponse({
         statusPayload: currentStatusPayload(),
@@ -1770,6 +1847,7 @@ export async function runDaemon(runtimeConfigPath) {
         message: "Watch store is not initialized.",
       });
     }
+    if (!chrome?.isAlive() || !activeTab) throw new SpireError("BROWSER_UNAVAILABLE", "Browser is unavailable.");
     let normalizedBudget = null;
     if (params.mode === "unattended") {
       if (!isController || !controllerStore) {
@@ -1785,21 +1863,30 @@ export async function runDaemon(runtimeConfigPath) {
       ...params,
       ...(normalizedBudget ? { followUpBudget: normalizedBudget } : {}),
     });
-    void pollActiveWatchesOnce();
+    try {
+      const started = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.startRoundWatch(${JSON.stringify({ id: watch.watchId, kind: "durable", seriesId: watch.seriesId, round: watch.round, timeoutMs: watch.timeoutMs, stallMs: watch.stallMs, deadlineAt: watch.deadlineAt })})`, { timeoutMs: 10_000 });
+      if (!started?.watch) throw new SpireError("WATCH_START_FAILED", "OTP did not register the durable watch.");
+      if (started?.watch) await enqueueWatchSnapshot(started);
+    } catch (error) {
+      await watchStore.removeWatch(watch.watchId);
+      throw error;
+    }
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
-      report: { watch },
+      report: { watch: watchStore.getWatch(watch.watchId) },
     });
   }
 
-  function handleWatchesList(params) {
+  async function handleWatchesList(params) {
+    await flushWatchWrites();
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
       report: watchStore.listWatches(params ?? {}),
     });
   }
 
-  function handleWatchesShow(params) {
+  async function handleWatchesShow(params) {
+    await flushWatchWrites();
     const watch = watchStore.getWatch(params.watchId);
     if (!watch) {
       return buildReportErrorResponse({
@@ -1817,6 +1904,20 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function handleWatchesCancel(params) {
+    await flushWatchWrites();
+    const prior = watchStore.getWatch(params.watchId);
+    if (!prior) await watchStore.cancelWatch(params.watchId);
+    if (prior && prior.status !== "active") {
+      return buildReportResponse({ statusPayload: currentStatusPayload(), report: { canceled: false, watch: prior } });
+    }
+    if (activeTab && chrome?.isAlive()) {
+      const otp = await chrome.devtools.evaluate(activeTab.sessionId, `${adapterGlobal}.cancelRoundWatch(${JSON.stringify({ id: params.watchId, reason: params.reason ?? "Canceled by operator." })})`, { timeoutMs: 5_000 });
+      if (otp?.watch && otp.watch.status !== "watch_canceled" && otp.watch.status !== "active") {
+        await enqueueWatchSnapshot({ watch: otp.watch, settled: true, status: otp.status });
+        await flushWatchWrites();
+        return buildReportResponse({ statusPayload: currentStatusPayload(), report: { canceled: false, watch: watchStore.getWatch(params.watchId) } });
+      }
+    }
     const result = await watchStore.cancelWatch(params.watchId, {
       ...(params.reason ? { reason: params.reason } : {}),
     });
@@ -1826,7 +1927,8 @@ export async function runDaemon(runtimeConfigPath) {
     });
   }
 
-  function handleEventsList(params) {
+  async function handleEventsList(params) {
+    await flushWatchWrites();
     return buildReportResponse({
       statusPayload: currentStatusPayload(),
       report: watchStore.listEvents(params ?? {}),
@@ -1846,6 +1948,7 @@ export async function runDaemon(runtimeConfigPath) {
   }
 
   async function executeSerializedEventDecision(params) {
+    await flushWatchWrites();
     const event = watchStore.getEvent(params.eventId);
     if (!event) {
       return buildReportErrorResponse({
@@ -2030,7 +2133,7 @@ export async function runDaemon(runtimeConfigPath) {
     if (shutdownPromise) return shutdownPromise;
     shutdownPromise = (async () => {
       daemonState = "stopping";
-      stopWatchLoop();
+      await settleInteractiveWaits("Daemon is stopping.");
       shutdownController.abort();
       await closeActiveTab().catch(() => {});
       if (chrome) {
@@ -2074,9 +2177,10 @@ export async function runDaemon(runtimeConfigPath) {
     if (isController) {
       controllerStore = await ControllerStore.open(paths.controllerStatePath, scope);
     }
-    watchStore = await WatchStore.open(paths.watchStatePath, scope);
+    watchStore = await WatchLedger.open(paths.watchStatePath, scope);
+    await watchStore.markDisconnected("Daemon restarted.");
 
-    ipcServer = await createIpcServer(paths.socketPath, async ({ action, params }) => {
+    ipcServer = await createIpcServer(paths.socketPath, async ({ action, params, signal }) => {
       if (action === "ping") {
         return {
           ok: true,
@@ -2127,6 +2231,10 @@ export async function runDaemon(runtimeConfigPath) {
       if (action === "rounds.compare_inputs") {
         return await runObserverQuery("queryRoundsCompareInputs", params);
       }
+      if (action === "rounds.wait") {
+        await flushWatchWrites();
+        return await handleRoundWait(params, signal);
+      }
       if (action === "rounds.progress") {
         return await runObserverQuery("queryRoundProgress", params);
       }
@@ -2166,6 +2274,7 @@ export async function runDaemon(runtimeConfigPath) {
         if (shutdownController.signal.aborted) {
           throw new SpireError("SHUTDOWN_IN_PROGRESS", "Daemon is stopping.");
         }
+        await settleInteractiveWaits("Observer daemon is reconnecting.");
         daemonState = "reconnecting";
         lifecyclePromise = connectObserverSession({ isStartup: false }).finally(() => {
           lifecyclePromise = null;
@@ -2175,8 +2284,7 @@ export async function runDaemon(runtimeConfigPath) {
         });
         await lifecyclePromise;
         await refreshObserverStatus();
-        watchStore?.resetConnectedStallClocks({ markInterveningDisconnect: true });
-        startWatchLoop();
+        await hydrateDurableWatches();
         return currentStatusPayload();
       }
       if (action === "stop") {
@@ -2187,7 +2295,7 @@ export async function runDaemon(runtimeConfigPath) {
         });
         // Close browser & release profile BEFORE returning response, then close socket & exit.
         daemonState = "stopping";
-        stopWatchLoop();
+        await settleInteractiveWaits("Daemon is stopping.");
         shutdownController.abort();
         await closeActiveTab().catch(() => {});
         if (chrome) {
@@ -2218,7 +2326,7 @@ export async function runDaemon(runtimeConfigPath) {
     lifecyclePromise = null;
     if (!shutdownController.signal.aborted) {
       daemonState = "running";
-      startWatchLoop();
+      await hydrateDurableWatches();
     }
   } catch (error) {
     lifecyclePromise = null;

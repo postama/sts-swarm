@@ -16,9 +16,7 @@ import { MAX_EXTEND_ROUNDS, MAX_SERIES_ID_LENGTH, validateOperationParams } from
 import {
   MAX_EVENT_LIST_LIMIT,
   MAX_WATCH_LIST_LIMIT,
-  MAX_WATCH_POLL_INTERVAL_MS,
   MAX_WATCH_TIMEOUT_MS,
-  MIN_WATCH_POLL_INTERVAL_MS,
   MIN_WATCH_TIMEOUT_MS,
   VALID_DECISION_ACTIONS,
   VALID_EVENT_KINDS,
@@ -28,7 +26,7 @@ import {
   validateEventId,
   validateFollowUpBudget,
   validateWatchId,
-} from "./watch_store.mjs";
+} from "./watch_ledger.mjs";
 
 const ALLOWED_IPC_ACTIONS = new Set([
   "ping",
@@ -46,6 +44,7 @@ const ALLOWED_IPC_ACTIONS = new Set([
   "rounds.compare",
   "rounds.compare_inputs",
   "rounds.progress",
+  "rounds.wait",
   "rounds.replay",
   "rounds.analyze",
   "watches.create",
@@ -166,6 +165,12 @@ export function validateIpcParams(action, rawParams) {
     return validateSharedOperation(action, rawParams);
   }
 
+  if (action === "rounds.wait") {
+    if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "rounds.wait requires a params object.");
+    assertAllowedKeys(rawParams, ["seriesId", "round", "timeoutMs", "stallMs"], "rounds.wait params");
+    return validateSharedOperation(action, rawParams);
+  }
+
   if (action === "rounds.replay") {
     if (!rawParams || typeof rawParams !== "object" || Array.isArray(rawParams)) throw new SpireError("BAD_REQUEST", "rounds.replay requires a params object.");
     assertAllowedKeys(rawParams, ["seriesId", "round", "seed", "phase", "cursor", "windowSize", "timeoutMs"], "rounds.replay params");
@@ -188,7 +193,6 @@ export function validateIpcParams(action, rawParams) {
         "watchId",
         "seriesId",
         "round",
-        "pollIntervalMs",
         "timeoutMs",
         "stallMs",
         "mode",
@@ -204,14 +208,6 @@ export function validateIpcParams(action, rawParams) {
     };
     if (rawParams.watchId !== undefined && rawParams.watchId !== null) {
       params.watchId = validateWatchId(rawParams.watchId);
-    }
-    if (rawParams.pollIntervalMs !== undefined && rawParams.pollIntervalMs !== null) {
-      params.pollIntervalMs = validateIntRange(
-        rawParams.pollIntervalMs,
-        "pollIntervalMs",
-        MIN_WATCH_POLL_INTERVAL_MS,
-        MAX_WATCH_POLL_INTERVAL_MS,
-      );
     }
     if (rawParams.timeoutMs !== undefined && rawParams.timeoutMs !== null) {
       params.timeoutMs = validateIntRange(
@@ -484,8 +480,10 @@ export async function createIpcServer(socketPath, onAction, { readTimeoutMs = 5_
         return;
       }
 
+      const requestController = new AbortController();
+      socket.once("close", () => requestController.abort());
       Promise.resolve()
-        .then(() => onAction(request))
+        .then(() => onAction(request.action === "rounds.wait" ? { ...request, signal: requestController.signal } : request))
         .then((result) => {
           if (!socket.destroyed && socket.writable) {
             socket.end(serializeBoundedResponse(result));
@@ -606,5 +604,15 @@ export async function probeDaemonSocket(socketPath, { timeoutMs = 1_000 } = {}) 
     return Boolean(reply?.ok && Number.isInteger(reply.pid));
   } catch {
     return false;
+  }
+}
+
+export async function sendRoundWaitRequest(socketPath, params, { timeoutMs = params.timeoutMs + 5_000, signal, request = (action, opts) => sendIpcRequest(socketPath, action, opts) } = {}) {
+  try { return await request("rounds.wait", { params, timeoutMs, signal }); }
+  catch (error) {
+    const observedAt = Date.now();
+    const code = error?.code === "REQUEST_TIMEOUT" ? "WAIT_TIMEOUT" : "DISCONNECTED";
+    const message = error?.message ?? "Lost connection to swarm daemon while waiting for round.";
+    return { ok: false, schemaVersion: DAEMON_SCHEMA_VERSION, observedAt, state: "browser_unavailable", scope: null, connection: { state: "disconnected" }, sync: null, coverage: null, wait: { seriesId: params.seriesId, round: params.round, status: code === "WAIT_TIMEOUT" ? "timeout" : "disconnected", cachedOffline: false, offlineLabel: null, interveningDisconnect: code === "DISCONNECTED", startedAt: observedAt, observedAt, elapsedMs: 0, timeoutMs: params.timeoutMs, remainingTimeoutMs: 0, stallCriterion: { windowMs: params.stallMs ?? 0, measuredFrom: "last_observed_progress_change", connectedOnly: true, noProgressMs: 0, lastProgressAt: null }, reason: message, progress: null }, error: { code, message } };
   }
 }
