@@ -241,6 +241,49 @@ test("executeRoundReplay returns bounded windows, repeat visits, navigation curs
   assert.equal(assetFail.report.window, null);
 });
 
+test("executeRoundReplay separates blob start and operation deadlines", async () => {
+  const replica = { connected: 1, experiments: [makeEvalEntry("s1", 1, MODEL_1, [{ floors: 4 }])] };
+  let normalStartTimeoutMs;
+  const availableAfterPeerRotation = await executeRoundReplay({
+    replica,
+    options: { seriesId: "s1", round: 1, phase: "eval", seed: 100 },
+    replayAvailability: () => true,
+    inspect: async (_manifestId, _chunkIndex, _seed, { startTimeoutMs }) => {
+      normalStartTimeoutMs = startTimeoutMs;
+      await new Promise((resolve) => setTimeout(resolve, 3_100));
+      return makeTrace();
+    },
+  });
+  assert.ok(normalStartTimeoutMs > 15_000);
+  assert.equal(availableAfterPeerRotation.report.evidenceStatus, "available");
+
+  const unavailable = await executeRoundReplay({
+    replica,
+    options: { seriesId: "s1", round: 1, phase: "eval", seed: 100 },
+    replayAvailability: () => true,
+    inspect: async (_manifestId, _chunkIndex, _seed, { startTimeoutMs }) => {
+      assert.ok(startTimeoutMs > 15_000);
+      throw new Error("No peer started the recording transfer.");
+    },
+  });
+  assert.equal(unavailable.report.evidenceStatus, "unavailable");
+
+  let tightStartTimeoutMs;
+  const timedOut = await executeRoundReplay({
+    replica,
+    options: { seriesId: "s1", round: 1, phase: "eval", seed: 100, timeoutMs: 20 },
+    replayAvailability: () => true,
+    inspect: async (_manifestId, _chunkIndex, _seed, { signal, startTimeoutMs }) => {
+      tightStartTimeoutMs = startTimeoutMs;
+      return await new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    },
+  });
+  assert.ok(tightStartTimeoutMs > 20);
+  assert.equal(timedOut.report.evidenceStatus, "timed_out");
+});
+
 test("executeRoundsAnalyze selects by |delta| with seed tie-break, preserves full aggregates, counts unchanged opportunities, and reverses direction", async () => {
   // 4 seeds: 100 (ironclad), 101 (silent), 102 (defect), 103 (watcher)
   // Deltas: seed 100 => +3, seed 101 => -3 (tie on |delta|=3, 100 comes before 101), seed 102 => +1, seed 103 => 0

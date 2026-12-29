@@ -434,7 +434,7 @@ export async function executeRoundReplay({
       mode: "playback",
       kind: "replay",
       signal: opController.signal,
-      startTimeoutMs: timeoutMs,
+      startTimeoutMs: timeoutMs + 1_000,
     });
   } catch (error) {
     if (signal?.aborted) throw error;
