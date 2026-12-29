@@ -86,7 +86,7 @@ export async function serve(files, {
     const body = gzip ? asset.gzip : asset.raw;
     response.setHeader("Vary", "Accept-Encoding");
     if (gzip) response.setHeader("Content-Encoding", "gzip");
-    if (path.startsWith("/out/")) response.setHeader("Cache-Control", "max-age=3600");
+    if (path.startsWith("/out/") || /^\/engine\/[^/]+\/out\//.test(path)) response.setHeader("Cache-Control", "max-age=3600");
     response.writeHead(200, { "Content-Type": asset.type, "Content-Length": body.length });
     response.end(body);
   });

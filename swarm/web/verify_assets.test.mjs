@@ -36,6 +36,18 @@ test("verifies production dist, Vite config, and generated WASM exports", async 
     await assert.rejects(verifyDist(copy), /Missing shipped asset: \/control_vm\.mjs/);
   });
 
+  await t.test("rejects missing or different pinned cooked Popcorn assets", async () => {
+    const version = JSON.parse(await readFile(join(dist, "engine-version.json"), "utf8")).engine_version;
+    const missing = join(root, "missing-pinned-cooked");
+    await cp(dist, missing, { recursive: true });
+    await rm(join(missing, "engine", version, "out/worker.mjs"));
+    await assert.rejects(verifyDist(missing), /Missing pinned cooked Popcorn asset: \/engine\/[a-f0-9]+\/out\/worker\.mjs/);
+    const different = join(root, "different-pinned-cooked");
+    await cp(dist, different, { recursive: true });
+    await writeFile(join(different, "engine", version, "out/worker.mjs"), "different");
+    await assert.rejects(verifyDist(different), /Root and pinned cooked Popcorn asset differ: out\/worker\.mjs/);
+  });
+
   await t.test("rejects an unreferenced runtime asset", async () => {
     const copy = join(root, "unreferenced");
     await cp(dist, copy, { recursive: true });
@@ -192,6 +204,6 @@ async function verifyViteConfig(config) {
     assert(matches(`/${asset}?v=1`), `Vite proxy misses /${asset}?v=1`);
     assert(matches(`/engine/test/${asset}`), `Vite proxy misses /engine/test/${asset}`);
   }
-  for (const path of ["/out/index.mjs", "/rust_wasm/spire_wasm.js"]) assert(matches(path), `Vite proxy misses ${path}`);
+  for (const path of ["/out/index.mjs", "/engine/test/out/index.mjs", "/rust_wasm/spire_wasm.js"]) assert(matches(path), `Vite proxy misses ${path}`);
   for (const path of ["/index.html", "/control.html", "/swarm.html", "/observer.html", "/controller.html", "/assets/index.js"]) assert(!matches(path), `Vite proxy unexpectedly matches ${path}`);
 }

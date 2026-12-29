@@ -46,6 +46,7 @@ try {
     }
   }
   await cp(join(web, "out"), join(staging, "out"), { recursive: true });
+  await cp(join(web, "out"), join(staging, "engine", engineVersion, "out"), { recursive: true });
   await writeFile(join(staging, "_headers"), `/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
@@ -57,7 +58,10 @@ try {
   const builtShellAssets = (await readdir(join(staging, "assets")))
     .filter((asset) => asset.startsWith("index-") || asset.startsWith("observer-") || asset.startsWith("controller-") || asset.startsWith("session-") || asset.startsWith("behavior_patterns-"))
     .sort();
-  const observerBootAssets = ["/control_vm.mjs", ...(await cookedAssets()).map((asset) => `/${asset}`)];
+  const observerBootAssets = [
+    `/engine/${engineVersion}/control_vm.mjs`,
+    ...(await cookedAssets()).map((asset) => `/engine/${engineVersion}/${asset}`),
+  ];
   await writeFile(join(staging, "control-sw.js"),
     controlServiceWorker(builtShellAssets, engineVersion, observerBootAssets, shippedRuntimeAssets));
   await verifyDist(staging);

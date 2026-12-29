@@ -119,6 +119,13 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
       assert(runtimeReached.has(asset), `Unreferenced runtime asset: ${asset}`);
     }
   }
+  for (const asset of cooked) {
+    const root = await exists(dist, asset);
+    const pinned = await exists(dist, join("engine", engineVersion, asset));
+    assert(root, `Missing cooked Popcorn asset: /${asset}`);
+    assert(pinned, `Missing pinned cooked Popcorn asset: /engine/${engineVersion}/${asset}`);
+    assert(root.equals(pinned), `Root and pinned cooked Popcorn asset differ: ${asset}`);
+  }
   assert.deepEqual([...runtimeReached].sort(), inventoryRuntime.sort(), "Production runtime dependencies must match shippedRuntimeAssets");
 
   const wasm = await readFile(join(dist, "rust_wasm/spire_wasm_bg.wasm"));
@@ -153,8 +160,9 @@ export async function verifyDist(dist, { runtimeAssets = shippedRuntimeAssets, s
   const pinned = JSON.parse(sw.match(/const pinned = (\[[^;]+\]);/)[1]);
   for (const path of shell) assert(await exists(dist, path.slice(1)), `Service worker shell asset is missing: ${path}`);
   assert(await exists(dist, "control-sw.js"), "Missing /control-sw.js");
-  assert(shell.includes("/observer.html") && shell.includes("/control_vm.mjs"), "Service worker must precache shell and observer boot assets");
+  assert(shell.includes("/observer.html") && shell.includes(`/engine/${engineVersion}/control_vm.mjs`), "Service worker must precache shell and pinned observer boot assets");
+  assert(!shell.some((path) => path === "/control_vm.mjs" || path.startsWith("/out/")), "Service worker must not precache unpinned observer boot assets");
   assert.deepEqual(pinned.sort(), runtimeAssets.map((path) => `/engine/${engineVersion}/${path}`).sort());
   assert(!shell.some((path) => /(?:train_worker|spire_wasm)/.test(path)), "Service worker shell must not precache compute or WASM assets");
-  for (const path of cooked) assert(shell.includes(`/${path}`), `Service worker is missing cooked observer boot asset: ${path}`);
+  for (const path of cooked) assert(shell.includes(`/engine/${engineVersion}/${path}`), `Service worker is missing pinned cooked observer boot asset: ${path}`);
 }

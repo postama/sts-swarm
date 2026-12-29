@@ -882,7 +882,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
       localStore = new LocalStore({ ...authority, engineVersion: loadedVersion });
       if (!crossOriginIsolated) throw new Error("Cross-origin isolation is required.");
       if (!controlVm) {
-        const controlVmUrl = "/control_vm.mjs";
+        const controlVmUrl = `/engine/${encodeURIComponent(loadedVersion)}/control_vm.mjs`;
         const { bootControlVm } = await import(/* @vite-ignore */ controlVmUrl);
         if (closed) {
           if (observer) throw new Error("Observer session is closed.");
@@ -892,6 +892,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
         vm = await bootControlVm({
           // The replica and scheduler can exhaust 128 MiB during a 1,024-run round.
           maxMemory: { mobile: "64M", desktop: "256M" },
+          expectedEngineVersion: loadedVersion,
           onError: () => queueMicrotask(() => {
             if (closed || !vm || controlVm !== vm || controlFailure) return;
             controlFailure = vm.diagnostics().trim() || "Popcorn control VM exited.";
@@ -904,30 +905,23 @@ export function createSession(onChange, { mode = "app" } = {}) {
           if (observer) throw new Error("Observer session is closed.");
           return;
         }
-        const status = await vm.controlCall(vm.atom("status"), { timeoutMs: 10_000 });
-        if (closed) {
+        const status = vm.status;
+        let configured;
+        try {
+          configured = await vm.controlCall(
+            ["configure_replica", authority.room, authority.publicHex, loadedVersion],
+            { timeoutMs: 10_000 },
+          );
+          if (!configured?.ok) throw new Error(`Popcorn replica configuration failed: ${configured?.error ?? "unknown"}`);
+          await vm.call(sessionTarget, ["configure", {
+            can_sign: !observer && Boolean(credentials),
+            auto_tick: !headless,
+            ...(controller ? { authorized_series: [...authorizedSeries], paused_series: [...pausedSeries] } : {}),
+          }], { timeoutMs: 10_000 });
+        } catch (reason) {
           vm.deinit();
-          if (observer) throw new Error("Observer session is closed.");
-          return;
+          throw reason;
         }
-        const configured = await vm.controlCall(
-          ["configure_replica", authority.room, authority.publicHex, loadedVersion],
-          { timeoutMs: 10_000 },
-        );
-        if (closed) {
-          vm.deinit();
-          if (observer) throw new Error("Observer session is closed.");
-          return;
-        }
-        if (!configured?.ok) {
-          vm.deinit();
-          throw new Error(`Popcorn replica configuration failed: ${configured?.error ?? "unknown"}`);
-        }
-        await vm.call(sessionTarget, ["configure", {
-          can_sign: !observer && Boolean(credentials),
-          auto_tick: !headless,
-          ...(controller ? { authorized_series: [...authorizedSeries], paused_series: [...pausedSeries] } : {}),
-        }], { timeoutMs: 10_000 });
         if (closed) {
           vm.deinit();
           if (headless) throw new Error(`${controller ? "Controller" : "Observer"} session is closed.`);
@@ -980,6 +974,14 @@ export function createSession(onChange, { mode = "app" } = {}) {
       if (!mesh) openMesh();
       if (observer) void runObserverSchedulerTick();
     } catch (reason) {
+      if (!controlVm) {
+        authority = undefined;
+        credentials = undefined;
+        workerToken = undefined;
+        settings = undefined;
+        localStore = undefined;
+        expectedEngineVersion = undefined;
+      }
       error = reason.message;
       if (closed) releaseRuntime();
       if (headless) throw reason;

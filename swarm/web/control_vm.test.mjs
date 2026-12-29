@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { bootControlVm, controlTarget } from "./control_vm.mjs";
 
-function fakeRuntime({ failBoot = false } = {}) {
+function fakeRuntime({ failBoot = false, failStatus = false, engineVersion = "a".repeat(64) } = {}) {
   const calls = [];
   let createdOpts;
   class FakePopcorn {
@@ -24,6 +24,10 @@ function fakeRuntime({ failBoot = false } = {}) {
     }
     async call(target, request, opts) {
       calls.push(["call", target, request, opts]);
+      if (request?.atom === "status") {
+        if (failStatus) throw new Error("status failed");
+        return { engine_version: engineVersion };
+      }
       return "ok";
     }
     async tryCall(target, request, opts) {
@@ -88,4 +92,25 @@ test("bootControlVm cleans up and includes diagnostics when boot fails", async (
   );
   assert.deepEqual(calls, ["boot", "deinit"]);
   assert.deepEqual(errors, [{ kind: "abort", data: "oom" }]);
+});
+
+test("bootControlVm returns status for a matching expected engine version", async () => {
+  const expectedEngineVersion = "a".repeat(64);
+  const { calls, loadRuntime } = fakeRuntime({ engineVersion: expectedEngineVersion });
+  const vm = await bootControlVm({ loadRuntime, expectedEngineVersion });
+  assert.deepEqual(vm.status, { engine_version: expectedEngineVersion });
+  assert.deepEqual(calls[1], ["call", controlTarget, { atom: "status" }, { timeoutMs: 10_000 }]);
+  vm.deinit();
+});
+
+test("bootControlVm deinitializes when status has a different engine version", async () => {
+  const { calls, loadRuntime } = fakeRuntime({ engineVersion: "b".repeat(64) });
+  await assert.rejects(bootControlVm({ loadRuntime, expectedEngineVersion: "a".repeat(64) }), /Engine version mismatch: expected a{64}, booted b{64}/);
+  assert.deepEqual(calls.map((entry) => Array.isArray(entry) ? entry[0] : entry), ["boot", "call", "deinit"]);
+});
+
+test("bootControlVm deinitializes when status fails", async () => {
+  const { calls, loadRuntime } = fakeRuntime({ failStatus: true });
+  await assert.rejects(bootControlVm({ loadRuntime, expectedEngineVersion: "a".repeat(64) }), /Checking Popcorn control VM engine version: Error: status failed/);
+  assert.deepEqual(calls.map((entry) => Array.isArray(entry) ? entry[0] : entry), ["boot", "call", "deinit"]);
 });

@@ -10,6 +10,7 @@ export async function bootControlVm({
   loadRuntime = defaultLoadRuntime,
   onEvent,
   onError,
+  expectedEngineVersion,
   maxMemory = defaultMaxMemory,
   timeoutsMs = defaultTimeoutsMs,
 } = {}) {
@@ -42,8 +43,23 @@ export async function bootControlVm({
     throw new Error(`Booting Popcorn control VM: ${error}${diagnostics()}`, { cause: error });
   }
 
+  let status;
+  if (expectedEngineVersion !== undefined) {
+    try {
+      status = await vm.call(controlTarget, atom("status"), { timeoutMs: 10_000 });
+      if (status?.engine_version !== expectedEngineVersion) {
+        throw new Error(`Engine version mismatch: expected ${expectedEngineVersion}, booted ${status?.engine_version ?? "unknown"}.`);
+      }
+    } catch (error) {
+      vm.deinit();
+      if (error?.message?.startsWith("Engine version mismatch:")) throw error;
+      throw new Error(`Checking Popcorn control VM engine version: ${error}${diagnostics()}`, { cause: error });
+    }
+  }
+
   let closed = false;
   return {
+    status,
     atom,
     tuple,
     diagnostics,
