@@ -38,7 +38,7 @@ async function installPeer(scope, id = "fixture") {
         controlVm,
         url: location.origin.replace(/^http/, "ws") + "/rooms/" + scope.room, getIceServers: async () => [],
         hello: { peer_id, engine_version: scope.engineVersion, runtime: "control_plane", workers: 0 },
-        rates: () => [], onChange() {},
+        onChange() {},
         onError: (error) => { throw error; },
         blobs: {
           receive(peer, message) {

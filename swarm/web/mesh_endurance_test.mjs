@@ -102,7 +102,7 @@ async function setup({ sender, pin, manifest, training }) {
   const join = (peer_id) => {
     mesh = new OtpMesh({
       ...settings, controlVm, hello: { peer_id, runtime: "control_plane", workers: 0, engine_version: manifest.engine_version },
-      rates: () => [], onChange() {}, onError(error) { throw error; },
+      onChange() {}, onError(error) { throw error; },
       persistSync: (messages) => messages.length ? cache.persist(messages) : undefined,
     });
   };

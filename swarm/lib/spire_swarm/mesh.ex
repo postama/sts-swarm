@@ -121,8 +121,12 @@ defmodule SpireSwarm.Mesh do
     GenServer.cast(mesh, {:broadcast, message, source_remote_id})
   end
 
-  def publish_presence(mesh, rates \\ nil) do
-    GenServer.cast(mesh, {:publish_presence, rates})
+  def record_completion(mesh, slot, count) do
+    GenServer.cast(mesh, {:record_completion, slot, count})
+  end
+
+  def publish_presence(mesh) do
+    GenServer.cast(mesh, :publish_presence)
   end
 
   def snapshot(mesh) do
@@ -153,8 +157,7 @@ defmodule SpireSwarm.Mesh do
 
     peer_driver = Keyword.get(opts, :peer_driver, SpireSwarm.Peer.BrowserDriver)
     ice_servers = Keyword.get(opts, :ice_servers, [])
-    default_rates = List.duplicate(0, Map.get(hello, "workers", 0))
-    rates_fun = Keyword.get(opts, :rates_fun, fn -> default_rates end)
+    now_fun = Keyword.get(opts, :clock_fun, fn -> System.monotonic_time(:millisecond) end)
     notify_pid = Keyword.get(opts, :notify_pid)
 
     reconnect_token =
@@ -172,8 +175,8 @@ defmodule SpireSwarm.Mesh do
       signaling_driver: signaling_driver,
       peer_driver: peer_driver,
       ice_servers: ice_servers,
-      rates_fun: rates_fun,
-      latest_rates: nil,
+      now_fun: now_fun,
+      completions: %{},
       notify_pid: notify_pid,
       on_event: Keyword.get(opts, :on_event),
       socket: nil,
@@ -247,18 +250,27 @@ defmodule SpireSwarm.Mesh do
     {:noreply, state}
   end
 
-  def handle_cast({:publish_presence, rates}, state) do
-    rates_list = if is_list(rates), do: rates, else: current_rates(state)
-
-    {:ok, presence} =
-      Protocol.wire_message("presence", %{
-        "peer_id" => state.peer_id,
-        "slot_sims_per_sec_milli" => rates_list
-      })
+  def handle_cast(:publish_presence, state) do
+    {presence, state} = presence_message(state)
 
     do_broadcast(state, presence, nil)
-    {:noreply, %{state | latest_rates: rates_list}}
+    {:noreply, state}
   end
+
+  def handle_cast({:record_completion, slot, count}, state)
+      when is_integer(slot) and is_integer(count) and count > 0 do
+    workers = Map.get(state.hello, "workers", 0)
+
+    if slot >= 0 and slot < workers do
+      at = state.now_fun.()
+      entries = Map.get(state.completions, slot, [])
+      {:noreply, put_in(state.completions[slot], [{at, count} | entries])}
+    else
+      {:noreply, state}
+    end
+  end
+
+  def handle_cast({:record_completion, _slot, _count}, state), do: {:noreply, state}
 
   # Browser signaling events via Popcorn.JS `{:wasm, ...}`
   @impl true
@@ -450,11 +462,7 @@ defmodule SpireSwarm.Mesh do
     expired? =
       compute_peer_ids(state, state.presence_checked_at_ms) != compute_peer_ids(state, now)
 
-    {:ok, presence} =
-      Protocol.wire_message("presence", %{
-        "peer_id" => state.peer_id,
-        "slot_sims_per_sec_milli" => current_rates(state)
-      })
+    {presence, state} = presence_message(state)
 
     do_broadcast(state, presence, nil)
     timer = Process.send_after(self(), :presence_tick, state.presence_interval_ms)
@@ -539,6 +547,13 @@ defmodule SpireSwarm.Mesh do
         }
       end)
 
+    {presence, state} = presence_message(state)
+
+    case Map.get(state.peers, remote_id) do
+      %{pid: pid} -> Peer.send_message(pid, presence)
+      _ -> :ok
+    end
+
     notify(state, {:mesh_sync_batch, remote_id})
     emit_state(state)
     notify(state, {:mesh_peer_ready, remote_id})
@@ -619,8 +634,7 @@ defmodule SpireSwarm.Mesh do
           hello: state.hello,
           initiate: initiate,
           driver: state.peer_driver,
-          ice_servers: state.ice_servers,
-          rates_fun: state.rates_fun
+          ice_servers: state.ice_servers
         ]
 
         case PeerSupervisor.start_peer(state.peer_supervisor, opts) do
@@ -773,8 +787,35 @@ defmodule SpireSwarm.Mesh do
     |> Enum.sort()
   end
 
-  defp current_rates(%{latest_rates: rates}) when is_list(rates), do: rates
-  defp current_rates(%{rates_fun: fun}), do: fun.()
+  defp current_rates(state) do
+    now = state.now_fun.()
+    cutoff = now - 60_000
+    workers = Map.get(state.hello, "workers", 0)
+
+    slots = if workers > 0, do: 0..(workers - 1), else: []
+
+    {rates, completions} =
+      Enum.map_reduce(slots, state.completions, fn slot, entries_by_slot ->
+        entries = Map.get(entries_by_slot, slot, [])
+        active = Enum.filter(entries, fn {at, _count} -> at > cutoff end)
+        runs = Enum.reduce(active, 0, fn {_at, count}, total -> total + count end)
+        {round(runs * 1000 / 60), Map.put(entries_by_slot, slot, active)}
+      end)
+
+    {rates, %{state | completions: completions}}
+  end
+
+  defp presence_message(state) do
+    {rates, state} = current_rates(state)
+
+    {:ok, presence} =
+      Protocol.wire_message("presence", %{
+        "peer_id" => state.peer_id,
+        "slot_sims_per_sec_milli" => rates
+      })
+
+    {presence, state}
+  end
 
   defp cancel_timer(nil), do: :ok
   defp cancel_timer(ref), do: Process.cancel_timer(ref)

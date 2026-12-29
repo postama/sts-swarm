@@ -24,6 +24,18 @@ defmodule SpireSwarm.ControlTest do
     end
   end
 
+  defmodule MeshProbe do
+    use GenServer
+
+    def start_link(test_pid), do: GenServer.start_link(__MODULE__, test_pid)
+    def init(test_pid), do: {:ok, test_pid}
+
+    def handle_cast(message, test_pid) do
+      send(test_pid, {:mesh_cast, message})
+      {:noreply, test_pid}
+    end
+  end
+
   setup do
     previous = Application.get_env(:spire_swarm, :transport)
     Application.put_env(:spire_swarm, :transport, TestTransport)
@@ -99,6 +111,50 @@ defmodule SpireSwarm.ControlTest do
 
     inv = GenServer.call(ctrl, ["inventory"])
     assert Map.has_key?(inv["manifests"], "series:1")
+
+    GenServer.stop(ctrl)
+    GenServer.stop(replica)
+  end
+
+  test "slot completions feed mesh rates and mesh presence publication has no payload" do
+    {:ok, replica} = Replica.start_link(name: nil)
+    test_pid = self()
+    mesh_start_fun = fn _opts -> MeshProbe.start_link(test_pid) end
+    {:ok, ctrl} = Control.start_link(name: nil, replica: replica, mesh_start_fun: mesh_start_fun)
+
+    config = %{
+      "mesh_id" => "mesh-rates",
+      "peer_id" => "local",
+      "url" => "ws://localhost/room",
+      "hello" => %{
+        "peer_id" => "local",
+        "runtime" => "popcorn",
+        "workers" => 2,
+        "engine_version" => "e"
+      }
+    }
+
+    assert %{"ok" => true} = GenServer.call(ctrl, ["mesh_open", config])
+    assert %{"ok" => true} = GenServer.call(ctrl, ["scheduler_start", "local", "e", 2])
+
+    assert %{"ok" => true, "broadcasted" => false} =
+             GenServer.call(ctrl, [
+               "scheduler_slot_complete",
+               1,
+               "missing",
+               0,
+               "digest",
+               %{"count" => 12}
+             ])
+
+    assert_receive {:mesh_cast, {:record_completion, 1, 12}}
+
+    assert %{"ok" => true} =
+             GenServer.call(ctrl, ["scheduler_slot_complete", 1, "missing", 0, "digest", %{}])
+
+    refute_receive {:mesh_cast, {:record_completion, _, _}}, 50
+    :ok = GenServer.cast(ctrl, ["mesh_publish_presence"])
+    assert_receive {:mesh_cast, :publish_presence}
 
     GenServer.stop(ctrl)
     GenServer.stop(replica)

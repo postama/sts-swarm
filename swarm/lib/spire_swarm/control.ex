@@ -312,10 +312,16 @@ defmodule SpireSwarm.Control do
         %{scheduler: pid} = state
       )
       when is_pid(pid) do
-    {:ok, %{broadcasted: broadcasted, busy_count: count}} =
+    {:ok, %{broadcasted: broadcasted, busy_count: busy_count}} =
       Scheduler.complete_slot(pid, slot, manifest_id, chunk_index, digest, summary)
 
-    {:reply, %{"ok" => true, "broadcasted" => broadcasted, "busy_count" => count}, state}
+    count = if is_map(summary), do: Map.get(summary, "count"), else: nil
+
+    if is_pid(state.mesh) and Process.alive?(state.mesh) and is_integer(count) and count > 0 do
+      Mesh.record_completion(state.mesh, slot, count)
+    end
+
+    {:reply, %{"ok" => true, "broadcasted" => broadcasted, "busy_count" => busy_count}, state}
   end
 
   def handle_call(["scheduler_slot_complete" | _args], _from, state) do
@@ -441,8 +447,8 @@ defmodule SpireSwarm.Control do
     {:noreply, state}
   end
 
-  def handle_cast(["mesh_publish_presence", rates], %{mesh: pid} = state) when is_pid(pid) do
-    Mesh.publish_presence(pid, rates)
+  def handle_cast(["mesh_publish_presence"], %{mesh: pid} = state) when is_pid(pid) do
+    Mesh.publish_presence(pid)
     {:noreply, state}
   end
 

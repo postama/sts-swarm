@@ -668,7 +668,7 @@ export function createSession(onChange, { mode = "app" } = {}) {
     if (closed || controlFailure) return;
     mesh = new OtpMesh({
       ...settings, controlVm,
-      persistSync: persistCached, blobs: peerBlobs, rates: () => computeEngine ? compute.rates() : [],
+      persistSync: persistCached, blobs: peerBlobs,
       hello: {
         peer_id: peerId, workers: computeEngine ? compute.count : 0,
         runtime: computeEngine ? "popcorn" : "control_plane", engine_version: engineVersion,
