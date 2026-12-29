@@ -68,6 +68,22 @@ impl CoupledRunContext {
         self.state.seed
     }
 
+    pub(crate) const fn combat_key(&self) -> u64 {
+        self.state.combat_key
+    }
+
+    pub(crate) fn resume_combat(&mut self, run: &Run) {
+        self.state.region = run.region.as_str().to_owned();
+        if let Some(combat) = &run.combat {
+            self.state.combat_key = derive_seed(
+                self.state.seed,
+                "combat_continuation",
+                &[hash(run.region.as_str()), run.floor as u64],
+            );
+            self.state.combat_turn = combat.turn as u64;
+        }
+    }
+
     /// Derives a domain-separated 64-bit value using SplitMix64 finalization.
     pub fn derive(&self, domain: &str, coordinates: &[u64]) -> u64 {
         derive_seed(self.state.seed, domain, coordinates)

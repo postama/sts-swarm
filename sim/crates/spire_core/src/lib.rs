@@ -62,7 +62,11 @@ pub use position::PositionOutcome;
 pub use resolver::BlockedEffect;
 pub use rng::Rng;
 pub use rollout::CharacterSelection;
-pub use runner::RolloutDiagnostics;
+pub use runner::{
+    run_campaign_continuation, CampaignDriver, CampaignProgress, CampaignRunResult,
+    ContinuationConfig, ContinuationResult, ContinuationTacticalMode, RolloutDiagnostics,
+    RunnerConfig,
+};
 pub use search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 pub use tensor::{strategic_vocab, tactical_vocab, Vocab, PAD_TOKEN_ID, UNKNOWN_TOKEN_ID};
 pub use trace::campaign_playback_with_diagnostics_json;

@@ -3,14 +3,18 @@ use std::sync::Arc;
 use crate::ast::{Condition, Rule, StructTag, Trigger};
 use crate::campaign_self_play::default_potion_pool;
 use crate::catalog::{BoardGameCatalog, Power, Relic};
+use crate::coupled_rng::{active_seed, CoupledRunContext};
 use crate::model_observation::{CombatActionRef, RunActionRef, StaticObservationCache};
 use crate::policy::{PolicyMode, PolicySelection};
 use crate::position::{ActionPreview, FrameOptions};
 use crate::rng::Rng;
 use crate::run::{BoardGameOptions, Run, RunAction, RunPhase};
 use crate::run_decks::Character;
+use crate::run_items::{RunItemAction, RunItemDeckKind, RunItemPending, RunOfferItem};
+use crate::run_rewards::{RevealedReward, RewardAction, RewardClaim, RewardKind, RunRewards};
 use crate::runner::{
-    replay_actions, run_campaign_loop, CampaignDriver, RunStatus, RunnerConfig, StrategicFrame,
+    replay_actions, run_campaign_continuation, run_campaign_loop, CampaignDriver, CampaignProgress,
+    ContinuationConfig, RunStatus, RunnerConfig, StrategicFrame,
 };
 use crate::search::{SearchConfig, SearchGuideOutput};
 use crate::types::{Combat, CombatPhase};
@@ -48,6 +52,431 @@ fn settled_ironclad_run(bg: &Arc<BoardGameCatalog>, seed: i64) -> Run {
         run = run.step(&legal[0]).unwrap();
     }
     run
+}
+
+#[test]
+fn continuation_rejects_illegal_forced_action_without_leaking_coupling() {
+    let bg = load_catalog();
+    let run = settled_ironclad_run(&bg, 781);
+    let mut coupling = CoupledRunContext::new(91);
+    let mut driver = FocusedTacticalDriver {
+        prefer_use_relic: false,
+        prefer_play: false,
+    };
+    let config = RunnerConfig {
+        limit: 10,
+        ..RunnerConfig::default()
+    };
+    let result = run_campaign_continuation(
+        run,
+        CampaignProgress::default(),
+        Some(RunAction::EndRun),
+        &mut coupling,
+        &mut driver,
+        &config,
+        ContinuationConfig::default(),
+    );
+    assert!(result.is_err());
+    assert_eq!(active_seed(), None);
+}
+
+#[derive(Clone)]
+struct CapturedFork {
+    run: Run,
+    progress: CampaignProgress,
+    action: RunAction,
+}
+
+struct ForkCaptureDriver {
+    captured: Option<CapturedFork>,
+}
+
+#[derive(Default)]
+struct CombatObservationDriver {
+    frames: Vec<(Option<i64>, Vec<String>)>,
+}
+
+impl CampaignDriver for CombatObservationDriver {
+    type StrategicRecord = ();
+    type TacticalRecord = ();
+
+    fn choose_strategic(
+        &mut self,
+        frame: &StrategicFrame,
+        _mode: PolicyMode,
+        _rng: &mut Rng,
+        collect: bool,
+    ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
+        let index = frame
+            .actions
+            .iter()
+            .position(|a| matches!(a, RunActionRef::EnterRoom(_)))
+            .unwrap_or(0);
+        Ok((
+            PolicySelection {
+                index,
+                probability: 1.0,
+            },
+            collect.then_some(()),
+        ))
+    }
+    fn predict_tactical_direct(
+        &mut self,
+        _combat: &Combat,
+        actions: &[CombatActionRef],
+        _previews: &[ActionPreview],
+        _cache: &StaticObservationCache,
+    ) -> Result<SearchGuideOutput, String> {
+        Ok(SearchGuideOutput {
+            policy: vec![1.0 / actions.len() as f64; actions.len()],
+            value: [0.5, 0.5],
+        })
+    }
+    fn record_tactical_direct(
+        &mut self,
+        combat: &Combat,
+        _actions: &[CombatActionRef],
+        _previews: &[ActionPreview],
+        _cache: &StaticObservationCache,
+    ) -> Result<Self::TacticalRecord, String> {
+        let draw = combat
+            .state
+            .zones(&combat.player)?
+            .draw
+            .iter()
+            .cloned()
+            .collect();
+        self.frames.push((combat.state.die.face, draw));
+        Ok(())
+    }
+}
+
+impl CampaignDriver for ForkCaptureDriver {
+    type StrategicRecord = ();
+    type TacticalRecord = ();
+
+    fn choose_strategic(
+        &mut self,
+        frame: &StrategicFrame,
+        _mode: PolicyMode,
+        _rng: &mut Rng,
+        collect: bool,
+    ) -> Result<(PolicySelection, Option<Self::StrategicRecord>), String> {
+        let index = frame
+            .actions
+            .iter()
+            .position(|a| matches!(a, RunActionRef::EnterRoom(_)))
+            .unwrap_or(0);
+        Ok((
+            PolicySelection {
+                index,
+                probability: 1.0,
+            },
+            collect.then_some(()),
+        ))
+    }
+
+    fn on_strategic_decision(
+        &mut self,
+        run: &Run,
+        frame: &StrategicFrame,
+        progress: &CampaignProgress,
+        selection: &PolicySelection,
+    ) -> Result<(), String> {
+        if !progress.cleared.is_empty() {
+            if let Some(RunActionRef::EnterRoom(room)) = frame.actions.get(selection.index) {
+                self.captured = Some(CapturedFork {
+                    run: run.clone(),
+                    progress: progress.clone(),
+                    action: RunAction::EnterRoom(room.clone()),
+                });
+            }
+        }
+        Ok(())
+    }
+
+    fn predict_tactical_direct(
+        &mut self,
+        _combat: &Combat,
+        actions: &[CombatActionRef],
+        _previews: &[ActionPreview],
+        _cache: &StaticObservationCache,
+    ) -> Result<SearchGuideOutput, String> {
+        let mut policy = vec![1e-4; actions.len()];
+        if let Some(index) = actions
+            .iter()
+            .position(|action| matches!(action, CombatActionRef::Play(_)))
+        {
+            policy[index] = 0.999;
+        }
+        let total: f64 = policy.iter().sum();
+        policy.iter_mut().for_each(|p| *p /= total);
+        Ok(SearchGuideOutput {
+            policy,
+            value: [0.5, 0.5],
+        })
+    }
+
+    fn record_tactical_direct(
+        &mut self,
+        _combat: &Combat,
+        _actions: &[CombatActionRef],
+        _previews: &[ActionPreview],
+        _cache: &StaticObservationCache,
+    ) -> Result<Self::TacticalRecord, String> {
+        Ok(())
+    }
+}
+
+#[test]
+fn normal_rollout_captures_progress_and_continuation_preserves_it() {
+    let bg = load_catalog();
+    let run = settled_ironclad_run(&bg, 782);
+    let mut driver = ForkCaptureDriver { captured: None };
+    let config = RunnerConfig {
+        limit: 100,
+        combat_limit: 25,
+        evaluation: true,
+        potion_pool: Some(default_potion_pool(&bg).unwrap()),
+        ..RunnerConfig::default()
+    };
+    let _ = run_campaign_loop(run, Rng::new(7), &mut driver, &config).unwrap();
+    let fork = driver
+        .captured
+        .expect("capture a route choice after clearing a floor");
+    let initial_floors = fork.progress.cleared.len();
+    let initial_bosses = fork.progress.defeated_bosses.len();
+    let initial_run_bosses = fork.run.bosses_defeated.max(0) as usize;
+    assert_eq!(initial_bosses, initial_run_bosses);
+    let mut coupling = CoupledRunContext::new(791);
+    let mut continuation_driver = ForkCaptureDriver { captured: None };
+    let result = run_campaign_continuation(
+        fork.run,
+        fork.progress,
+        Some(fork.action),
+        &mut coupling,
+        &mut continuation_driver,
+        &config,
+        ContinuationConfig {
+            max_floors_after_fork: Some(1),
+            ..ContinuationConfig::default()
+        },
+    )
+    .unwrap();
+    assert!(result.horizon_reached);
+    assert_eq!(result.floors_after_fork, 1);
+    assert_eq!(result.campaign.floors, initial_floors + 1);
+    assert_eq!(
+        result.boss_clears_after_fork,
+        (result.campaign.final_run.bosses_defeated.max(0) as usize)
+            .saturating_sub(initial_run_bosses)
+    );
+    assert!(result.campaign.diagnostics.total_steps() == result.campaign.steps as u64);
+    assert!(result.boss_clears_after_fork + initial_bosses <= result.campaign.floors);
+}
+
+fn coupled_reward_fork(
+    bg: &Arc<BoardGameCatalog>,
+    seed: i64,
+    coupling_seed: u64,
+    claim: bool,
+) -> (Run, CoupledRunContext, RunAction) {
+    let mut run = settled_ironclad_run(bg, seed);
+    while run.phase != RunPhase::Entry {
+        let action = run.legal_actions().unwrap().into_iter().next().unwrap();
+        run = run.step(&action).unwrap();
+    }
+    let coupled = crate::coupled_rng::prepare_coupled_fork_run(&mut run, coupling_seed).unwrap();
+    let position = run
+        .maps
+        .get(&run.region)
+        .unwrap()
+        .rooms
+        .values()
+        .find(|room| room.kind == crate::run_map::RoomKind::Combat)
+        .unwrap()
+        .key
+        .clone();
+    run.position = Some(position);
+    run.phase = RunPhase::Room;
+    let card = bg.card("BGClothesline").unwrap().clone();
+    run.rewards = RunRewards::default();
+    run.rewards.revealed.insert(
+        RewardKind::Normal,
+        RevealedReward::Offer(RunItemPending::Pack {
+            kind: RunItemDeckKind::Normal,
+            cards: vec![RunOfferItem::Card(card)],
+            sources: vec![RunItemDeckKind::Normal],
+            packs: 1,
+            size: 1,
+            minimum: 0,
+            upgraded: false,
+        }),
+    );
+    let action = if claim {
+        RunAction::Reward(RewardAction::ClaimReward(
+            RewardKind::Normal,
+            RewardClaim::Item(RunItemAction::ClaimRunReward(0)),
+        ))
+    } else {
+        RunAction::Reward(RewardAction::SkipReward(RewardKind::Normal))
+    };
+    (run, coupled, action)
+}
+
+#[test]
+fn coupled_continuations_align_card_forks_and_isolate_search_seed() {
+    let bg = load_catalog();
+    for tactical_mode in [
+        crate::runner::ContinuationTacticalMode::GreedyPreview,
+        crate::runner::ContinuationTacticalMode::Search,
+    ] {
+        let (claim, context, claim_action) = coupled_reward_fork(&bg, 783, 991, true);
+        let (skip, _, skip_action) = coupled_reward_fork(&bg, 783, 991, false);
+        assert_eq!(
+            claim.clone().step(&claim_action).unwrap().items.deck.len(),
+            skip.clone().step(&skip_action).unwrap().items.deck.len() + 1
+        );
+        let mut claim_context = context.clone();
+        let mut skip_context = context;
+        let mut claim_driver = CombatObservationDriver::default();
+        let mut skip_driver = CombatObservationDriver::default();
+        let config = RunnerConfig {
+            limit: 20,
+            combat_limit: 18,
+            evaluation: true,
+            collect: true,
+            potion_pool: Some(default_potion_pool(&bg).unwrap()),
+            search: SearchConfig {
+                simulations: 2,
+                depth: 3,
+                exploration: 1.4,
+                dirichlet_noise: false,
+                frame_options: FrameOptions::default(),
+            },
+            ..RunnerConfig::default()
+        };
+        let cont = ContinuationConfig {
+            tactical_mode: Some(tactical_mode),
+            search_seed: Some(44),
+            ..ContinuationConfig::default()
+        };
+        let claim_result = run_campaign_continuation(
+            claim,
+            CampaignProgress::default(),
+            Some(claim_action),
+            &mut claim_context,
+            &mut claim_driver,
+            &config,
+            cont,
+        )
+        .unwrap();
+        let skip_result = run_campaign_continuation(
+            skip,
+            CampaignProgress::default(),
+            Some(skip_action),
+            &mut skip_context,
+            &mut skip_driver,
+            &config,
+            cont,
+        )
+        .unwrap();
+        assert!(!claim_driver.frames.is_empty() && !skip_driver.frames.is_empty());
+        assert_eq!(claim_driver.frames[0].0, skip_driver.frames[0].0);
+        let common_claim: Vec<_> = claim_driver.frames[0]
+            .1
+            .iter()
+            .filter(|id| skip_driver.frames[0].1.contains(id))
+            .collect();
+        let common_skip: Vec<_> = skip_driver.frames[0]
+            .1
+            .iter()
+            .filter(|id| claim_driver.frames[0].1.contains(id))
+            .collect();
+        assert_eq!(common_claim, common_skip);
+        assert_eq!(
+            claim_result.campaign.diagnostics.total_steps(),
+            claim_result.campaign.steps as u64
+        );
+        assert_eq!(
+            skip_result.campaign.diagnostics.total_steps(),
+            skip_result.campaign.steps as u64
+        );
+
+        if tactical_mode == crate::runner::ContinuationTacticalMode::Search {
+            let (same_run, _, same_action) = coupled_reward_fork(&bg, 784, 991, false);
+            let mut driver_a = CombatObservationDriver::default();
+            let mut driver_b = CombatObservationDriver::default();
+            let mut context_a = CoupledRunContext::new(1);
+            let mut context_b = CoupledRunContext::new(2);
+            let result_a = run_campaign_continuation(
+                same_run.clone(),
+                CampaignProgress::default(),
+                Some(same_action.clone()),
+                &mut context_a,
+                &mut driver_a,
+                &config,
+                cont,
+            )
+            .unwrap();
+            let result_b = run_campaign_continuation(
+                same_run,
+                CampaignProgress::default(),
+                Some(same_action),
+                &mut context_b,
+                &mut driver_b,
+                &config,
+                cont,
+            )
+            .unwrap();
+            assert_eq!(
+                result_a
+                    .campaign
+                    .pending_combat
+                    .as_ref()
+                    .and_then(|x| x.first()),
+                result_b
+                    .campaign
+                    .pending_combat
+                    .as_ref()
+                    .and_then(|x| x.first())
+            );
+        }
+    }
+}
+
+#[test]
+fn horizon_does_not_replace_terminal_run_status() {
+    let bg = load_catalog();
+    let base = settled_ironclad_run(&bg, 785);
+    let mut driver = FocusedTacticalDriver {
+        prefer_use_relic: false,
+        prefer_play: false,
+    };
+    let config = RunnerConfig::default();
+    for (phase, expected) in [
+        (RunPhase::Won, RunStatus::Won),
+        (RunPhase::Lost, RunStatus::Lost),
+    ] {
+        let mut terminal = base.clone();
+        terminal.phase = phase;
+        let mut coupling = CoupledRunContext::new(12);
+        let result = run_campaign_continuation(
+            terminal,
+            CampaignProgress::default(),
+            None,
+            &mut coupling,
+            &mut driver,
+            &config,
+            ContinuationConfig {
+                max_floors_after_fork: Some(0),
+                ..ContinuationConfig::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(result.campaign.status, expected);
+        assert!(!result.horizon_reached);
+    }
 }
 
 fn noop_active_relic() -> Relic {
