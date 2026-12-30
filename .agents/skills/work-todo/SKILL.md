@@ -25,9 +25,16 @@ For either experiment, report the revisions, commands, relevant conditions,
 results, and recommendation. Choose controls and repetitions that fit the
 question. Treat landing an experimental variant as a separate decision.
 
-Use `orca-paired-worktree` when requested, or for code work where an independent
-implementer and reviewer would materially help. Pass the selected item and its
-acceptance criteria to the coordinator. Otherwise carry out the item directly.
+Default to `orca-paired-worktree` for implementations and code-changing
+experiments beyond a small, localized change. Use it for changes that span
+modules, cross runtime or protocol boundaries, alter shared state or lifecycle
+behavior, or need several independently verifiable steps. Pass the selected
+item and its acceptance criteria to the coordinator.
+
+Handle small, straightforward edits directly when focused checks can verify
+them, such as a README update or a localized cleanup. Run parameter-only
+experiments directly with the isolation they need. Use `orca-paired-worktree`
+whenever the user explicitly requests it.
 
 Update the ignored `todo.md` in the project's root checkout once the outcome is
 known. Remove resolved items, keep unfinished items actionable, and record any
