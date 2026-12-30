@@ -14,6 +14,8 @@ pub(crate) mod catalog;
 pub(crate) mod choices;
 pub(crate) mod combat;
 pub(crate) mod consequence;
+pub(crate) mod coupled_rng;
+pub mod decision_forks;
 pub(crate) mod enemies;
 pub(crate) mod eval;
 pub(crate) mod events;
@@ -53,6 +55,13 @@ pub use campaign_self_play::{
 };
 pub use catalog::BoardGameCatalog;
 pub use catalog::Potion;
+pub use coupled_rng::{prepare_coupled_fork_run, CoupledRunContext, CoupledRunGuard};
+pub use decision_forks::{
+    discover_forks, evaluate_campaign_forks, evaluate_campaigns_forks, evaluate_fork, pair_indices,
+    BranchOutcome, CampaignForkCase, DecisionForkCategory, DecisionForkGroup, DecisionForkOption,
+    EvaluatedDecisionFork, ForkCategorySummary, ForkEvalConfig, ForkEvalReport, ForkEvaluation,
+    ForkPairResult, ForkPairingStrategy, PairedDelta, PairingMode,
+};
 pub use model_observation::StaticObservationCache;
 pub use model_observation::{CombatActionRef, CombatObsKey};
 pub use nn::{CampaignModel, ModelConfig, Stw2Model};
@@ -60,7 +69,11 @@ pub use position::PositionOutcome;
 pub use resolver::BlockedEffect;
 pub use rng::Rng;
 pub use rollout::CharacterSelection;
-pub use runner::RolloutDiagnostics;
+pub use runner::{
+    run_campaign_continuation, CampaignDriver, CampaignProgress, CampaignRunResult,
+    ContinuationConfig, ContinuationResult, ContinuationTacticalMode, RolloutDiagnostics,
+    RunnerConfig,
+};
 pub use search::{DEFAULT_EXPLORATION, DEFAULT_SEARCH_DEPTH};
 pub use tensor::{strategic_vocab, tactical_vocab, Vocab, PAD_TOKEN_ID, UNKNOWN_TOKEN_ID};
 pub use trace::campaign_playback_with_diagnostics_json;

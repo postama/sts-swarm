@@ -258,7 +258,29 @@ impl RunDecks {
         mut rng: Rng,
     ) -> Result<Rng, String> {
         let normal = decks.entry("normal".to_owned()).or_default();
-        rng.shuffle(normal);
+        if crate::coupled_rng::active_seed().is_some() {
+            let mut occurrences = BTreeMap::<String, u64>::new();
+            let mut keyed: Vec<_> = normal
+                .drain(..)
+                .enumerate()
+                .map(|(index, item)| {
+                    let key = match &item {
+                        DeckItem::Card(card) => card.key.clone(),
+                        DeckItem::Relic(relic) => relic.key.clone(),
+                        DeckItem::GoldenTicket => "golden_ticket".to_owned(),
+                    };
+                    let occurrence = occurrences.entry(key.clone()).or_default();
+                    let priority = crate::coupled_rng::keyed_priority(&key, &[*occurrence])
+                        .expect("active coupling context has a seed");
+                    *occurrence += 1;
+                    (priority, index, item)
+                })
+                .collect();
+            keyed.sort_by_key(|(priority, index, _)| (*priority, *index));
+            normal.extend(keyed.into_iter().map(|(_, _, item)| item));
+        } else {
+            rng.shuffle(normal);
+        }
         Ok(rng)
     }
 
@@ -620,5 +642,56 @@ mod tests {
         assert_eq!(decks["normal_watcher"].len(), 60);
         assert_eq!(decks["rare_watcher"].len(), 15);
         assert!(!decks.contains_key("normal_ironclad"));
+    }
+
+    #[test]
+    fn coupled_normal_supply_preserves_shared_order_and_changes_with_seed() {
+        fn coupled(seed: u64, mut deck: Vec<DeckItem>) -> Vec<DeckItem> {
+            let mut decks = BTreeMap::from([("normal".to_owned(), std::mem::take(&mut deck))]);
+            let mut context = crate::coupled_rng::CoupledRunContext::new(seed);
+            let _guard = context.enter();
+            RunDecks::shuffle_normal(&mut decks, Rng::new(77)).unwrap();
+            decks.remove("normal").unwrap()
+        }
+        let catalog = load_catalog();
+        let deck = RunDecks::deal(&catalog, Character::Ironclad, 11, DealOptions::default())
+            .unwrap()
+            .decks["normal"]
+            .clone();
+        let removed = deck
+            .iter()
+            .position(|item| {
+                let key = deck_item_key(item);
+                deck.iter()
+                    .filter(|candidate| deck_item_key(candidate) == key)
+                    .count()
+                    == 1
+            })
+            .unwrap();
+        let mut short = deck.clone();
+        short.remove(removed);
+        let full_result = coupled(41, deck.clone());
+        let short_result = coupled(41, short);
+        let short_keys = short_result.iter().map(deck_item_key).collect::<Vec<_>>();
+        let full_shared = full_result
+            .iter()
+            .map(deck_item_key)
+            .filter(|key| short_keys.contains(key))
+            .collect::<Vec<_>>();
+        let short_shared = short_keys
+            .iter()
+            .filter(|key| full_shared.contains(key))
+            .cloned()
+            .collect::<Vec<_>>();
+        assert_eq!(full_shared, short_shared);
+        assert_ne!(full_result, coupled(42, deck));
+    }
+
+    fn deck_item_key(item: &DeckItem) -> String {
+        match item {
+            DeckItem::Card(card) => card.key.clone(),
+            DeckItem::Relic(relic) => relic.key.clone(),
+            DeckItem::GoldenTicket => "golden_ticket".to_owned(),
+        }
     }
 }

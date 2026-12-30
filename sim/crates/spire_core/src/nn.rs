@@ -8,7 +8,6 @@ use crate::tensor::{
     ACTION_SCALAR_WIDTH, ACTOR_DELTA_WIDTH, ENTITY_FIELD_WIDTH, JOIN_CHANNELS, MAX_ACTORS,
     TOKEN_NUMBER_WIDTH, UNKNOWN_TOKEN_ID,
 };
-#[cfg(test)]
 use crate::tensor::{strategic_vocab, tactical_vocab};
 
 pub const STW2_MAGIC: u32 = 0x3257_5453; // "STW2" little-endian
@@ -931,6 +930,28 @@ impl Stw2Model {
 }
 
 impl CampaignModel {
+    /// Creates a deterministic zero-weight model for evaluation and tests.
+    pub fn zero(width: usize, heads: usize, layers: usize) -> Result<Self, String> {
+        let make = |vocab_size| {
+            let count = checked_expected_weight_count(width, layers, vocab_size)
+                .ok_or_else(|| "Invalid model dimensions".to_string())?;
+            Stw2Model::from_weights(
+                ModelConfig {
+                    width,
+                    heads,
+                    layers,
+                    vocab_size,
+                    adam_step: 0,
+                },
+                &vec![0.0; count],
+            )
+        };
+        Ok(Self {
+            strategic: make(strategic_vocab().vocab_size())?,
+            tactical: make(tactical_vocab().vocab_size())?,
+        })
+    }
+
     /// Parse an `SWC2` campaign bundle (8-byte header + strategic `STW2` + tactical `STW2`).
     pub fn from_swc2_bytes(bytes: &[u8]) -> Result<Self, String> {
         if bytes.len() < SWC2_HEADER_BYTES {

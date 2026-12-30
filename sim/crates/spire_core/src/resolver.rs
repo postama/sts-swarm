@@ -996,7 +996,19 @@ impl Resolver {
         if state.die.locked {
             return Err("the round die is locked".to_owned());
         }
-        let (die, rng) = DieOps::roll(state.rng);
+        let (die, rng) = if let Some(face) = crate::coupled_rng::reroll_die_face() {
+            (
+                Die {
+                    initial: Some(i64::from(face)),
+                    face: Some(i64::from(face)),
+                    locked: false,
+                    pending: None,
+                },
+                state.rng,
+            )
+        } else {
+            DieOps::roll(state.rng)
+        };
         let face = die.face;
         state.die = die;
         state.rng = rng;
@@ -1019,7 +1031,19 @@ impl Resolver {
             return Err("enemy die reroll requires a locked round die".to_owned());
         }
         let prev_face = state.die.face;
-        let (rolled, rng) = DieOps::roll(state.rng);
+        let (rolled, rng) = if let Some(face) = crate::coupled_rng::combat_die_face() {
+            (
+                Die {
+                    initial: Some(i64::from(face)),
+                    face: Some(i64::from(face)),
+                    locked: false,
+                    pending: None,
+                },
+                state.rng,
+            )
+        } else {
+            DieOps::roll(state.rng)
+        };
         state.die.face = rolled.face;
         state.rng = rng;
         state = host_reselect_die(state, host)?;

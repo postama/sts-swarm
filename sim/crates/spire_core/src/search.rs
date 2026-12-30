@@ -798,6 +798,72 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn inactive_coupling_seed_does_not_change_observation_preview_or_search() {
+        let catalog = load_board_game_catalog();
+        let cache = StaticObservationCache::new();
+        let (combat, potions) = courier_combat_fixture(
+            &catalog,
+            &["BGStrike_R", "BGDefend_R", "BGStrike_R", "BGDefend_R"],
+            10,
+            None,
+        );
+        let first_context = crate::coupled_rng::CoupledRunContext::new(100);
+        let second_context = crate::coupled_rng::CoupledRunContext::new(200);
+        let first_observation =
+            crate::model_observation::observe_combat_with_cache(&combat, &cache).unwrap();
+        let second_observation =
+            crate::model_observation::observe_combat_with_cache(&combat, &cache).unwrap();
+        assert_eq!(first_observation, second_observation);
+        let preview_a = combat
+            .clone()
+            .preview_transition(&CombatAction::EndTurn)
+            .unwrap();
+        let preview_b = combat
+            .clone()
+            .preview_transition(&CombatAction::EndTurn)
+            .unwrap();
+        assert_eq!(preview_a, preview_b);
+
+        let config = SearchConfig {
+            simulations: 3,
+            depth: 4,
+            ..SearchConfig::default()
+        };
+        let guide = |_combat: &Combat, actions: &[CombatActionRef], _previews: &[ActionPreview]| {
+            let count = actions.len().max(1);
+            Ok(SearchGuideOutput {
+                policy: vec![1.0 / count as f64; actions.len()],
+                value: [0.5, 0.5],
+            })
+        };
+        let mut first_rng = Rng::new(999);
+        let mut second_rng = Rng::new(999);
+        let first = run_search_direct(
+            &combat,
+            Some(&potions),
+            None,
+            &mut first_rng,
+            &mut guide.clone(),
+            &config,
+            &cache,
+        )
+        .unwrap();
+        let second = run_search_direct(
+            &combat,
+            Some(&potions),
+            None,
+            &mut second_rng,
+            &mut guide.clone(),
+            &config,
+            &cache,
+        )
+        .unwrap();
+        assert_eq!(first, second);
+        assert_eq!(first_rng, second_rng);
+        assert_ne!(first_context.seed(), second_context.seed());
+    }
+
+    #[test]
     fn root_revisit_cycle_counts_exactly_one_visit_per_simulation() {
         use crate::ast::Rule;
         use crate::model_observation::CombatActionRef;

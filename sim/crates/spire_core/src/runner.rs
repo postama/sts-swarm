@@ -13,6 +13,7 @@ use crate::baseline;
 use crate::belief;
 use crate::catalog::Potion;
 use crate::consequence::{Consequence, RunConsequence, RunOrCombatConsequence};
+use crate::coupled_rng::CoupledRunContext;
 use crate::merchant::ShopAction;
 use crate::model_observation::{
     combat_obs_key, engine_combat_action_with_cache, observe_run_with_cache,
@@ -306,12 +307,51 @@ pub struct CampaignRunResult<S, T> {
     pub diagnostics: RolloutDiagnostics,
 }
 
+/// Cleared floor and boss progress captured at a strategic decision.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CampaignProgress {
+    pub cleared: BTreeSet<(ActRegion, i64)>,
+    pub defeated_bosses: BTreeSet<ActRegion>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ContinuationTacticalMode {
+    Search,
+    GreedyPreview,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct ContinuationConfig {
+    pub max_floors_after_fork: Option<usize>,
+    pub tactical_mode: Option<ContinuationTacticalMode>,
+    /// Optional independent root for MCTS randomness.
+    pub search_seed: Option<u64>,
+}
+
+pub struct ContinuationResult<S, T> {
+    pub campaign: CampaignRunResult<S, T>,
+    pub horizon_reached: bool,
+    pub floors_after_fork: usize,
+    pub boss_clears_after_fork: usize,
+    pub course_floors: usize,
+}
+
 /// Policy and frame-recording driver for [`run_campaign_loop`].
 pub trait CampaignDriver {
     type StrategicRecord;
     type TacticalRecord;
 
     fn on_strategic_frame(&mut self, _run: &Run, _frame: &StrategicFrame) -> Result<(), String> {
+        Ok(())
+    }
+
+    fn on_strategic_decision(
+        &mut self,
+        _run: &Run,
+        _frame: &StrategicFrame,
+        _progress: &CampaignProgress,
+        _selection: &PolicySelection,
+    ) -> Result<(), String> {
         Ok(())
     }
 
@@ -408,7 +448,100 @@ pub fn run_campaign_loop<D: CampaignDriver>(
     driver: &mut D,
     config: &RunnerConfig,
 ) -> Result<CampaignRunResult<D::StrategicRecord, D::TacticalRecord>, String> {
-    run_campaign_inner(run, policy_rng, Some(driver), None, config, None)
+    run_campaign_inner(
+        run,
+        policy_rng,
+        Some(driver),
+        None,
+        config,
+        None,
+        None,
+        None,
+    )
+}
+
+/// Runs a campaign with an explicit tactical policy while sharing the canonical loop.
+pub(crate) fn run_campaign_loop_with_tactical_mode<D: CampaignDriver>(
+    run: Run,
+    policy_rng: Rng,
+    driver: &mut D,
+    config: &RunnerConfig,
+    tactical_mode: ContinuationTacticalMode,
+) -> Result<CampaignRunResult<D::StrategicRecord, D::TacticalRecord>, String> {
+    run_campaign_inner(
+        run,
+        policy_rng,
+        Some(driver),
+        None,
+        config,
+        None,
+        None,
+        Some(tactical_mode),
+    )
+}
+
+/// Resumes a campaign fork through the canonical campaign loop with coupled real-world events.
+pub fn run_campaign_continuation<D: CampaignDriver>(
+    run: Run,
+    progress: CampaignProgress,
+    forced_first_action: Option<RunAction>,
+    coupled: &mut CoupledRunContext,
+    driver: &mut D,
+    runner: &RunnerConfig,
+    continuation: ContinuationConfig,
+) -> Result<ContinuationResult<D::StrategicRecord, D::TacticalRecord>, String> {
+    let initial_cleared = progress.cleared.len();
+    let initial_bosses = progress.defeated_bosses.len();
+    let course = course_floors(&run)?;
+    coupled.resume_combat(&run);
+    let mut state = ContinuationState {
+        progress,
+        forced: forced_first_action,
+        coupled,
+        config: continuation,
+        horizon_reached: false,
+        initial_cleared,
+        strategic_key: None,
+        strategic_index: 0,
+        combat_count: 0,
+        search_coord: None,
+    };
+    let campaign = run_campaign_inner(
+        run,
+        Rng::new(state.coupled.derive("continuation_policy", &[]) as i64),
+        Some(driver),
+        None,
+        runner,
+        None,
+        Some(&mut state),
+        None,
+    )?;
+    let floors_after_fork = campaign.floors.saturating_sub(initial_cleared);
+    let boss_clears_after_fork = state
+        .progress
+        .defeated_bosses
+        .len()
+        .saturating_sub(initial_bosses);
+    Ok(ContinuationResult {
+        campaign,
+        horizon_reached: state.horizon_reached,
+        floors_after_fork,
+        boss_clears_after_fork,
+        course_floors: course,
+    })
+}
+
+struct ContinuationState<'a> {
+    progress: CampaignProgress,
+    forced: Option<RunAction>,
+    coupled: &'a mut CoupledRunContext,
+    config: ContinuationConfig,
+    horizon_reached: bool,
+    initial_cleared: usize,
+    strategic_key: Option<(ActRegion, i64)>,
+    strategic_index: u64,
+    combat_count: u64,
+    search_coord: Option<(u64, u64)>,
 }
 
 /// Replays recorded public Strategic and Tactical action indices through the exact same
@@ -465,6 +598,8 @@ where
         Some(replay),
         &config,
         Some(&mut observe),
+        None,
+        None,
     )
 }
 
@@ -556,6 +691,8 @@ fn run_campaign_inner<S, T>(
     mut replay: Option<ReplayState>,
     config: &RunnerConfig,
     mut observe: Option<&mut dyn FnMut(&Run, &RunAction, &Run) -> Result<(), String>>,
+    mut continuation: Option<&mut ContinuationState<'_>>,
+    base_tactical_mode: Option<ContinuationTacticalMode>,
 ) -> Result<CampaignRunResult<S, T>, String> {
     if let Some(bg) = &run.catalog {
         let _ = StaticObservationCache::init_global(bg)?;
@@ -591,8 +728,9 @@ fn run_campaign_inner<S, T>(
     let mut strategic_decisions: Vec<PendingStrategic<S>> = Vec::new();
     let mut combat_decisions: Vec<PendingTactical<T>> = Vec::new();
     let mut combats: Vec<CompletedCombat<T>> = Vec::new();
-    let mut cleared: BTreeSet<(ActRegion, i64)> = BTreeSet::new();
-    let mut bosses: BTreeSet<ActRegion> = BTreeSet::new();
+    let mut progress: CampaignProgress = continuation
+        .as_ref()
+        .map_or_else(CampaignProgress::default, |s| s.progress.clone());
     let mut decision_mix = DecisionMix::default();
     let mut analytics = RunAnalytics::start(&run);
     let initial_relics = run.items.relic_history.clone();
@@ -626,7 +764,13 @@ fn run_campaign_inner<S, T>(
             break RunStatus::DecisionLimit;
         }
 
-        let action = if run.phase == RunPhase::Combat {
+        let forced_action = continuation
+            .as_deref_mut()
+            .and_then(|state| state.forced.take());
+        let was_forced_first = forced_action.is_some();
+        let action = if let Some(forced) = forced_action {
+            forced
+        } else if run.phase == RunPhase::Combat {
             let actions = run.legal_actions()?;
             if actions.contains(&RunAction::FinishCombat) {
                 if let Some(rp) = replay.as_ref() {
@@ -701,8 +845,53 @@ fn run_campaign_inner<S, T>(
 
                     let (selected, policy_vec, fallback) = if frame.actions.len() == 1 {
                         (0usize, vec![1.0], false)
+                    } else if base_tactical_mode == Some(ContinuationTacticalMode::GreedyPreview)
+                        || continuation.as_ref().is_some_and(|s| {
+                            s.config.tactical_mode == Some(ContinuationTacticalMode::GreedyPreview)
+                        })
+                    {
+                        let greedy = baseline::greedy_action_direct(
+                            &combat.player,
+                            &frame.actions,
+                            &frame.previews,
+                        )?;
+                        let idx = frame
+                            .actions
+                            .iter()
+                            .position(|a| *a == greedy)
+                            .ok_or_else(|| "greedy action missing from frame".to_owned())?;
+                        let mut one_hot = vec![0.0; frame.actions.len()];
+                        one_hot[idx] = 1.0;
+                        (idx, one_hot, true)
                     } else {
                         if !position::is_terminal(combat) && belief::accounted(combat)? {
+                            if let Some(state) = continuation.as_deref_mut() {
+                                let combat_key = state.coupled.combat_key();
+                                let coord = (combat_key, combat.turn as u64);
+                                if state.search_coord != Some(coord) {
+                                    let seed = state.config.search_seed.map_or_else(
+                                        || {
+                                            state.coupled.derive(
+                                                "continuation_search",
+                                                &[combat_key, combat.turn as u64],
+                                            )
+                                        },
+                                        |root| {
+                                            CoupledRunContext::new(root).derive(
+                                                "continuation_search",
+                                                &[
+                                                    run.region as u64,
+                                                    run.floor as u64,
+                                                    state.combat_count,
+                                                    combat.turn as u64,
+                                                ],
+                                            )
+                                        },
+                                    );
+                                    combat_rng = Rng::new(seed as i64);
+                                    state.search_coord = Some(coord);
+                                }
+                            }
                             let mut guide =
                                 |c: &Combat,
                                  actions: &[CombatActionRef],
@@ -822,12 +1011,30 @@ fn run_campaign_inner<S, T>(
                             previews,
                         };
                         drv.on_strategic_frame(&run, &frame)?;
+                        if let Some(state) = continuation.as_deref_mut() {
+                            let key = (run.region, run.floor);
+                            if state.strategic_key != Some(key) {
+                                state.strategic_key = Some(key);
+                                state.strategic_index = 0;
+                            }
+                            strategic_rng = Rng::new(state.coupled.derive(
+                                "continuation_strategic",
+                                &[
+                                    run.region as u64,
+                                    run.floor as u64,
+                                    run.phase as u64,
+                                    state.strategic_index,
+                                ],
+                            ) as i64);
+                            state.strategic_index += 1;
+                        }
                         let (selection, recorded) = drv.choose_strategic(
                             &frame,
                             policy_mode,
                             &mut strategic_rng,
                             config.collect,
                         )?;
+                        drv.on_strategic_decision(&run, &frame, &progress, &selection)?;
                         if config.collect {
                             let rec = recorded.ok_or_else(|| {
                                 "driver returned None record when collect=true".to_owned()
@@ -836,8 +1043,8 @@ fn run_campaign_inner<S, T>(
                                 frame: rec,
                                 selected: selection.index,
                                 behavior: selection.probability,
-                                floors: cleared.len(),
-                                boss_clears: bosses.len(),
+                                floors: progress.cleared.len(),
+                                boss_clears: progress.defeated_bosses.len(),
                             });
                         }
                         selection.index
@@ -850,9 +1057,31 @@ fn run_campaign_inner<S, T>(
             }
         };
 
-        let next = step_run(&run, &action, &mut observe)?;
+        if was_forced_first {
+            if run.phase != RunPhase::Combat {
+                strategic_forced += 1;
+            } else if matches!(action, RunAction::Combat(_)) {
+                active_combat_forced += 1;
+                combat_steps += 1;
+            } else if action == RunAction::FinishCombat {
+                combat_finishes += 1;
+            } else {
+                handoff_decisions += 1;
+                combat_steps += 1;
+            }
+        }
+
+        let next = if let Some(state) = continuation.as_deref_mut() {
+            let result = {
+                let _guard = state.coupled.enter();
+                step_run(&run, &action, &mut observe)
+            }?;
+            result
+        } else {
+            step_run(&run, &action, &mut observe)?
+        };
         steps += 1;
-        credit_progress(&mut cleared, &mut bosses, &run, &next);
+        credit_progress(&mut progress, &run, &next);
         count_decision(&mut decision_mix, &run, &action, &next);
         analytics.record(&run, &action, &next);
 
@@ -862,6 +1091,10 @@ fn run_campaign_inner<S, T>(
             }
             let next_combat_seed = combat_seeds.next53() as i64;
             combat_rng = Rng::new(next_combat_seed);
+            if let Some(state) = continuation.as_deref_mut() {
+                state.combat_count += 1;
+                state.search_coord = None;
+            }
             starting_deck_size = next.items.deck.len();
             combat_decisions.clear();
             combat_steps = 0;
@@ -870,6 +1103,18 @@ fn run_campaign_inner<S, T>(
             active_combat_search = 0;
             active_combat_forced = 0;
             active_combat_belief_fallback = 0;
+        }
+
+        if let Some(state) = continuation.as_deref_mut() {
+            if !matches!(next.phase, RunPhase::Won | RunPhase::Lost)
+                && state.config.max_floors_after_fork.is_some_and(|h| {
+                    progress.cleared.len().saturating_sub(state.initial_cleared) >= h
+                })
+            {
+                state.horizon_reached = true;
+                run = next;
+                break RunStatus::DecisionLimit;
+            }
         }
 
         run = next;
@@ -881,9 +1126,12 @@ fn run_campaign_inner<S, T>(
     }
 
     let complete = status.is_complete();
-    let won = status == RunStatus::Won && CAMPAIGN_ACTS.iter().all(|act| bosses.contains(act));
-    let floors = cleared.len();
-    let boss_count = bosses.len();
+    let won = status == RunStatus::Won
+        && CAMPAIGN_ACTS
+            .iter()
+            .all(|act| progress.defeated_bosses.contains(act));
+    let floors = progress.cleared.len();
+    let boss_count = progress.defeated_bosses.len();
     let value = campaign_value(floors, boss_count, won, total_course_floors);
     let win_f = value[1];
 
@@ -950,6 +1198,10 @@ fn run_campaign_inner<S, T>(
             combat_finishes,
         },
     };
+
+    if let Some(state) = continuation.as_deref_mut() {
+        state.progress = progress;
+    }
 
     Ok(CampaignRunResult {
         status,
@@ -1055,23 +1307,18 @@ fn label_decisions<S>(
     rows
 }
 
-fn credit_progress(
-    cleared: &mut BTreeSet<(ActRegion, i64)>,
-    bosses: &mut BTreeSet<ActRegion>,
-    run: &Run,
-    next: &Run,
-) {
+fn credit_progress(progress: &mut CampaignProgress, run: &Run, next: &Run) {
     if next.region == run.region && next.bosses_defeated > run.bosses_defeated {
-        bosses.insert(run.region);
+        progress.defeated_bosses.insert(run.region);
     }
     if matches!(next.phase, RunPhase::Travel | RunPhase::BossDefeated) {
-        cleared.insert((next.region, next.floor));
+        progress.cleared.insert((next.region, next.floor));
     } else if next.phase != RunPhase::Lost
         && next.region == run.region
         && next.floor > run.floor
         && run.floor > 0
     {
-        cleared.insert((run.region, run.floor));
+        progress.cleared.insert((run.region, run.floor));
     }
 }
 

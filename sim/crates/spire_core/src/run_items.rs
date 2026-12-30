@@ -951,7 +951,19 @@ impl RunItems {
     #[inline(never)]
     pub fn roll_event_die(&mut self) -> Result<(), String> {
         self.ensure_settled()?;
-        let (die, next_rng) = DieOps::roll(self.state.rng);
+        let (die, next_rng) = if let Some(face) = crate::coupled_rng::active_event_die() {
+            (
+                Die {
+                    initial: Some(i64::from(face)),
+                    face: Some(i64::from(face)),
+                    locked: false,
+                    pending: None,
+                },
+                self.state.rng,
+            )
+        } else {
+            DieOps::roll(self.state.rng)
+        };
         self.state.rng = next_rng;
         self.state.die = die;
         self.state = PotionInventoryOps::register_die_controls(
@@ -1621,6 +1633,8 @@ impl RunItems {
     fn resolve_action(&mut self, action: &RunItemAction) -> Result<(), String> {
         match action {
             RunItemAction::Shared(CombatAction::DieControl { id, choice }) => {
+                let _event_die_scope = matches!(self.pending, Some(RunItemPending::EventDie))
+                    .then(crate::coupled_rng::event_die_control);
                 let host = m2b_host();
                 let res = DieControlOps::use_control(
                     std::mem::replace(&mut self.state, placeholder_state()),

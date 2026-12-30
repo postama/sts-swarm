@@ -1018,7 +1018,9 @@ impl PoisonOps {
         let mut prefix = Vec::new();
         if Self::selection_uncertain(&state, effect, host)? {
             let remaining = Self::remaining(&state);
-            state.rng.shuffle(&mut targets);
+            if !crate::coupled_rng::semantic_shuffle(&mut targets, "poison_target") {
+                state.rng.shuffle(&mut targets);
+            }
             let mut alloc = TraceEvent::new("allocate_poison");
             alloc.targets = targets.clone();
             alloc.amount = Some(amount_val);
@@ -1574,7 +1576,9 @@ impl DrawOps {
             }
             if zones.draw.is_empty() {
                 let mut pile = zones.discard.clone();
-                state.rng.shuffle(&mut pile);
+                if !crate::coupled_rng::priority_shuffle(&mut pile, catalog, &state) {
+                    state.rng.shuffle(&mut pile);
+                }
                 let mut known_draw = zones.discard.clone();
                 known_draw.sort();
                 let mut next_zones = zones;
@@ -1856,7 +1860,9 @@ impl ShuffleOps {
             return Err("shuffle requires a player's draw pile".to_owned());
         }
         let mut zones = state.zones(&owner)?.clone();
-        state.rng.shuffle(&mut zones.draw);
+        if !crate::coupled_rng::priority_shuffle(&mut zones.draw, None, &state) {
+            state.rng.shuffle(&mut zones.draw);
+        }
         zones.forget_draw_order();
         let draw_count = zones.draw.len();
         state.put_zones(&owner, zones)?;
