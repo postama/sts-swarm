@@ -20,6 +20,7 @@ async function injectFault(holdCount) {
   const run = TacticalExperience.prototype.run;
   window.heldChunks = [];
   window.releaseChunks = resolve;
+  window.sentResults = [];
   TacticalExperience.prototype.run = async function (slot, manifest, index, modelBytes) {
     if (window.heldChunks.length < holdCount) {
       window.heldChunks.push(index);
@@ -32,6 +33,7 @@ async function injectFault(holdCount) {
   const firstClaims = new Map();
   RTCDataChannel.prototype.send = function (text) {
     const message = JSON.parse(text);
+    if (message.type === "result") window.sentResults.push(message);
     if (message.type === "claim" && window.heldChunks.includes(message.chunk_index) &&
         performance.now() - firstClaims.get(message.chunk_index) > 1000) return;
     if (message.type === "claim" && !firstClaims.has(message.chunk_index)) {
@@ -143,7 +145,7 @@ async function originatorLoss(devtools, origin) {
   });
 }
 
-async function reconnectAndReplay(devtools, origin) {
+async function reconnectAndSuppressStaleResult(devtools, origin) {
   return inRoom(devtools, origin, "reconnect", async ({ open, close, evaluate, click, until, mesh, admin }) => {
     const a = await open();
     const b = await open(1);
@@ -189,14 +191,25 @@ async function reconnectAndReplay(devtools, origin) {
       snapshots.every(({ done }) => done) &&
       snapshots.slice(1).some(({ executedChunks }) => executedChunks.includes(heldIndex)));
     assertAgreement(completed);
+    const winner = completed[0].results.find(({ chunk_index }) => chunk_index === heldIndex);
+    const winnerTab = completed.findIndex(({ peerId }) => peerId === winner.peer_id);
+    assert.ok(winnerTab > 0, "A surviving peer owns the reclaimed chunk");
 
     await evaluate(b, "window.releaseChunks()");
-    const replayed = await until(tabs, "real duplicate executes and arrives on all channels", (snapshots) =>
-      snapshots[0].executedChunks.includes(heldIndex) &&
-      snapshots.every(({ duplicates }, index) => duplicates > completed[index].duplicates));
-    assertAgreement(replayed, resultContents(completed[0]));
+    const settled = await until(tabs, "B finishes its stale job and drains", ([report]) =>
+      report.executedChunks.includes(heldIndex) && report.inFlightJobs === 0);
+    // Sync also sends result frames, so check the sender's own announcements.
+    const sentOwnResult = (tab, peerId) => evaluate(tab, `window.sentResults.some(({ manifest_id, chunk_index, peer_id }) =>
+      manifest_id === ${JSON.stringify(winner.manifest_id)} && chunk_index === ${heldIndex} &&
+      peer_id === ${JSON.stringify(peerId)})`);
+    assert.ok(await sentOwnResult(tabs[winnerTab], winner.peer_id), "The reclaiming peer announced the result");
+    assert.equal(await sentOwnResult(b, worker.peerId), false, "B suppresses the stale chunk's result broadcast");
+    assertAgreement(settled, resultContents(completed[0]));
+    for (const { results } of settled) {
+      assert.deepEqual(results.find(({ chunk_index }) => chunk_index === heldIndex), winner);
+    }
     return { lateJoinChunks: late.results.length, returningTabChunks: returned[2].results.length,
-      duplicateChunk: heldIndex, peers: replayed.length, agreedChunks: replayed[0].results.length };
+      suppressedChunk: heldIndex, peers: settled.length, agreedChunks: settled[0].results.length };
   });
 }
 
@@ -237,7 +250,7 @@ try {
     console.log(`Resilience suite on ${browser.product}`);
     for (const [label, scenario] of [
       ["Originator loss", originatorLoss],
-      ["Late join, reconnect, and duplicate execution", reconnectAndReplay],
+      ["Late join, reconnect, and stale result suppression", reconnectAndSuppressStaleResult],
       ["All-tab closure", recoverAllTabs],
     ]) {
       console.log(label, await scenario(devtools, origin));
