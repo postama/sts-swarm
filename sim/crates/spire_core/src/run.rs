@@ -2453,6 +2453,105 @@ mod tests {
     }
 
     #[test]
+    fn coupled_shuffle_forgets_combat_only_slot_when_instance_id_is_reused() {
+        fn branch(
+            mut run: Run,
+            mut context: crate::coupled_rng::CoupledRunContext,
+            shuffle_dazed: bool,
+        ) -> (Vec<String>, String, String) {
+            let next_id = run.items.state.next_card_instance;
+            let mut combat_state = run.items.state.clone();
+            let dazed = run
+                .catalog
+                .as_ref()
+                .unwrap()
+                .card("BGDazed")
+                .unwrap()
+                .clone();
+            let mut dazed_ids = Vec::new();
+            for _ in 0..2 {
+                dazed_ids.push(
+                    run.items
+                        .catalog
+                        .instantiate(&mut combat_state, dazed.clone())
+                        .unwrap(),
+                );
+            }
+            assert_eq!(run.items.state.next_card_instance, next_id);
+
+            {
+                let _guard = context.enter();
+                crate::coupled_rng::begin_combat("normal");
+                if shuffle_dazed {
+                    let mut temporary_draw = dazed_ids.clone();
+                    crate::coupled_rng::priority_shuffle(
+                        &mut temporary_draw,
+                        Some(&run.items.catalog),
+                        &combat_state,
+                    );
+                }
+            }
+
+            let bash = run
+                .catalog
+                .as_ref()
+                .unwrap()
+                .card("BGBash")
+                .unwrap()
+                .clone();
+            let bash_id = run
+                .items
+                .catalog
+                .instantiate(&mut run.items.state, bash)
+                .unwrap();
+            run.items.deck.push(bash_id);
+            let clothesline = run
+                .catalog
+                .as_ref()
+                .unwrap()
+                .card("BGClothesline")
+                .unwrap()
+                .clone();
+            let clothesline_id = run
+                .items
+                .catalog
+                .instantiate(&mut run.items.state, clothesline)
+                .unwrap();
+            run.items.deck.push(clothesline_id.clone());
+            assert_eq!(clothesline_id, dazed_ids[1]);
+
+            let mut draw = run.items.deck.clone();
+            {
+                let _guard = context.enter();
+                crate::coupled_rng::begin_combat("normal");
+                crate::coupled_rng::priority_shuffle(
+                    &mut draw,
+                    Some(&run.items.catalog),
+                    &run.items.state,
+                );
+            }
+            (draw, clothesline_id, dazed_ids[1].clone())
+        }
+
+        let mut run = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 402,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut run, 4).unwrap();
+        let (with_status_shuffle, reused_a, dazed_a) = branch(run.clone(), context.clone(), true);
+        let (without_status_shuffle, reused_b, dazed_b) = branch(run, context, false);
+        assert_eq!(reused_a, dazed_a);
+        assert_eq!(reused_b, dazed_b);
+        assert_eq!(with_status_shuffle, without_status_shuffle);
+    }
+
+    #[test]
     fn coupled_advance_region_ignores_act_one_rng_and_supply_size_divergence() {
         let mut fork = Run::board_game_seeded(
             bg_catalog(),

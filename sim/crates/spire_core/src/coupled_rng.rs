@@ -24,8 +24,10 @@ struct CouplingState {
     event_rng_indices: BTreeMap<String, u64>,
     misc_indices: BTreeMap<String, u64>,
     semantic_indices: BTreeMap<String, u64>,
-    card_slots: BTreeMap<String, (String, u64)>,
-    next_card_slot: BTreeMap<String, u64>,
+    snapshot_card_slots: BTreeMap<String, (String, u64)>,
+    snapshot_next_card_slot: BTreeMap<String, u64>,
+    combat_card_slots: BTreeMap<String, (String, u64)>,
+    combat_next_card_slot: BTreeMap<String, u64>,
     event_die_control: bool,
 }
 
@@ -46,8 +48,10 @@ impl CouplingState {
             event_rng_indices: BTreeMap::new(),
             misc_indices: BTreeMap::new(),
             semantic_indices: BTreeMap::new(),
-            card_slots: BTreeMap::new(),
-            next_card_slot: BTreeMap::new(),
+            snapshot_card_slots: BTreeMap::new(),
+            snapshot_next_card_slot: BTreeMap::new(),
+            combat_card_slots: BTreeMap::new(),
+            combat_next_card_slot: BTreeMap::new(),
             event_die_control: false,
         }
     }
@@ -81,6 +85,9 @@ impl CoupledRunContext {
     }
 
     pub(crate) fn resume_combat(&mut self, run: &Run) {
+        if self.state.combat_next_card_slot.is_empty() {
+            self.state.combat_next_card_slot = self.state.snapshot_next_card_slot.clone();
+        }
         self.state.region = run.region.as_str().to_owned();
         if let Some(combat) = &run.combat {
             self.state.combat_key = derive_seed(
@@ -287,6 +294,8 @@ pub(crate) fn begin_combat(kind: &str) -> Option<u64> {
         state.die_roll_index = 0;
         state.shuffle_index = 0;
         state.semantic_indices.clear();
+        state.combat_card_slots.clear();
+        state.combat_next_card_slot = state.snapshot_next_card_slot.clone();
         Some(key)
     })
 }
@@ -348,7 +357,11 @@ pub(crate) fn priority_shuffle(
                 .or_else(|| {
                     ACTIVE.with(|slot| {
                         slot.borrow().as_ref().and_then(|active| {
-                            active.card_slots.get(copy).map(|(key, _)| key.clone())
+                            active
+                                .snapshot_card_slots
+                                .get(copy)
+                                .or_else(|| active.combat_card_slots.get(copy))
+                                .map(|(key, _)| key.clone())
                         })
                     })
                 })
@@ -360,9 +373,17 @@ pub(crate) fn priority_shuffle(
     let mut new_slots = BTreeMap::<String, Vec<String>>::new();
     for (key, copy) in &sorted {
         let known = ACTIVE.with(|slot| {
-            slot.borrow()
-                .as_ref()
-                .and_then(|s| s.card_slots.get(copy).cloned())
+            slot.borrow().as_ref().and_then(|s| {
+                s.snapshot_card_slots
+                    .get(copy)
+                    .filter(|(stored_key, _)| stored_key == key)
+                    .or_else(|| {
+                        s.combat_card_slots
+                            .get(copy)
+                            .filter(|(stored_key, _)| stored_key == key)
+                    })
+                    .cloned()
+            })
         });
         if known.is_none() {
             new_slots.entry(key.clone()).or_default().push(copy.clone());
@@ -372,10 +393,12 @@ pub(crate) fn priority_shuffle(
     ACTIVE.with(|slot| {
         if let Some(state) = slot.borrow_mut().as_mut() {
             for (key, copies) in &new_slots {
-                let next = state.next_card_slot.entry(key.clone()).or_default();
+                let next = state.combat_next_card_slot.entry(key.clone()).or_default();
                 for copy in copies {
                     assigned.insert(copy.clone(), *next);
-                    state.card_slots.insert(copy.clone(), (key.clone(), *next));
+                    state
+                        .combat_card_slots
+                        .insert(copy.clone(), (key.clone(), *next));
                     *next += 1;
                 }
             }
@@ -386,9 +409,17 @@ pub(crate) fn priority_shuffle(
         .map(|(key, copy)| {
             let slot_index = ACTIVE
                 .with(|slot| {
-                    slot.borrow()
-                        .as_ref()
-                        .and_then(|s| s.card_slots.get(&copy).map(|(_, index)| *index))
+                    slot.borrow().as_ref().and_then(|s| {
+                        s.snapshot_card_slots
+                            .get(&copy)
+                            .filter(|(stored_key, _)| stored_key == &key)
+                            .or_else(|| {
+                                s.combat_card_slots
+                                    .get(&copy)
+                                    .filter(|(stored_key, _)| stored_key == &key)
+                            })
+                            .map(|(_, index)| *index)
+                    })
                 })
                 .or_else(|| assigned.get(&copy).copied())
                 .unwrap_or(0);
@@ -512,43 +543,47 @@ pub fn prepare_coupled_fork_run(run: &mut Run, seed: u64) -> Result<CoupledRunCo
         context.state.current_event = key;
     }
     let mut physical = BTreeMap::new();
-    let mut add_card = |copy: &str, key: String| {
-        physical.entry(copy.to_owned()).or_insert(key);
-    };
     for copy in &run.items.deck {
         if let Ok(card) = run.items.catalog.card_in_state(&run.items.state, copy) {
-            add_card(
-                copy,
-                card.key.split('+').next().unwrap_or(&card.key).to_owned(),
-            );
-        }
-    }
-    if let Some(combat) = &run.combat {
-        for copy in combat
-            .state
-            .zones(&combat.player)
-            .into_iter()
-            .flat_map(|z| {
-                crate::state::Zones::ALL_ZONES
-                    .iter()
-                    .flat_map(move |name| z.zone(name).map_or(&[][..], |cards| cards.as_slice()))
-            })
-        {
-            if let Ok(card) = combat.catalog.card_in_state(&combat.state, copy) {
-                add_card(
-                    copy,
-                    card.key.split('+').next().unwrap_or(&card.key).to_owned(),
-                );
-            }
+            physical
+                .entry(copy.to_owned())
+                .or_insert_with(|| card.key.split('+').next().unwrap_or(&card.key).to_owned());
         }
     }
     let mut counts = BTreeMap::<String, u64>::new();
     for (copy, key) in physical {
         let slot = counts.entry(key.clone()).or_default();
-        context.state.card_slots.insert(copy, (key, *slot));
+        context.state.snapshot_card_slots.insert(copy, (key, *slot));
         *slot += 1;
     }
-    context.state.next_card_slot = counts;
+    context.state.snapshot_next_card_slot = counts.clone();
+    context.state.combat_next_card_slot = counts;
+    if let Some(combat) = &run.combat {
+        let zones = combat.state.zones(&combat.player)?;
+        for copy in crate::state::Zones::ALL_ZONES
+            .iter()
+            .flat_map(|name| zones.zone(name).map_or(&[][..], |cards| cards.as_slice()))
+        {
+            if context.state.snapshot_card_slots.contains_key(copy)
+                || context.state.combat_card_slots.contains_key(copy)
+            {
+                continue;
+            }
+            if let Ok(card) = combat.catalog.card_in_state(&combat.state, copy) {
+                let key = card.key.split('+').next().unwrap_or(&card.key).to_owned();
+                let next = context
+                    .state
+                    .combat_next_card_slot
+                    .entry(key.clone())
+                    .or_default();
+                context
+                    .state
+                    .combat_card_slots
+                    .insert(copy.to_owned(), (key, *next));
+                *next += 1;
+            }
+        }
+    }
     Ok(context)
 }
 
@@ -748,11 +783,11 @@ mod tests {
             let key = if copy == "bash" { "bash" } else { "strike" };
             context
                 .state
-                .card_slots
+                .snapshot_card_slots
                 .insert(copy.to_owned(), (key.to_owned(), slot));
             *context
                 .state
-                .next_card_slot
+                .snapshot_next_card_slot
                 .entry(key.to_owned())
                 .or_default() = slot + 1;
         }
