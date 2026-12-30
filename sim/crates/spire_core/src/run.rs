@@ -2659,6 +2659,81 @@ mod tests {
     }
 
     #[test]
+    fn coupled_real_combat_shuffle_preserves_duplicate_strike_slots_after_removal() {
+        fn enter_combat(mut run: Run, context: &mut crate::coupled_rng::CoupledRunContext) -> Run {
+            let start = run.current_map().unwrap().start.clone();
+            let _guard = context.enter();
+            run = run.step(&RunAction::EnterRoom(start)).unwrap();
+            run.step(&RunAction::BeginCombat).unwrap()
+        }
+        fn draw_ids(run: &Run) -> Vec<String> {
+            let combat = run.combat.as_ref().unwrap();
+            combat.state.zones(&combat.player).unwrap().draw.clone()
+        }
+
+        let mut fork = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 319,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut fork, 1781).unwrap();
+        let mut removed_branch = fork.clone();
+        let mut full_branch = fork;
+        let strikes = full_branch
+            .items
+            .deck
+            .iter()
+            .filter(|copy| {
+                full_branch
+                    .items
+                    .catalog
+                    .card_in_state(&full_branch.items.state, copy)
+                    .unwrap()
+                    .key
+                    .starts_with("BGStrike")
+            })
+            .cloned()
+            .collect::<Vec<_>>();
+        assert!(strikes.len() >= 2);
+        let removed = strikes[0].clone();
+        let surviving_upgraded = strikes[1].clone();
+        removed_branch.items.remove_card(&removed).unwrap();
+        removed_branch.items.upgrade(&surviving_upgraded).unwrap();
+        full_branch.items.upgrade(&surviving_upgraded).unwrap();
+
+        let mut removed_context = context.clone();
+        let mut full_context = context;
+        let removed_branch = enter_combat(removed_branch, &mut removed_context);
+        let full_branch = enter_combat(full_branch, &mut full_context);
+        let removed_draw = draw_ids(&removed_branch);
+        let expected = draw_ids(&full_branch)
+            .into_iter()
+            .filter(|copy| copy != &removed)
+            .collect::<Vec<_>>();
+        assert_eq!(removed_draw, expected);
+        let combat = removed_branch.combat.as_ref().unwrap();
+        assert!(combat
+            .catalog
+            .card_in_state(&combat.state, &surviving_upgraded)
+            .unwrap()
+            .key
+            .ends_with('+'));
+        assert!(removed_draw.iter().any(|copy| {
+            combat
+                .catalog
+                .card_in_state(&combat.state, copy)
+                .unwrap()
+                .key
+                == "BGBash"
+        }));
+    }
+
+    #[test]
     fn preparing_active_event_snapshot_restores_event_die_identity() {
         let mut run = Run::board_game_seeded(
             bg_catalog(),
@@ -2679,7 +2754,95 @@ mod tests {
             let _guard = context.enter();
             crate::coupled_rng::active_event_die().unwrap()
         };
-        assert_eq!(face(context.clone()), face(context));
+        let matching = {
+            let mut context = crate::coupled_rng::CoupledRunContext::new(1780);
+            let _guard = context.enter();
+            crate::coupled_rng::set_region(ActRegion::Exordium);
+            crate::coupled_rng::set_event_key("BGTestEvent");
+            crate::coupled_rng::active_event_die().unwrap()
+        };
+        let other = {
+            let mut context = crate::coupled_rng::CoupledRunContext::new(1780);
+            let _guard = context.enter();
+            crate::coupled_rng::set_region(ActRegion::Exordium);
+            crate::coupled_rng::set_event_key("BGOtherEvent");
+            crate::coupled_rng::active_event_die().unwrap()
+        };
+        assert_eq!(face(context.clone()), matching);
+        assert_ne!(face(context), other);
+    }
+
+    #[test]
+    fn gambling_chip_event_reroll_ignores_divergent_prior_city_combats() {
+        fn run_event(prior_combats: usize) -> (i64, i64) {
+            let mut run = Run::board_game_seeded(
+                bg_catalog(),
+                Character::Ironclad,
+                BoardGameOptions {
+                    seed: 320,
+                    neow: Some(false),
+                    ..BoardGameOptions::default()
+                },
+            )
+            .unwrap();
+            let chip = run
+                .catalog
+                .as_ref()
+                .unwrap()
+                .relic("BGGambling Chip")
+                .unwrap()
+                .clone();
+            run.items.equip(chip, None).unwrap();
+            let event = run.catalog.as_ref().unwrap().events["BGWheel of Change"].clone();
+            let (event, event_rng) =
+                crate::run_event::RunEventState::reveal(event, &run.items, run.rng, None).unwrap();
+            run.rng = event_rng;
+            run.event = Some(event);
+            run.region = ActRegion::City;
+            run.phase = RunPhase::Event;
+            let context = crate::coupled_rng::prepare_coupled_fork_run(&mut run, 1782).unwrap();
+            let mut context = context;
+            {
+                let _guard = context.enter();
+                crate::coupled_rng::set_region(ActRegion::City);
+                for _ in 0..prior_combats {
+                    crate::coupled_rng::begin_combat("combat");
+                }
+                let action = run
+                    .event
+                    .as_ref()
+                    .unwrap()
+                    .actions(&run.items, run.character)
+                    .unwrap()
+                    .into_iter()
+                    .find(|action| action.key == "spin")
+                    .unwrap();
+                run = run.step(&RunAction::Event(action)).unwrap();
+                let initial = run.items.state.die.face.unwrap();
+                let reroll = run
+                    .legal_actions()
+                    .unwrap()
+                    .into_iter()
+                    .find_map(|action| match action {
+                        RunAction::Item(RunItemAction::Shared(CombatAction::DieControl {
+                            id,
+                            choice,
+                        })) => Some((id, choice)),
+                        _ => None,
+                    })
+                    .unwrap();
+                run = run
+                    .step(&RunAction::Item(RunItemAction::Shared(
+                        CombatAction::DieControl {
+                            id: reroll.0,
+                            choice: reroll.1,
+                        },
+                    )))
+                    .unwrap();
+                (initial, run.items.state.die.face.unwrap())
+            }
+        }
+        assert_eq!(run_event(1), run_event(2));
     }
 
     #[test]

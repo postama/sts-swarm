@@ -756,8 +756,9 @@ mod tests {
                 .entry(key.to_owned())
                 .or_default() = slot + 1;
         }
+        let mut before_context = context.clone();
         let before = shuffle(
-            &mut context,
+            &mut before_context,
             vec!["strike-a".into(), "strike-b".into(), "bash".into()],
         );
         let after = shuffle(&mut context, vec!["strike-b".into(), "bash".into()]);
