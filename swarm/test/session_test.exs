@@ -4,6 +4,17 @@ defmodule SpireSwarm.SessionTest do
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
   alias SpireSwarm.Session
+  import SpireSwarm.TestFixtures, only: [training_body: 4]
+
+  defp start_replica(opts \\ []) do
+    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
+    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
+
+    {:ok, replica} =
+      Replica.start_link([name: nil, authority: auth, engine_version: "eng-1"] ++ opts)
+
+    {replica, auth, priv}
+  end
 
   defp sign_manifest(priv, series, round, rounds, model_char, overrides \\ %{}) do
     base = %{
@@ -34,23 +45,11 @@ defmodule SpireSwarm.SessionTest do
     m
   end
 
-  defp sign_training(priv, manifest_id, model_char, analytics_char) do
+  defp sign_training(priv, manifest_id, model_char, analytics_char, overrides \\ %{}) do
     {:ok, t} =
       Protocol.sign_admin(
         "training",
-        %{
-          "manifest_id" => manifest_id,
-          "model_revision" => String.duplicate(model_char, 64),
-          "initial_loss" => 1,
-          "examples" => 1,
-          "optimizer_steps" => 1,
-          "epochs" => [[1, 1], [1, 1], [1, 1]],
-          "analytics_revision" => String.duplicate(analytics_char, 64),
-          "strategic_initial_loss" => 0,
-          "strategic_epochs" => [],
-          "strategic_examples" => 0,
-          "strategic_optimizer_steps" => 0
-        },
+        training_body(manifest_id, model_char, analytics_char, overrides),
         "main",
         priv,
         2_000
@@ -89,9 +88,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "prunes trained history outside replay window while keeping recent models and all analytics" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
     test_pid = self()
 
     {:ok, session} =
@@ -149,9 +146,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "worker failure retries with exponential backoff and rejects stale or duplicate completions" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
     {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
     Session.configure(session, %{can_sign: true, auto_tick: false})
 
@@ -185,9 +180,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "reload derives learner work from restored results and reports" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, auth, priv} = start_replica()
     m = sign_manifest(priv, "s1", 1, 2, "1", %{"eval_runs" => 1, "eval_start_seed" => 10_000})
     id = m["id"]
     result = sample_result(id, "a")
@@ -230,17 +223,10 @@ defmodule SpireSwarm.SessionTest do
   end
 
   defp pending_gradient do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
     test_pid = self()
 
-    {:ok, replica} =
-      Replica.start_link(
-        name: nil,
-        authority: auth,
-        engine_version: "eng-1",
-        emit: fn event -> send(test_pid, {:replica_event, event}) end
-      )
+    {replica, auth, priv} =
+      start_replica(emit: fn event -> send(test_pid, {:replica_event, event}) end)
 
     {:ok, session} =
       Session.start_link(
@@ -341,9 +327,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "update draining allows an in-flight trainer to publish and blocks successor jobs" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
     {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
     Session.configure(session, %{can_sign: true, auto_tick: false})
     manifest = sign_manifest(priv, "s1", 1, 2, "1", %{"eval_runs" => 1, "eval_start_seed" => 200})
@@ -385,9 +369,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "retention pruning removes obsolete digests from pending prefetch and snapshots do not mutate state" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
     {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
     Session.configure(session, %{can_sign: true, auto_tick: false})
 
@@ -404,26 +386,10 @@ defmodule SpireSwarm.SessionTest do
     assert snap_before["pending_prefetch"] == 4
     assert Session.state_snapshot(session) == snap_before
 
-    {:ok, t4} =
-      Protocol.sign_admin(
-        "training",
-        %{
-          "manifest_id" => "s1:4",
-          "model_revision" => String.duplicate("9", 64),
-          "analytics_revision" => String.duplicate("e", 64),
-          "initial_loss" => 1,
-          "epochs" => [[1, 1], [0.9, 1], [0.8, 1]],
-          "examples" => 1,
-          "optimizer_steps" => 1,
-          "strategic_initial_loss" => 0,
-          "strategic_epochs" => [],
-          "strategic_examples" => 0,
-          "strategic_optimizer_steps" => 0
-        },
-        "main",
-        priv,
-        2_000
-      )
+    t4 =
+      sign_training(priv, "s1:4", "9", "e", %{
+        "epochs" => [[1, 1], [0.9, 1], [0.8, 1]]
+      })
 
     assert {:ok, :applied} = Replica.apply_message(replica, t4)
     Session.record_message(session, t4, "admin", 2_000)
@@ -435,9 +401,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "final panel evaluation blobs are retained even when trained rounds advance" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
     {:ok, session} = Session.start_link(name: nil, replica: replica, emit_fun: fn _ -> :ok end)
     Session.configure(session, %{can_sign: true, auto_tick: false})
 
@@ -489,26 +453,10 @@ defmodule SpireSwarm.SessionTest do
     assert {:ok, :applied} = Replica.apply_message(replica, m5)
     Session.record_message(session, m5, "admin", 1_500)
 
-    {:ok, t5} =
-      Protocol.sign_admin(
-        "training",
-        %{
-          "manifest_id" => "s1:5",
-          "model_revision" => String.duplicate("9", 64),
-          "analytics_revision" => String.duplicate("e", 64),
-          "initial_loss" => 1,
-          "epochs" => [[1, 1], [0.9, 1], [0.8, 1]],
-          "examples" => 1,
-          "optimizer_steps" => 1,
-          "strategic_initial_loss" => 0,
-          "strategic_epochs" => [],
-          "strategic_examples" => 0,
-          "strategic_optimizer_steps" => 0
-        },
-        "main",
-        priv,
-        2_000
-      )
+    t5 =
+      sign_training(priv, "s1:5", "9", "e", %{
+        "epochs" => [[1, 1], [0.9, 1], [0.8, 1]]
+      })
 
     assert {:ok, :applied} = Replica.apply_message(replica, t5)
     Session.record_message(session, t5, "admin", 2_000)
@@ -519,9 +467,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "reissues a missing experience chunk after prefetch failure or bounded deadline and clears on retrieval" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
 
     {:ok, session} =
       Session.start_link(
@@ -594,9 +540,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "authorized_series filters advance, model prep, prefetch, and reissue without starving authorized manifests" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
 
     {:ok, session} =
       Session.start_link(
@@ -666,9 +610,7 @@ defmodule SpireSwarm.SessionTest do
   end
 
   test "controller progression gate skips paused manifests and paused series without starving active series" do
-    {pub, priv} = :crypto.generate_key(:eddsa, :ed25519)
-    {:ok, auth} = Protocol.pin_authority("main", Base.encode16(pub, case: :lower))
-    {:ok, replica} = Replica.start_link(name: nil, authority: auth, engine_version: "eng-1")
+    {replica, _auth, priv} = start_replica()
 
     {:ok, session} =
       Session.start_link(

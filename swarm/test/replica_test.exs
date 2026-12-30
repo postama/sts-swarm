@@ -3,6 +3,7 @@ defmodule SpireSwarm.ReplicaTest do
 
   alias SpireSwarm.Protocol
   alias SpireSwarm.Replica
+  import SpireSwarm.TestFixtures, only: [training_body: 4]
 
   @room "experiments"
   @engine_version "test-engine"
@@ -90,19 +91,11 @@ defmodule SpireSwarm.ReplicaTest do
     {:ok, report} =
       Protocol.sign_admin(
         "training",
-        %{
-          "manifest_id" => manifest_id,
-          "model_revision" => String.duplicate("b", 64),
-          "initial_loss" => 1,
+        training_body(manifest_id, "b", "c", %{
           "examples" => 3,
           "optimizer_steps" => 3,
-          "epochs" => [[1, 1], [0.9, 1], [0.8, 1]],
-          "analytics_revision" => String.duplicate("c", 64),
-          "strategic_initial_loss" => 0,
-          "strategic_epochs" => [],
-          "strategic_examples" => 0,
-          "strategic_optimizer_steps" => 0
-        },
+          "epochs" => [[1, 1], [0.9, 1], [0.8, 1]]
+        }),
         @room,
         priv,
         2_000
