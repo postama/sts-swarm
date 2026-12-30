@@ -1,73 +1,17 @@
 import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { parseArgs } from "node:util";
-import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
-import { attachRelay } from "../signaling/local.mjs";
-import { roomName } from "../signaling/room.mjs";
+import { inviteLifetimeMs, signInvite } from "../signaling/invite.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
-import { loadSwarmAssets, serve } from "./hosting.mjs";
+import { loadSwarmAssets } from "./hosting.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
+import { headlessOptions, runSpire, startFixtureServer, stopFixtureServer, writeJson } from "./test/cli_harness.mjs";
 
-const { values: options } = parseArgs({
-  options: {
-    headless: { type: "boolean" },
-    "skip-build": { type: "boolean" },
-    chrome: { type: "string" },
-  },
-});
-if (!options.headless) throw new Error("Run with --headless");
-
-const SPIRE_BIN = join(import.meta.dirname, "../bin/spire");
-
-function runSpire(args, { env = {} } = {}) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [SPIRE_BIN, ...args], {
-      env: { ...process.env, ...env },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
-    child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
-    child.once("error", reject);
-    child.once("close", (code) => {
-      let parsed = null;
-      try { parsed = JSON.parse(stdout.trim()); } catch {}
-      resolve({ code, stdout, stderr, json: parsed });
-    });
-  });
-}
-
-async function startPrivateServer(assets, pin) {
-  return await serve(assets, {
-    port: 0,
-    attach: (server) => attachRelay(server, { adminKey: pin }),
-    handleRequest: async (request, response) => {
-      const url = new URL(request.url, "http://127.0.0.1");
-      const room = roomName(url.pathname);
-      if (!room) return false;
-      const denied = await roomAdmission(url, room, pin, request.headers.upgrade);
-      if (!denied) return false;
-      response.writeHead(denied.status, Object.fromEntries(denied.headers.entries()));
-      response.end(await denied.text());
-      return true;
-    },
-  });
-}
-
-async function stopServer(service) {
-  if (!service) return;
-  for (const socket of service.relay.clients) socket.terminate();
-  service.relay.close();
-  service.server.closeAllConnections();
-  await new Promise((resolve) => service.server.close(() => resolve()));
-}
+const options = headlessOptions();
 
 const assets = await loadSwarmAssets(options["skip-build"]);
 const { engine_version: engineVersion } = JSON.parse(assets.get("/engine-version.json").raw.toString("utf8"));
@@ -78,7 +22,7 @@ const room = "controller-02b";
 const fixture = await buildSignedFixture(room, engineVersion, { includeTrainResults: true });
 const otherFixture = await buildSignedFixture(room, engineVersion, { includeTrainResults: false });
 const validInvite = await signInvite({ room, exp: Date.now() + inviteLifetimeMs }, fixture.keys.privateKey);
-const service = await startPrivateServer(assets, fixture.pin);
+const service = await startFixtureServer(assets, fixture.pin);
 
 const ctrlStateDir = join(workDir, "ctrl");
 const obsStateDir = join(workDir, "obs");
@@ -88,11 +32,6 @@ const inviteFile = join(workDir, "invite.token");
 const ctrlConfigPath = join(workDir, "controller.json");
 const obsConfigPath = join(workDir, "observer.json");
 const faultFile = join(workDir, "fault.json");
-
-async function writeJson(path, obj, mode = 0o600) {
-  await writeFile(path, `${JSON.stringify(obj, null, 2)}\n`, { mode });
-  await chmod(path, mode);
-}
 
 try {
   await writeJson(keyFile, fixture.backup, 0o600);
@@ -680,7 +619,7 @@ try {
 } finally {
   await runSpire(["swarm", "stop", "--state-dir", ctrlStateDir, "--json"]).catch(() => {});
   await runSpire(["swarm", "stop", "--state-dir", obsStateDir, "--json"]).catch(() => {});
-  await stopServer(service);
+  await stopFixtureServer(service);
   await rm(workDir, { recursive: true, force: true });
 }
 

@@ -6,117 +6,17 @@ import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { parseArgs } from "node:util";
 import { MAX_IPC_REQUEST_BYTES, statePaths } from "../cli/config.mjs";
 import { isPidAlive } from "../cli/lock.mjs";
-import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
-import { attachRelay } from "../signaling/local.mjs";
-import { roomName } from "../signaling/room.mjs";
+import { inviteLifetimeMs, signInvite } from "../signaling/invite.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
-import { loadSwarmAssets, serve } from "./hosting.mjs";
+import { loadSwarmAssets } from "./hosting.mjs";
 import { signAdmin } from "./protocol.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
+import { headlessOptions, openPublisher, runSpire, sendRawSocket, startFixtureServer, stopFixtureServer } from "./test/cli_harness.mjs";
 
-const { values: options } = parseArgs({
-  options: {
-    headless: { type: "boolean" },
-    "skip-build": { type: "boolean" },
-    chrome: { type: "string" },
-  },
-});
-if (!options.headless) throw new Error("Run with --headless");
+const options = headlessOptions();
 
-const SPIRE_BIN = join(import.meta.dirname, "../bin/spire");
-
-function runSpire(args, { env = {} } = {}) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [SPIRE_BIN, ...args], {
-      env: { ...process.env, ...env },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (chunk) => { stdout += chunk.toString("utf8"); });
-    child.stderr.on("data", (chunk) => { stderr += chunk.toString("utf8"); });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      let json = null;
-      try {
-        json = JSON.parse(stdout.trim());
-      } catch {
-        // Leave null if stdout was not valid JSON.
-      }
-      resolve({ code, stdout, stderr, json });
-    });
-  });
-}
-
-function sendRawSocket(socketPath, payload) {
-  return new Promise((resolve, reject) => {
-    const client = createConnection({ path: socketPath });
-    let out = "";
-    client.on("error", reject);
-    client.on("connect", () => client.write(payload));
-    client.on("data", (d) => { out += d.toString("utf8"); });
-    client.on("end", () => {
-      try {
-        resolve(JSON.parse(out.trim()));
-      } catch (err) {
-        reject(new Error(`Invalid JSON from socket: ${out} (${err.message})`));
-      }
-    });
-  });
-}
-
-async function startFixtureServer(assets, pin, port = 0) {
-  return await serve(assets, {
-    port,
-    attach: (server) => attachRelay(server, { adminKey: pin }),
-    handleRequest: async (request, response) => {
-      const url = new URL(request.url, "http://127.0.0.1");
-      const room = roomName(url.pathname);
-      if (!room) return false;
-      const denied = await roomAdmission(url, room, pin, request.headers.upgrade);
-      if (!denied) return false;
-      response.writeHead(denied.status, Object.fromEntries(denied.headers.entries()));
-      response.end(await denied.text());
-      return true;
-    },
-  });
-}
-
-async function stopFixtureServer(service) {
-  if (!service) return;
-  for (const socket of service.relay.clients) socket.terminate();
-  service.relay.close();
-  service.server.closeAllConnections();
-  await new Promise((resolve) => service.server.close(() => resolve()));
-}
-
-async function openPublisher(devtools, origin, room, pin, engineVersion, validInvite, messages) {
-  const { browserContextId } = await devtools.call("Target.createBrowserContext");
-  const pubUrl = new URL("/control.html", origin);
-  pubUrl.searchParams.set("room", room);
-  pubUrl.searchParams.set("admin", pin);
-  pubUrl.searchParams.set("invite", validInvite);
-  const tab = await devtools.open(pubUrl.href, `(async () => {
-    const { LocalStore } = await import("/test-local-store.mjs");
-    const store = new LocalStore(${JSON.stringify({ room, publicHex: pin, engineVersion })});
-    await store.persist(${JSON.stringify(messages)});
-  })()`, { browserContextId });
-  await waitFor(
-    () => devtools.evaluate(tab.sessionId, `swarmStatus().joined && swarmStatus().experiments.length === ${new Set(messages.filter((m) => m.type === "manifest").map((m) => m.id)).size}`),
-    "control-only publisher joins private relay",
-  );
-  return {
-    tab,
-    browserContextId,
-    close: async () => {
-      await devtools.close(tab).catch(() => {});
-      await devtools.call("Target.disposeBrowserContext", { browserContextId }).catch(() => {});
-    },
-  };
-}
 
 async function buildExtraRoundMessages(fixture, room, engineVersion) {
   const { type: _t, protocol_version: _pv, room: _r, signature: _s, ...fields } = fixture.eval2.manifest;

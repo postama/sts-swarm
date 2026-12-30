@@ -2,12 +2,11 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
-import { attachRelay } from "../signaling/local.mjs";
-import { roomName } from "../signaling/room.mjs";
+import { inviteLifetimeMs, signInvite } from "../signaling/invite.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
-import { loadSwarmAssets, serve } from "./hosting.mjs";
+import { loadSwarmAssets } from "./hosting.mjs";
 import { buildThreeSeriesFixture } from "./signed_fixture.mjs";
+import { startFixtureServer } from "./test/cli_harness.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -34,20 +33,7 @@ const stateDir = join(workDir, "state");
 const inviteFile = join(workDir, "invite.tok");
 const configFile = join(workDir, "observer.json");
 
-const service = await serve(assets, {
-  port: Number(options.port) || 0,
-  attach: (server) => attachRelay(server, { adminKey: fixture.pin }),
-  handleRequest: async (request, response) => {
-    const url = new URL(request.url, "http://127.0.0.1");
-    const room = roomName(url.pathname);
-    if (!room) return false;
-    const denied = await roomAdmission(url, room, fixture.pin, request.headers.upgrade);
-    if (!denied) return false;
-    response.writeHead(denied.status, Object.fromEntries(denied.headers.entries()));
-    response.end(await denied.text());
-    return true;
-  },
-});
+const service = await startFixtureServer(assets, fixture.pin, Number(options.port) || 0);
 
 await writeFile(inviteFile, `${validInvite}\n`, { mode: 0o600 });
 await chmod(inviteFile, 0o600);

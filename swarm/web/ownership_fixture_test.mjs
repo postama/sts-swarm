@@ -6,22 +6,13 @@ import { createConnection } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { parseArgs } from "node:util";
-import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
-import { attachRelay } from "../signaling/local.mjs";
-import { roomName } from "../signaling/room.mjs";
+import { inviteLifetimeMs, signInvite } from "../signaling/invite.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
-import { loadSwarmAssets, serve } from "./hosting.mjs";
+import { loadSwarmAssets } from "./hosting.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
+import { headlessOptions, startFixtureServer, stopFixtureServer } from "./test/cli_harness.mjs";
 
-const { values: options } = parseArgs({
-  options: {
-    headless: { type: "boolean" },
-    "skip-build": { type: "boolean" },
-    chrome: { type: "string" },
-  },
-});
-if (!options.headless) throw new Error("Run with --headless");
+const options = headlessOptions();
 
 async function withPersistentProfileChrome(profileDir, chromePath, run, { timeoutMs = 120_000 } = {}) {
   const executable = chromePath ?? process.env.CHROME_BIN ??
@@ -109,31 +100,6 @@ async function withPersistentProfileChrome(profileDir, chromePath, run, { timeou
   }
 }
 
-async function startPrivateServer(assets, pin) {
-  return await serve(assets, {
-    port: 0,
-    attach: (server) => attachRelay(server, { adminKey: pin }),
-    handleRequest: async (request, response) => {
-      const url = new URL(request.url, "http://127.0.0.1");
-      const room = roomName(url.pathname);
-      if (!room) return false;
-      const denied = await roomAdmission(url, room, pin, request.headers.upgrade);
-      if (!denied) return false;
-      response.writeHead(denied.status, Object.fromEntries(denied.headers.entries()));
-      response.end(await denied.text());
-      return true;
-    },
-  });
-}
-
-async function stopServer(service) {
-  if (!service) return;
-  for (const socket of service.relay.clients) socket.terminate();
-  service.relay.close();
-  service.server.closeAllConnections();
-  await new Promise((resolve) => service.server.close(() => resolve()));
-}
-
 function isPortOpen(port) {
   return new Promise((resolve) => {
     const socket = createConnection({ host: "127.0.0.1", port });
@@ -153,7 +119,7 @@ const { engine_version: engineVersion } = JSON.parse(assets.get("/engine-version
 const room = "ownership-02a";
 const fixture = await buildSignedFixture(room, engineVersion, { includeTrainResults: true });
 const validInvite = await signInvite({ room, exp: Date.now() + inviteLifetimeMs }, fixture.keys.privateKey);
-const service = await startPrivateServer(assets, fixture.pin);
+const service = await startFixtureServer(assets, fixture.pin);
 const adminProfileDir = await mkdtemp(join(tmpdir(), "sp-own-admin-"));
 const expectedEvalId = "paired-m5-fixture:5:eval";
 
@@ -254,7 +220,7 @@ try {
     await devtools.call("Target.disposeBrowserContext", { browserContextId: pubCtx }).catch(() => {});
   });
 } finally {
-  await stopServer(service);
+  await stopFixtureServer(service);
   await rm(adminProfileDir, { recursive: true, force: true });
 }
 
@@ -262,7 +228,7 @@ try {
 const conflictRoom = "ownership-conflict-02a";
 const conflictFixture = await buildSignedFixture(conflictRoom, engineVersion, { includeTrainResults: true });
 const conflictInvite = await signInvite({ room: conflictRoom, exp: Date.now() + inviteLifetimeMs }, conflictFixture.keys.privateKey);
-const conflictService = await startPrivateServer(assets, conflictFixture.pin);
+const conflictService = await startFixtureServer(assets, conflictFixture.pin);
 
 try {
   await withChrome(options.chrome, async (devtools) => {
@@ -314,7 +280,7 @@ try {
     await devtools.call("Target.disposeBrowserContext", { browserContextId: ctxB }).catch(() => {});
   });
 } finally {
-  await stopServer(conflictService);
+  await stopFixtureServer(conflictService);
 }
 
 // --- Part 3: Verify report_fixture_server.mjs releases relay and browser cleanly on single SIGTERM ---

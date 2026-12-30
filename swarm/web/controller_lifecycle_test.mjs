@@ -1,78 +1,17 @@
 import { otpControlVm } from "./otp_bridge.mjs";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { parseArgs } from "node:util";
-import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
-import { attachRelay } from "../signaling/local.mjs";
-import { roomName } from "../signaling/room.mjs";
+import { inviteLifetimeMs, signInvite } from "../signaling/invite.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
-import { loadSwarmAssets, serve } from "./hosting.mjs";
+import { loadSwarmAssets } from "./hosting.mjs";
 import { signAdmin } from "./protocol.mjs";
 import { buildSignedFixture } from "./signed_fixture.mjs";
+import { headlessOptions, runSpire, startFixtureServer, stopFixtureServer, writeJson } from "./test/cli_harness.mjs";
 
-const { values: options } = parseArgs({
-  options: {
-    headless: { type: "boolean" },
-    "skip-build": { type: "boolean" },
-    chrome: { type: "string" },
-  },
-});
-if (!options.headless) throw new Error("Run with --headless");
-
-const SPIRE_BIN = join(import.meta.dirname, "../bin/spire");
-
-function runSpire(args, { env = {} } = {}) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [SPIRE_BIN, ...args], {
-      env: { ...process.env, ...env },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
-    child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
-    child.once("error", reject);
-    child.once("close", (code) => {
-      let parsed = null;
-      try { parsed = JSON.parse(stdout.trim()); } catch {}
-      resolve({ code, stdout, stderr, json: parsed });
-    });
-  });
-}
-
-async function startPrivateServer(assets, pin) {
-  return await serve(assets, {
-    port: 0,
-    attach: (server) => attachRelay(server, { adminKey: pin }),
-    handleRequest: async (request, response) => {
-      const url = new URL(request.url, "http://127.0.0.1");
-      const room = roomName(url.pathname);
-      if (!room) return false;
-      const denied = await roomAdmission(url, room, pin, request.headers.upgrade);
-      if (!denied) return false;
-      response.writeHead(denied.status, Object.fromEntries(denied.headers.entries()));
-      response.end(await denied.text());
-      return true;
-    },
-  });
-}
-
-async function stopServer(service) {
-  if (!service) return;
-  for (const socket of service.relay.clients) socket.terminate();
-  service.relay.close();
-  service.server.closeAllConnections();
-  await new Promise((resolve) => service.server.close(() => resolve()));
-}
-
-async function writeJson(path, obj, mode = 0o600) {
-  await writeFile(path, `${JSON.stringify(obj, null, 2)}\n`, { mode });
-  await chmod(path, mode);
-}
+const options = headlessOptions();
 
 const assets = await loadSwarmAssets(options["skip-build"]);
 assets.set("/test-local-store.mjs", {
@@ -86,7 +25,7 @@ const workDir = await mkdtemp(join(tmpdir(), "sp-ctrl-02c-"));
 const room = "controller-02c";
 const fixture = await buildSignedFixture(room, engineVersion, { includeTrainResults: true });
 const validInvite = await signInvite({ room, exp: Date.now() + inviteLifetimeMs }, fixture.keys.privateKey);
-const service = await startPrivateServer(assets, fixture.pin);
+const service = await startFixtureServer(assets, fixture.pin);
 
 const ctrlStateDir = join(workDir, "ctrl");
 const obsStateDir = join(workDir, "obs");
@@ -699,7 +638,7 @@ try {
   assert.equal(badSeedExt.json?.error?.code, "INVALID_EXTENSION", `expected INVALID_EXTENSION, got ${badSeedExt.stdout}`);
 
   // Verify completed round 2 is answered with cached_offline when relay is stopped!
-  await stopServer(service);
+  await stopFixtureServer(service);
   await runSpire(["swarm", "stop", "--state-dir", ctrlStateDir, "--json"]);
   const ctrlOfflineStart = await runSpire([
     "swarm", "start", "--config", ctrlConfigPath, "--state-dir", ctrlStateDir, ...chromeArgs, "--json",
@@ -718,6 +657,6 @@ try {
 } finally {
   await runSpire(["swarm", "stop", "--state-dir", ctrlStateDir, "--json"]).catch(() => {});
   await runSpire(["swarm", "stop", "--state-dir", obsStateDir, "--json"]).catch(() => {});
-  await stopServer(service).catch(() => {});
+  await stopFixtureServer(service).catch(() => {});
   await rm(workDir, { recursive: true, force: true });
 }

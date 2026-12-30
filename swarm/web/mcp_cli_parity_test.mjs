@@ -5,49 +5,17 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { parseArgs } from "node:util";
-import { gzipSync } from "node:zlib";
-import { inviteLifetimeMs, roomAdmission, signInvite } from "../signaling/invite.mjs";
-import { attachRelay } from "../signaling/local.mjs";
-import { roomName } from "../signaling/room.mjs";
+import { inviteLifetimeMs, signInvite } from "../signaling/invite.mjs";
 import { sha256 } from "./blobs.mjs";
-import { addCampaignAnalytics, encodeCampaignExperience, encodeCampaignRollup } from "./campaign_experience.mjs";
+import { addCampaignAnalytics, encodeCampaignRollup } from "./campaign_experience.mjs";
 import { campaignSchemaFor, freshCampaignModel } from "./campaign_model.mjs";
 import { waitFor, withChrome } from "./chrome.mjs";
 import { loadSwarmAssets, serve } from "./hosting.mjs";
 import { signAdmin, toHex } from "./protocol.mjs";
-import initWasm, { run_campaign, warmup_catalog } from "./rust_wasm/spire_wasm.js";
+import { SPIRE_BIN, headlessOptions, runSpire, startFixtureServer, stopFixtureServer, writeJson } from "./test/cli_harness.mjs";
+import { generateRealEpisode, initRecordedCampaigns, packEpisodeBlob } from "./test/recorded_campaign.mjs";
 
-const { values: options } = parseArgs({
-  options: {
-    headless: { type: "boolean" },
-    "skip-build": { type: "boolean" },
-    chrome: { type: "string" },
-  },
-});
-if (!options.headless) throw new Error("Run with --headless");
-
-const SPIRE_BIN = join(import.meta.dirname, "../bin/spire");
-const WASM_PATH = join(import.meta.dirname, "rust_wasm/spire_wasm_bg.wasm");
-
-function runSpire(args) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [SPIRE_BIN, ...args], {
-      env: process.env,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (d) => { stdout += d.toString("utf8"); });
-    child.stderr.on("data", (d) => { stderr += d.toString("utf8"); });
-    child.once("error", reject);
-    child.once("close", (code) => {
-      let json = null;
-      try { json = JSON.parse(stdout.trim()); } catch {}
-      resolve({ code, stdout, stderr, json });
-    });
-  });
-}
+const options = headlessOptions();
 
 class StdioMcpClient {
   constructor(args) {
@@ -101,56 +69,8 @@ class StdioMcpClient {
   }
 }
 
-async function startFixtureServer(assets, pin) {
-  return await serve(assets, {
-    port: 0,
-    attach: (server) => attachRelay(server, { adminKey: pin }),
-    handleRequest: async (request, response) => {
-      const url = new URL(request.url, "http://127.0.0.1");
-      const room = roomName(url.pathname);
-      if (!room) return false;
-      const denied = await roomAdmission(url, room, pin, request.headers.upgrade);
-      if (!denied) return false;
-      response.writeHead(denied.status, Object.fromEntries(denied.headers.entries()));
-      response.end(await denied.text());
-      return true;
-    },
-  });
-}
-
-async function stopFixtureServer(service) {
-  if (!service) return;
-  for (const socket of service.relay.clients) socket.terminate();
-  service.relay.close();
-  service.server.closeAllConnections();
-  await new Promise((resolve) => service.server.close(() => resolve()));
-}
-
-async function generateRealEpisode(seed, modelBytes, { evaluation = true } = {}) {
-  const result = JSON.parse(run_campaign(JSON.stringify({
-    seed,
-    simulations: 2,
-    ascension: 0,
-    evaluation,
-    character: "all",
-    width: 16,
-    layers: 1,
-    heads: 2,
-  }), modelBytes));
-  const gzipped = new Uint8Array(gzipSync(Buffer.from(result.raw, "utf8")));
-  return { episodeBase64: gzipped.toBase64(), summary: result.summary };
-}
-
-async function packEpisodeBlob(manifest, chunkIndex, episodeBase64) {
-  const bytes = encodeCampaignExperience(manifest, chunkIndex, episodeBase64);
-  const digest = await sha256(bytes);
-  return { digest, base64: bytes.toBase64() };
-}
-
 async function buildParityFixture(room, engineVersion) {
-  const wasmBytes = await readFile(WASM_PATH);
-  await initWasm({ module_or_path: wasmBytes });
-  warmup_catalog();
+  await initRecordedCampaigns();
 
   const keys = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
   const pin = toHex(await crypto.subtle.exportKey("raw", keys.publicKey));
@@ -203,12 +123,12 @@ async function buildParityFixture(room, engineVersion) {
     engine_version: engineVersion,
   };
 
-  const train1Ep = await generateRealEpisode(100, model1Bytes, { evaluation: false });
+  const train1Ep = generateRealEpisode(100, model1Bytes, { evaluation: false });
   const eval1Eps = [];
   const eval2Eps = [];
   for (const seed of evalSeeds) {
-    eval1Eps.push({ seed, ...(await generateRealEpisode(seed, model1Bytes, { evaluation: true })) });
-    eval2Eps.push({ seed, ...(await generateRealEpisode(seed, model2Bytes, { evaluation: true })) });
+    eval1Eps.push({ seed, ...(generateRealEpisode(seed, model1Bytes, { evaluation: true })) });
+    eval2Eps.push({ seed, ...(generateRealEpisode(seed, model2Bytes, { evaluation: true })) });
   }
   eval1Eps[2].summary = { ...eval1Eps[2].summary, wins: 0, losses: 0, truncated: 1 };
   eval2Eps[2].summary = { ...eval2Eps[2].summary, wins: 0, losses: 1, truncated: 0 };
@@ -292,11 +212,6 @@ async function buildParityFixture(room, engineVersion) {
     ],
     blobs,
   };
-}
-
-async function writeJson(path, obj, mode = 0o600) {
-  await writeFile(path, `${JSON.stringify(obj, null, 2)}\n`, { mode });
-  await chmod(path, mode);
 }
 
 const assets = await loadSwarmAssets(options["skip-build"]);
