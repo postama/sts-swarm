@@ -6,7 +6,12 @@ Deterministic Rust simulator (`sim/`) and browser-native P2P RL swarm (`swarm/`)
 - [swarm/README.md](swarm/README.md) — swarm setup, deploy, verification, and links to subdirectory READMEs (`cli/`, `web/`, `ui/`, `signaling/`)
 - [todo.md](todo.md) — local follow-up backlog; remove entries as they are resolved or dropped, with the goal of deleting the file once it is empty
 - [sim/AGENTS.md](sim/AGENTS.md) — Rust simulator, mechanics wire contract, and WASM facade
-- [swarm/AGENTS.md](swarm/AGENTS.md) — OTP-vs-JS ownership, `engine_version` boundary, and swarm architecture
+- [swarm/AGENTS.md](swarm/AGENTS.md) — OTP-vs-JS ownership, `engine_version` boundary, and Rust WASM, Popcorn, and WebGPU entry points
+
+Start cross-runtime lookups at the linked entry points. Delegate broad
+read-only discovery across several modules to a disposable subagent and ask
+for the owning files, symbols, and tests. Use targeted local searches when the
+entry point or message name is already known.
 
 Treat code simplicity and low code volume as primary goals. Prefer the smallest,
 most direct design that satisfies the requirement: reuse existing modules,
