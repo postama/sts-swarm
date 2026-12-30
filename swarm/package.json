@@ -3,6 +3,13 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.12.0" },
-  "scripts": { "knip": "knip", "knip:prod": "knip --production" },
-  "devDependencies": { "knip": "^5.85.0" }
+  "scripts": {
+    "knip": "knip",
+    "knip:prod": "knip --production",
+    "jscpd": "jscpd --config ../.jscpd.json . ../sim"
+  },
+  "devDependencies": {
+    "jscpd": "5.5.0",
+    "knip": "^5.85.0"
+  }
 }

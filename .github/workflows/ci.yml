@@ -64,6 +64,7 @@ jobs:
           MIX_ENV=prod mix spire_swarm.engine_version web/engine-version.json
           npm run knip
           npm run knip:prod
+          npm run jscpd
           node --test signaling/*.test.mjs web/*.test.mjs ui/src/*.test.js cli/*.test.mjs
           node web/build_deploy.mjs --skip-build
 

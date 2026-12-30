@@ -1,0 +1,11 @@
+{
+  "format": ["javascript", "svelte", "elixir", "rust"],
+  "minLines": 12,
+  "minTokens": 100,
+  "threshold": 1,
+  "failOnEmpty": true,
+  "ignore": [
+    "**/{_build,deps,dist,fixtures,node_modules,out,rust_wasm,target,vendor}/**",
+    "**/dist.tmp-*/**"
+  ]
+}

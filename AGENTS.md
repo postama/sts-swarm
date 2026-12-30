@@ -38,6 +38,12 @@ owned by lower layers. Extend existing table-driven or parameterized cases,
 and update, merge, or delete superseded or duplicate tests instead of
 appending parallel tests for each change.
 
+Run `npm --prefix swarm run jscpd` after installing swarm npm dependencies.
+CI checks exact clones across JavaScript, Svelte, Elixir, and Rust in `swarm/`
+and `sim/`. The root [configuration](.jscpd.json) sets 12 lines and 100 tokens
+as the minimum clone size and caps duplicated lines at 1% across both trees.
+Build outputs, vendored dependencies, and fixture artifacts are excluded.
+
 Skip standalone technical decision records. Keep [README.md](README.md) focused
 on durable goals and constraints, and keep operator/module details in the
 relevant subdirectory README. Retire historical benchmark reports and retain
