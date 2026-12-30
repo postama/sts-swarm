@@ -18,6 +18,7 @@ use crate::run_rewards::{RewardAction, RewardKind};
 use crate::runner::{self, CampaignDriver, CampaignProgress, ContinuationConfig, RunnerConfig};
 use crate::runner::{StrategicFrame, DEFAULT_COMBAT_LIMIT, DEFAULT_DECISION_LIMIT};
 use crate::search::{SearchConfig, SearchGuideOutput};
+use crate::subsystems::PotionInventoryOps;
 use crate::types::Combat;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -478,22 +479,23 @@ fn summarize(forks: &[&EvaluatedDecisionFork]) -> ForkCategorySummary {
                     .filter(|values| !values.is_empty())
                     .map(|values| avg(values))
                     .fold(f64::NEG_INFINITY, f64::max);
-                regret += (best - avg(&means[chosen])).max(0.0);
+                regret += tie_clamp((best - avg(&means[chosen])).max(0.0));
                 regret_n += 1;
             }
         }
     }
     if s.pairs > 0 {
         let n = s.pairs as f64;
-        s.mean_progress_delta = progress / n;
+        s.mean_progress_delta = tie_clamp(progress / n);
         s.mean_win_delta = wins / n;
         s.mean_floors_delta = floors / n;
     }
     if regret_n > 0 {
-        s.mean_chosen_regret = regret / regret_n as f64;
+        s.mean_chosen_regret = tie_clamp(regret / regret_n as f64);
     }
     if take_skip_n > 0 {
-        s.mean_chosen_vs_skip_progress_delta = Some(non_skip_minus_skip / take_skip_n as f64);
+        s.mean_chosen_vs_skip_progress_delta =
+            Some(tie_clamp(non_skip_minus_skip / take_skip_n as f64));
     }
     s
 }
@@ -560,8 +562,18 @@ pub fn discover_forks(
         _ => return Ok(Vec::new()),
     };
     let pending = run.items.pending.as_ref();
+    let potion_offers = if pending.is_none() {
+        PotionInventoryOps::offers(&run.items.state, &run.items.owner)
+    } else {
+        &[]
+    };
+    let potion_inventory = PotionInventoryOps::get(&run.items.state, &run.items.owner);
+    let potion_discards = !potion_offers.is_empty()
+        && potion_inventory.items.len() >= potion_inventory.limit
+        && !crate::powers::PowerOps::blocks_gain(&run.items.state, &run.items.owner, "potions");
     let mut groups: BTreeMap<(DecisionForkCategory, String), Vec<DecisionForkOption>> =
         BTreeMap::new();
+    let mut offer_discards = Vec::new();
     let mut add = |cat, slot: String, r: &RunActionRef, skip, action_index, label: String| {
         groups
             .entry((cat, slot))
@@ -614,6 +626,24 @@ pub fn discover_forks(
             RunAction::Reward(RewardAction::DiscardForReward(i)) => {
                 format!("Discard potion {}", i + 1)
             }
+            RunAction::Item(RunItemAction::Shared(
+                crate::types::CombatAction::ClaimPotionOffer(i),
+            )) => format!(
+                "Take {}",
+                potion_offers
+                    .get(*i)
+                    .map(|p| crate::trace::localized_name(&p.key))
+                    .unwrap_or_else(|| format!("potion {}", i + 1))
+            ),
+            RunAction::Item(RunItemAction::Shared(
+                crate::types::CombatAction::SkipPotionOffer(i),
+            )) => format!(
+                "Skip {}",
+                potion_offers
+                    .get(*i)
+                    .map(|p| crate::trace::localized_name(&p.key))
+                    .unwrap_or_else(|| format!("potion {}", i + 1))
+            ),
             RunAction::ClaimSapphire => "Claim sapphire".into(),
             RunAction::Item(RunItemAction::ClaimRunReward(i)) => run
                 .items
@@ -676,12 +706,26 @@ pub fn discover_forks(
                 &pair.public_ref,
                 false,
             ),
-            RunAction::Reward(RewardAction::DiscardForReward(_)) => add(
-                DecisionForkCategory::Reward,
-                "reward:potion".into(),
-                &pair.public_ref,
-                false,
-            ),
+            RunAction::Reward(RewardAction::DiscardForReward(_)) => {
+                if run.rewards.revealed.contains_key(&RewardKind::Potion) {
+                    add(
+                        DecisionForkCategory::Reward,
+                        "reward:potion".into(),
+                        &pair.public_ref,
+                        false,
+                    );
+                }
+                if !run.rewards.bonus_potions.is_empty() {
+                    for i in 0..run.rewards.bonus_potions.len() {
+                        add(
+                            DecisionForkCategory::Reward,
+                            format!("bonus_potion:{i}"),
+                            &pair.public_ref,
+                            false,
+                        );
+                    }
+                }
+            }
             RunAction::ClaimSapphire => add(
                 DecisionForkCategory::Reward,
                 "reward:relic".into(),
@@ -703,6 +747,31 @@ pub fn discover_forks(
                     &pair.public_ref,
                     false,
                 )
+            }
+            RunAction::Item(RunItemAction::Shared(
+                crate::types::CombatAction::ClaimPotionOffer(i),
+            )) if !potion_offers.is_empty() => {
+                add(
+                    DecisionForkCategory::Reward,
+                    format!("potion_offer:{i}"),
+                    &pair.public_ref,
+                    false,
+                );
+            }
+            RunAction::Item(RunItemAction::Shared(
+                crate::types::CombatAction::SkipPotionOffer(i),
+            )) if !potion_offers.is_empty() => {
+                add(
+                    DecisionForkCategory::Reward,
+                    format!("potion_offer:{i}"),
+                    &pair.public_ref,
+                    true,
+                );
+            }
+            RunAction::Item(RunItemAction::Shared(crate::types::CombatAction::DiscardPotion(
+                _,
+            ))) if potion_discards => {
+                offer_discards.push((action_index, pair.public_ref.clone(), action_label.clone()));
             }
             RunAction::Item(RunItemAction::SkipRunReward)
                 if matches!(pending, Some(RunItemPending::Pack { .. })) =>
@@ -813,6 +882,24 @@ pub fn discover_forks(
                 )
             }
             _ => {}
+        }
+    }
+    for i in 0..potion_offers.len() {
+        let options = groups
+            .entry((DecisionForkCategory::Reward, format!("potion_offer:{i}")))
+            .or_default();
+        for (action_index, action, label) in &offer_discards {
+            if !options
+                .iter()
+                .any(|option| option.action_index == *action_index || option.action == *action)
+            {
+                options.push(DecisionForkOption {
+                    action: action.clone(),
+                    is_skip: false,
+                    label: label.clone(),
+                    action_index: *action_index,
+                });
+            }
         }
     }
     Ok(groups
@@ -996,6 +1083,8 @@ pub struct ForkEvaluation {
     pub evaluated_branch_rollouts: usize,
 }
 
+const PROGRESS_TIE_EPSILON: f64 = 1e-12;
+
 /// Evaluates requested pairs using one coupled seed and one memoized rollout per action and replicate.
 pub fn evaluate_fork<D: CampaignDriver>(
     run: &Run,
@@ -1094,7 +1183,23 @@ pub fn evaluate_fork<D: CampaignDriver>(
             let right = memo[r][&b].clone();
             rows.push((left.clone(), right.clone(), delta(&left, &right)));
         }
-        let mean = mean_delta(&rows);
+        let mut mean = mean_delta(&rows);
+        let scale = runner::progress_scale(runner::course_floors(run)?);
+        if scale > 0 {
+            let units = |o: &BranchOutcome| {
+                if o.won {
+                    scale
+                } else {
+                    runner::progress_units(o.floors, o.boss_clears).min(scale)
+                }
+            };
+            let sum_units: i128 = rows
+                .iter()
+                .map(|(left, right, _)| units(left) as i128 - units(right) as i128)
+                .sum();
+            mean.progress_delta = exact_progress_delta(sum_units, scale, rows.len());
+            mean.comparison = progress_comparison(sum_units).into();
+        }
         result.pairs.push(ForkPairResult {
             indices: (a, b),
             replicates: rows,
@@ -1104,8 +1209,26 @@ pub fn evaluate_fork<D: CampaignDriver>(
     Ok(result)
 }
 
+fn exact_progress_delta(sum_units: i128, scale: usize, replicates: usize) -> f64 {
+    if scale == 0 || replicates == 0 || sum_units == 0 {
+        0.0
+    } else {
+        sum_units as f64 / (scale as f64 * replicates as f64)
+    }
+}
+
+fn progress_comparison(delta: i128) -> &'static str {
+    if delta > 0 {
+        "better"
+    } else if delta < 0 {
+        "worse"
+    } else {
+        "tied"
+    }
+}
+
 fn delta(a: &BranchOutcome, b: &BranchOutcome) -> PairedDelta {
-    let p = a.progress - b.progress;
+    let p = tie_clamp(a.progress - b.progress);
     PairedDelta {
         progress_delta: p,
         win_delta: f64::from(a.won) - f64::from(b.won),
@@ -1146,13 +1269,14 @@ fn mean_delta(rows: &[(BranchOutcome, BranchOutcome, PairedDelta)]) -> PairedDel
         comparison: "tied".into(),
     };
     for (_, _, x) in rows {
-        d.progress_delta += x.progress_delta / n;
+        d.progress_delta += x.progress_delta;
         d.win_delta += x.win_delta / n;
         d.floors_delta += x.floors_delta / n;
         d.boss_clears_delta += x.boss_clears_delta / n;
         d.hp_delta += x.hp_delta / n;
         d.combat_wins_delta += x.combat_wins_delta / n;
     }
+    d.progress_delta = tie_clamp(d.progress_delta / n);
     d.comparison = if d.progress_delta > 0.0 {
         "better"
     } else if d.progress_delta < 0.0 {
@@ -1162,6 +1286,107 @@ fn mean_delta(rows: &[(BranchOutcome, BranchOutcome, PairedDelta)]) -> PairedDel
     }
     .into();
     d
+}
+
+fn tie_clamp(value: f64) -> f64 {
+    if value.abs() <= PROGRESS_TIE_EPSILON {
+        0.0
+    } else {
+        value
+    }
+}
+
+#[cfg(test)]
+mod progress_tie_tests {
+    use super::*;
+
+    #[test]
+    fn exact_progress_aggregation_is_permutation_safe_and_keeps_one_unit_changes() {
+        let scale = 38;
+        let left = [34, 13, 9];
+        let right = [13, 9, 34];
+        let sum: i128 = left
+            .iter()
+            .zip(right)
+            .map(|(a, b)| *a as i128 - b as i128)
+            .sum();
+        assert_eq!(sum, 0);
+        let tied_delta = exact_progress_delta(sum, scale, left.len());
+        assert_eq!(tied_delta, 0.0);
+        let tied = summarize(&[&fork_with_comparison("tied", tied_delta)]);
+        assert_eq!(tied.better_pairs, 0);
+        assert_eq!(tied.worse_pairs, 0);
+        assert_eq!(tied.tied_pairs, 1);
+
+        let one_unit = exact_progress_delta(1, scale, 3);
+        assert_eq!(one_unit, 1.0 / 114.0);
+        assert_eq!(
+            fork_with_comparison(progress_comparison(1), one_unit)
+                .evaluation
+                .pairs[0]
+                .mean
+                .comparison,
+            "better"
+        );
+        assert_eq!(
+            fork_with_comparison(progress_comparison(-1), -one_unit)
+                .evaluation
+                .pairs[0]
+                .mean
+                .comparison,
+            "worse"
+        );
+        assert_eq!(tie_clamp(1.0 / 114.0), 1.0 / 114.0);
+        assert_eq!(tie_clamp(-1.0 / 114.0), -1.0 / 114.0);
+
+        let deltas = left
+            .iter()
+            .zip(right)
+            .map(|(a, b)| {
+                let p = *a as f64 / scale as f64 - b as f64 / scale as f64;
+                p
+            })
+            .sum::<f64>()
+            / 3.0;
+        assert_eq!(tie_clamp(deltas), 0.0);
+    }
+
+    fn fork_with_comparison(comparison: &str, progress_delta: f64) -> EvaluatedDecisionFork {
+        let option = |is_skip| DecisionForkOption {
+            action: RunActionRef::Rest,
+            is_skip,
+            label: String::new(),
+            action_index: usize::from(is_skip),
+        };
+        EvaluatedDecisionFork {
+            seed: 1,
+            character: String::new(),
+            ascension: 0,
+            region: String::new(),
+            floor: 0,
+            decision_index: 0,
+            category: DecisionForkCategory::Reward,
+            slot: String::new(),
+            chosen_option_index: None,
+            options: vec![option(false), option(true)],
+            evaluation: ForkEvaluation {
+                pairs: vec![ForkPairResult {
+                    indices: (0, 1),
+                    replicates: Vec::new(),
+                    mean: PairedDelta {
+                        progress_delta,
+                        win_delta: 0.0,
+                        floors_delta: 0.0,
+                        boss_clears_delta: 0.0,
+                        hp_delta: 0.0,
+                        combat_wins_delta: 0.0,
+                        comparison: comparison.into(),
+                    },
+                }],
+                evaluated_branch_rollouts: 0,
+            },
+        }
+    }
 }
 
 #[cfg(test)]

@@ -16,6 +16,8 @@ use crate::run_map::RoomKind;
 use crate::run_rewards::{RevealedReward, RewardKind, RunRewards};
 use crate::runner::{CampaignProgress, ContinuationConfig, ContinuationTacticalMode, RunnerConfig};
 use crate::search::SearchConfig;
+use crate::subsystems::PotionInventoryOps;
+use crate::types::PotionInventory;
 use crate::{campaign_self_play::CampaignModelDriver, nn::CampaignModel};
 
 fn catalog() -> Arc<BoardGameCatalog> {
@@ -249,6 +251,135 @@ fn discovers_upgrade_campfire_reward_and_run_item_forks_and_shop_skips() {
         .options
         .iter()
         .any(|o| o.is_skip && o.label == "Skip purchase"));
+}
+
+#[test]
+fn discovers_run_item_potion_offer_take_skip_and_full_inventory_discard() {
+    let cat = catalog();
+    let _ = StaticObservationCache::init_global(&cat);
+    let cache = StaticObservationCache::global().unwrap();
+    let potion = cat.potion("BGFire Potion").unwrap().clone();
+    let mut offer_run = run(&cat, 1201);
+    offer_run.items.state = PotionInventoryOps::put(
+        offer_run.items.state.clone(),
+        &offer_run.items.owner,
+        PotionInventory::new(vec![potion.clone()], 3).unwrap(),
+    )
+    .unwrap();
+    offer_run
+        .items
+        .state
+        .potion_offers
+        .insert(offer_run.items.owner.clone(), vec![potion.clone()]);
+    let offers = discover_forks(&offer_run, cache).unwrap();
+    let offer = group(&offers, DecisionForkCategory::Reward, "potion_offer:0");
+    assert!(offer.options.iter().any(|o| {
+        !o.is_skip
+            && matches!(
+                o.action,
+                crate::model_observation::RunActionRef::Item(
+                    crate::model_observation::RunItemActionRef::Item(
+                        crate::run_items::RunItemAction::Shared(
+                            crate::types::CombatAction::ClaimPotionOffer(0)
+                        )
+                    )
+                )
+            )
+            && o.label.contains(&crate::trace::localized_name(&potion.key))
+    }));
+    assert!(offer.options.iter().any(|o| {
+        o.is_skip
+            && matches!(
+                o.action,
+                crate::model_observation::RunActionRef::Item(
+                    crate::model_observation::RunItemActionRef::Item(
+                        crate::run_items::RunItemAction::Shared(
+                            crate::types::CombatAction::SkipPotionOffer(0)
+                        )
+                    )
+                )
+            )
+    }));
+    assert!(!offer.options.iter().any(|o| matches!(
+        o.action,
+        crate::model_observation::RunActionRef::Item(
+            crate::model_observation::RunItemActionRef::Item(
+                crate::run_items::RunItemAction::Shared(crate::types::CombatAction::DiscardPotion(
+                    _
+                ))
+            )
+        )
+    )));
+
+    let mut full_run = offer_run;
+    full_run.items.state = PotionInventoryOps::put(
+        full_run.items.state.clone(),
+        &full_run.items.owner,
+        PotionInventory::new(vec![potion.clone(), potion.clone(), potion], 3).unwrap(),
+    )
+    .unwrap();
+    let full = discover_forks(&full_run, cache).unwrap();
+    let offer = group(&full, DecisionForkCategory::Reward, "potion_offer:0");
+    assert!(offer.options.iter().any(|o| {
+        !o.is_skip
+            && matches!(
+                o.action,
+                crate::model_observation::RunActionRef::Item(
+                    crate::model_observation::RunItemActionRef::Item(
+                        crate::run_items::RunItemAction::Shared(
+                            crate::types::CombatAction::DiscardPotion(_)
+                        )
+                    )
+                )
+            )
+    }));
+    assert!(offer.options.iter().any(|o| o.is_skip));
+    let mut refs = Vec::new();
+    assert!(offer.options.iter().all(|o| {
+        if refs.contains(&o.action) {
+            false
+        } else {
+            refs.push(o.action.clone());
+            true
+        }
+    }));
+}
+
+#[test]
+fn discovers_full_inventory_bonus_potion_discard_vs_skip_without_regular_potion_reward() {
+    let cat = catalog();
+    let _ = StaticObservationCache::init_global(&cat);
+    let cache = StaticObservationCache::global().unwrap();
+    let potion = cat.potion("BGFire Potion").unwrap().clone();
+    let mut run = run(&cat, 1202);
+    run.items.state = PotionInventoryOps::put(
+        run.items.state.clone(),
+        &run.items.owner,
+        PotionInventory::new(vec![potion.clone(); 3], 3).unwrap(),
+    )
+    .unwrap();
+    run.rewards.bonus_potions.push(potion);
+    let forks = discover_forks(&run, cache).unwrap();
+    let bonus = group(&forks, DecisionForkCategory::Reward, "bonus_potion:0");
+    assert!(bonus.options.iter().any(|o| {
+        !o.is_skip
+            && matches!(
+                o.action,
+                crate::model_observation::RunActionRef::Reward(
+                    crate::model_observation::RewardActionRef::DiscardForReward(_)
+                )
+            )
+    }));
+    assert!(bonus.options.iter().any(|o| {
+        o.is_skip
+            && matches!(
+                o.action,
+                crate::model_observation::RunActionRef::Reward(
+                    crate::model_observation::RewardActionRef::SkipBonusPotion(0)
+                )
+            )
+    }));
+    assert!(!forks.iter().any(|g| g.slot == "reward:potion"));
 }
 
 #[test]

@@ -148,7 +148,10 @@ fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Option<Options>,
 }
 fn summary(r: &ForkEvalReport) -> String {
     fn row(name: &str, s: &spire_core::ForkCategorySummary) -> String {
-        format!("{name}: forks={} pairs={} skip_pairs={} rollouts={} progress_delta={:.3} win_delta={:.3} floors_delta={:.3} better={} worse={} tied={} chosen_regret={:.3} take_vs_skip={:.3}\n", s.forks, s.pairs, s.skip_pairs, s.evaluated_branch_rollouts, s.mean_progress_delta, s.mean_win_delta, s.mean_floors_delta, s.better_pairs, s.worse_pairs, s.tied_pairs, s.mean_chosen_regret, s.mean_chosen_vs_skip_progress_delta.unwrap_or(0.0))
+        let take_vs_skip = s
+            .mean_chosen_vs_skip_progress_delta
+            .map_or_else(|| "n/a".to_owned(), |value| format!("{value:.3}"));
+        format!("{name}: forks={} pairs={} skip_pairs={} rollouts={} progress_delta={:.3} win_delta={:.3} floors_delta={:.3} better={} worse={} tied={} chosen_regret={:.3} take_vs_skip={}\n", s.forks, s.pairs, s.skip_pairs, s.evaluated_branch_rollouts, s.mean_progress_delta, s.mean_win_delta, s.mean_floors_delta, s.better_pairs, s.worse_pairs, s.tied_pairs, s.mean_chosen_regret, take_vs_skip)
     }
     let mut out = format!(
         "Cases: {}  Distinct seeds: {}\n",
@@ -285,5 +288,8 @@ mod tests {
         assert!(s.contains("reward: forks=3 pairs=4"));
         assert!(s.contains("upgrade: forks=0 pairs=0"));
         assert!(s.contains("progress_delta=1.250"));
+        assert!(s.contains("take_vs_skip=n/a"));
+        report.overall.mean_chosen_vs_skip_progress_delta = Some(0.125);
+        assert!(summary(&report).contains("take_vs_skip=0.125"));
     }
 }
