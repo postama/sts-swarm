@@ -2659,6 +2659,30 @@ mod tests {
     }
 
     #[test]
+    fn preparing_active_event_snapshot_restores_event_die_identity() {
+        let mut run = Run::board_game_seeded(
+            bg_catalog(),
+            Character::Ironclad,
+            BoardGameOptions {
+                seed: 318,
+                neow: Some(false),
+                ..BoardGameOptions::default()
+            },
+        )
+        .unwrap();
+        run.event = Some(crate::run_event::RunEventState::script(
+            "BGTestEvent",
+            Vec::new(),
+        ));
+        let context = crate::coupled_rng::prepare_coupled_fork_run(&mut run, 1780).unwrap();
+        let face = |mut context: crate::coupled_rng::CoupledRunContext| {
+            let _guard = context.enter();
+            crate::coupled_rng::active_event_die().unwrap()
+        };
+        assert_eq!(face(context.clone()), face(context));
+    }
+
+    #[test]
     fn ascension_start_and_act_transitions_match_board_game_rules() {
         let cat = bg_catalog();
         // Ascension 9: A2 (-1 max_hp), A4 (2 potion slots), A5 (Ascender's Bane), A6 (+4 heal on act transition), A9 (-1 current hp)

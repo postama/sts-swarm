@@ -23,6 +23,10 @@ struct CouplingState {
     event_die_rolls: BTreeMap<String, u64>,
     event_rng_indices: BTreeMap<String, u64>,
     misc_indices: BTreeMap<String, u64>,
+    semantic_indices: BTreeMap<String, u64>,
+    card_slots: BTreeMap<String, (String, u64)>,
+    next_card_slot: BTreeMap<String, u64>,
+    event_die_control: bool,
 }
 
 impl CouplingState {
@@ -41,6 +45,10 @@ impl CouplingState {
             event_die_rolls: BTreeMap::new(),
             event_rng_indices: BTreeMap::new(),
             misc_indices: BTreeMap::new(),
+            semantic_indices: BTreeMap::new(),
+            card_slots: BTreeMap::new(),
+            next_card_slot: BTreeMap::new(),
+            event_die_control: false,
         }
     }
 }
@@ -81,6 +89,7 @@ impl CoupledRunContext {
                 &[hash(run.region.as_str()), run.floor as u64],
             );
             self.state.combat_turn = combat.turn as u64;
+            self.state.semantic_indices.clear();
         }
     }
 
@@ -106,6 +115,42 @@ impl CoupledRunContext {
             context: self,
             previous,
         }
+    }
+}
+
+pub(crate) struct EventDieControlGuard(bool);
+
+impl Drop for EventDieControlGuard {
+    fn drop(&mut self) {
+        ACTIVE.with(|slot| {
+            if let Some(state) = slot.borrow_mut().as_mut() {
+                state.event_die_control = self.0;
+            }
+        });
+    }
+}
+
+pub(crate) fn event_die_control() -> EventDieControlGuard {
+    let previous = ACTIVE.with(|slot| {
+        slot.borrow_mut().as_mut().map(|state| {
+            let previous = state.event_die_control;
+            state.event_die_control = true;
+            previous
+        })
+    });
+    EventDieControlGuard(previous.unwrap_or(false))
+}
+
+pub(crate) fn reroll_die_face() -> Option<u8> {
+    let event = ACTIVE.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .is_some_and(|state| state.event_die_control)
+    });
+    if event {
+        active_event_die()
+    } else {
+        combat_die_face()
     }
 }
 
@@ -241,6 +286,7 @@ pub(crate) fn begin_combat(kind: &str) -> Option<u64> {
         state.combat_turn = 0;
         state.die_roll_index = 0;
         state.shuffle_index = 0;
+        state.semantic_indices.clear();
         Some(key)
     })
 }
@@ -299,22 +345,58 @@ pub(crate) fn priority_shuffle(
                 .and_then(|catalog| catalog.card_in_state(state, copy).ok())
                 .or_else(|| state.card_instances.get(copy))
                 .map(|card| card.key.split('+').next().unwrap_or(&card.key).to_owned())
+                .or_else(|| {
+                    ACTIVE.with(|slot| {
+                        slot.borrow().as_ref().and_then(|active| {
+                            active.card_slots.get(copy).map(|(key, _)| key.clone())
+                        })
+                    })
+                })
                 .unwrap_or_else(|| copy.clone());
             (key, copy.clone())
         })
         .collect::<Vec<_>>();
     sorted.sort();
-    let mut occurrences = BTreeMap::<String, u64>::new();
+    let mut new_slots = BTreeMap::<String, Vec<String>>::new();
+    for (key, copy) in &sorted {
+        let known = ACTIVE.with(|slot| {
+            slot.borrow()
+                .as_ref()
+                .and_then(|s| s.card_slots.get(copy).cloned())
+        });
+        if known.is_none() {
+            new_slots.entry(key.clone()).or_default().push(copy.clone());
+        }
+    }
+    let mut assigned = BTreeMap::new();
+    ACTIVE.with(|slot| {
+        if let Some(state) = slot.borrow_mut().as_mut() {
+            for (key, copies) in &new_slots {
+                let next = state.next_card_slot.entry(key.clone()).or_default();
+                for copy in copies {
+                    assigned.insert(copy.clone(), *next);
+                    state.card_slots.insert(copy.clone(), (key.clone(), *next));
+                    *next += 1;
+                }
+            }
+        }
+    });
     let mut keyed = sorted
         .into_iter()
         .map(|(key, copy)| {
-            let occurrence = occurrences.entry(key.clone()).or_default();
+            let slot_index = ACTIVE
+                .with(|slot| {
+                    slot.borrow()
+                        .as_ref()
+                        .and_then(|s| s.card_slots.get(&copy).map(|(_, index)| *index))
+                })
+                .or_else(|| assigned.get(&copy).copied())
+                .unwrap_or(0);
             let priority = derive_seed(
                 seed,
                 "draw_pile",
-                &[combat_key, shuffle_index, hash(&key), *occurrence],
+                &[combat_key, shuffle_index, hash(&key), slot_index],
             );
-            *occurrence += 1;
             (priority, copy)
         })
         .collect::<Vec<_>>();
@@ -341,12 +423,19 @@ pub(crate) fn semantic_shuffle(cards: &mut Vec<String>, domain: &str) -> bool {
     let Some(seed) = active_seed() else {
         return false;
     };
-    let combat_key = ACTIVE.with(|slot| slot.borrow().as_ref().map_or(0, |state| state.combat_key));
+    let (combat_key, invocation) = ACTIVE.with(|slot| {
+        let mut active = slot.borrow_mut();
+        let state = active.as_mut().unwrap();
+        let invocation = state.semantic_indices.entry(domain.to_owned()).or_default();
+        let current = *invocation;
+        *invocation += 1;
+        (state.combat_key, current)
+    });
     let mut keyed = cards
         .iter()
         .cloned()
         .map(|card| {
-            let priority = derive_seed(seed, domain, &[combat_key, hash(&card)]);
+            let priority = derive_seed(seed, domain, &[combat_key, invocation, hash(&card)]);
             (priority, card)
         })
         .collect::<Vec<_>>();
@@ -414,6 +503,52 @@ pub fn prepare_coupled_fork_run(run: &mut Run, seed: u64) -> Result<CoupledRunCo
     *run = prepared_run;
     let mut context = CoupledRunContext::new(seed);
     context.state.region = run.region.as_str().to_owned();
+    if let Some(event) = &run.event {
+        let key = event.definition.key.clone();
+        let scope = format!("{}:{key}", context.state.region);
+        let occurrence = context.state.event_occurrences.entry(scope).or_default();
+        context.state.current_event_occurrence = *occurrence;
+        *occurrence += 1;
+        context.state.current_event = key;
+    }
+    let mut physical = BTreeMap::new();
+    let mut add_card = |copy: &str, key: String| {
+        physical.entry(copy.to_owned()).or_insert(key);
+    };
+    for copy in &run.items.deck {
+        if let Ok(card) = run.items.catalog.card_in_state(&run.items.state, copy) {
+            add_card(
+                copy,
+                card.key.split('+').next().unwrap_or(&card.key).to_owned(),
+            );
+        }
+    }
+    if let Some(combat) = &run.combat {
+        for copy in combat
+            .state
+            .zones(&combat.player)
+            .into_iter()
+            .flat_map(|z| {
+                crate::state::Zones::ALL_ZONES
+                    .iter()
+                    .flat_map(move |name| z.zone(name).map_or(&[][..], |cards| cards.as_slice()))
+            })
+        {
+            if let Ok(card) = combat.catalog.card_in_state(&combat.state, copy) {
+                add_card(
+                    copy,
+                    card.key.split('+').next().unwrap_or(&card.key).to_owned(),
+                );
+            }
+        }
+    }
+    let mut counts = BTreeMap::<String, u64>::new();
+    for (copy, key) in physical {
+        let slot = counts.entry(key.clone()).or_default();
+        context.state.card_slots.insert(copy, (key, *slot));
+        *slot += 1;
+    }
+    context.state.next_card_slot = counts;
     Ok(context)
 }
 
@@ -496,6 +631,55 @@ mod tests {
     }
 
     #[test]
+    fn event_die_control_rerolls_use_event_coordinates() {
+        fn faces(prior_combat: &str) -> (u8, u8) {
+            let mut context = CoupledRunContext::new(702);
+            let _guard = context.enter();
+            set_region(ActRegion::City);
+            begin_combat(prior_combat);
+            let _ = combat_die_face();
+            set_event_key("BGTestEvent");
+            let initial = active_event_die().unwrap();
+            let _scope = super::event_die_control();
+            (initial, super::reroll_die_face().unwrap())
+        }
+        assert_eq!(faces("normal"), faces("elite"));
+    }
+
+    #[test]
+    fn semantic_allocations_have_independent_but_coupled_rankings() {
+        fn rankings(seed: u64) -> (Vec<String>, Vec<String>) {
+            let mut context = CoupledRunContext::new(seed);
+            {
+                let _guard = context.enter();
+                begin_combat("normal");
+            }
+            let mut branch = context.clone();
+            let mut first = vec!["a".into(), "b".into(), "c".into()];
+            let mut second = first.clone();
+            {
+                let _guard = context.enter();
+                semantic_shuffle(&mut first, "poison_target");
+                semantic_shuffle(&mut second, "poison_target");
+            }
+            let mut branch_first = vec!["a".into(), "b".into(), "c".into()];
+            let mut branch_second = branch_first.clone();
+            {
+                let _guard = branch.enter();
+                semantic_shuffle(&mut branch_first, "poison_target");
+                semantic_shuffle(&mut branch_second, "poison_target");
+            }
+            assert_eq!(
+                (first.clone(), second.clone()),
+                (branch_first, branch_second)
+            );
+            (first, second)
+        }
+        let (first, second) = (1..10_000).map(rankings).find(|(a, b)| a != b).unwrap();
+        assert_ne!(first, second);
+    }
+
+    #[test]
     fn event_combat_identity_uses_current_event_key() {
         fn key(event: &str) -> u64 {
             let mut context = CoupledRunContext::new(701);
@@ -542,5 +726,47 @@ mod tests {
         assert_eq!(left, shared_right);
         let other_seed = shuffle(5, ["s0", "s1", "s2", "s3", "s4"].map(str::to_owned).into());
         assert_ne!(left, other_seed);
+    }
+
+    #[test]
+    fn snapshot_card_slots_survive_removal_of_duplicate_copy() {
+        fn shuffle(context: &mut CoupledRunContext, mut cards: Vec<String>) -> Vec<String> {
+            let _guard = context.enter();
+            priority_shuffle(
+                &mut cards,
+                None,
+                &State::new(std::collections::BTreeMap::new(), 0).unwrap(),
+            );
+            cards
+        }
+        let mut context = CoupledRunContext::new(704);
+        {
+            let _guard = context.enter();
+            begin_combat("normal");
+        }
+        for (copy, slot) in [("strike-a", 0), ("strike-b", 1), ("bash", 0)] {
+            let key = if copy == "bash" { "bash" } else { "strike" };
+            context
+                .state
+                .card_slots
+                .insert(copy.to_owned(), (key.to_owned(), slot));
+            *context
+                .state
+                .next_card_slot
+                .entry(key.to_owned())
+                .or_default() = slot + 1;
+        }
+        let before = shuffle(
+            &mut context,
+            vec!["strike-a".into(), "strike-b".into(), "bash".into()],
+        );
+        let after = shuffle(&mut context, vec!["strike-b".into(), "bash".into()]);
+        assert_eq!(
+            before
+                .into_iter()
+                .filter(|copy| copy != "strike-a")
+                .collect::<Vec<_>>(),
+            after
+        );
     }
 }

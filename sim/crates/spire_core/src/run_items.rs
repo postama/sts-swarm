@@ -1633,6 +1633,8 @@ impl RunItems {
     fn resolve_action(&mut self, action: &RunItemAction) -> Result<(), String> {
         match action {
             RunItemAction::Shared(CombatAction::DieControl { id, choice }) => {
+                let _event_die_scope = matches!(self.pending, Some(RunItemPending::EventDie))
+                    .then(crate::coupled_rng::event_die_control);
                 let host = m2b_host();
                 let res = DieControlOps::use_control(
                     std::mem::replace(&mut self.state, placeholder_state()),

@@ -996,7 +996,7 @@ impl Resolver {
         if state.die.locked {
             return Err("the round die is locked".to_owned());
         }
-        let (die, rng) = if let Some(face) = crate::coupled_rng::combat_die_face() {
+        let (die, rng) = if let Some(face) = crate::coupled_rng::reroll_die_face() {
             (
                 Die {
                     initial: Some(i64::from(face)),
